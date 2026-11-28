@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "component": "VULNSRV01",
+  "name": "VULNSRV01",
+  "host": "172.20.0.10",
+  "category": "Linux",
+  "connections": [
+    {
+      "key": "ssh",
+      "protocol": "ssh",
+      "port": 22,
+      "username": "ubuntu",
+      "password": "Password1!"
+    }
+  ]
+}

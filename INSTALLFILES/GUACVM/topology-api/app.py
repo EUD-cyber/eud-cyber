@@ -11,6 +11,7 @@ from flask import Flask, jsonify, request
 from connections import api as connections_api
 from connections import database, initialize, lab_id
 import nat_client
+import provisioning
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
@@ -18,6 +19,7 @@ app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
 app.register_blueprint(connections_api)
 nat_client.start(database,initialize,lab_id)
+provisioning.start(app)
 
 DATA_DIR = Path("/data")
 TOPOLOGY_FILE = DATA_DIR / "topology.json"

@@ -16,10 +16,18 @@ class InstallationTests(unittest.TestCase):
         self.assertNotIn('ports',api)
         self.assertIn('./postgres-password:/run/secrets/postgres_password:ro',api['volumes'])
         self.assertEqual(next(f['permissions'] for f in cloud['write_files'] if f['path'].endswith('postgres-password')),'0600')
-        for name in ['connections.py','nat_client.py','nat_manager.py','legacy-sessions.json','connections.js','connections.css']:
+        for name in ['connections.py','nat_client.py','nat_manager.py','install_catalog.py','provisioning.py','connections.js','connections.css']:
             self.assertIn('wget -O /opt/guacamole/',source)
             self.assertIn('/'+name+' https://raw.githubusercontent.com/',source)
-        self.assertIn('s/__GUACVM_LAB_ID__/${LAB}/g',(ROOT/'GUACVM_installer.sh').read_text(encoding='utf-8'))
+        self.assertIn('prepare_install.py',(ROOT/'GUACVM_installer.sh').read_text(encoding='utf-8'))
+        self.assertEqual(api['environment']['GUACVM_SEED_MODE'],'empty')
+        self.assertEqual(api['environment']['GUACVM_INSTALL_MANIFEST'],'/data/installation-manifest.json')
+        self.assertNotIn('guacamole-db.sql.gz',source)
+        self.assertNotIn('legacy-sessions.json',source)
+        self.assertNotIn('/opt/guacamole/scripts/restore-guacamole-db.sh\n',source)
+        self.assertIn('window.CYBERLAB_SESSIONS = [];',(ROOT/'nginx/web/sessions.js').read_text())
+        for filename in ['nat.sh_bck','nginx/web/sessions.js_bck','scripts/nat_manager.py_bck']:
+            self.assertTrue((ROOT/filename).is_file())
         self.assertIn('/run/cyberlab-nat:/run/cyberlab-nat:ro',api['volumes'])
         self.assertNotIn('/var/run/docker.sock',str(api))
         self.assertNotIn('privileged',api)

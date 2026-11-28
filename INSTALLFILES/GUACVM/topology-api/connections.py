@@ -94,6 +94,9 @@ def initialize(db):
     db.execute('INSERT INTO cyberlab_nat_status(lab) VALUES (%s) ON CONFLICT DO NOTHING',(lab,))
     if db.execute("SELECT 1 FROM cyberlab_connection_seed WHERE lab=%s", (lab,)).fetchone():
         return
+    if os.environ.get('GUACVM_SEED_MODE')=='empty':
+        db.execute('INSERT INTO cyberlab_connection_seed VALUES (%s)',(lab,))
+        return
     legacy = json.loads(Path(__file__).with_name("legacy-sessions.json").read_text())
     for si, session in enumerate(legacy):
         for ci, connection in enumerate(session["connections"]):
@@ -200,6 +203,7 @@ def public_row(db, row):
     result = dict(row["metadata"], key=row["key"], lab=row["lab"], version=row["version"],
                   connectionId=row["connection_id"], owned=row["owned"])
     result.pop("legacy", None)
+    result.pop('installFingerprint',None)
     web = nat_client.web_config(row['metadata'])
     result['natManaged'] = bool(web)
     result.pop('natKey',None)
@@ -323,15 +327,26 @@ def mutate(key, deleting=False):
                 raise Conflict("Idempotency-Key already used with different input")
             return jsonify(previous["result"])
         row = db.execute("SELECT * FROM cyberlab_connection WHERE lab=%s AND key=%s FOR UPDATE", (lab,key)).fetchone()
-        if row and (row["removed"] or type(body.get("version")) is not int or body["version"] != row["version"]):
+        installer=request.environ.get('cyberlab.installer')
+        if installer and row and row['metadata'].get('source')!='installer':
+            raise Conflict('Manual connection is protected from installer changes')
+        if row and ((row["removed"] and not installer) or type(body.get("version")) is not int or body["version"] != row["version"]):
             raise Conflict("Connection changed or removed; refresh before retrying")
         if not row and (deleting or body.get("version") is not None):
             raise Conflict("Connection does not exist")
         if deleting and set(body) != {"version"}:
             raise Invalid("Delete body must contain only version")
         metadata = row["metadata"] if deleting else validate(body,row)
+        metadata=dict(metadata)
+        if installer:
+            metadata.update(source='installer',component=installer['component'])
+            if not deleting: metadata['installFingerprint']=installer['fingerprint']
+        else:
+            metadata['source']='manual'
         if not deleting and metadata.get('natKey')=='':
             metadata['natKey']=key
+        if installer and row and row['removed'] and not deleting and 'externalPort' in metadata:
+            metadata['externalPort']=None
         changes_nat = bool(nat_client.web_config(metadata))
         cid = row["connection_id"] if row else None
         owned = row["owned"] if row else True
@@ -339,7 +354,7 @@ def mutate(key, deleting=False):
             raise Conflict("Shared connection belongs to another lab; manage it separately")
         version = row["version"] + 1 if row else 1
         if not deleting and metadata["protocol"] in PROTOCOLS:
-            if row and not cid:
+            if row and not cid and not row['removed']:
                 raise Conflict("Legacy connection is missing in Guacamole; add a new connection")
             if not cid:
                 cid = db.execute("INSERT INTO guacamole_connection(connection_name,protocol) VALUES (%s,%s) RETURNING connection_id",
@@ -354,12 +369,16 @@ def mutate(key, deleting=False):
                 db.execute("UPDATE guacamole_connection SET connection_name=%s WHERE connection_id=%s", (metadata["label"],cid))
             parameters = {"hostname":metadata["host"], "port":str(metadata["port"])}
             parameters.update({field:body[field] for field in ("username","password","domain") if field in body})
+            if installer:
+                extras=installer.get('parameters',{})
+                if set(extras)-{'ignore-cert','security'}: raise Invalid('Unsupported installer parameters')
+                parameters.update(extras)
             for name,value in parameters.items():
                 db.execute("""INSERT INTO guacamole_connection_parameter VALUES (%s,%s,%s)
                     ON CONFLICT(connection_id,parameter_name) DO UPDATE SET parameter_value=EXCLUDED.parameter_value""", (cid,name,value))
         if row:
-            db.execute("UPDATE cyberlab_connection SET metadata=%s::jsonb,version=%s,removed=%s WHERE lab=%s AND key=%s",
-                       (json.dumps(metadata),version,deleting,lab,key))
+            db.execute("UPDATE cyberlab_connection SET metadata=%s::jsonb,connection_id=%s,version=%s,removed=%s WHERE lab=%s AND key=%s",
+                       (json.dumps(metadata),cid,version,deleting,lab,key))
         else:
             db.execute("INSERT INTO cyberlab_connection(lab,key,connection_id,owned,metadata) VALUES (%s,%s,%s,%s,%s::jsonb)",
                        (lab,key,cid,owned,json.dumps(metadata)))

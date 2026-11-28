@@ -26,8 +26,9 @@ SOCKET = os.environ.get('CYBERLAB_NAT_SOCKET','/run/cyberlab-nat/manager.sock')
 LOCK = Path(SOCKET).with_name('manager.lock')
 EXTERNAL_IF, LAB_IF, SOURCE_IP = 'eth0', 'eth1', '172.20.0.1'
 CHAINS = {'nat':('CYBERLAB_DNAT','CYBERLAB_SNAT'), 'filter':('CYBERLAB_FORWARD',)}
-DEFAULTS = [dict(key='baseline-wazuh',externalPort=3001,host='172.20.0.20',port=443),
+LEGACY_DEFAULTS = [dict(key='baseline-wazuh',externalPort=3001,host='172.20.0.20',port=443),
             dict(key='baseline-opnsense',externalPort=3002,host='172.20.0.2',port=443)]
+DEFAULTS = []
 RESERVED_PORTS = {2375,2376,5432,8080,9443}
 
 
@@ -227,7 +228,7 @@ def read_state():
 def check_initial_ownership(saved):
     if STATE.exists():
         return
-    known={(str(r['externalPort']),r['host']+':'+str(r['port'])) for r in DEFAULTS}
+    known={(str(r['externalPort']),r['host']+':'+str(r['port'])) for r in LEGACY_DEFAULTS}
     for line in saved.splitlines():
         if not line.startswith('-A CYBERLAB_DNAT ') or line=='-A CYBERLAB_DNAT -j RETURN':
             continue

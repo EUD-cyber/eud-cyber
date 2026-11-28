@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "component": "KALI02",
+  "name": "KALI02",
+  "host": "172.20.0.150",
+  "category": "Linux",
+  "connections": [
+    {
+      "key": "ssh",
+      "protocol": "ssh",
+      "port": 22,
+      "username": "kali",
+      "password": "Password1!"
+    },
+    {
+      "key": "vnc-0",
+      "protocol": "vnc",
+      "port": 5900,
+      "password": "password"
+    },
+    {
+      "key": "vnc-1",
+      "protocol": "vnc",
+      "port": 5901,
+      "password": "password"
+    },
+    {
+      "key": "vnc-2",
+      "protocol": "vnc",
+      "port": 5902,
+      "password": "password"
+    },
+    {
+      "key": "vnc-3",
+      "protocol": "vnc",
+      "port": 5903,
+      "password": "password"
+    },
+    {
+      "key": "vnc-4",
+      "protocol": "vnc",
+      "port": 5904,
+      "password": "password"
+    }
+  ]
+}

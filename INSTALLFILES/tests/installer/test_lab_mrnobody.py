@@ -160,6 +160,16 @@ exec "$@" </dev/null
                 self.assertEqual([event for event in events if event.startswith("WAZUH ")],
                                  [f"WAZUH {lab}" for lab in range(1, labs + 1)])
 
+    def test_guacvm_worker_receives_exact_base_and_optional_selection(self):
+        self.write('GUACVM/GUACVM_installer.sh',
+                   '#!/bin/bash\nprintf "%s" "$GUACVM_COMPONENTS" > guac-components\n')
+        self.write('WAZUH/WAZUH_installer.sh','#!/bin/bash\ntrue\n')
+        env=dict(os.environ,PATH=str(self.bin)+':'+os.environ['PATH'],GUACVM_COMPONENTS='KALI02,TPOT')
+        result=subprocess.run(['bash','deploy.sh','Mini','1','WAZUH'],cwd=self.root,env=env,
+                              text=True,capture_output=True,timeout=20)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertEqual((self.root/'guac-components').read_text(),'OPNSENSE,GUACVM,KALI01,VULNSRV01,WAZUH')
+
     def test_missing_master_eof_stops_before_setup_or_tmux(self):
         result = self.deploy(answers="")
         self.assertNotEqual(result.returncode, 0)

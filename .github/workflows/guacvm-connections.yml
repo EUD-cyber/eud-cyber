@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'INSTALLFILES/GUACVM/**'
+      - 'INSTALLFILES/*/connections.json'
+      - 'INSTALLFILES/deploy.sh'
       - 'INSTALLFILES/tests/guacvm/**'
       - '.github/workflows/guacvm-connections.yml'
 permissions:
@@ -32,6 +34,10 @@ jobs:
           node-version: '22'
       - run: pip install -r INSTALLFILES/GUACVM/topology-api/requirements.txt pyyaml
       - run: python INSTALLFILES/tests/guacvm/test_connections.py
+      - name: Fresh official schema and selected VM provisioning
+        run: |
+          docker run --rm guacamole/guacamole:1.6.0 /opt/guacamole/bin/initdb.sh --postgresql > /tmp/guacvm-empty-schema.sql
+          GUACVM_TEST_SCHEMA_FILE=/tmp/guacvm-empty-schema.sql python INSTALLFILES/tests/guacvm/test_provisioning.py
       - run: python INSTALLFILES/tests/guacvm/test_nat_host.py
       - name: Real HTTP and TLS forwarding in isolated network namespaces
         run: sudo -E $(which python) INSTALLFILES/tests/guacvm/test_nat_network.py

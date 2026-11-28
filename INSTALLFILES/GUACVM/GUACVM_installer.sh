@@ -52,20 +52,11 @@ DST_PATH="${SNIPPET_DIR}/${DST_USERDATA}"
 
 echo "Checking Cloud-Init user-data snippet..."
 
-# Check if snippet already exists
-if [[ -f "$DST_PATH" ]]; then
-  echo "User-data already exists: $DST_PATH"
-else
-  echo "User-data not found. Copying..."
-  cp "$SRC_USERDATA" "$DST_PATH"
-  chmod 644 "$DST_PATH"
-  echo "User-data copied to $DST_PATH"
-fi
-echo "Done."
-
-# The compose environment scopes portal metadata to this lab. Never rewrite an
-# already configured value on re-run. Also patch older cached cloud-init snippets.
-sed -i "s/__GUACVM_LAB_ID__/${LAB}/g" "$DST_PATH"
+# A new VM must not reuse a pre-manifest snippet. Preserve its first backup and
+# render the exact current selection. The renderer refuses an existing GUACVM.
+python3 "$(pwd)/GUACVM/prepare_install.py" --lab "$LAB" \
+  --source "$SRC_USERDATA" --output "$DST_PATH"
+echo "Lab-specific cloud-init manifest rendered."
 
 # ===== Find next free VMID =====
 VMID=$START_VMID
