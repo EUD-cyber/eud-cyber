@@ -4,7 +4,7 @@
   const form = $('connectionForm'), dialog = $('editConnection');
   const protocols = {rdp:3389, ssh:22, vnc:5900, http:80, https:443};
   const isWeb = protocol => protocol === 'http' || protocol === 'https';
-  let editing = null, pending = null, busy = false, refreshTimer;
+  let editing = null, pending = null, busy = false, refreshTimer, destinationTouched = false;
   async function api(path, options = {}) {
     const response = await fetch(path, {cache:'no-store', ...options});
     const result = await response.json();
@@ -39,7 +39,7 @@
     } catch (error) { $('connectionStatus').textContent = error.message; }
   }
   function edit(row = null) {
-    editing = row; pending = null; form.reset();
+    editing = row; pending = null; form.reset(); destinationTouched = !!row;
     $('editHeading').textContent = row ? 'Rediger forbindelse' : 'Tilføj forbindelse';
     $('editError').textContent = '';
     form.elements.protocol.replaceChildren(...Object.keys(protocols).map(p => new Option(p.toUpperCase(),p)));
@@ -98,7 +98,11 @@
     catch (error) { $('connectionStatus').textContent = error.message; }
     finally { busy = false; }
   }
-  form.elements.protocol.addEventListener('change', () => {form.elements.port.value = protocols[form.elements.protocol.value];updateProtocolFields();form.scrollTop=0;});
+  form.elements.port.addEventListener('input', () => {destinationTouched=true;});
+  form.elements.protocol.addEventListener('change', () => {
+    if (!destinationTouched) form.elements.port.value = protocols[form.elements.protocol.value];
+    updateProtocolFields();form.scrollTop=0;
+  });
   $('addConnection').addEventListener('click', () => {delete form.dataset.newKey; edit();});
   $('refreshConnections').addEventListener('click',load);
   $('cancelEdit').addEventListener('click', () => {form.elements.password.value=''; dialog.close();});
