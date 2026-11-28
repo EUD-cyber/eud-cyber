@@ -314,13 +314,21 @@ write_files:
           name: cyberlab-portainer-data
 
   
+  - path: /etc/tmpfiles.d/cyberlab-nat.conf
+    owner: root:root
+    permissions: '0644'
+    content: |
+      # /run is volatile: create the global xtables lock before service sandboxing.
+      # Type f preserves an existing lock inode and never truncates its contents.
+      f /run/xtables.lock 0600 root root -
+
   - path: /etc/systemd/system/guac-nat-api.service
     owner: root:root
     permissions: '0644'
     content: |
       [Unit]
       Description=Cyberlab local NAT management socket
-      After=guac-nat.service
+      After=guac-nat.service systemd-tmpfiles-setup.service
       Requires=guac-nat.service
 
       [Service]
@@ -378,7 +386,7 @@ runcmd:
   - mkdir -p /run/cyberlab-nat /var/lib/cyberlab-nat
   - chmod 750 /run/cyberlab-nat
   - chmod 700 /var/lib/cyberlab-nat
-  - touch /run/xtables.lock
+  - systemd-tmpfiles --create /etc/tmpfiles.d/cyberlab-nat.conf
 
   - chmod 777 /opt/guacamole/drive
   - chmod 777 /opt/guacamole/record

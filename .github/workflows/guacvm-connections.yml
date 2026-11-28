@@ -35,6 +35,8 @@ jobs:
       - run: python INSTALLFILES/tests/guacvm/test_nat_host.py
       - name: Real HTTP and TLS forwarding in isolated network namespaces
         run: sudo -E $(which python) INSTALLFILES/tests/guacvm/test_nat_network.py
+      - name: Missing volatile lock and systemd sandbox regression
+        run: sudo -E $(which python) INSTALLFILES/tests/guacvm/test_nat_runtime.py
       - run: |
           bash -n INSTALLFILES/GUACVM/GUACVM_installer.sh INSTALLFILES/GUACVM/scripts/*.sh
           node --check INSTALLFILES/GUACVM/nginx/web/connections.js

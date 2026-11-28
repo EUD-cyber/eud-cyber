@@ -77,7 +77,8 @@ of silently dropping them. The two stock mappings are recognized automatically.
    mount `/run/cyberlab-nat:/run/cyberlab-nat:ro` to topology-api in Compose.
 4. Install the `guac-nat-api.service` unit shown in `GUACVM_userdata.yaml`.
    Create `/run/cyberlab-nat` (0750), `/var/lib/cyberlab-nat` (0700), and
-   `/run/xtables.lock`. Ensure Python 3, iproute2 and iptables are installed.
+   `/run/xtables.lock` through the persistent tmpfiles rule below. Ensure Python
+   3, iproute2 and iptables are installed.
 5. Run `systemctl daemon-reload`, `systemctl restart guac-nat`, then
    `systemctl enable --now guac-nat-api`. Recreate topology-api with Compose;
    refresh the browser. The initial DB revision reconciles automatically.
@@ -85,6 +86,25 @@ of silently dropping them. The two stock mappings are recognized automatically.
 If the helper is missing, SSH/RDP/VNC continue working; web writes fail with an
 actionable helper error. Inspect `systemctl status guac-nat-api`, its journal,
 `nat.sh status` and the NAT status returned by the API.
+
+### Repair: 226/NAMESPACE after reboot
+
+If the journal says `Failed to set up mount namespacing: /run/xtables.lock:
+No such file or directory`, systemd cannot prepare `ReadWritePaths` and Python
+never starts. The global lock path was originally touched only during cloud-init;
+`/run` is cleared on reboot and iptables-nft does not always recreate this file.
+Keep the service's filesystem protection and install the persistent boot rule:
+
+```bash
+printf '%s\n' 'f /run/xtables.lock 0600 root root -' | sudo tee /etc/tmpfiles.d/cyberlab-nat.conf >/dev/null
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/cyberlab-nat.conf
+sudo systemctl restart guac-nat-api.service
+sudo systemctl status guac-nat-api.service --no-pager -l
+```
+
+The `f` rule does not truncate or replace an existing lock inode. It recreates
+the path at every boot. New cloud-init also explicitly orders the API service
+after `systemd-tmpfiles-setup.service` and runs the rule during installation.
 
 For rollback, stop topology-api and guac-nat-api, restore the protected DB/code/
 Compose/host config copies and reapply that matching desired configuration.
