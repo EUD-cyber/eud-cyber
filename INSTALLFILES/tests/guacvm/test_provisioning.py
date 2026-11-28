@@ -63,6 +63,8 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual((row['component'],row['body']['port']),('NEWVM',8443))
         broken=copy.deepcopy(plan);broken['profiles'][0]['connections'][0]['port']=True
         with self.assertRaises(ValueError): connections(broken)
+        broken=copy.deepcopy(plan);broken['profiles']=[]
+        with self.assertRaises(ValueError): connections(broken)
 
     def test_cached_snippet_backup_atomic_refresh_and_duplicate_refusal(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -82,8 +84,6 @@ class ManifestTests(unittest.TestCase):
             with patch.object(sys,'argv',argv),patch.object(renderer.subprocess,'run',return_value=SimpleNamespace(stdout='[{"name":"lab1-GUACVM"}]')):
                 with self.assertRaises(ValueError): renderer.main()
             self.assertEqual(first,output.read_text(encoding='utf-8'))
-        broken=copy.deepcopy(plan);broken['profiles']=[]
-        with self.assertRaises(ValueError): connections(broken)
 
 
 @unittest.skipUnless(os.environ.get('GUACVM_TEST_SCHEMA_FILE'),'Requires official clean schema fixture')
