@@ -63,6 +63,8 @@ class ConnectionTests(unittest.TestCase):
         self.patch = patch.object(service, 'database', connect)
         self.patch.start()
         self.addCleanup(self.patch.stop)
+        self.nat = patch.object(service.nat_client,'call',side_effect=lambda action,rules:rules).start()
+        self.addCleanup(patch.stopall)
         self.env = patch.dict(os.environ, {'GUACVM_LAB_ID':'1'})
         self.env.start()
         self.addCleanup(self.env.stop)
@@ -191,16 +193,60 @@ class ConnectionTests(unittest.TestCase):
             with CONFIGURED_DATABASE() as db:
                 self.assertEqual(db.execute('SELECT 1 AS value').fetchone()['value'],1)
 
-    def test_http_preserved_but_cannot_be_added_or_changed(self):
-        row = next(r for r in self.rows() if r['protocol']=='https')
+    def test_existing_web_mapping_can_be_edited_and_removed(self):
+        row = next(r for r in self.rows() if r.get('externalPort')==3001)
+        self.assertEqual((row['host'],row['port']),('172.20.0.20',443))
         body = {k:row[k] for k in service.FIELDS if k in row}
         body.update(label='Existing web')
-        self.assertEqual(self.put(key=row['key'],body=body,op='web-edit').status_code,200)
-        changed = dict(body,port=body['port']+1,version=2)
-        self.assertEqual(self.put(key=row['key'],body=changed,op='web-port').status_code,400)
+        self.assertEqual(self.put(key=row['key'],body=body,op='web-edit').status_code,202)
+        changed = dict(body,port=8080,protocol='http',externalPort=3100,version=2)
+        self.assertEqual(self.put(key=row['key'],body=changed,op='web-port').status_code,202)
         sessions=self.client.get('/api/sessions').get_json()['sessions']
-        self.assertTrue(any(c['label']=='Existing web' for s in sessions for c in s['connections']))
-        body.pop('version');self.assertEqual(self.put(key='new-web',body=body,op='web-new').status_code,400)
+        self.assertTrue(any(c['label']=='Existing web' and c['type']=='HTTP' and c['port']==3100 for s in sessions for c in s['connections']))
+        result=self.client.delete('/api/vm-connections/'+row['key'],json={'version':3},headers={'Idempotency-Key':'delete-web'})
+        self.assertEqual(result.status_code,202)
+        with connect() as db:
+            self.assertNotIn('baseline-wazuh',[r['key'] for r in service.nat_client.desired(db,1)])
+
+    def test_http_https_create_idempotency_and_no_guacamole_record(self):
+        for protocol,port in [('http',8080),('https',8443)]:
+            body=dict(name='Website',label='Website '+protocol,protocol=protocol,host='172.20.0.99',port=port,externalPort=3100 if protocol=='http' else 3101)
+            result=self.put(key=protocol,body=body,op=protocol)
+            self.assertEqual(result.status_code,202,result.get_json())
+            self.assertIsNone(result.get_json()['connectionId'])
+            self.assertEqual(result.get_json(),self.put(key=protocol,body=body,op=protocol).get_json())
+            with connect() as db:
+                self.assertIsNone(db.execute('SELECT 1 FROM guacamole_connection WHERE connection_name=%s',(body['label'],)).fetchone())
+            self.assertTrue(next(r for r in self.rows() if r['key']==protocol)['natManaged'])
+
+    def test_nat_conflict_and_host_failure_leave_db_unchanged(self):
+        body=dict(name='Website',label='Website',protocol='https',host='172.20.0.99',port=443,externalPort=3100)
+        self.nat.side_effect=service.nat_client.NatError('External port 3100 is already used')
+        self.assertEqual(self.put(key='web',body=body).status_code,409)
+        self.assertNotIn('web',[r['key'] for r in self.rows()])
+        self.nat.side_effect=lambda action,rules:rules
+        self.assertEqual(self.put(key='web',body=body).status_code,202)
+        self.nat.side_effect=service.nat_client.NatError('Host unavailable')
+        service.nat_client.reconcile(connect,service.initialize,1)
+        self.assertEqual(self.client.get('/api/vm-connections').get_json()['nat']['state'],'pending')
+        self.nat.side_effect=lambda action,rules:rules
+        service.nat_client.reconcile(connect,service.initialize,1)
+        self.assertEqual(self.client.get('/api/vm-connections').get_json()['nat']['state'],'active')
+
+    def test_nat_revision_recovers_ambiguous_apply_and_db_rollback(self):
+        self.rows()
+        # Failed DB transaction after preflight never applies host changes.
+        with connect() as db:
+            db.execute("""CREATE FUNCTION fail_web() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'injected'; END $$;
+                CREATE TRIGGER fail_web BEFORE INSERT ON cyberlab_connection_audit
+                FOR EACH ROW EXECUTE FUNCTION fail_web()""")
+        body=dict(name='Website',label='Website',protocol='http',host='172.20.0.99',port=80,externalPort=3100)
+        self.assertEqual(self.put(key='web',body=body).status_code,503)
+        self.assertTrue(all(args[0]=='validate' for args,_ in self.nat.call_args_list))
+        with connect() as db:
+            self.assertIsNone(db.execute("SELECT 1 FROM cyberlab_connection WHERE key='web'").fetchone())
+            self.assertEqual(service.nat_client.status(db,1)['revision'],1)
 
     def test_hide_does_not_delete_and_does_not_return_credentials(self):
         self.put()

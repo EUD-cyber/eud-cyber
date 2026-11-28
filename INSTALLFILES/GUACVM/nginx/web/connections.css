@@ -7,6 +7,8 @@
 .vm-row .vm-toolbar{flex-shrink:0;margin:0}
 .vm-form{display:grid;gap:14px;padding:24px;width:min(540px,80vw);max-height:80vh;overflow:auto}
 .vm-form label{display:grid;gap:5px}
+.vm-form [hidden]{display:none!important}
+#credentialFields{display:grid;gap:14px}
 .vm-form input,.vm-form select{padding:10px;border:1px solid #4b6488;border-radius:6px;background:#111f34;color:#fff;font:inherit;width:100%;box-sizing:border-box}
 .vm-form .vm-check{display:flex;align-items:center;gap:10px}.vm-check input{width:auto}
 #editError{color:#ffb7b7}

@@ -30,6 +30,8 @@ packages:
   - iptables-persistent
   - netfilter-persistent
   - openssl
+  - python3
+  - iproute2
 
 write_files:
   - path: /opt/guacamole/postgres-password
@@ -265,6 +267,7 @@ write_files:
             PGPASSWORD_FILE: /run/secrets/postgres_password
             GUACVM_LAB_ID: "__GUACVM_LAB_ID__"
             GUACVM_PORTAL_USER: guacadmin
+            GUACVM_NAT_SOCKET: /run/cyberlab-nat/manager.sock
 
           command:
             - sh
@@ -285,6 +288,7 @@ write_files:
             - ./topology-api:/app:ro
             - ./data:/data
             - ./postgres-password:/run/secrets/postgres_password:ro
+            - /run/cyberlab-nat:/run/cyberlab-nat:ro
 
           expose:
             - "5000"
@@ -310,6 +314,32 @@ write_files:
           name: cyberlab-portainer-data
 
   
+  - path: /etc/systemd/system/guac-nat-api.service
+    owner: root:root
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Cyberlab local NAT management socket
+      After=guac-nat.service
+      Requires=guac-nat.service
+
+      [Service]
+      ExecStart=/usr/bin/python3 /opt/guacamole/scripts/nat_manager.py serve
+      Restart=on-failure
+      RestartSec=2
+      RuntimeDirectory=cyberlab-nat
+      RuntimeDirectoryMode=0750
+      RuntimeDirectoryPreserve=yes
+      UMask=0077
+      NoNewPrivileges=true
+      ProtectHome=true
+      ProtectSystem=strict
+      ReadWritePaths=/run/cyberlab-nat /var/lib/cyberlab-nat /run/xtables.lock
+      RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+
+      [Install]
+      WantedBy=multi-user.target
+
   - path: /etc/systemd/system/guac-nat.service
     owner: root:root
     permissions: '0644'
@@ -345,6 +375,10 @@ runcmd:
   - mkdir -p /opt/guacamole/nginx/certs
   - mkdir -p /opt/guacamole/topology-api
   - mkdir -p /opt/guacamole/data
+  - mkdir -p /run/cyberlab-nat /var/lib/cyberlab-nat
+  - chmod 750 /run/cyberlab-nat
+  - chmod 700 /var/lib/cyberlab-nat
+  - touch /run/xtables.lock
 
   - chmod 777 /opt/guacamole/drive
   - chmod 777 /opt/guacamole/record
@@ -369,10 +403,12 @@ runcmd:
   - wget -O /opt/guacamole/scripts/backup-guacamole-db.sh https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/scripts/backup-guacamole-db.sh
   - wget -O /opt/guacamole/scripts/restore-guacamole-db.sh https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/scripts/restore-guacamole-db.sh
   - wget -O /opt/guacamole/nat.sh https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nat.sh
+  - wget -O /opt/guacamole/scripts/nat_manager.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/scripts/nat_manager.py
 
   # API
   - wget -O /opt/guacamole/topology-api/app.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/app.py
   - wget -O /opt/guacamole/topology-api/connections.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/connections.py
+  - wget -O /opt/guacamole/topology-api/nat_client.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/nat_client.py
   - wget -O /opt/guacamole/topology-api/legacy-sessions.json https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/legacy-sessions.json
   - wget -O /opt/guacamole/nginx/web/connections.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/connections.js
   - wget -O /opt/guacamole/nginx/web/connections.css https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/connections.css
@@ -423,6 +459,7 @@ runcmd:
   - systemctl daemon-reload
   - systemctl enable guac-nat
   - systemctl start guac-nat
+  - systemctl enable --now guac-nat-api
   - netfilter-persistent save
   
   - docker compose -f /opt/guacamole/docker-compose.yml ps

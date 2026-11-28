@@ -11,6 +11,15 @@ restore_fixture()
 service.database = connect
 os.environ['GUACVM_LAB_ID'] = '1'
 os.environ['CONNECTIONS_KEY_FILE'] = '/tmp/guacvm-browser.key'
+service.nat_client.call = lambda action,rules: rules
+service.nat_client.reconcile(connect,service.initialize,1)
+
+
+@app.after_request
+def fixture_reconcile(response):
+    # Browser fixture fakes the host; separate namespace tests exercise real NAT.
+    service.nat_client.reconcile(connect,service.initialize,1)
+    return response
 
 
 @app.get('/')

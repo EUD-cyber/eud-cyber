@@ -32,6 +32,9 @@ jobs:
           node-version: '22'
       - run: pip install -r INSTALLFILES/GUACVM/topology-api/requirements.txt pyyaml
       - run: python INSTALLFILES/tests/guacvm/test_connections.py
+      - run: python INSTALLFILES/tests/guacvm/test_nat_host.py
+      - name: Real HTTP and TLS forwarding in isolated network namespaces
+        run: sudo -E $(which python) INSTALLFILES/tests/guacvm/test_nat_network.py
       - run: |
           bash -n INSTALLFILES/GUACVM/GUACVM_installer.sh INSTALLFILES/GUACVM/scripts/*.sh
           node --check INSTALLFILES/GUACVM/nginx/web/connections.js

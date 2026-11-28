@@ -1,0 +1,104 @@
+# HTTP/HTTPS connections and host NAT
+
+Settings remains **without login**, as requested for this lab. Anyone with portal
+access can administer its connections and managed forwarding rules.
+
+Choose HTTP or HTTPS **as spoken by the destination host**, its IP/hostname,
+destination port, and a free external GUACVM port. HTTP defaults to 80 and HTTPS
+to 443; both can be changed, for example to 8080 or 8443. External ports must be
+1024–65535; management ports and conflicts are rejected. The destination must
+resolve to one IPv4 address reachable through GUACVM's lab interface `eth1`.
+The helper also rejects loopback, multicast, link-local and GUACVM's own lab IP.
+
+The portal opens `http(s)://<GUACVM hostname>:<external port>`. NAT forwards TCP
+unchanged: it does not convert HTTP to HTTPS, terminate TLS or replace a website
+certificate. A self-signed destination certificate remains self-signed. External
+firewalls between the browser and GUACVM must also allow the chosen port.
+Website credentials are entered on that website; they are not put into NAT.
+HTTP/HTTPS connections create **no Guacamole database connection**.
+
+## Architecture and recovery
+
+- PostgreSQL remains the desired source of truth. Web metadata stores destination
+  protocol, host, destination port, external port and a stable NAT key.
+- Before commit, a local helper validates the complete proposed rule set against
+  duplicate ports, listeners, reserved management ports, foreign DNAT/REDIRECT
+  rules, DNS and the destination route. Failure rolls back the DB mutation.
+- Web writes return HTTP **202** with `natStatus: pending` after DB commit.
+  Gunicorn workers reconcile a durable DB revision to the host every two seconds;
+  the advisory DB lock prevents old revisions from overwriting newer ones.
+  Settings polls and displays `NAT aktiv` or `NAT afventer`, including helper
+  errors. Scripts should GET `/api/vm-connections` until `nat.state` is `active`.
+- Host apply failure leaves the committed desired state pending and retries. It
+  does not claim a distributed DB/firewall transaction. A lost response/crash
+  after firewall apply is safe: the same desired state is applied again.
+- `guac-nat-api.service` exposes a root-only Unix socket, mounted into topology-api.
+  It accepts only validated rule objects at `/validate` and `/apply`, not shell
+  commands, arbitrary paths or iptables text. The API container gets neither
+  privileged mode, network-admin capabilities nor the Docker socket.
+- `nat.sh apply|status|remove` delegates to this same host helper. Desired host
+  configuration persists at `/var/lib/cyberlab-nat/rules.json` (mode 0600), not in
+  edited shell source. `apply` restores it after reboot; `remove` clears live
+  rules while retaining desired configuration for a later `apply`.
+- iptables-restore replaces only the three Cyberlab chains. Other chains,
+  including Docker, remain untouched. A failure across nat/filter table commits
+  restores only the previous Cyberlab chain contents. Host configuration is
+  written atomically after successful apply. Netfilter rules for already-open
+  connections may remain in conntrack until those connections close.
+- Hiding a portal entry does not close its forwarded port; **Fjern** removes the
+  mapping. Editing destination/port replaces the mapping under the same NAT key.
+  Existing Wazuh :3001 → 172.20.0.20:443 and OPNsense :3002 → 172.20.0.2:443
+  are supported and editable/removable. The direct `/guacamole` link remains a
+  direct portal URL and does not claim port 443 as a NAT mapping.
+
+NAT and portal metadata are lab-scoped. The normal model is one GUACVM/host
+helper per lab; do not point different lab instances at the same helper socket.
+
+## Fresh install and existing GUACVM update
+
+Fresh cloud-init downloads `scripts/nat_manager.py`, `topology-api/nat_client.py`,
+updated frontend/API files and the new `nat.sh`. It installs Python 3/iproute2,
+creates the host state/socket directories and enables `guac-nat-api.service`.
+Use the current cloud-init snippet, not a cached pre-feature snippet.
+
+An already running GUACVM needs a **host update**, not just browser refresh:
+
+1. Back up the database with the backup helper and retain a protected copy of
+   `/opt/guacamole`, `/var/lib/cyberlab-nat` if present and `iptables-save` output.
+2. Stop topology-api before replacing its code. Copy the changed API/frontend,
+   `nat.sh`, and `scripts/nat_manager.py` from the reviewed release. Preserve DB
+   volumes, `/opt/guacamole/data`, and current passwords.
+3. Add `GUACVM_NAT_SOCKET: /run/cyberlab-nat/manager.sock` and the read-only bind
+   mount `/run/cyberlab-nat:/run/cyberlab-nat:ro` to topology-api in Compose.
+4. Install the `guac-nat-api.service` unit shown in `GUACVM_userdata.yaml`.
+   Create `/run/cyberlab-nat` (0750), `/var/lib/cyberlab-nat` (0700), and
+   `/run/xtables.lock`. Ensure Python 3, iproute2 and iptables are installed.
+5. Run `systemctl daemon-reload`, `systemctl restart guac-nat`, then
+   `systemctl enable --now guac-nat-api`. Recreate topology-api with Compose;
+   refresh the browser. The initial DB revision reconciles automatically.
+
+If the helper is missing, SSH/RDP/VNC continue working; web writes fail with an
+actionable helper error. Inspect `systemctl status guac-nat-api`, its journal,
+`nat.sh status` and the NAT status returned by the API.
+
+For rollback, stop topology-api and guac-nat-api, restore the protected DB/code/
+Compose/host config copies and reapply that matching desired configuration.
+Restoring a DB backup while workers run can race with reconciliation; the DB
+restore helper stops topology-api. Restoring the DB only is also reconciled to
+the host once workers resume. Keep the pre-update iptables snapshot for manual
+recovery; do not blindly restore a whole old firewall over active Docker state.
+
+## Validation
+
+CI tests PostgreSQL metadata/outbox behavior, version/idempotency handling,
+failed preflight rollback, pending-helper retry and existing mappings. Host
+tests cover ranges/multiport/negative matches, listeners, routing, validation,
+and rollback limited to owned chains. An acceptance test uses three disposable
+Linux network namespaces and real HTTP and TLS servers to verify actual DNAT,
+SNAT, edit, deletion, restart/reapply, conflict rejection and foreign-rule
+preservation. Browser tests cover the new fields, generated URLs, generic
+placeholders, existing Guacamole workflows and mobile layout.
+
+Actual Proxmox/cloud-init boot and end-to-end traffic through a user's external
+network still require lab acceptance. Automatic installer VM discovery/filtering
+and install.sh/deploy.sh reconciliation remain separate work.

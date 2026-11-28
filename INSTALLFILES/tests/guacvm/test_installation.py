@@ -16,10 +16,14 @@ class InstallationTests(unittest.TestCase):
         self.assertNotIn('ports',api)
         self.assertIn('./postgres-password:/run/secrets/postgres_password:ro',api['volumes'])
         self.assertEqual(next(f['permissions'] for f in cloud['write_files'] if f['path'].endswith('postgres-password')),'0600')
-        for name in ['connections.py','legacy-sessions.json','connections.js','connections.css']:
+        for name in ['connections.py','nat_client.py','nat_manager.py','legacy-sessions.json','connections.js','connections.css']:
             self.assertIn('wget -O /opt/guacamole/',source)
             self.assertIn('/'+name+' https://raw.githubusercontent.com/',source)
         self.assertIn('s/__GUACVM_LAB_ID__/${LAB}/g',(ROOT/'GUACVM_installer.sh').read_text(encoding='utf-8'))
+        self.assertIn('/run/cyberlab-nat:/run/cyberlab-nat:ro',api['volumes'])
+        self.assertNotIn('/var/run/docker.sock',str(api))
+        self.assertNotIn('privileged',api)
+        self.assertTrue(any(f['path'].endswith('guac-nat-api.service') for f in cloud['write_files']))
 
     def test_portal_reads_api_without_legacy_fallback(self):
         self.assertNotIn('src="/sessions.js"',(ROOT/'nginx/web/index.html').read_text())
