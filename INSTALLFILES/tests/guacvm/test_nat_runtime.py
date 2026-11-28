@@ -23,7 +23,7 @@ class RuntimeTests(unittest.TestCase):
             conf=Path(tmp)/'tmpfiles.conf'
             conf.write_text(spec.replace('/run/xtables.lock',str(lock)))
             def probe(suffix):
-                return subprocess.run(['systemd-run','--quiet','--wait','--collect','--pipe',
+                return subprocess.run(['systemd-run','--wait','--collect','--pipe',
                     '--unit=guac-nat-fixture-'+str(os.getpid())+'-'+suffix,
                     '--property=ProtectSystem=strict','--property=ReadWritePaths='+str(lock),
                     '/usr/bin/test','-w',str(lock)],capture_output=True,text=True,timeout=20)
