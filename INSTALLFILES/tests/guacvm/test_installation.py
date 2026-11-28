@@ -24,6 +24,11 @@ class InstallationTests(unittest.TestCase):
         self.assertNotIn('/var/run/docker.sock',str(api))
         self.assertNotIn('privileged',api)
         self.assertTrue(any(f['path'].endswith('guac-nat-api.service') for f in cloud['write_files']))
+        tmpfiles = next(f for f in cloud['write_files'] if f['path']=='/etc/tmpfiles.d/cyberlab-nat.conf')
+        self.assertIn('f /run/xtables.lock 0600 root root -',tmpfiles['content'])
+        unit = next(f['content'] for f in cloud['write_files'] if f['path'].endswith('guac-nat-api.service'))
+        self.assertIn('After=guac-nat.service systemd-tmpfiles-setup.service',unit)
+        self.assertIn('systemd-tmpfiles --create /etc/tmpfiles.d/cyberlab-nat.conf',cloud['runcmd'])
 
     def test_portal_reads_api_without_legacy_fallback(self):
         self.assertNotIn('src="/sessions.js"',(ROOT/'nginx/web/index.html').read_text())
