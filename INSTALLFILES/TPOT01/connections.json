@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "component": "TPOT",
+  "name": "TPOT",
+  "host": "172.20.0.210",
+  "category": "Linux",
+  "connections": [
+    {
+      "key": "ssh",
+      "protocol": "ssh",
+      "port": 64295,
+      "username": "ubuntu",
+      "password": "Password1!"
+    },
+    {
+      "key": "gui",
+      "protocol": "https",
+      "port": 64297
+    }
+  ]
+}

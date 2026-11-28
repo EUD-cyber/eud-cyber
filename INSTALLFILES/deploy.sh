@@ -127,6 +127,13 @@ for component in "${@:3}"; do
 done
 
 # Reject invalid roles/addresses before any host setup. Master is Single VM only.
+components=(OPNSENSE GUACVM KALI01 VULNSRV01)
+for component in VULNSRV02 KALI02 APPSRV01 CLIENT01 WAZUH TPOT MRNOBODY; do
+    if [[ -n "${selected[$component]:-}" ]]; then components+=("$component"); fi
+done
+export GUACVM_COMPONENTS
+GUACVM_COMPONENTS="$(IFS=,; printf '%s' "${components[*]}")"
+
 if [[ -n "${selected[MRNOBODY]:-}" ]]; then
     case "$MRNOBODY_ROLE" in
         standalone) MRNOBODY_MASTER_URL="" ;;
@@ -260,7 +267,7 @@ done
 
 # An existing tmux server may retain old environment values. Pass the settings
 # selected by install.sh explicitly, clearing stale values when they are unset.
-settings=(SPEC LABCOUNT LINUX_IMG KALI_IMG OPNSENSE_IMG_URL
+settings=(SPEC LABCOUNT GUACVM_COMPONENTS LINUX_IMG KALI_IMG OPNSENSE_IMG_URL
           UBUNTU2604_IMG UBUNTU2604_SHA256 WAZUH_BOOT_TIMEOUT
           OPNSENSE_VERSION LOCAL LVM BRIDGE MRNOBODY_ROLE MRNOBODY_MASTER_URL
           "${HARDWARE_SETTINGS[@]}")

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "component": "MRNOBODY",
+  "name": "MrNobody",
+  "host": "172.20.0.254",
+  "category": "Linux",
+  "connections": [
+    {
+      "key": "ssh",
+      "protocol": "ssh",
+      "port": 22,
+      "username": "ubuntu",
+      "password": "Password1!"
+    },
+    {
+      "key": "gui",
+      "protocol": "https",
+      "port": 443
+    }
+  ]
+}

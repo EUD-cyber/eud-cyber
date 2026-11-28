@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "component": "CLIENT01",
+  "name": "CLIENT01",
+  "host": "172.20.0.15",
+  "category": "Linux",
+  "connections": [
+    {
+      "key": "ssh",
+      "protocol": "ssh",
+      "port": 22,
+      "username": "ubuntu",
+      "password": "Password1!"
+    },
+    {
+      "key": "rdp-0",
+      "protocol": "rdp",
+      "port": 3389,
+      "username": "ubuntu",
+      "password": "Password1!",
+      "parameters": {
+        "ignore-cert": "true",
+        "security": "any"
+      }
+    },
+    {
+      "key": "rdp-1",
+      "protocol": "rdp",
+      "port": 3389,
+      "username": "ubuntu1",
+      "password": "Password1!",
+      "parameters": {
+        "ignore-cert": "true",
+        "security": "any"
+      }
+    },
+    {
+      "key": "rdp-2",
+      "protocol": "rdp",
+      "port": 3389,
+      "username": "ubuntu2",
+      "password": "Password1!",
+      "parameters": {
+        "ignore-cert": "true",
+        "security": "any"
+      }
+    },
+    {
+      "key": "rdp-3",
+      "protocol": "rdp",
+      "port": 3389,
+      "username": "ubuntu3",
+      "password": "Password1!",
+      "parameters": {
+        "ignore-cert": "true",
+        "security": "any"
+      }
+    },
+    {
+      "key": "rdp-4",
+      "protocol": "rdp",
+      "port": 3389,
+      "username": "ubuntu4",
+      "password": "Password1!",
+      "parameters": {
+        "ignore-cert": "true",
+        "security": "any"
+      }
+    }
+  ]
+}

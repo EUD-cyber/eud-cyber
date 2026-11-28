@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Persistent forwarding configuration is managed as JSON, never shell source.
-# Defaults still include Wazuh :3001 and OPNsense :3002. Settings additions,
+# New installations have no default VM mappings. Manifest/Settings additions,
 # edits and removals are stored by the same host helper used by this command.
 APP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 case "${1:-}" in

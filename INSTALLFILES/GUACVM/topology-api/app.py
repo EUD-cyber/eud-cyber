@@ -11,6 +11,7 @@ from flask import Flask, jsonify, request
 from connections import api as connections_api
 from connections import database, initialize, lab_id
 import nat_client
+import provisioning
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
@@ -144,6 +145,10 @@ def topology_status():
         "saved": TOPOLOGY_FILE.exists(),
     })
 
+
+# Provisioning issues internal API requests. Start only after every route is
+# registered; Flask disallows adding routes after its first request.
+provisioning.start(app)
 
 if __name__ == "__main__":
     app.run(

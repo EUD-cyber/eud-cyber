@@ -34,6 +34,11 @@ packages:
   - iproute2
 
 write_files:
+  - path: /opt/guacamole/data/installation-manifest.json
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: __GUACVM_INSTALL_MANIFEST_B64__
   - path: /opt/guacamole/postgres-password
     owner: root:root
     permissions: '0600'
@@ -266,6 +271,8 @@ write_files:
             PGUSER: guacamole_user
             PGPASSWORD_FILE: /run/secrets/postgres_password
             GUACVM_LAB_ID: "__GUACVM_LAB_ID__"
+            GUACVM_SEED_MODE: empty
+            GUACVM_INSTALL_MANIFEST: /data/installation-manifest.json
             GUACVM_PORTAL_USER: guacadmin
             GUACVM_NAT_SOCKET: /run/cyberlab-nat/manager.sock
 
@@ -417,14 +424,12 @@ runcmd:
   - wget -O /opt/guacamole/topology-api/app.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/app.py
   - wget -O /opt/guacamole/topology-api/connections.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/connections.py
   - wget -O /opt/guacamole/topology-api/nat_client.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/nat_client.py
-  - wget -O /opt/guacamole/topology-api/legacy-sessions.json https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/legacy-sessions.json
+  - wget -O /opt/guacamole/topology-api/install_catalog.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/install_catalog.py
+  - wget -O /opt/guacamole/topology-api/provisioning.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/provisioning.py
   - wget -O /opt/guacamole/nginx/web/connections.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/connections.js
   - wget -O /opt/guacamole/nginx/web/connections.css https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/connections.css
   - wget -O /opt/guacamole/topology-api/requirements.txt https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/requirements.txt
   
-
-  # Optional DB backup
-  - wget -O /opt/guacamole/backups/guacamole-db.sql.gz https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/backups/guacamole-db.sql.gz || rm -f /opt/guacamole/backups/guacamole-db.sql.gz
 
   - chmod +x /opt/guacamole/scripts/*.sh
   - chmod +x /opt/guacamole/nat.sh
@@ -458,11 +463,6 @@ runcmd:
 
   - docker compose -f /opt/guacamole/docker-compose.yml up -d
 
-
-  - |
-    if [ -s /opt/guacamole/backups/guacamole-db.sql.gz ]; then
-      /opt/guacamole/scripts/restore-guacamole-db.sh
-    fi
 
   - systemctl daemon-reload
   - systemctl enable guac-nat

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "component": "OPNSENSE",
+  "name": "OPNSENSE",
+  "host": "172.20.0.2",
+  "category": "Firewall",
+  "connections": [
+    {
+      "key": "ssh",
+      "protocol": "ssh",
+      "port": 22,
+      "username": "root",
+      "password": "opnsense"
+    },
+    {
+      "key": "gui",
+      "protocol": "https",
+      "port": 443
+    }
+  ]
+}
