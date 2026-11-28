@@ -17,7 +17,7 @@
 <label>Protokol på destinationshost<select name="protocol"><option value="rdp">RDP</option><option value="ssh">SSH</option><option value="vnc">VNC</option><option value="http">HTTP</option><option value="https">HTTPS</option></select></label>
 <label>IP-adresse eller hostname<input name="host" required maxlength="253" placeholder="Skriv IP-adresse eller hostname her"></label>
 <label>Port på destinationshost<input name="port" type="number" min="1" max="65535" required value="3389" placeholder="Skriv destinationsport her"></label>
-<label id="externalPortField" hidden>Ekstern port på GUACVM<input name="externalPort" type="number" min="1024" max="65535" placeholder="Skriv ekstern port her"></label>
+<p id="externalPortField" hidden>Ekstern port på GUACVM: <strong id="assignedExternalPort">Vælges automatisk ved gemning</strong></p>
 <div id="credentialFields">
 <label>Brugernavn<input name="username" maxlength="4096" autocomplete="off" placeholder="Skriv brugernavn her"></label>
 <label>Password<input name="password" type="password" maxlength="4096" autocomplete="new-password" placeholder="Tomt felt bevarer eksisterende password"></label>

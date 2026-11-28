@@ -4,7 +4,7 @@
   const form = $('connectionForm'), dialog = $('editConnection');
   const protocols = {rdp:3389, ssh:22, vnc:5900, http:80, https:443};
   const isWeb = protocol => protocol === 'http' || protocol === 'https';
-  let editing = null, pending = null, busy = false, refreshTimer;
+  let editing = null, pending = null, busy = false, refreshTimer, destinationTouched = false;
   async function api(path, options = {}) {
     const response = await fetch(path, {cache:'no-store', ...options});
     const result = await response.json();
@@ -39,11 +39,11 @@
     } catch (error) { $('connectionStatus').textContent = error.message; }
   }
   function edit(row = null) {
-    editing = row; pending = null; form.reset();
+    editing = row; pending = null; form.reset(); destinationTouched = !!row;
     $('editHeading').textContent = row ? 'Rediger forbindelse' : 'Tilføj forbindelse';
     $('editError').textContent = '';
     form.elements.protocol.replaceChildren(...Object.keys(protocols).map(p => new Option(p.toUpperCase(),p)));
-    for (const field of ['name','label','protocol','host','port','externalPort','username','domain','category','icon','description']) {
+    for (const field of ['name','label','protocol','host','port','username','domain','category','icon','description']) {
       if (row && row[field] !== undefined) form.elements[field].value = row[field];
     }
     form.elements.visible.checked = row ? row.visible : true;
@@ -56,13 +56,12 @@
     const web = isWeb(form.elements.protocol.value);
     const direct = editing && web && !editing.natManaged;
     $('externalPortField').hidden = !web || direct;
-    form.elements.externalPort.required = web && !direct;
-    form.elements.externalPort.disabled = !web || direct;
+    $('assignedExternalPort').textContent = editing && editing.natManaged ? String(editing.externalPort) : 'Vælges automatisk ved gemning';
     $('credentialFields').hidden = web;
     for (const field of ['username','password','domain','clearPassword']) form.elements[field].disabled = web;
     for (const field of ['host','port']) form.elements[field].disabled = !!direct;
     $('editNote').textContent = direct ? 'Eksisterende direkte portal-URL. Tilføj en separat HTTP/HTTPS-forbindelse for portforwarding.' : web ?
-      'Vælg HTTP eller HTTPS som på destinationshosten. Angiv hostens port og en ledig ekstern port på GUACVM (1024–65535). Destinationen skal kunne nås via labnettet eth1. NAT videresender samme protokol; den konverterer ikke HTTP til HTTPS. Login foregår på destinationens website.' :
+      'Vælg HTTP eller HTTPS som på destinationshosten og indtast VM’ens destinationsport. 80/443 er kun standardforslag. GUACVM vælger selv en ledig ekstern port. Destinationen skal kunne nås via labnettet eth1. NAT videresender samme protokol; login foregår på destinationens website.' :
       'Tomt password bevarer det gemte. Markér “Fjern gemt password” for at rydde det. Forbindelsen er ikke en kontrol af, om VM’en er installeret eller kører.';
   }
   function operation(method, key, body) {
@@ -81,8 +80,7 @@
     if (form.elements.clearPassword.checked) body.password = '';
     if (isWeb(body.protocol)) {
       delete body.username; delete body.domain; delete body.password;
-      if (!editing || editing.natManaged) body.externalPort = Number(form.elements.externalPort.value);
-      else {body.host = editing.host; body.port = editing.port || 443;}
+      if (editing && !editing.natManaged) {body.host = editing.host; body.port = editing.port || 443;}
     }
     if (!form.dataset.newKey || editing) form.dataset.newKey = editing ? editing.key : crypto.randomUUID();
     busy = true; $('saveConnection').disabled = true; $('cancelEdit').disabled = true;
@@ -100,7 +98,11 @@
     catch (error) { $('connectionStatus').textContent = error.message; }
     finally { busy = false; }
   }
-  form.elements.protocol.addEventListener('change', () => {form.elements.port.value = protocols[form.elements.protocol.value];updateProtocolFields();form.scrollTop=0;});
+  form.elements.port.addEventListener('input', () => {destinationTouched=true;});
+  form.elements.protocol.addEventListener('change', () => {
+    if (!destinationTouched) form.elements.port.value = protocols[form.elements.protocol.value];
+    updateProtocolFields();form.scrollTop=0;
+  });
   $('addConnection').addEventListener('click', () => {delete form.dataset.newKey; edit();});
   $('refreshConnections').addEventListener('click',load);
   $('cancelEdit').addEventListener('click', () => {form.elements.password.value=''; dialog.close();});

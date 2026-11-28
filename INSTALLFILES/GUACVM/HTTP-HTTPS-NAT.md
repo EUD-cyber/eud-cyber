@@ -3,10 +3,10 @@
 Settings remains **without login**, as requested for this lab. Anyone with portal
 access can administer its connections and managed forwarding rules.
 
-Choose HTTP or HTTPS **as spoken by the destination host**, its IP/hostname,
-destination port, and a free external GUACVM port. HTTP defaults to 80 and HTTPS
-to 443; both can be changed, for example to 8080 or 8443. External ports must be
-1024–65535; management ports and conflicts are rejected. The destination must
+Choose HTTP or HTTPS **as spoken by the destination host**, its IP/hostname and
+destination port. HTTP suggests 80 and HTTPS 443; you supply/confirm the actual
+VM port, for example 8080 or 8443. The external GUACVM port is selected by the
+backend automatically and shown after saving. The destination must
 resolve to one IPv4 address reachable through GUACVM's lab interface `eth1`.
 The helper also rejects loopback, multicast, link-local and GUACVM's own lab IP.
 
@@ -18,6 +18,26 @@ Website credentials are entered on that website; they are not put into NAT.
 HTTP/HTTPS connections create **no Guacamole database connection**.
 
 ## Architecture and recovery
+
+Automatic external port selection scans 3000–65535 and skips reserved management
+ports, all listening TCP ports, live DNAT/REDIRECT ports (including our own rules
+awaiting removal), and ports already assigned in PostgreSQL. Allocation runs
+under the same DB transaction/advisory lock as connection creation; concurrent
+portal requests see committed assignments even before the firewall is applied.
+The host helper's allocation/preflight also uses its host lock. Apply checks for
+conflicts again; a later external listener race is reported as pending rather
+than overwriting another service. Edits and exact idempotent retries retain the
+assigned port. After an actual deletion/apply, a port can be reused.
+
+For the JSON API, omit `externalPort` (or send null) for automatic allocation on
+creation. For edits, omission/null preserves the current port. Existing API
+clients can still send an explicit `externalPort`, subject to the same validation.
+The destination `port` is required for HTTP/HTTPS; it is never inferred by the
+backend. The mutation response includes the assigned `externalPort`.
+
+Update both `scripts/nat_manager.py` and `topology-api/connections.py`, plus the
+frontend assets, when upgrading an existing GUACVM: an older helper does not
+support the `/allocate` request. Restart guac-nat-api and recreate topology-api.
 
 - PostgreSQL remains the desired source of truth. Web metadata stores destination
   protocol, host, destination port, external port and a stable NAT key.

@@ -29,6 +29,17 @@ def connect():
     return psycopg.connect(DSN, row_factory=dict_row, connect_timeout=10)
 
 
+def fake_nat(action,rules):
+    result=[dict(r) for r in rules]
+    used={r['externalPort'] for r in result if type(r['externalPort']) is int}
+    if action=='allocate':
+        for r in result:
+            if r['externalPort'] is None:
+                port=next(p for p in range(3000,65536) if p not in used)
+                r['externalPort']=port;used.add(port)
+    return result
+
+
 def restore_fixture():
     sql = gzip.decompress((ROOT / 'GUACVM/backups/guacamole-db.sql.gz').read_bytes()).decode()
     # Owner is irrelevant in a disposable fixture; the production backup is untouched.
@@ -63,7 +74,7 @@ class ConnectionTests(unittest.TestCase):
         self.patch = patch.object(service, 'database', connect)
         self.patch.start()
         self.addCleanup(self.patch.stop)
-        self.nat = patch.object(service.nat_client,'call',side_effect=lambda action,rules:rules).start()
+        self.nat = patch.object(service.nat_client,'call',side_effect=fake_nat).start()
         self.addCleanup(patch.stopall)
         self.env = patch.dict(os.environ, {'GUACVM_LAB_ID':'1'})
         self.env.start()
@@ -218,6 +229,42 @@ class ConnectionTests(unittest.TestCase):
             with connect() as db:
                 self.assertIsNone(db.execute('SELECT 1 FROM guacamole_connection WHERE connection_name=%s',(body['label'],)).fetchone())
             self.assertTrue(next(r for r in self.rows() if r['key']==protocol)['natManaged'])
+
+    def test_automatic_external_port_preserves_explicit_destination_and_edit_port(self):
+        body=dict(name='Website',label='Website',protocol='http',host='172.20.0.99',port=8123)
+        first=self.put(key='web',body=body,op='auto-web')
+        self.assertEqual(first.status_code,202,first.get_json())
+        external=first.get_json()['externalPort']
+        self.assertEqual(external,3000)
+        self.assertEqual(first.get_json(),self.put(key='web',body=body,op='auto-web').get_json())
+        row=next(r for r in self.rows() if r['key']=='web')
+        self.assertEqual((row['port'],row['externalPort']),(8123,external))
+        changed=dict(body,protocol='https',port=9444,version=1)
+        self.assertEqual(self.put(key='web',body=changed,op='edit-web').get_json()['externalPort'],external)
+        row=next(r for r in self.rows() if r['key']=='web')
+        self.assertEqual((row['port'],row['externalPort']),(9444,external))
+        missing=dict(body);missing.pop('port')
+        self.assertEqual(self.put(key='missing-port',body=missing,op='missing-port').status_code,400)
+        self.assertEqual(sum(args[0]=='allocate' for args,_ in self.nat.call_args_list),1)
+
+    @unittest.skipIf(os.environ.get('GUACVM_TEST_PGLITE'),'Requires independent PostgreSQL backends')
+    def test_concurrent_automatic_ports_use_committed_reservations(self):
+        def create(i):
+            with app.test_client() as client:
+                return client.put('/api/vm-connections/web-'+str(i),json=dict(name='Web',label='Web',protocol='http',host='172.20.0.99',port=8123),
+                    headers={'Idempotency-Key':'auto-'+str(i)}).get_json()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            results=list(pool.map(create,range(3)))
+        self.assertEqual({r.get('externalPort') for r in results},{3000,3003,3004},results)
+
+    def test_auto_allocation_failure_rolls_back_connection_and_operation(self):
+        self.nat.side_effect=service.nat_client.NatError('No free port')
+        body=dict(name='Website',label='Website',protocol='http',host='172.20.0.99',port=8123)
+        self.assertEqual(self.put(key='web',body=body,op='failed-auto').status_code,409)
+        with connect() as db:
+            service.initialize(db)
+            self.assertIsNone(db.execute("SELECT 1 FROM cyberlab_connection WHERE key='web'").fetchone())
+            self.assertIsNone(db.execute("SELECT 1 FROM cyberlab_connection_operation WHERE operation='failed-auto'").fetchone())
 
     def test_nat_conflict_and_host_failure_leave_db_unchanged(self):
         body=dict(name='Website',label='Website',protocol='https',host='172.20.0.99',port=443,externalPort=3100)

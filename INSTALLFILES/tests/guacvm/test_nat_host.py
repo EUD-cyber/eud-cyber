@@ -10,6 +10,21 @@ manager=importlib.util.module_from_spec(spec);spec.loader.exec_module(manager)
 
 
 class NatHostTests(unittest.TestCase):
+    def test_auto_port_avoids_listeners_live_rules_ranges_and_proposed_reservations(self):
+        saved='-A DOCKER -p tcp --dport 3001:3002 -j DNAT --to-destination 1.2.3.4:80\n-A CYBERLAB_DNAT -p tcp --dport 3003 -j DNAT --to-destination 172.20.0.99:80'
+        rules=[dict(key='reserved-in-db',externalPort=3004,host='172.20.0.99',port=80),dict(key='new-web',externalPort=None,host='172.20.0.99',port=8123)]
+        with patch.object(manager,'run',side_effect=[saved,'LISTEN 0 10 0.0.0.0:3000 0.0.0.0:*']),patch.object(manager,'target_ip',return_value='172.20.0.99'):
+            result=manager.validate(rules,allocate=True)
+        row=next(r for r in result if r['key']=='new-web')
+        self.assertEqual((row['externalPort'],row['port']),(3005,8123))
+        self.assertIsNone(rules[1]['externalPort'])
+
+    def test_auto_port_exhaustion_fails_without_side_effects(self):
+        saved='-A FOREIGN -p tcp -j REDIRECT --to-ports 80'
+        with patch.object(manager,'run',side_effect=[saved,'']):
+            with self.assertRaisesRegex(manager.Invalid,'No free external'):
+                manager.validate([dict(key='web',externalPort=None,host='172.20.0.99',port=80)],allocate=True)
+
     def test_unknown_legacy_rules_are_not_silently_taken_over(self):
         with patch.object(manager,'STATE') as state:
             state.exists.return_value=False
