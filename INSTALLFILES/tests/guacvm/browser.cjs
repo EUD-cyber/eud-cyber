@@ -90,7 +90,7 @@ const fs = require('node:fs');
     await page.getByRole('button',{name:'Annuller',exact:true}).click();
     await page.goto('http://127.0.0.1:5055/');
     for (const [protocol,external] of [['http',3100],['https',3101]]) {
-      const card=page.locator('.system-card').filter({hasText:'Web '+protocol});
+      const card=page.locator('.system-card').filter({has:page.getByRole('heading',{name:'Web '+protocol,exact:true})});
       await card.locator('.card-button').click();
       assert.equal(await page.getByRole('link',{name:'Åbn '+protocol}).getAttribute('href'),`${protocol}://127.0.0.1:${external}`);
       await page.evaluate(()=>document.getElementById('connectionDialog').close());

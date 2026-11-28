@@ -1,5 +1,10 @@
 # Settings → VM Connections
 
+HTTP/HTTPS forwarding is now supported as well: see
+[HTTP/HTTPS NAT](HTTP-HTTPS-NAT.md) for destination/external ports, host-service
+setup, pending/active status and recovery. Guacamole details below describe
+RDP/SSH/VNC; web forwarding does not create a Guacamole connection.
+
 This is an intentionally **login-free lab administration API**. Every visitor
 who can reach this portal can create, change and delete managed connections.
 This follows the existing header-login lab model and the requested no-login UX.
@@ -37,7 +42,8 @@ filtering from actual install selections is a later installer integration.
 
 ## Behavior
 
-- “Tilføj forbindelse” works even with an empty list. New protocols: RDP/SSH/VNC.
+- “Tilføj forbindelse” works even with an empty list. Guacamole protocols:
+  RDP/SSH/VNC. HTTP/HTTPS uses the managed NAT workflow linked above.
 - Every imported/managed entry has Rediger/Fjern, plus a visibility checkbox.
 - New entries get a real Guacamole ID and READ access for `GUACVM_PORTAL_USER`
   (default `guacadmin`), then appear in the portal when it is opened/refreshed.
@@ -84,8 +90,8 @@ and a new operation key. Preserve operation keys across deploy retries. GET afte
 a restart or ambiguous response to reconcile actual state; HTTP 200 means the
 database transaction committed, not that the destination VM is reachable.
 
-Rejects unknown fields, invalid hostnames/ports, protocol changes, new web
-protocols, cross-lab input and oversized requests. JSON-only writes and Origin/
+Rejects unknown fields, invalid hostnames/ports, incompatible protocol changes,
+cross-lab input and oversized requests. JSON-only writes and Origin/
 Sec-Fetch-Site checks prevent browser cross-site writes. No CORS is enabled.
 Install scripts without an Origin header can use the same API without login.
 Provide credentials through protected files/stdin, never shell command arguments
@@ -146,6 +152,6 @@ proof that those target VM services are reachable.
 Automatic connection reconciliation from install.sh/deploy.sh selections,
 explicit automatic/manual ownership handoff, initial Big/Mini visibility from
 the actual installed manifest and automatic MrNobody Slave registration.
-HTTP/HTTPS creation must later support automatic NAT **creation/removal**,
-port/rule conflict detection and transactional recovery with `nat.sh`.
-This phase makes no changes to `nat.sh` or NAT rules.
+HTTP/HTTPS NAT creation/removal, conflict detection and recovery are covered by
+the current [HTTP/HTTPS implementation](HTTP-HTTPS-NAT.md). Automatic VM discovery
+and installer reconciliation above remain later work.

@@ -10,6 +10,13 @@ manager=importlib.util.module_from_spec(spec);spec.loader.exec_module(manager)
 
 
 class NatHostTests(unittest.TestCase):
+    def test_unknown_legacy_rules_are_not_silently_taken_over(self):
+        with patch.object(manager,'STATE') as state:
+            state.exists.return_value=False
+            manager.check_initial_ownership('-A CYBERLAB_DNAT -p tcp --dport 3001 -j DNAT --to-destination 172.20.0.20:443')
+            with self.assertRaises(manager.Invalid):
+                manager.check_initial_ownership('-A CYBERLAB_DNAT -p tcp --dport 3300 -j DNAT --to-destination 172.20.0.99:80')
+
     def test_conflicts_ranges_multiport_negation_and_foreign_catchall(self):
         for line in ['-A DOCKER -p tcp --dport 3100 -j DNAT --to-destination 1.2.3.4:80',
                      '-A FOREIGN -p tcp --dport 3090:3110 -j REDIRECT --to-ports 80',

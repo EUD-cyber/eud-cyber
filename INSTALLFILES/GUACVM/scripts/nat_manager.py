@@ -193,10 +193,25 @@ def read_state():
     return json.loads(STATE.read_text()) if STATE.exists() else DEFAULTS
 
 
+def check_initial_ownership(saved):
+    if STATE.exists():
+        return
+    known={(str(r['externalPort']),r['host']+':'+str(r['port'])) for r in DEFAULTS}
+    for line in saved.splitlines():
+        if not line.startswith('-A CYBERLAB_DNAT ') or line=='-A CYBERLAB_DNAT -j RETURN':
+            continue
+        fields=shlex.split(line)
+        if '--dport' not in fields or '--to-destination' not in fields or (
+                fields[fields.index('--dport')+1],fields[fields.index('--to-destination')+1]) not in known:
+            raise Invalid('Existing manual Cyberlab NAT rule found; migrate it before enabling managed NAT')
+
+
 def apply(rules):
     rules=validate(rules)
     script=render(rules,external_ip())
-    snapshot=owned_snapshot(run(['iptables-save']))
+    saved=run(['iptables-save'])
+    check_initial_ownership(saved)
+    snapshot=owned_snapshot(saved)
     # --noflush replaces only explicitly declared user chains. Test before apply;
     # rollback handles partial commits across the nat and filter tables.
     run(['iptables-restore','--wait','10','--noflush','--test'],script)

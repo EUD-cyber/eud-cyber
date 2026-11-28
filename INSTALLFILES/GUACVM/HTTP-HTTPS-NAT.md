@@ -63,6 +63,11 @@ Use the current cloud-init snippet, not a cached pre-feature snippet.
 
 An already running GUACVM needs a **host update**, not just browser refresh:
 
+If the old `NAT_RULES` array was manually extended, retain that source and its
+iptables snapshot and migrate those entries before enabling management. Initial
+takeover rejects unrecognized DNAT entries in Cyberlab's existing chain instead
+of silently dropping them. The two stock mappings are recognized automatically.
+
 1. Back up the database with the backup helper and retain a protected copy of
    `/opt/guacamole`, `/var/lib/cyberlab-nat` if present and `iptables-save` output.
 2. Stop topology-api before replacing its code. Copy the changed API/frontend,
