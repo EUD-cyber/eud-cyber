@@ -19,7 +19,6 @@ app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
 app.register_blueprint(connections_api)
 nat_client.start(database,initialize,lab_id)
-provisioning.start(app)
 
 DATA_DIR = Path("/data")
 TOPOLOGY_FILE = DATA_DIR / "topology.json"
@@ -146,6 +145,10 @@ def topology_status():
         "saved": TOPOLOGY_FILE.exists(),
     })
 
+
+# Provisioning issues internal API requests. Start only after every route is
+# registered; Flask disallows adding routes after its first request.
+provisioning.start(app)
 
 if __name__ == "__main__":
     app.run(

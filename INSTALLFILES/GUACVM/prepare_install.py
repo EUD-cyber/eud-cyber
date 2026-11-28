@@ -8,7 +8,6 @@ import base64
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import tempfile
@@ -39,6 +38,7 @@ def manifest(lab,components,role='standalone'):
     if type(lab) is not int or not 1<=lab<=16: raise ValueError('Lab must be 1..16')
     if not isinstance(components,list) or set(components)-set(TAGS): raise ValueError('Unknown component selection')
     if 'GUACVM' not in components: raise ValueError('GUACVM must be selected')
+    if 'MRNOBODY' not in components: role='standalone'
     if role not in ('standalone','agent'): raise ValueError('Invalid MrNobody role')
     chosen=[t for t in TAGS if t in components]
     profiles=[]
