@@ -9,12 +9,15 @@ from typing import Any
 
 from flask import Flask, jsonify, request
 from connections import api as connections_api
+from connections import database, initialize, lab_id
+import nat_client
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
 # Nginx overwrites X-Forwarded-Proto; this container has no published host port.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
 app.register_blueprint(connections_api)
+nat_client.start(database,initialize,lab_id)
 
 DATA_DIR = Path("/data")
 TOPOLOGY_FILE = DATA_DIR / "topology.json"

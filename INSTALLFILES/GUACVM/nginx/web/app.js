@@ -88,7 +88,7 @@ function openDialog(session) {
     let url = connection.url;
 
     if (!url && connection.port) {
-      const protocol = connection.type === "HTTPS" ? "https:" : window.location.protocol;
+      const protocol = connection.type.toUpperCase() === "HTTP" ? "http:" : "https:";
       url = `${protocol}//${window.location.hostname}:${connection.port}`;
     }
 

@@ -18,12 +18,14 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 from flask import Blueprint, current_app, jsonify, request
+import nat_client
 
 api = Blueprint("vm_connections", __name__)
 KEY = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\Z")
 PROTOCOLS = {"rdp": 3389, "ssh": 22, "vnc": 5900}
+ALL_PROTOCOLS = dict(PROTOCOLS,http=80,https=443)
 FIELDS = {"name", "description", "category", "icon", "label", "host", "port",
-          "protocol", "username", "password", "domain", "visible", "version", "lab"}
+          "protocol", "username", "password", "domain", "visible", "version", "lab", "externalPort"}
 
 
 class Invalid(ValueError):
@@ -85,7 +87,11 @@ def initialize(db):
         action text NOT NULL, version integer NOT NULL,
         created_at timestamptz NOT NULL DEFAULT now())""")
     db.execute("CREATE TABLE IF NOT EXISTS cyberlab_connection_seed (lab integer PRIMARY KEY)")
+    db.execute("""CREATE TABLE IF NOT EXISTS cyberlab_nat_status (
+        lab integer PRIMARY KEY, revision bigint NOT NULL DEFAULT 1,
+        applied_revision bigint NOT NULL DEFAULT 0, error text NOT NULL DEFAULT '')""")
     lab = lab_id()
+    db.execute('INSERT INTO cyberlab_nat_status(lab) VALUES (%s) ON CONFLICT DO NOTHING',(lab,))
     if db.execute("SELECT 1 FROM cyberlab_connection_seed WHERE lab=%s", (lab,)).fetchone():
         return
     legacy = json.loads(Path(__file__).with_name("legacy-sessions.json").read_text())
@@ -137,9 +143,9 @@ def validate(body, existing=None):
     if not isinstance(protocol,str):
         raise Invalid('protocol must be a string')
     old_protocol = existing["metadata"]["protocol"] if existing else None
-    if protocol not in PROTOCOLS and protocol != old_protocol:
-        raise Invalid("Only RDP, SSH and VNC can be added")
-    if existing and protocol != old_protocol:
+    if protocol not in ALL_PROTOCOLS:
+        raise Invalid("Choose RDP, SSH, VNC, HTTP or HTTPS")
+    if existing and protocol != old_protocol and not {protocol,old_protocol}<= {'http','https'}:
         raise Invalid("Protocol cannot be changed; add a new connection")
     result = {"protocol": protocol}
     for field, limit, required in [("name",128,True), ("label",128,True), ("host",253,True),
@@ -158,15 +164,26 @@ def validate(body, existing=None):
         if len(host) > 253 or any(not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", p)
                                    for p in host.rstrip(".").split(".")):
             raise Invalid("Host must be an IP address or DNS hostname, without URL or port")
-    port = body.get("port", PROTOCOLS.get(protocol, existing['metadata'].get('port',443) if existing else 443))
+    port = body.get("port", ALL_PROTOCOLS[protocol])
     if type(port) is not int or not 1 <= port <= 65535:
         raise Invalid("Port must be an integer from 1 to 65535")
     if type(body.get("visible", True)) is not bool:
         raise Invalid("visible must be boolean")
     result.update(port=port, visible=body.get("visible", True))
-    if protocol not in PROTOCOLS and existing:
-        if host != existing['metadata']['host'] or port != existing['metadata'].get('port',443) or any(f in body for f in ('username','password','domain')):
-            raise Invalid('HTTP/HTTPS supports portal labels and visibility only; NAT is unchanged')
+    if protocol in ('http','https'):
+        if any(f in body for f in ('username','password','domain')):
+            raise Invalid('HTTP/HTTPS credentials belong in the destination website, not in NAT')
+        old_nat = nat_client.web_config(existing['metadata']) if existing else None
+        if existing and not old_nat:
+            if protocol!=old_protocol or host!=existing['metadata']['host'] or port!=existing['metadata'].get('port',443) or 'externalPort' in body:
+                raise Invalid('This direct portal URL has no NAT mapping; add a separate HTTP/HTTPS connection')
+        else:
+            external = body.get('externalPort')
+            if type(external) is not int or not 1024<=external<=65535:
+                raise Invalid('External port must be an integer from 1024 to 65535')
+            result.update(externalPort=external,natKey=old_nat['key'] if old_nat else '')
+    elif 'externalPort' in body:
+        raise Invalid('External port is only used for HTTP/HTTPS')
     for field in ("username", "password", "domain"):
         if field in body and (not isinstance(body[field], str) or len(body[field]) > 4096 or "\0" in body[field]):
             raise Invalid(f"Invalid {field}")
@@ -179,6 +196,11 @@ def public_row(db, row):
     result = dict(row["metadata"], key=row["key"], lab=row["lab"], version=row["version"],
                   connectionId=row["connection_id"], owned=row["owned"])
     result.pop("legacy", None)
+    web = nat_client.web_config(row['metadata'])
+    result['natManaged'] = bool(web)
+    result.pop('natKey',None)
+    if web:
+        result.update(host=web['host'],port=web['port'],externalPort=web['externalPort'])
     if row["connection_id"]:
         params = {p["parameter_name"]: p["parameter_value"] for p in db.execute(
             "SELECT parameter_name,parameter_value FROM guacamole_connection_parameter WHERE connection_id=%s",
@@ -227,6 +249,11 @@ def conflict(error):
     return jsonify(error=str(error)), 409
 
 
+@api.errorhandler(nat_client.NatError)
+def nat_error(error):
+    return jsonify(error=str(error)), 409
+
+
 @api.errorhandler(psycopg.Error)
 @api.errorhandler(OSError)
 def db_error(error):
@@ -241,7 +268,7 @@ def list_connections():
         initialize(db)
         rows = db.execute("SELECT * FROM cyberlab_connection WHERE lab=%s AND NOT removed ORDER BY key",
                           (lab_id(),)).fetchall()
-        return jsonify(lab=lab_id(), connections=[public_row(db,r) for r in rows])
+        return jsonify(lab=lab_id(), connections=[public_row(db,r) for r in rows],nat=nat_client.status(db,lab_id()))
 
 
 @api.get("/api/sessions")
@@ -261,6 +288,9 @@ def sessions():
                 encoded = base64.b64encode(f'{row["connection_id"]}\0c\0postgresql'.encode()).decode().rstrip("=")
                 connection = dict(type=m["protocol"].upper(), label=m["label"],
                     url="/guacamole/#/client/" + encoded, newTab=True)
+            elif nat_client.web_config(m):
+                connection=dict(type=m['protocol'].upper(),label=m['label'],
+                    port=nat_client.web_config(m)['externalPort'],newTab=True)
             else:
                 connection = dict(m["legacy"], label=m["label"])
             group = groups.setdefault((m["name"], m["host"]), dict(name=m["name"], address=m["host"],
@@ -296,6 +326,9 @@ def mutate(key, deleting=False):
         if deleting and set(body) != {"version"}:
             raise Invalid("Delete body must contain only version")
         metadata = row["metadata"] if deleting else validate(body,row)
+        if not deleting and metadata.get('natKey')=='':
+            metadata['natKey']=key
+        changes_nat = bool(nat_client.web_config(metadata))
         cid = row["connection_id"] if row else None
         owned = row["owned"] if row else True
         if row and cid and db.execute("SELECT 1 FROM cyberlab_connection WHERE connection_id=%s AND lab<>%s AND NOT removed", (cid,lab)).fetchone():
@@ -328,13 +361,18 @@ def mutate(key, deleting=False):
                        (lab,key,cid,owned,json.dumps(metadata)))
         if deleting and owned and cid:
             db.execute("DELETE FROM guacamole_connection WHERE connection_id=%s", (cid,))
+        if changes_nat:
+            nat_client.call('validate',nat_client.desired(db,lab))
+            db.execute("UPDATE cyberlab_nat_status SET revision=revision+1,error='' WHERE lab=%s",(lab,))
         result = dict(key=key, lab=lab, version=version, connectionId=cid, removed=deleting,
                       databaseDeleted=bool(deleting and owned and cid))
+        if changes_nat:
+            result.update(natStatus='pending')
         db.execute("INSERT INTO cyberlab_connection_audit(lab,key,action,version) VALUES (%s,%s,%s,%s)",
                    (lab,key,"remove" if deleting else "update" if row else "create",version))
         db.execute("INSERT INTO cyberlab_connection_operation(lab,operation,fingerprint,result) VALUES (%s,%s,%s,%s::jsonb)",
                    (lab,operation,fingerprint,json.dumps(result)))
-        return jsonify(result)
+        return jsonify(result), 202 if changes_nat else 200
 
 
 @api.put("/api/vm-connections/<key>")

@@ -16,7 +16,9 @@ const fs = require('node:fs');
     assert.equal(await page.getByRole('button',{name:'Rediger',exact:true}).count(),count);
     assert.equal(await page.getByRole('button',{name:'Fjern',exact:true}).count(),count);
     await page.getByRole('button',{name:'Tilføj forbindelse',exact:true}).click();
-    assert.deepEqual(await page.locator('[name=protocol] option').allTextContents(),['RDP','SSH','VNC']);
+    assert.deepEqual(await page.locator('[name=protocol] option').allTextContents(),['RDP','SSH','VNC','HTTP','HTTPS']);
+    assert.equal(await page.locator('[name=name]').getAttribute('placeholder'),'Skriv systemnavn her');
+    assert.equal(await page.locator('[placeholder*=MrNobody]').count(),0);
     await page.getByRole('button',{name:'Annuller',exact:true}).click();
     // Empty portal state must still permit creation; leave fixture DB rows intact.
     const removeAll = await page.evaluate(async () => {
@@ -63,7 +65,40 @@ const fs = require('node:fs');
     page.on('dialog',d=>d.accept());
     await page.getByRole('button',{name:'Fjern',exact:true}).click();
     await page.getByText('Ingen forbindelser. Tilføj den første ovenfor.').waitFor();
+    for (const [protocol,port,external] of [['http',8080,3100],['https',8443,3101]]) {
+      await page.getByRole('button',{name:'Tilføj forbindelse',exact:true}).click();
+      await page.locator('[name=name]').fill('Web '+protocol);
+      await page.locator('[name=label]').fill('Åbn '+protocol);
+      await page.locator('[name=protocol]').selectOption(protocol);
+      assert.equal(await page.locator('[name=port]').inputValue(),protocol==='http'?'80':'443');
+      assert(await page.locator('#credentialFields').isHidden());
+      assert(await page.locator('#externalPortField').isVisible());
+      await page.locator('[name=host]').fill('172.20.0.99');
+      await page.locator('[name=port]').fill(String(port));
+      await page.locator('[name=externalPort]').fill(String(external));
+      await page.getByRole('button',{name:'Gem forbindelse',exact:true}).click();
+      await page.locator('#editConnection').waitFor({state:'hidden'});
+      await page.locator('.vm-row').filter({hasText:'Web '+protocol}).waitFor();
+    }
+    await page.setViewportSize({width:1280,height:1000});
+    await page.screenshot({path:'guacvm-evidence/web-settings-desktop.png',fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:'guacvm-evidence/web-settings-mobile.png',fullPage:true});
+    await page.getByRole('button',{name:'Tilføj forbindelse',exact:true}).click();
+    await page.locator('[name=protocol]').selectOption('https');
+    assert.equal(await page.locator('#connectionForm').evaluate(f=>f.scrollTop),0);
+    const heading=await page.locator('#editHeading').boundingBox();
+    assert(heading.y>=0 && heading.y+heading.height<=844);
+    await page.screenshot({path:'guacvm-evidence/web-form-mobile.png',fullPage:true});
+    await page.getByRole('button',{name:'Annuller',exact:true}).click();
+    await page.goto('http://127.0.0.1:5055/');
+    for (const [protocol,external] of [['http',3100],['https',3101]]) {
+      const card=page.locator('.system-card').filter({has:page.getByRole('heading',{name:'Web '+protocol,exact:true})});
+      await card.locator('.card-button').click();
+      assert.equal(await page.getByRole('link',{name:'Åbn '+protocol}).getAttribute('href'),`${protocol}://127.0.0.1:${external}`);
+      await page.evaluate(()=>document.getElementById('connectionDialog').close());
+    }
     assert.deepEqual(errors,[]);
-    console.log('Browser: existing rows, empty state, create, edit/password preservation, portal link, mobile and removal passed.');
+    console.log('Browser: existing rows, empty state, Guacamole CRUD, generic placeholders, HTTP/HTTPS fields, generated URLs and mobile layout passed.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
