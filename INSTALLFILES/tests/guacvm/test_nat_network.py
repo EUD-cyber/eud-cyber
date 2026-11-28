@@ -61,6 +61,18 @@ class NatNetworkTests(unittest.TestCase):
                 run(['ip','netns','exec',vm,'iptables','-t','nat','-N','FOREIGN_TEST'])
                 run(['ip','netns','exec',vm,'iptables','-t','nat','-A','FOREIGN_TEST','-p','tcp','--dport','3200','-j','DNAT','--to-destination','172.20.0.99:8081'])
                 with self.assertRaises(nat_client.NatError): nat_client.call('validate',[dict(rules[0],externalPort=3200)])
+                # Real host listener + foreign DNAT + DB-proposed port must all
+                # be skipped by the allocator, without guessing the target port.
+                processes.append(subprocess.Popen(['ip','netns','exec',vm,sys.executable,'-m','http.server','3000','--bind','10.77.1.1'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+                for _ in range(50):
+                    if ':3000 ' in run(['ip','netns','exec',vm,'ss','-H','-ltn']).stdout: break
+                    time.sleep(.05)
+                run(['ip','netns','exec',vm,'iptables','-t','nat','-A','FOREIGN_TEST','-p','tcp','--dport','3001','-j','DNAT','--to-destination','172.20.0.99:8081'])
+                allocated=nat_client.call('allocate',rules+[dict(key='pending-db',externalPort=3002,host='172.20.0.99',port=8081),dict(key='auto',externalPort=None,host='172.20.0.99',port=8082)])
+                auto=next(r for r in allocated if r['key']=='auto')
+                self.assertEqual((auto['externalPort'],auto['port']),(3003,8082))
+                nat_client.call('apply',allocated)
+                self.assertIn('destination-8082',curl('http',auto['externalPort']).stdout)
                 rules[0]['port']=8082;nat_client.call('apply',rules)
                 self.assertIn('destination-8082',curl('http',3100).stdout)
                 # Repeated apply remains idempotent and preserves unrelated chains.

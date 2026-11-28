@@ -164,7 +164,9 @@ def validate(body, existing=None):
         if len(host) > 253 or any(not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", p)
                                    for p in host.rstrip(".").split(".")):
             raise Invalid("Host must be an IP address or DNS hostname, without URL or port")
-    port = body.get("port", ALL_PROTOCOLS[protocol])
+    # The destination service port is always supplied by the caller for web
+    # connections; automatic allocation applies only to the external host port.
+    port = body.get("port") if protocol in ('http','https') else body.get("port", ALL_PROTOCOLS[protocol])
     if type(port) is not int or not 1 <= port <= 65535:
         raise Invalid("Port must be an integer from 1 to 65535")
     if type(body.get("visible", True)) is not bool:
@@ -179,7 +181,9 @@ def validate(body, existing=None):
                 raise Invalid('This direct portal URL has no NAT mapping; add a separate HTTP/HTTPS connection')
         else:
             external = body.get('externalPort')
-            if type(external) is not int or not 1024<=external<=65535:
+            if external is None and old_nat:
+                external=old_nat['externalPort']
+            if external is not None and (type(external) is not int or not 1024<=external<=65535):
                 raise Invalid('External port must be an integer from 1024 to 65535')
             result.update(externalPort=external,natKey=old_nat['key'] if old_nat else '')
     elif 'externalPort' in body:
@@ -362,12 +366,22 @@ def mutate(key, deleting=False):
         if deleting and owned and cid:
             db.execute("DELETE FROM guacamole_connection WHERE connection_id=%s", (cid,))
         if changes_nat:
-            nat_client.call('validate',nat_client.desired(db,lab))
+            rules=nat_client.desired(db,lab)
+            if not deleting and metadata.get('externalPort') is None:
+                allocated=nat_client.call('allocate',rules)
+                selected=next((r.get('externalPort') for r in allocated if r.get('key')==metadata['natKey']),None)
+                if type(selected) is not int or not 3000<=selected<=65535:
+                    raise nat_client.NatError('Host NAT helper did not allocate a port; update the host helper')
+                metadata['externalPort']=selected
+                db.execute('UPDATE cyberlab_connection SET metadata=%s::jsonb WHERE lab=%s AND key=%s',
+                           (json.dumps(metadata),lab,key))
+            else:
+                nat_client.call('validate',rules)
             db.execute("UPDATE cyberlab_nat_status SET revision=revision+1,error='' WHERE lab=%s",(lab,))
         result = dict(key=key, lab=lab, version=version, connectionId=cid, removed=deleting,
                       databaseDeleted=bool(deleting and owned and cid))
         if changes_nat:
-            result.update(natStatus='pending')
+            result.update(natStatus='pending',externalPort=nat_client.web_config(metadata)['externalPort'])
         db.execute("INSERT INTO cyberlab_connection_audit(lab,key,action,version) VALUES (%s,%s,%s,%s)",
                    (lab,key,"remove" if deleting else "update" if row else "create",version))
         db.execute("INSERT INTO cyberlab_connection_operation(lab,operation,fingerprint,result) VALUES (%s,%s,%s,%s::jsonb)",

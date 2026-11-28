@@ -65,7 +65,7 @@ const fs = require('node:fs');
     page.on('dialog',d=>d.accept());
     await page.getByRole('button',{name:'Fjern',exact:true}).click();
     await page.getByText('Ingen forbindelser. Tilføj den første ovenfor.').waitFor();
-    for (const [protocol,port,external] of [['http',8080,3100],['https',8443,3101]]) {
+    for (const [protocol,port] of [['http',8080],['https',8443]]) {
       await page.getByRole('button',{name:'Tilføj forbindelse',exact:true}).click();
       await page.locator('[name=name]').fill('Web '+protocol);
       await page.locator('[name=label]').fill('Åbn '+protocol);
@@ -73,13 +73,27 @@ const fs = require('node:fs');
       assert.equal(await page.locator('[name=port]').inputValue(),protocol==='http'?'80':'443');
       assert(await page.locator('#credentialFields').isHidden());
       assert(await page.locator('#externalPortField').isVisible());
+      assert.equal(await page.locator('[name=externalPort]').count(),0);
+      assert.equal(await page.locator('#assignedExternalPort').textContent(),'Vælges automatisk ved gemning');
       await page.locator('[name=host]').fill('172.20.0.99');
       await page.locator('[name=port]').fill(String(port));
-      await page.locator('[name=externalPort]').fill(String(external));
+      const sent=page.waitForRequest(r=>r.method()==='PUT' && r.url().includes('/api/vm-connections/'));
       await page.getByRole('button',{name:'Gem forbindelse',exact:true}).click();
+      const payload=(await sent).postDataJSON();
+      assert.equal(payload.port,port);
+      assert(!Object.hasOwn(payload,'externalPort'));
       await page.locator('#editConnection').waitFor({state:'hidden'});
       await page.locator('.vm-row').filter({hasText:'Web '+protocol}).waitFor();
     }
+    const webData=await page.evaluate(async()=>await (await fetch('/api/vm-connections')).json());
+    const ports=Object.fromEntries(webData.connections.map(r=>[r.protocol,r.externalPort]));
+    assert(Number.isInteger(ports.http) && Number.isInteger(ports.https));
+    assert.notEqual(ports.http,ports.https);
+    const httpRow=page.locator('.vm-row').filter({hasText:'Web http ·'});
+    await httpRow.getByRole('button',{name:'Rediger',exact:true}).click();
+    assert.equal(await page.locator('#assignedExternalPort').textContent(),String(ports.http));
+    assert.equal(await page.locator('[name=port]').inputValue(),'8080');
+    await page.getByRole('button',{name:'Annuller',exact:true}).click();
     await page.setViewportSize({width:1280,height:1000});
     await page.screenshot({path:'guacvm-evidence/web-settings-desktop.png',fullPage:true});
     await page.setViewportSize({width:390,height:844});
@@ -92,13 +106,14 @@ const fs = require('node:fs');
     await page.screenshot({path:'guacvm-evidence/web-form-mobile.png',fullPage:true});
     await page.getByRole('button',{name:'Annuller',exact:true}).click();
     await page.goto('http://127.0.0.1:5055/');
-    for (const [protocol,external] of [['http',3100],['https',3101]]) {
+    for (const protocol of ['http','https']) {
+      const external=ports[protocol];
       const card=page.locator('.system-card').filter({has:page.getByRole('heading',{name:'Web '+protocol,exact:true})});
       await card.locator('.card-button').click();
       assert.equal(await page.getByRole('link',{name:'Åbn '+protocol}).getAttribute('href'),`${protocol}://127.0.0.1:${external}`);
       await page.evaluate(()=>document.getElementById('connectionDialog').close());
     }
     assert.deepEqual(errors,[]);
-    console.log('Browser: existing rows, empty state, Guacamole CRUD, generic placeholders, HTTP/HTTPS fields, generated URLs and mobile layout passed.');
+    console.log('Browser: Guacamole CRUD, HTTP/HTTPS automatic external ports, user-specified destination ports, assigned port display, generated URLs and mobile layout passed.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

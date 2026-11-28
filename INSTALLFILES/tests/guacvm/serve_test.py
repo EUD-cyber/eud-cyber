@@ -4,14 +4,14 @@ import os
 import sys
 
 sys.path.insert(0,str(Path(__file__).parent))
-from test_connections import app, service, connect, restore_fixture, ROOT
+from test_connections import app, service, connect, restore_fixture, ROOT, fake_nat
 from flask import send_from_directory
 
 restore_fixture()
 service.database = connect
 os.environ['GUACVM_LAB_ID'] = '1'
 os.environ['CONNECTIONS_KEY_FILE'] = '/tmp/guacvm-browser.key'
-service.nat_client.call = lambda action,rules: rules
+service.nat_client.call = fake_nat
 service.nat_client.reconcile(connect,service.initialize,1)
 
 

@@ -28,6 +28,7 @@ EXTERNAL_IF, LAB_IF, SOURCE_IP = 'eth0', 'eth1', '172.20.0.1'
 CHAINS = {'nat':('CYBERLAB_DNAT','CYBERLAB_SNAT'), 'filter':('CYBERLAB_FORWARD',)}
 DEFAULTS = [dict(key='baseline-wazuh',externalPort=3001,host='172.20.0.20',port=443),
             dict(key='baseline-opnsense',externalPort=3002,host='172.20.0.2',port=443)]
+RESERVED_PORTS = {2375,2376,5432,8080,9443}
 
 
 class Invalid(ValueError):
@@ -108,7 +109,28 @@ def foreign_port_conflict(saved, port):
     return False
 
 
-def validate(rules):
+def occupied_nat_ports(saved):
+    # Allocation also excludes live rules in our own chain: a deletion may be
+    # committed in PostgreSQL while its old forwarding rule still awaits apply.
+    ports=set()
+    flags=('--dport','--destination-port','--dports','--destination-ports')
+    for line in saved.splitlines():
+        if not line.startswith('-A '): continue
+        tokens=shlex.split(line)
+        if '-j' not in tokens or tokens[tokens.index('-j')+1] not in ('DNAT','REDIRECT'): continue
+        if '-p' in tokens and tokens[tokens.index('-p')+1] not in ('tcp','6','all'): continue
+        matches=[flag for flag in flags if flag in tokens]
+        if not matches or any(tokens[tokens.index(flag)-1]=='!' for flag in matches):
+            return set(range(1024,65536))
+        for flag in matches:
+            for item in tokens[tokens.index(flag)+1].split(','):
+                pair=item.split(':')
+                if len(pair) in (1,2) and all(p.isdigit() for p in pair):
+                    ports.update(range(max(1024,int(pair[0])),min(65535,int(pair[-1]))+1))
+    return ports
+
+
+def validate(rules, allocate=False):
     if not isinstance(rules,list) or len(rules)>256:
         raise Invalid('Expected at most 256 NAT rules')
     saved = run(['iptables-save','-t','nat'])
@@ -120,6 +142,10 @@ def validate(rules):
             part=fields[3].rsplit(':',1)[-1]
             if part.isdigit():
                 listening_ports.add(int(part))
+    occupied = set()
+    if allocate:
+        occupied = occupied_nat_ports(saved) | listening_ports | RESERVED_PORTS
+        occupied.update(r['externalPort'] for r in rules if isinstance(r,dict) and type(r.get('externalPort')) is int)
     keys,ports=set(),set()
     result=[]
     for rule in rules:
@@ -128,7 +154,12 @@ def validate(rules):
         if not isinstance(rule['key'],str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}',rule['key']):
             raise Invalid('Invalid NAT key')
         port=rule['externalPort']
-        if type(port) is not int or not 1024<=port<=65535 or port in (2375,2376,5432,8080,9443):
+        if allocate and port is None:
+            port=next((p for p in range(3000,65536) if p not in occupied),None)
+            if port is None: raise Invalid('No free external TCP port is available in 3000..65535')
+            occupied.add(port)
+            rule=dict(rule,externalPort=port)
+        if type(port) is not int or not 1024<=port<=65535 or port in RESERVED_PORTS:
             raise Invalid('External port must be 1024..65535 and not a reserved management port')
         if type(rule['port']) is not int or not 1<=rule['port']<=65535:
             raise Invalid('Invalid destination port')
@@ -238,13 +269,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         status=200
         try:
             size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=65536 or self.path not in ('/validate','/apply'):
+            if not 0<size<=65536 or self.path not in ('/validate','/allocate','/apply'):
                 raise Invalid('Invalid NAT request')
             body=json.loads(self.rfile.read(size))
             if not isinstance(body,dict) or set(body)!={'rules'}:
                 raise Invalid('Expected rules')
             with locked():
-                rules=apply(body['rules']) if self.path=='/apply' else validate(body['rules'])
+                rules=apply(body['rules']) if self.path=='/apply' else validate(body['rules'],allocate=self.path=='/allocate')
             response=dict(rules=rules)
         except (Invalid,ValueError) as error:
             status=409;response=dict(error=str(error))
