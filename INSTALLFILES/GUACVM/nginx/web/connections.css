@@ -5,7 +5,9 @@
 .vm-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid #34445e}
 .vm-row p{margin:6px 0;color:#aebed5;overflow-wrap:anywhere}
 .vm-row .vm-toolbar{flex-shrink:0;margin:0}
-.vm-form{display:grid;gap:14px;padding:24px;width:min(540px,80vw);max-height:80vh;overflow:auto}
+#editConnection{padding:0;width:min(600px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:hidden}
+.vm-form{display:grid;gap:14px;padding:24px;width:100%;max-height:calc(100dvh - 34px);overflow:auto;box-sizing:border-box;overflow-anchor:none}
+.vm-form>.vm-toolbar{position:sticky;bottom:-24px;background:#0c182b;padding:12px 0;margin:0}
 .vm-form label{display:grid;gap:5px}
 .vm-form [hidden]{display:none!important}
 #credentialFields{display:grid;gap:14px}

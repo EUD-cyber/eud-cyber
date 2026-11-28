@@ -50,6 +50,7 @@
     form.elements.protocol.disabled = !!row && !(isWeb(row.protocol) && row.natManaged);
     updateProtocolFields();
     dialog.showModal();
+    dialog.scrollTop = 0; form.scrollTop = 0;
   }
   function updateProtocolFields() {
     const web = isWeb(form.elements.protocol.value);
@@ -99,7 +100,7 @@
     catch (error) { $('connectionStatus').textContent = error.message; }
     finally { busy = false; }
   }
-  form.elements.protocol.addEventListener('change', () => {form.elements.port.value = protocols[form.elements.protocol.value];updateProtocolFields();});
+  form.elements.protocol.addEventListener('change', () => {form.elements.port.value = protocols[form.elements.protocol.value];updateProtocolFields();form.scrollTop=0;});
   $('addConnection').addEventListener('click', () => {delete form.dataset.newKey; edit();});
   $('refreshConnections').addEventListener('click',load);
   $('cancelEdit').addEventListener('click', () => {form.elements.password.value=''; dialog.close();});
