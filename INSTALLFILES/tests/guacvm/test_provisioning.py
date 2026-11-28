@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
+import io
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parents[2]
@@ -28,6 +30,8 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(any(r['body']['name']=='MrNobody Slave' for r in records))
         tpot=next(r for r in records if r['key']=='install-tpot-ssh')
         self.assertEqual(tpot['body']['port'],64295)
+        mr=next(r for r in records if r['key']=='install-mrnobody-gui')
+        self.assertEqual((mr['body']['protocol'],mr['body']['port']),('https',443))
         for vm in renderer.VMS:
             source=(ROOT/vm[3]).read_text(encoding='utf-8')
             profile=next(p for p in plan['profiles'] if p['component']==vm[0])
@@ -59,6 +63,25 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual((row['component'],row['body']['port']),('NEWVM',8443))
         broken=copy.deepcopy(plan);broken['profiles'][0]['connections'][0]['port']=True
         with self.assertRaises(ValueError): connections(broken)
+
+    def test_cached_snippet_backup_atomic_refresh_and_duplicate_refusal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output=Path(tmp)/'guest.yaml';output.write_text('original cached snippet',encoding='utf-8')
+            argv=['prepare_install.py','--lab','1','--source',str(ROOT/'GUACVM/GUACVM_userdata.yaml'),'--output',str(output)]
+            with patch.object(sys,'argv',argv),patch.object(renderer.subprocess,'run',return_value=SimpleNamespace(stdout='[]')),patch.dict(os.environ,
+                    GUACVM_COMPONENTS=','.join(renderer.BASE),MRNOBODY_ROLE='master'),patch('sys.stdout',new_callable=io.StringIO) as log:
+                renderer.main()
+                first=output.read_text(encoding='utf-8')
+                renderer.main()
+                self.assertEqual(first,output.read_text(encoding='utf-8'))
+                self.assertNotIn('Password1!',log.getvalue())
+            self.assertEqual(Path(str(output)+'_bck').read_text(),'original cached snippet')
+            if os.name!='nt':
+                self.assertEqual(output.stat().st_mode & 0o777,0o600)
+                self.assertEqual(Path(str(output)+'_bck').stat().st_mode & 0o777,0o600)
+            with patch.object(sys,'argv',argv),patch.object(renderer.subprocess,'run',return_value=SimpleNamespace(stdout='[{"name":"lab1-GUACVM"}]')):
+                with self.assertRaises(ValueError): renderer.main()
+            self.assertEqual(first,output.read_text(encoding='utf-8'))
         broken=copy.deepcopy(plan);broken['profiles']=[]
         with self.assertRaises(ValueError): connections(broken)
 

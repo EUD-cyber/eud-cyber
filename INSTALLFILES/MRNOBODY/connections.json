@@ -14,8 +14,8 @@
     },
     {
       "key": "gui",
-      "protocol": "http",
-      "port": 80
+      "protocol": "https",
+      "port": 443
     }
   ]
 }
