@@ -556,6 +556,7 @@ dialog::backdrop {
 
 .doc-page p {
   max-width: 850px;
+  overflow-wrap: anywhere;
   color: #aebbd0;
 }
 

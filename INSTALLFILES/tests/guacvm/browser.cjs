@@ -116,7 +116,21 @@ const fs = require('node:fs');
       assert.equal(await page.getByRole('link',{name:'Åbn '+protocol}).getAttribute('href'),`${protocol}://127.0.0.1:${external}`);
       await page.evaluate(()=>document.getElementById('connectionDialog').close());
     }
+    await page.goto('http://127.0.0.1:5055/pages/documentation.html#connections');
+    await page.getByRole('heading',{name:'Tilføj og administrer forbindelser',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Tilføj via Settings',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'CLI: opret HTTP/HTTPS med automatisk NAT',exact:true}).waitFor();
+    await page.setViewportSize({width:1280,height:1000});
+    await page.screenshot({path:'guacvm-evidence/connections-guide-desktop.png',fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.screenshot({path:'guacvm-evidence/connections-guide-mobile.png',fullPage:true});
+    await page.getByRole('button',{name:'Frontend',exact:true}).click();
+    await page.getByRole('link',{name:'CLI/API guide',exact:true}).click();
+    await page.getByRole('heading',{name:'Tilføj og administrer forbindelser',exact:true}).waitFor();
+    await page.getByRole('link',{name:'Settings → VM Connections',exact:true}).click();
+    await page.getByRole('button',{name:'Tilføj forbindelse',exact:true}).waitFor();
     assert.deepEqual(errors,[]);
-    console.log('Browser: Guacamole CRUD, HTTP/HTTPS automatic external ports, user-specified destination ports, assigned port display, generated URLs and mobile layout passed.');
+    console.log('Browser: Guacamole CRUD, HTTP/HTTPS automatic external ports, user-specified destination ports, assigned port display, generated URLs, Settings/CLI documentation navigation and mobile layout passed.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
