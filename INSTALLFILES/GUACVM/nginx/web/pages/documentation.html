@@ -7,7 +7,7 @@
 
   <title>Documentation · Cyberlab</title>
 
-  <link rel="stylesheet" href="/style.css?v=23">
+  <link rel="stylesheet" href="/style.css?v=24">
 </head>
 
 <body>
@@ -33,6 +33,10 @@
       <nav class="docs-nav" aria-label="Documentation sections">
         <button class="docs-link active" type="button" data-page="overview">
           Overview
+        </button>
+
+        <button class="docs-link" type="button" data-page="connections">
+          VM Connections
         </button>
 
         <button class="docs-link" type="button" data-page="nat">
@@ -172,6 +176,142 @@ HTTP_AUTH_HEADER: "X-Remote-User"</code></pre>
         <pre><code>https://&lt;Cyberlab-IP-or-DNS&gt;/guacamole/</code></pre>
       </section>
 
+      <!-- VM Connections -->
+      <section id="connections" class="doc-page" lang="da">
+        <p class="eyebrow">SETTINGS OG CLI</p>
+        <h1>Tilføj og administrer forbindelser</h1>
+        <p>Du kan tilføje forbindelser fra <a href="/pages/settings.html">Settings → VM Connections</a> eller via CLI på GUACVM. Begge bruger samme backend og opdaterer portalens Connections-side automatisk. Portalen og API’et kræver ikke login i dette lab.</p>
+
+        <h2>Tilføj via Settings</h2>
+        <ol class="doc-steps">
+          <li>Åbn <strong>Settings → VM Connections</strong>, og vælg <strong>Tilføj forbindelse</strong>. Knappen virker også, når listen er tom.</li>
+          <li>Udfyld <strong>Systemnavn</strong> (VM’ens navn) og <strong>Forbindelsesnavn</strong> (teksten på forbindelsesknappen). Brug samme systemnavn og host for at samle flere forbindelser på ét systemkort.</li>
+          <li>Vælg protokol, og indtast VM’ens IP-adresse eller hostname uden <code>https://</code>, sti eller port.</li>
+          <li>Angiv <strong>Port på destinationshost</strong>: den port tjenesten faktisk lytter på inde i VM’en. Forslagene nedenfor kan ændres.</li>
+          <li>Ved SSH/RDP/VNC: udfyld brugernavn og eventuelt password; domæne bruges kun ved RDP. Ved HTTP/HTTPS indtastes eventuelt website-login på selve websitet.</li>
+          <li>Vælg eventuelt kategori, ikon og beskrivelse. Behold synlighed slået til, hvis forbindelsen skal vises på Connections-siden.</li>
+          <li>Tryk <strong>Gem forbindelse</strong>. Ved HTTP/HTTPS skal status blive <strong>NAT aktiv</strong>, før du tester forbindelsen. Åbn derefter systemkortet på Connections-siden.</li>
+        </ol>
+
+        <div class="doc-table-wrapper">
+          <table class="doc-table">
+            <thead><tr><th>Protokol</th><th>Typisk VM-port</th><th>Hvad oprettes?</th></tr></thead>
+            <tbody>
+              <tr><td>SSH</td><td>22</td><td>Guacamole-forbindelse og connection ID til terminaladgang.</td></tr>
+              <tr><td>RDP</td><td>3389</td><td>Guacamole-forbindelse og connection ID til fjernskrivebord.</td></tr>
+              <tr><td>VNC</td><td>5900</td><td>Guacamole-forbindelse og connection ID til fjernskrivebord.</td></tr>
+              <tr><td>HTTP</td><td>80, fx 8080</td><td>Portalforbindelse og NAT til VM’ens webservice.</td></tr>
+              <tr><td>HTTPS</td><td>443, fx 8443</td><td>Portalforbindelse og NAT til VM’ens webservice.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For HTTP/HTTPS vælger GUACVM selv en ledig ekstern port og viser den efter gemning. Du skal stadig angive VM’ens port. Eksempel: HTTPS på VM-port <code>8443</code> åbnes som <code>https://&lt;GUACVM-IP&gt;:&lt;tildelt-port&gt;</code>. Protokollen skal matche VM’ens webservice; NAT omdanner ikke HTTP til HTTPS. Der oprettes ingen Guacamole-databaseforbindelse for webadgang.</p>
+
+        <h2>Rediger eller fjern via Settings</h2>
+        <p>Brug <strong>Rediger</strong> på forbindelsen, ret felterne, og gem. Et tomt passwordfelt bevarer det gemte password; brug <strong>Fjern gemt password</strong> for at fjerne det. Gemte passwords vises ikke igen. Ved webforbindelser bevares den tildelte eksterne port. Et skift mellem SSH/RDP/VNC kræver en ny forbindelse; HTTP og HTTPS kan skiftes indbyrdes.</p>
+        <p><strong>Fjern</strong> fjerner portalforbindelsen og dens administrerede Guacamole-forbindelse eller NAT-regel. Ældre importerede Guacamole-forbindelser fjernes kun fra portalen og bevares i databasen. At skjule en forbindelse lukker ikke dens NAT-port. En manuel ændring eller fjernelse af en installationsoprettet forbindelse gør den manuelt administreret, så installationssynkroniseringen ikke overskriver eller genopretter den.</p>
+
+        <h2>Tilføj via CLI: forberedelse</h2>
+        <p>Kør følgende i Bash på GUACVM. Eksemplerne bruger lokal HTTPS med labbets selvsignerede certifikat (<code>-k</code>) og kræver ingen API-token. Fra en anden maskine erstattes <code>127.0.0.1</code> med GUACVM’s IP/DNS; med et betroet certifikat kan <code>-k</code> fjernes. Tilpas VM-IP, navne og porte i JSON-eksemplerne.</p>
+        <pre><code>GUACVM_URL='https://127.0.0.1'
+umask 077
+connection_docs_dir=$(mktemp -d)
+cd "$connection_docs_dir"
+
+guac_api() {
+  curl -k --fail-with-body --silent --show-error \
+    -H 'Content-Type: application/json' "$@"
+}</code></pre>
+        <p>JSON-filer oprettes her i en privat midlertidig mappe. Hvis du vil gemme et lab-password, tilføjes <code>"password": "dit valgte lab-password"</code> i SSH/RDP/VNC-filen; send filen med <code>--data-binary</code>, så passwordet ikke står direkte i curl-argumenterne. Uden et gemt password kan destinationen bede om det ved tilslutning.</p>
+
+        <h2>CLI: opret SSH, RDP eller VNC</h2>
+        <pre><code>cat &gt; ssh.json &lt;&lt;'JSON'
+{
+  "name": "Labserver",
+  "label": "SSH",
+  "host": "172.20.0.60",
+  "protocol": "ssh",
+  "port": 22,
+  "username": "ubuntu",
+  "category": "Linux",
+  "visible": true
+}
+JSON
+
+guac_api -X PUT \
+  -H 'Idempotency-Key: docs-labserver-ssh-create-v1' \
+  --data-binary @ssh.json \
+  "$GUACVM_URL/api/vm-connections/manual-labserver-ssh"</code></pre>
+        <p>Svaret indeholder det oprettede <code>connectionId</code>, forbindelsens <code>key</code> og <code>version</code>. For RDP bruges <code>"protocol": "rdp"</code> og den korrekte VM-port (typisk 3389); eventuelt <code>domain</code>. For VNC bruges <code>"protocol": "vnc"</code> og fx 5900. Brug en ny URL-nøgle og en ny idempotensnøgle til hver ny forbindelse.</p>
+
+        <h2>CLI: opret HTTP/HTTPS med automatisk NAT</h2>
+        <pre><code>cat &gt; web.json &lt;&lt;'JSON'
+{
+  "name": "Labserver",
+  "label": "Web GUI",
+  "host": "172.20.0.60",
+  "protocol": "https",
+  "port": 8443,
+  "category": "Linux",
+  "visible": true
+}
+JSON
+
+guac_api -X PUT \
+  -H 'Idempotency-Key: docs-labserver-web-create-v1' \
+  --data-binary @web.json \
+  "$GUACVM_URL/api/vm-connections/manual-labserver-web"
+
+guac_api "$GUACVM_URL/api/vm-connections" | python3 -m json.tool</code></pre>
+        <p>Udelad <code>externalPort</code>, så den vælges automatisk. <code>port</code> skal altid være den faktiske VM-port. HTTP bruger <code>"protocol": "http"</code>. Send ikke <code>username</code>, <code>password</code> eller <code>domain</code> for HTTP/HTTPS.</p>
+        <p>Weboprettelse returnerer HTTP 202, den tildelte <code>externalPort</code> og <code>natStatus: pending</code>. Gentag GET-kommandoen, indtil <code>nat.state</code> er <code>active</code>. Ved fejl viser <code>nat.error</code> årsagen. Se også <a href="#nat">NAT</a>.</p>
+
+        <h2>CLI: rediger og fjern</h2>
+        <p>Hent først listen med GET som ovenfor. Ved redigering bruges samme URL-nøgle, hele forbindelsens ønskede konfiguration og dens aktuelle <code>version</code>. Eksemplet henter den aktuelle version af SSH-forbindelsen og opdaterer navnet ud fra den oprindelige <code>ssh.json</code>:</p>
+        <pre><code>guac_api "$GUACVM_URL/api/vm-connections" &gt; current.json
+python3 - &lt;&lt;'PY'
+import json
+rows = json.load(open('current.json'))['connections']
+row = next(r for r in rows if r['key'] == 'manual-labserver-ssh')
+body = json.load(open('ssh.json'))
+body.update(version=row['version'], label='SSH terminal')
+with open('ssh-edit.json', 'w') as out:
+    json.dump(body, out)
+PY
+guac_api -X PUT \
+  -H 'Idempotency-Key: docs-labserver-ssh-edit-v1' \
+  --data-binary @ssh-edit.json \
+  "$GUACVM_URL/api/vm-connections/manual-labserver-ssh"</code></pre>
+        <p>Udelad <code>password</code> ved redigering for at bevare det; <code>"password": ""</code> rydder det. For at fjerne forbindelsen hentes dens version igen efter eventuelle ændringer:</p>
+        <pre><code>guac_api "$GUACVM_URL/api/vm-connections" &gt; current.json
+python3 - &lt;&lt;'PY'
+import json
+rows = json.load(open('current.json'))['connections']
+row = next(r for r in rows if r['key'] == 'manual-labserver-ssh')
+with open('delete.json', 'w') as out:
+    json.dump({'version': row['version']}, out)
+PY
+guac_api -X DELETE \
+  -H 'Idempotency-Key: docs-labserver-ssh-delete-v1' \
+  --data-binary @delete.json \
+  "$GUACVM_URL/api/vm-connections/manual-labserver-ssh"</code></pre>
+        <p>DELETE må kun indeholde <code>version</code>. Brug webforbindelsens nøgle i stedet for SSH-nøglen for at fjerne dens NAT-regel, og afvent igen <code>nat.state: active</code>.</p>
+        <p>URL-nøgler og <code>Idempotency-Key</code> må indeholde bogstaver, tal, bindestreg og underscore, skal starte med et bogstav eller tal og være højst 80 tegn. Genbrug samme idempotensnøgle og præcis samme indhold ved genforsøg efter et mistet svar. Brug en ny idempotensnøgle ved hver ny ændring. HTTP 409 kan betyde forældet version, en genbrugt nøgle med andet indhold eller en NAT-konflikt; læs fejlbeskeden og hent den aktuelle liste.</p>
+
+        <h2>Installation og fejlfinding</h2>
+        <p>Ved ny installation opretter GUACVM forbindelser ud fra de valgte VM’ers <code>connections.json</code>-profiler og <code>/opt/guacamole/data/installation-manifest.json</code>. For en ny VM-type tilføjes dens profil og registrering i installeren; se repository-guiden <code>INSTALLFILES/GUACVM/INSTALL-MANIFEST.md</code>. En VM tilføjet senere publiceres ikke automatisk alene ved at starte: brug Settings/API’et eller lever et opdateret installationsmanifest.</p>
+        <p>GUACVM opretter Guacamole-ID’er og NAT-regler gennem backend. Du skal ikke redigere <code>sessions.js</code>, <code>nat.sh</code> eller SQL manuelt. Selve tjenesten skal være startet på VM’en, og VM-firewallen skal tillade destinationsporten.</p>
+        <pre><code># På GUACVM: NAT-status og host-helperens log
+sudo /opt/guacamole/nat.sh status
+sudo systemctl status guac-nat-api.service --no-pager
+sudo journalctl -u guac-nat-api.service -n 50 --no-pager
+
+# Backendens log
+cd /opt/guacamole
+sudo docker compose logs --tail=100 topology-api</code></pre>
+        <p>Hvis hjælperen er utilgængelig, kontrolleres <code>guac-nat-api.service</code>. En afventende NAT-ændring forsøges automatisk igen; lav ikke ekstra dubletforbindelser. Ved vellykket gemning, men mislykket tilslutning, kontrolleres VM-IP, protokol, VM-port og destinationens credentials.</p>
+      </section>
+
       <!-- NAT -->
       <section id="nat" class="doc-page">
         <p class="eyebrow">NETWORKING</p>
@@ -232,35 +372,23 @@ docker compose logs --tail=100 guacamole</code></pre>
         <h1>Frontend</h1>
 
         <p>
-          Cyberlab systems and connection buttons are configured in
-          <code>sessions.js</code>.
+          Cyberlab loads systems and connection buttons from
+          <code>/api/sessions</code>. Manage them through
+          <a href="/pages/settings.html">Settings → VM Connections</a> or the
+          <a href="#connections">CLI/API guide</a>.
         </p>
 
-        <h2>Configuration file</h2>
+        <h2>Legacy static file</h2>
 
         <pre><code>/opt/guacamole/nginx/web/sessions.js</code></pre>
 
-        <h2>Add a system</h2>
-
-        <pre><code>{
-  name: "Wazuh",
-  description: "Security monitoring",
-  address: "192.168.10.20",
-  category: "Security",
-  icon: "WAZUH",
-  connections: [
-    {
-      type: "HTTPS",
-      label: "Wazuh GUI",
-      port: 3007,
-      newTab: true
-    }
-  ]
-}</code></pre>
-
         <p>
-          When a connection uses <code>port</code>, the frontend uses the
-          same IP address or DNS name that was used to open Cyberlab.
+          Fresh installations keep this historical file empty; the portal
+          does not load it if the API fails. Do not add managed
+          connections by editing it. The backend stores connection metadata
+          and Guacamole IDs in PostgreSQL; HTTP/HTTPS rules are applied by the
+          host NAT helper. Web links use the IP address or DNS name used to
+          open Cyberlab, together with the assigned external port.
         </p>
       </section>
 
