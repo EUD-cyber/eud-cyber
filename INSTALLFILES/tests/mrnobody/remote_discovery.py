@@ -65,6 +65,20 @@ class Discovery(unittest.TestCase):
             with self.assertRaises((ValueError, TypeError)):
                 validate_job(dict(job, **extra), 'slave-1')
 
+    def test_explicit_31_and_32_hosts_are_retained_but_24_broadcasts_are_excluded(self):
+        from access_pipeline import scoped_hosts
+        state = self.root/'state'
+        state.mkdir()
+        env = {'NORDIC_BASE_DIR':str(self.root), 'NORDIC_STATE_DIR':str(state),
+               'NORDIC_INCIDENT_ID':'MRN-single-host'}
+        for subnet, addresses, expected in (
+                ('10.0.0.1/32', ['10.0.0.1'], ['10.0.0.1']),
+                ('10.0.0.0/31', ['10.0.0.0','10.0.0.1'], ['10.0.0.0','10.0.0.1']),
+                ('10.0.0.0/24', ['10.0.0.0','10.0.0.1','10.0.0.255'], ['10.0.0.1'])):
+            (state/'networks.json').write_text(json.dumps({'incident_id':env['NORDIC_INCIDENT_ID'],
+                                                          'networks':[{'network':subnet}]}))
+            self.assertEqual([row['ip'] for row in scoped_hosts(env, {'hosts':[{'ip':ip} for ip in addresses]})], expected)
+
     def test_existing_p11_wire_shape_and_database_migration_are_preserved(self):
         fixed = self.jobs.enqueue('slave-1', 'legacy')
         self.assertEqual(set(fixed), {'job_id','agent_id','operation','status','stop_requested'})
