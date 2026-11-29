@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · MrNobody Help</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#helpContent">Skip to guide</a>
+  <main id="helpContent" class="main-container help-content" tabindex="-1">
+    <nav aria-label="Help navigation"><a href="/">Return to Dashboard</a>{% if help_role == 'master' %} · <a href="/master/admin">Master P11 control</a> · <a href="/master/validation">Detection Validation</a>{% endif %}</nav>
+    {% block guide %}{% endblock %}
+    <section class="panel" id="origin">
+      <h2>GUACVM, NAT and Origin troubleshooting</h2>
+      <p>Use your assigned external URL, including its scheme and port. GUACVM/NAT forwards connections to the VM. The browser URL and the Slave's configured Master URL can differ. An external HTTPS port can map to VM HTTPS port 443. NAT does not automatically make the Slave's local P06 receiver reachable from the target.</p>
+      <p>For <code>Origin rejected.</code>, compare the browser URL and request <code>Origin</code> with the Host received by the backend. The HTTPS <code>location /</code> in <code>/etc/nginx/sites-enabled/nordic-incident.conf</code> must preserve the complete Host, including the external port, with <code>proxy_set_header Host $http_host;</code> and retain <code>X-Forwarded-Proto https</code>. Inspect the active configuration with <code>sudo nginx -T</code>. Unrelated HTTP blocks, Guacamole and NAT rules do not need changes for this fix.</p>
+      <p>After merge to main, run <code>sudo mrnobody update</code>. The updater renders the same template used by fresh installs, keeps a backup, runs <code>nginx -t</code> and reloads nginx. A very old updater may need a second update. Inspect the active configuration and reopen the page to refresh automatic browser CSRF state. Keep Origin/CSRF checks enabled. A protected Master also requires its locally provisioned administrator origin to match the external HTTPS URL exactly.</p>
+      <p>A successful DRY RUN through NAT verifies the request flow. It does not prove target connectivity, file receipt, beacon delivery or SIEM detection. Validate these separately in Live Lab.</p>
+    </section>
+  </main>
+</body>
+</html>
