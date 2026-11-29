@@ -72,7 +72,9 @@ class Worker:
             return
         cancel=threading.Event()
         outcome={'status':'failed'}
-        remaining = min(RUNTIME_LIMIT, max(0, job['deadline'] - self.clock())) if job['operation'] == DISCOVERY else 100
+        # Reserve bounded process shutdown and one polling interval inside the
+        # Master deadline. A delivery arriving too late has no target effects.
+        remaining = min(RUNTIME_LIMIT, max(0, job['deadline'] - self.clock() - 12)) if job['operation'] == DISCOVERY else 100
 
         def execute():
             receipt={}

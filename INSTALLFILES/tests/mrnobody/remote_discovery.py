@@ -112,11 +112,12 @@ class Discovery(unittest.TestCase):
         worker.remember(job['job_id'], 'running')
         worker.step()
         self.assertEqual(self.jobs.inspect(job['job_id'])['status'], 'failed')
-        job = self.enqueue('expired')
-        worker = self.worker(lambda *args, **kwargs:self.fail('Expired job must not execute'))
-        worker.clock = lambda:time.time()+181
-        worker.step()
-        self.assertEqual(self.jobs.inspect(job['job_id'])['status'], 'failed')
+        for delay in (175, 181):
+            job = self.enqueue('expired-'+str(delay))
+            worker = self.worker(lambda *args, **kwargs:self.fail('Late/expired job must not execute'))
+            worker.clock = lambda:time.time()+delay
+            worker.step()
+            self.assertEqual(self.jobs.inspect(job['job_id'])['status'], 'failed')
 
     def test_stop_and_transport_loss_cancel_the_active_adapter(self):
         from agent_client import RetryableAgentError
