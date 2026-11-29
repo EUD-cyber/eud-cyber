@@ -675,12 +675,13 @@ const MrnUI = (() => {
         };
         for (const [key, label] of Object.entries(labels)) {
             const value = masterControlCapabilities?.[key];
-            node(control, 'p', label + ': ' + (key === 'execution_job_polling' && value === true ? 'Fixed synthetic P11 only; opt-in worker required' : value === false ? 'Not implemented' : 'Unverified'));
+            node(control, 'p', label + (key.startsWith('remote_phase_') && masterControlCapabilities?.remote_discovery_job === true ? ' (all phases)' : '') + ': ' + (key === 'execution_job_polling' && value === true ? (masterControlCapabilities?.remote_discovery_job === true ? 'P01 Discovery and fixed P11; opt-in worker required' : 'Fixed synthetic P11 only; opt-in worker required') : value === false ? 'Not implemented' : 'Unverified'));
         }
         if (masterControlCapabilities?.fixed_p11_live_lab_job === true) node(control, 'p', 'Sprint 1: local Master CLI can queue, inspect and stop one synthetic P11 beacon job. No remote campaign or general phase execution. Guide: docs/master-remote-sprint1.md');
+        if (masterControlCapabilities?.remote_discovery_job === true && masterControlCapabilities?.remote_phase_ids?.includes('01')) node(control, 'p', 'Remote P01 Discovery start/stop: one explicit private subnet on one Agent. Execution budget: 100 seconds, plus bounded shutdown. Update both Master and Slave.');
         node(control, 'p', 'Remote campaign submission is unavailable in this version. Existing local runs and synchronized reports remain available.');
-        node(control, 'p', 'Authenticated Master control supports the fixed P11 job on one Agent. Heartbeat does not confirm that the opt-in job worker is running.');
-        const adminLink = node(control, 'a', 'Open fixed P11 job control');
+        node(control, 'p', 'Authenticated Master control supports allowlisted jobs on one Agent. Heartbeat does not confirm that the opt-in job worker is running.');
+        const adminLink = node(control, 'a', 'Open Master job control');
         adminLink.href = '/master/admin';
         const timestamp = value => Number.isFinite(value) && value > 0
             && !Number.isNaN(new Date(value * 1000).getTime())

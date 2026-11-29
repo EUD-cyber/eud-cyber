@@ -656,7 +656,7 @@ while IFS='|' read -r network interface; do
             awk '/Status: Up/ {print $2}' "$PACED_RESULTS" |
                 python3 -c 'import ipaddress,sys; n=ipaddress.ip_network(sys.argv[1]); print("\n".join(x.strip() for x in sys.stdin if ipaddress.ip_address(x.strip()) in n))' "$network"
         else
-        timeout 20s \
+        timeout --foreground 20s \
             nmap \
                 -sn \
                 -n \

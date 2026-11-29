@@ -1,4 +1,4 @@
-"""Explicitly enabled, fixed synthetic P11 worker; no general phase execution."""
+"""Opt-in polling worker for allowlisted P11 and bounded P01 Discovery jobs."""
 from contextlib import closing
 from pathlib import Path
 import signal
@@ -9,12 +9,15 @@ import time
 from agent_client import AgentTransport, load_agent_config, FatalAgentError, RetryableAgentError
 from master_jobs import OPERATION, OPTIONS, TERMINAL, validate_job
 from p11_live_lab import run_loop
+from remote_job_spec import DISCOVERY, RUNTIME_LIMIT
+from remote_discovery import run_discovery
 
 STATE = Path('/var/lib/mrnobody/agent-jobs/journal.sqlite3')
 
 
 class Worker:
-    def __init__(self, config, path=STATE, *, sender=None, run=run_loop, stop=None):
+    def __init__(self, config, path=STATE, *, sender=None, run=run_loop, stop=None,
+                 discover=run_discovery, clock=time.time):
         from lab_mode import http_master_allowed
         if not (config.master_url.startswith('https://') or http_master_allowed(config)):
             raise FatalAgentError('Remote jobs require verified HTTPS.')
@@ -26,6 +29,8 @@ class Worker:
         self.path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         self.path.parent.chmod(0o700)
         self.run=run
+        self.discover=discover
+        self.clock=clock
         self.stop=stop if stop is not None else threading.Event()
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS journal (job_id TEXT PRIMARY KEY, status TEXT NOT NULL)')
@@ -55,25 +60,36 @@ class Worker:
             self.remember(ident,state)
             self.exchange(dict(job_id=ident,status=state))
             return
-        if job['status']!='delivered' or job['operation']!=OPERATION:
+        if job['status']!='delivered' or job['operation'] not in {OPERATION, DISCOVERY}:
             self.remember(ident,'failed')
             self.exchange(dict(job_id=ident,status='failed'))
             return
         self.remember(ident,'running')  # Durable before acknowledgement or any effect.
         accepted=self.exchange(dict(job_id=ident,status='running'))
-        if accepted['status']!='running' or accepted['stop_requested'] or self.stop.is_set():
+        if accepted is None or accepted['status']!='running' or accepted['stop_requested'] or self.stop.is_set():
             self.remember(ident,'stopped')
             self.exchange(dict(job_id=ident,status='stopped'))
             return
         cancel=threading.Event()
         outcome={'status':'failed'}
+        # Reserve bounded process shutdown and one polling interval inside the
+        # Master deadline. A delivery arriving too late has no target effects.
+        remaining = min(RUNTIME_LIMIT, max(0, job['deadline'] - self.clock() - 12)) if job['operation'] == DISCOVERY else 100
 
         def execute():
             receipt={}
             try:
-                rc=self.run(self.config,ident,dict(OPTIONS),stop=cancel,
-                            record=lambda event,**fields: receipt.update(fields) if event=='P11_BEACON_STOP' else None)
-                if rc==0 and receipt.get('acknowledged')==OPTIONS['beacon_count'] and receipt.get('failed')==0:
+                if job['operation'] == DISCOVERY:
+                    if remaining <= 0:
+                        return
+                    rc = self.discover(self.config, ident, job['parameters'], stop=cancel, limit=remaining,
+                        record=lambda event, **fields: receipt.update(fields) if event == 'P01_JOB_COMPLETE' else None)
+                    success = receipt.get('verified') is True and receipt.get('report_id') == ident
+                else:
+                    rc=self.run(self.config,ident,dict(OPTIONS),stop=cancel,
+                                record=lambda event,**fields: receipt.update(fields) if event=='P11_BEACON_STOP' else None)
+                    success = receipt.get('acknowledged')==OPTIONS['beacon_count'] and receipt.get('failed')==0
+                if rc==0 and success:
                     outcome['status']='succeeded'
             except Exception:
                 # Never serialize exception text or local data to the Master.
@@ -81,7 +97,7 @@ class Worker:
 
         thread=threading.Thread(target=execute,daemon=True)
         thread.start()
-        deadline=time.monotonic()+100
+        deadline=time.monotonic()+remaining
         state='failed'
         try:
             while thread.is_alive():
@@ -105,7 +121,7 @@ class Worker:
             thread.join(12)
             self.remember(ident,state)
         if thread.is_alive():
-            raise FatalAgentError('Synthetic worker did not stop within its bound.')
+            raise FatalAgentError('Remote worker did not stop within its bound.')
         self.exchange(dict(job_id=ident,status=state))
 
 

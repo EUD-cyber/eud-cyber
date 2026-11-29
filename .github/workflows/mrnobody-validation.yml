@@ -40,6 +40,7 @@ jobs:
           python tests/mrnobody/agent_client.py -v
           python tests/mrnobody/master_registry.py -v
           python tests/mrnobody/master_jobs.py -v
+          python tests/mrnobody/remote_discovery.py -v
           python tests/mrnobody/master_admin.py -v
           python tests/mrnobody/agent_removal.py -v
           python tests/mrnobody/detection_validation.py -v

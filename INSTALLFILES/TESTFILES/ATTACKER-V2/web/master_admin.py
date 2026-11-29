@@ -1,4 +1,4 @@
-"""Root-provisioned Master operator boundary and fixed synthetic P11 controls.
+"""Root-provisioned Master operator boundary and allowlisted remote job controls.
 
 Root provisions a separate high-entropy credential; Agent/enrollment tokens are
 never accepted. No default credential, request-supplied origin or proxy identity.
@@ -260,6 +260,28 @@ def install_admin_auth(app, deployment, credential_path=CREDENTIAL, clock=time.m
             return response({'message': str(error)}, 409)
         except (ValueError, TypeError, UnicodeError, RecursionError):
             return response({'message': 'Invalid job request or unknown job.'}, 400)
+        except (Unavailable, OSError, sqlite3.Error):
+            return response({'message': 'Job storage unavailable.'}, 503)
+
+    @app.route(PREFIX + '/phase-jobs', methods=['POST'])
+    def admin_discovery_job():
+        config = deployment()
+        if config.role != 'master' or config.config_status != 'loaded':
+            return response({'message': 'Not found.'}, 404)
+        # The same global operator Origin/session/CSRF boundary runs first.
+        from master_jobs import Jobs
+        from remote_job_spec import DISCOVERY
+        import sqlite3
+        try:
+            if limited('job_writes', 120 if getattr(config, 'lab_mode', False) else 6):
+                return response({'message': 'Try later.'}, 429)
+            data = job_body({'agent_id', 'request_key', 'parameters'})
+            return response({'job': Jobs(registry_path).enqueue(data['agent_id'], data['request_key'],
+                                                               DISCOVERY, data['parameters'])})
+        except Conflict as error:
+            return response({'message': str(error)}, 409)
+        except (ValueError, TypeError, UnicodeError, RecursionError):
+            return response({'message': 'P01 requires one canonical private IPv4 subnet of /24 or smaller. No other parameters are supported.'}, 400)
         except (Unavailable, OSError, sqlite3.Error):
             return response({'message': 'Job storage unavailable.'}, 503)
 

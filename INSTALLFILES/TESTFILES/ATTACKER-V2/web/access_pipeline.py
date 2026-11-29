@@ -95,7 +95,7 @@ def scoped_hosts(env, data):
         found = {}
         for host in data['hosts']:
             address = ipaddress.IPv4Address(private(host['ip']))
-            if any(address in n and address not in (n.network_address, n.broadcast_address) for n in scope) and not any(address in n for n in excluded):
+            if any(address in n and (n.prefixlen >= 31 or address not in (n.network_address, n.broadcast_address)) for n in scope) and not any(address in n for n in excluded):
                 if str(address) in found:
                     raise ContractError('duplicate_inventory_host')
                 found[str(address)] = host

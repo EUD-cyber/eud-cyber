@@ -325,6 +325,7 @@ PY
     local selected=$?
     (( selected == 0 )) || return 0
     [[ -f /etc/mrnobody/agent.json ]] || return 1
+    mkdir -p "$INSTALL_DIR/runtime" "$INSTALL_DIR/state" "$INSTALL_DIR/logs" "$INSTALL_DIR/reports" || return $?
     local source="$INSTALL_DIR/systemd/mrnobody-agent-jobs.service"
     local target="/etc/systemd/system/mrnobody-agent-jobs.service"
     [[ -f "$source" ]] || return 1
@@ -339,7 +340,7 @@ PY
         restore_jobs_unit || return $?
         return 1
     fi
-    log "Explicit Lab Mode: fixed P11 job polling enabled. No job was enqueued."
+    log "Explicit Lab Mode: allowlisted P01/P11 job polling enabled. No job was enqueued."
 }
 
 provision_lab_control() {
@@ -573,7 +574,7 @@ restart_updated_agent() {
     fi
 }
 
-for agent_file in web/agent_client.py web/agent_jobs.py web/lab_mode.py web/deployment_config.py web/master_registry.py systemd/mrnobody-agent.service systemd/mrnobody-agent-jobs.service; do
+for agent_file in web/agent_client.py web/agent_jobs.py web/remote_job_spec.py web/remote_discovery.py web/lab_mode.py web/deployment_config.py web/master_registry.py systemd/mrnobody-agent.service systemd/mrnobody-agent-jobs.service; do
     if [[ -f "$DOWNLOAD_DIR/$agent_file" ]]; then
         AGENT_CHANGED=1
     fi

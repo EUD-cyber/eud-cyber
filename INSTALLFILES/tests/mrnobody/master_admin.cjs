@@ -10,6 +10,8 @@ const web = path.resolve(__dirname, '../../TESTFILES/ATTACKER-V2/web');
         await page.clock.install();
         const calls = [], errors = [];
         let configured = false, authenticated = false, loseStart = true, rejectRetry = false, jobs = [], starts = [];
+        let loseDiscovery = true;
+        const discoveryStarts = [];
         const id = 'MRN-job-' + 'a'.repeat(32);
         const agent = {agent_id:'agent-1', name:'<img src=x onerror=alert(1)>', status:'online'};
         page.on('pageerror', error => errors.push(String(error)));
@@ -28,6 +30,18 @@ const web = path.resolve(__dirname, '../../TESTFILES/ATTACKER-V2/web');
             }
             if (!authenticated) return route.fulfill({status:401, json:{message:'login required'}});
             if (url.pathname === '/api/master/agents') return route.fulfill({json:{agents:[agent,{agent_id:'offline',name:'Offline',status:'offline'}]}});
+            if (url.pathname.endsWith('/phase-jobs') && req.method() === 'POST') {
+                assert.equal(req.headers()['x-csrf-token'], 'c'.repeat(43));
+                const body = req.postDataJSON();
+                assert.deepEqual(Object.keys(body).sort(), ['agent_id','parameters','request_key']);
+                assert.deepEqual(body.parameters, {subnet:'192.168.50.0/28'});
+                discoveryStarts.push(body);
+                const ident = 'MRN-job-' + 'd'.repeat(32);
+                jobs = [{job_id:ident,incident_id:ident,agent_id:body.agent_id,operation:'phase-01-discovery',
+                    parameters:body.parameters,status:'running',stop_requested:false,reason:'',deadline:Date.now()/1000+180}];
+                if (loseDiscovery) {loseDiscovery = false; return route.abort();}
+                return route.fulfill({json:{job:jobs[0]}});
+            }
             if (url.pathname.endsWith('/jobs') && req.method() === 'POST') {
                 assert.equal(req.headers()['x-csrf-token'], 'c'.repeat(43));
                 starts.push(req.postDataJSON());
@@ -38,7 +52,7 @@ const web = path.resolve(__dirname, '../../TESTFILES/ATTACKER-V2/web');
             }
             if (url.pathname.endsWith('/jobs')) return route.fulfill({json:{jobs}});
             if (url.pathname.endsWith('/stop')) {
-                assert.deepEqual(req.postDataJSON(), {confirm_job_id:id});
+                assert.deepEqual(req.postDataJSON(), {confirm_job_id:jobs[0].job_id});
                 assert.equal(req.headers()['x-csrf-token'], 'c'.repeat(43));
                 jobs[0].stop_requested = true;
                 return route.fulfill({json:{job:jobs[0]}});
@@ -98,6 +112,34 @@ const web = path.resolve(__dirname, '../../TESTFILES/ATTACKER-V2/web');
             await page.setViewportSize({width,height:1000});
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
         }
+        // P01 shares the queue and CSRF state, confirms explicit scope and retries
+        // the same immutable request after an ambiguous response and reload.
+        await page.locator('#discoverySubnet').fill('192.168.50.0/28');
+        await page.waitForFunction(() => !document.getElementById('discoveryStart').disabled);
+        page.once('dialog', dialog => dialog.dismiss());
+        await page.locator('#discoveryStart').click();
+        assert.equal(discoveryStarts.length, 0);
+        page.once('dialog', dialog => dialog.accept());
+        await page.locator('#discoveryStart').click();
+        await page.waitForFunction(() => document.getElementById('discoveryStart').textContent.includes('Retry') && !document.getElementById('discoveryStart').disabled);
+        assert.equal(await page.locator('#jobStart').isDisabled(), true);
+        await page.reload();
+        await page.waitForFunction(() => document.getElementById('discoveryStart').textContent.includes('Retry') && !document.getElementById('discoveryStart').disabled);
+        assert.equal(await page.locator('#discoverySubnet').isDisabled(), true);
+        await page.locator('#discoveryStart').click();
+        await page.waitForFunction(() => document.getElementById('discoveryStart').textContent === 'Start P01 Discovery job');
+        assert.equal(discoveryStarts.length, 2);
+        assert.deepEqual(discoveryStarts[0], discoveryStarts[1]);
+        assert.equal(await page.evaluate(() => sessionStorage.length), 0);
+        const discoveryReport = page.getByRole('link', {name:'View synchronized P01 report',exact:true});
+        assert.ok((await discoveryReport.getAttribute('href')).endsWith('/reports/MRN-job-' + 'd'.repeat(32)));
+        assert.equal(await page.getByRole('link', {name:'View Receiver events for this job'}).count(), 0);
+        assert.equal(await page.locator('#discoveryStart').isDisabled(), true);
+        page.once('dialog', dialog => dialog.accept());
+        await page.getByRole('button', {name:'Stop this job'}).click();
+        await page.waitForFunction(() => document.getElementById('jobList').textContent.includes('stop requested'));
+        assert.equal(await page.getByRole('button', {name:'Stop this job'}).isDisabled(), true);
+        assert.equal(calls.filter(call => call.url.pathname.endsWith('/stop')).length, 2);
         if (process.env.MRN_UI_ARTIFACTS) {
             fs.mkdirSync(process.env.MRN_UI_ARTIFACTS, {recursive:true});
             await page.screenshot({path:path.join(process.env.MRN_UI_ARTIFACTS, 'master-p11-mobile.png'), fullPage:true});
@@ -123,6 +165,6 @@ const web = path.resolve(__dirname, '../../TESTFILES/ATTACKER-V2/web');
         assert.equal(calls.length, beforeLocal + 1);
         assert.equal(calls.at(-1).headers['x-csrf-token'], undefined);
         assert.deepEqual(errors, []);
-        console.log('Master P11 UI passed: login, online selection, explicit start, no double click/reload replay, same-key lost-response retry, status refresh, confirmed/cancelled Stop, Receiver link, terminal state, logout, safe text and 3 widths.');
+        console.log('Master jobs UI passed: protected P11 and P01 controls, explicit scope confirmation, shared queue, CSRF, immutable lost-response/reload retries, report/Receiver links, confirmed Stop, safe text and 3 widths.');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
