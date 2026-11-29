@@ -474,6 +474,18 @@ write_files:
           "$INSTALL_DIR/web/templates/index.html"
 
       download_file \
+          "web/templates/help_base.html" \
+          "$INSTALL_DIR/web/templates/help_base.html"
+
+      download_file \
+          "web/templates/help_master.html" \
+          "$INSTALL_DIR/web/templates/help_master.html"
+
+      download_file \
+          "web/templates/help_slave.html" \
+          "$INSTALL_DIR/web/templates/help_slave.html"
+
+      download_file \
           "web/static/style.css" \
           "$INSTALL_DIR/web/static/style.css"
 

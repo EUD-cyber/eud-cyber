@@ -2155,3 +2155,13 @@ footer { font-size: 11px; color: var(--text-muted); padding: 18px; }
 .report-artifact { min-width:0; border:1px solid #405166; border-radius:8px; padding:16px; margin:12px 0; overflow-wrap:anywhere; }
 .report-artifact p, .report-artifact h4 { overflow-wrap:anywhere; white-space:pre-wrap; }
 .report-artifact pre { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; }
+
+/* Role-specific documentation, using the existing frontend theme. */
+.help-content { max-width: 1100px; margin: 0 auto; overflow-wrap: anywhere; }
+.help-content nav { line-height: 2; margin: 16px 0; }
+.help-content a { color: var(--accent); }
+.help-content section { scroll-margin-top: 24px; }
+.help-content li { margin: 10px 0; }
+.help-content h2, .help-content h3 { margin: 18px 0 12px; }
+.help-content table { min-width: 600px; width: 100%; }
+.help-content th:first-child, .help-content td:first-child { width: 32%; }

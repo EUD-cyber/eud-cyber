@@ -1,0 +1,66 @@
+{% extends 'help_base.html' %}
+{% block title %}Slave and Standalone user guide{% endblock %}
+{% block guide %}
+<h1>MrNobody SLAVE — documentation</h1>
+<p>{% if help_role == 'standalone' %}<strong>This installation is Standalone.</strong> {% endif %}Slave runs local techniques and scenarios and connects out to Master. Standalone is a deployment role without a Master connection. A single-technique Standalone run is an execution mode that can also be used on Slave.</p>
+<nav aria-label="Contents"><a href="#setup">Setup</a> · <a href="#techniques">P01–P11</a> · <a href="#live">Live Lab and DRY RUN</a> · <a href="#campaign">Full Incident</a> · <a href="#cleanup">Stop and cleanup</a> · <a href="#reports">Reports</a> · <a href="#origin">HTTPS/NAT</a></nav>
+<section class="panel" id="setup">
+  <h2>Setup and Master connection</h2>
+  <p>Choose MrNobody in the lab flow or <strong>Single VM → MrNobody → Big/Mini → Slave</strong>. Enter the Master IP/hostname and optional port reachable from Slave. Standalone is a separate choice and does not ask for a Master address. Check the loaded role and configuration in <strong>Settings</strong>.</p>
+  <p>The current Slave installation flow explicitly enables Lab Mode, opens controls automatically and creates an individual persistent identity. Slave registers with Master and sends heartbeat every 30 seconds through <code>mrnobody-agent.service</code>. Master shows Online for contact within 90 seconds. Protected installations require existing HTTPS pairing and the correct CA. Standalone does not activate the Agent service and cannot use Slave→Master Live Lab.</p>
+  <p>After merge to main, update Master first, then Slave, with <code>sudo mrnobody update</code>. Deployment and private identity are retained. Optional checks: <code>sudo mrnobody lab-status</code>, <code>systemctl status mrnobody-agent mrnobody-agent-jobs</code> and <code>sudo python3 /opt/nordic-attack/web/agent_client.py --check</code>. The last command validates local configuration; it does not prove network connectivity.</p>
+</section>
+<section class="panel" id="techniques">
+  <h2>Attack Techniques: P01–P11</h2>
+  <p>Open <strong>Attack Techniques</strong>, choose a technique and review prerequisites, parameters and cleanup guidance. Supply the relevant private lab target, protocol, port and credentials. Use <strong>DRY RUN</strong> to review and <strong>RUN Pxx</strong> for actual execution (for example, <strong>RUN P06</strong>). Check status and output before continuing.</p>
+  <div class="table-container"><table>
+    <caption>Active techniques and current GUI names</caption>
+    <thead><tr><th scope="col">ID / name</th><th scope="col">Purpose and prerequisites</th></tr></thead>
+    <tbody>
+      <tr><td>P01 · Discovery</td><td>Probe selected private lab networks and record discovered hosts and open services.</td></tr>
+      <tr><td>P02 · Web Discovery</td><td>Inspect HTTP/HTTPS on discovered or explicitly selected targets.</td></tr>
+      <tr><td>P03 · Initial Access</td><td>Try supplied lab credentials over SSH, RDP or WinRM and record verified access.</td></tr>
+      <tr><td>P04 · Internal Discovery</td><td>Collect internal host/network information over established remote access.</td></tr>
+      <tr><td>P05 · Data Staging</td><td>Create synthetic training data on authenticated hosts and register its paths.</td></tr>
+      <tr><td>P06 · Exfiltration</td><td>Transfer synthetic data to a receiver. A single run can generate its fixed test file. P05 reuse requires a registered synthetic file and staging incident.</td></tr>
+      <tr><td>P07 · Impact / Ransomware Simulation</td><td>Create synthetic documents and ransomware indicators in an exercise directory. No cryptographic encryption is performed.</td></tr>
+      <tr><td>P08 · Wordlist Authentication</td><td>Try lab authentication with supplied usernames and wordlist; requires suitable targets and access prerequisites.</td></tr>
+      <tr><td>P09 · Active Directory Privilege Escalation</td><td>Create/enable the lab mrnobody account and verify Domain Admins membership. Requires suitable Windows AD/WinRM access and permissions; this makes an actual AD change.</td></tr>
+      <tr><td>P10 · Custom Remote Command</td><td>Run optional PowerShell on Windows and Bash on Linux over established access. Empty command fields skip their actions.</td></tr>
+      <tr><td>P11 · Persistence</td><td>Create, inspect or clean up supported persistence artifacts and bounded processes. Optional DNS uses an internal non-forwarding lab resolver and a .test domain.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Campaigns use recorded runtime state, especially verified P03 access. Single-technique runs may instead require explicit targets and credentials. Skipped or Not run does not mean an action succeeded. P12–P18 are removed from the active product.</p>
+</section>
+<section class="panel" id="live">
+  <h2>P06/P11 Live Lab and DRY RUN</h2>
+  <p><strong>DRY RUN</strong> validates/reviews execution without the actual target action. Use it after configuration and when troubleshooting Origin. A successful DRY RUN does not prove file delivery, beacon traffic or detection. Live Lab is an explicit opt-in on a configured Slave, unchecked by default and reset when the form is reopened.</p>
+  <h3>P06 · Exfiltration</h3>
+  <ol>
+    <li>Enter target, access and protocol. Leave <strong>Registered P05 synthetic file path (optional)</strong> and staging incident empty to generate <code>corporate-secret-data.txt</code>.</li>
+    <li>Select <strong>Live Lab: send the generated test file once from Slave to configured Master (registered Agent required)</strong>. Use DRY RUN, then RUN P06.</li>
+    <li>The target sends the synthetic file to Slave's local receiver, which verifies size and SHA-256. The target must be able to reach this receiver.</li>
+    <li>Slave forwards the verified generated file once to its configured Master and validates the ACK. Match Agent ID/Campaign ID in Slave's report and Master's Receiver.</li>
+  </ol>
+  <p>Live Lab rejects arbitrary user files and P05 reuse. P06 does not automatically retry the transfer. If an ACK is missing, inspect Master before another manual run: the file may have arrived despite a lost response.</p>
+  <h3>P11 · Persistence</h3>
+  <p>Choose <strong>create</strong>, target, method and <strong>Artifact suffix</strong>. Select <strong>Live Lab: after successful Create, send fixed HTTP(S) beacons from Slave Agent to configured Master</strong>. After successful creation, Slave sends beacons. HTTP traffic originates on Slave; optional DNS traffic originates on the target. Defaults are a 30-second interval, at most 6 attempts and a 180-second duration limit. The first reached limit stops the loop. Editable limits are 10–300 seconds between attempts, 1–60 attempts and 60–1800 seconds duration.</p>
+  <p>Without Live Lab, these HTTP beacons are off. Live Lab is rejected for Inspect and Cleanup. No verified ACK or a fatal transport error fails the phase. Receiver receipts prove delivery, not SIEM detection.</p>
+</section>
+<section class="panel" id="campaign">
+  <h2>Full Incident, scenarios and Scheduler</h2>
+  <p>Open <strong>Scenarios</strong>, select <strong>Full Incident</strong> and review target/network, credentials and optional techniques. Click <strong>START FULL INCIDENT</strong> after review. Follow <strong>Campaign output</strong> and runtime status. Unconfigured or ineligible optional actions may be skipped.</p>
+  <p>Under <strong>Full Incident – P06/P11 Live Lab</strong>, a paired Slave can opt into <strong>P06: generated fixture to Master Receiver</strong> and <strong>P11: Slave-origin synthetic beacons to Master Receiver</strong> for this manual run. P06 selects one eligible verified P03 host and generates one file; P05 still runs normally. P11 beacons start only after successful target actions. These choices are not saved in scenarios or schedules and reset when the scenario changes.</p>
+  <p><strong>Custom Scenario Builder</strong> creates local flows with dependencies and explicit inputs. <strong>Scheduler</strong> manages local schedules. <strong>Disable</strong> prevents future scheduled runs; stop an active execution separately. Master cannot remotely start Full Incident or arbitrary P01–P11 flows in this version.</p>
+</section>
+<section class="panel" id="cleanup">
+  <h2>Stop and cleanup</h2>
+  <p>Use <strong>STOP CAMPAIGN</strong> in the campaign view. This stops local execution and P11 HTTP workers. It does not remove existing artifacts or AD changes on the target.</p>
+  <p>For P11, uncheck Live Lab, select <strong>cleanup</strong> and reuse the same target, username, method and Artifact suffix used for Create. Use <strong>inspect</strong> where supported and target telemetry to verify cleanup. Activity has a fixed deadline, but artifacts still require manual cleanup. Follow each other phase's cleanup/restore guidance, or restore a lab snapshot when appropriate.</p>
+</section>
+<section class="panel" id="reports">
+  <h2>Reporting and troubleshooting</h2>
+  <p>Open <strong>Reports</strong> and use <strong>Refresh reports</strong>, filters and report details. Match incident/Campaign ID, phase, status and actual evidence; use available exports. The Agent synchronizes metadata and supported reports to Master. A fixed remote P11 job has Receiver events/job status but no normal campaign report.</p>
+  <p>P06 fails before Master: check SSH/WinRM, credentials, target→Slave receiver connectivity and local size/hash verification. P06/P11 fails against Master: check Agent registration, Master URL/DNS/port, the certificate for HTTPS and Master Receiver. Online is heartbeat only. Inspect <code>journalctl -u mrnobody-agent</code> and Campaign output, and see the Origin section for browser errors.</p>
+</section>
+{% endblock %}

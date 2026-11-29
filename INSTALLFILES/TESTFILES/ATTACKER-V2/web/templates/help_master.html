@@ -1,0 +1,56 @@
+{% extends 'help_base.html' %}
+{% block title %}Master user guide{% endblock %}
+{% block guide %}
+<h1>MrNobody MASTER — documentation</h1>
+<p>This guide applies to Master. Master collects Agents, receipts and synchronized reports. Local techniques and scenarios run on the VM whose frontend you are using.</p>
+<nav aria-label="Contents"><a href="#setup">Setup</a> · <a href="#agents">Agents</a> · <a href="#jobs">Remote jobs</a> · <a href="#evidence">Receiver and reports</a> · <a href="#validation">Detection Validation</a> · <a href="#trouble">Troubleshooting</a> · <a href="#origin">HTTPS/NAT</a></nav>
+<section class="panel" id="setup">
+  <h2>Setup and access</h2>
+  <p>In the main installer, choose <strong>Single VM → MrNobody → Big/Mini → Master</strong>. Configure the Master's IP/subnet, gateway, DNS and VMID on the selected bridge. Check the loaded role in <strong>Settings</strong>. Master does not need a Master URL of its own.</p>
+  <p>The current Master/Slave installation flow explicitly enables Lab Mode: operator controls open automatically and each Slave creates its own persistent identity at first boot. Lab Mode grants visitors control of the installation. Protected installations retain separate administrator login and HTTPS pairing. When required, use <strong>Master P11 control → Administrator credential → Log in as administrator</strong>. Agent tokens are not administrator credentials.</p>
+  <p>Update Master first, then Slave, with <code>sudo mrnobody update</code>. This command tracks main; an open PR is not installed until merged. Deployment settings, Agent identity and the Master database are retained.</p>
+</section>
+<section class="panel" id="agents">
+  <h2>Agents, automatic registration and heartbeat</h2>
+  <ol>
+    <li>Install a Slave with a Master IP/hostname and optional port that the Slave can reach. There is no automatic Master discovery across NAT.</li>
+    <li>Open <strong>Agents</strong> and use <strong>Refresh agents</strong>. In Lab Mode, first registration binds the Agent ID to its individual token. Slaves sharing a NAT address retain separate identities.</li>
+    <li>Choose <strong>View agent …</strong> to open <strong>Agent details</strong>. Check <strong>Agent ID</strong>, <strong>Name</strong>, <strong>Status</strong> and <strong>Last heartbeat</strong>. Normal heartbeat interval is 30 seconds; Online means contact within 90 seconds. The visible tab refreshes every 30 seconds.</li>
+  </ol>
+  <p>Online proves heartbeat contact only. It does not verify the job worker, target access or cleanup. Cloning an already bootstrapped Slave can copy its identity; each new Slave needs an individual identity.</p>
+  <h3>Remove an offline Agent</h3>
+  <p>Click <strong>Remove</strong> on an Offline Agent and type the exact Agent ID to confirm. Online Agents and Agents with active jobs cannot be removed. Removal permanently revokes the old credentials; the same identity cannot enroll again. It does not delete the VM. Jobs, Receiver events and synchronized reports remain available under <strong>Removed agents / retained history → Load removed agents</strong>.</p>
+</section>
+<section class="panel" id="jobs">
+  <h2>Start and stop the supported remote job</h2>
+  <ol>
+    <li>Open <strong>Master P11 control</strong> from the menu, or <strong>Open fixed P11 job control</strong> under Agents.</li>
+    <li>Select one Online Slave in <strong>Registered Agent</strong> and click <strong>Start fixed P11 job</strong>.</li>
+    <li>Check <strong>Recent jobs</strong> and use <strong>Refresh Agents and jobs</strong>. The page also refreshes every 5 seconds while visible.</li>
+    <li>Click <strong>Stop this job</strong> and confirm. Stop remains a request until the job reaches a terminal state. Check job status and actual traffic in Receiver.</li>
+  </ol>
+  <p>Only the fixed synthetic P11 job is implemented: three beacons, 30 seconds apart, to the configured Master Receiver. It requires a running Slave job worker, automatically enabled in explicit Lab Mode. A queued job expires after 180 seconds. This job has no target, scenario or persistence parameters and creates no normal campaign report.</p>
+  <p>Generic remote start/stop of P01–P11, remote Full Incident and multi-Agent campaigns are not implemented. Run those local flows in the Slave frontend. <strong>STOP CAMPAIGN</strong> on Master controls local execution on Master.</p>
+</section>
+<section class="panel" id="evidence">
+  <h2>Receiver, events and reports</h2>
+  <p>Open <strong>Receiver</strong>. Filter by <strong>Agent ID (exact)</strong> and <strong>Campaign ID (exact)</strong>, click <strong>Apply filters</strong>, and use <strong>Latest events</strong> or <strong>Older events</strong>. There are 50 events per page and a 30-second refresh while visible.</p>
+  <p>P06 Live Lab displays verified synthetic file size and SHA-256. P11 displays received beacons and sequence numbers. Older metadata events are not verified file transfers. A receipt proves delivery to Master, not detection by Wazuh or Suricata.</p>
+  <p><strong>Agents → View agent … → Slave reports</strong> shows the latest synchronized report metadata (up to 50) and sync time. Missing or stale metadata does not establish a new run. <strong>Reports</strong> provides local and transferred reports, detail views and available exports. Match Agent ID and incident/Campaign ID. Fixed remote jobs appear in Recent jobs and Receiver instead of normal campaign reports.</p>
+</section>
+<section class="panel" id="validation">
+  <h2>Detection Validation</h2>
+  <ol>
+    <li>Open <strong>Detection Validation — import P06/P11 sensor evidence</strong> from Master P11 control, or follow a comparison link from a report/job.</li>
+    <li>Select <strong>Registered MrNobody Agent (online or offline)</strong>. Enter <strong>Campaign / fixed P11 job ID</strong> and a tolerance around Master receipt time (0–300 seconds).</li>
+    <li>Import a filtered <strong>alerts.json NDJSON slice</strong> for Wazuh with the observer's Wazuh Agent ID, or a filtered <strong>eve.json NDJSON slice</strong> for Suricata with the actually observed source/destination IPs. NAT may change these addresses. The combined limit is 512 KiB / 2000 records with timezone-aware timestamps.</li>
+    <li>Click <strong>Compare imported evidence</strong>. Save with <strong>Download sanitized summary JSON</strong>, or reset with <strong>Clear imported files and result</strong>.</li>
+  </ol>
+  <p>This compares imported evidence against verified P06/P11 receipts. It does not retrieve SIEM data automatically or change rules or sensors. IP/time alone gives candidates, not confirmed attribution. Empty or incomplete exports do not mean “not detected”. Persistence, DNS and other phases are outside this comparison.</p>
+</section>
+<section class="panel" id="trouble">
+  <h2>Troubleshooting</h2>
+  <p>No Agent: check the Slave's Master URL, role and <code>systemctl status mrnobody-agent</code> on Slave. Offline: check networking, DNS, port and <code>journalctl -u mrnobody-agent</code>. Online but no remote job traffic: check <code>systemctl status mrnobody-agent-jobs</code>, the job deadline and Receiver. For HTTPS pairing, check the certificate/CA and retain TLS verification.</p>
+  <p>Empty Receiver: clear filters or check exact IDs, then inspect Slave output and ACK evidence. A missing ACK can occur even if Master received traffic; compare events before a new manual run. See HTTPS/NAT below for Origin errors.</p>
+</section>
+{% endblock %}

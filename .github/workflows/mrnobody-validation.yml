@@ -48,6 +48,7 @@ jobs:
           python tests/mrnobody/master_reports.py -v
           python tests/mrnobody/update_agent.py -v
           python tests/mrnobody/update_nginx.py -v
+          python tests/mrnobody/help.py -v
           python tests/mrnobody/deployment_settings.py -v
           python tests/mrnobody/destination_defaults.py -v
       - name: Validate bootstrap WinRM venv and nginx/systemd configuration in isolation
@@ -85,6 +86,8 @@ jobs:
           subprocess.run(['systemd-analyze', 'verify', str(root / 'TESTFILES/ATTACKER-V2/systemd/nordic-incident-web.service')], check=True)
           print('Bootstrap dependency imports, nginx TLS configuration and systemd unit verification passed; no MrNobody service or campaign started.')
           PY
+      - name: Verify HTTPS external Origin and CSRF through real nginx
+        run: python tests/mrnobody/https_origin.py -v
       - name: Verify distributed update manifest
         run: |
           bash TESTFILES/ATTACKER-V2/tools/build-manifest.sh
@@ -153,6 +156,7 @@ jobs:
         run: |
           mkdir -p "$MRN_UI_ARTIFACTS"
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/ui_browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/help.cjs
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/destination_defaults.cjs
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/p11_live_lab.cjs
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/p06_live_lab.cjs

@@ -446,6 +446,13 @@ def default_configuration():
 # ROUTES - GUI
 # ============================================================
 
+@app.route("/help", methods=["GET"])
+def help_page():
+    role = DEPLOYMENT_CONFIG.role
+    return render_template("help_master.html" if role == "master" else "help_slave.html",
+                           help_role=role)
+
+
 @app.route("/")
 def index():
     return render_template("index.html", lab_mode_enabled=getattr(DEPLOYMENT_CONFIG,"lab_mode",False), master_admin_required=DEPLOYMENT_CONFIG.role == 'master' or getattr(DEPLOYMENT_CONFIG,'lab_mode',False),

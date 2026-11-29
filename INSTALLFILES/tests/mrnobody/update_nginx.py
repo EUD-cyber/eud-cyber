@@ -98,6 +98,20 @@ class NginxUpdate(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(),self.payload)
         self.assertEqual(self.calls.read_text().count("systemctl reload nginx"),1)
 
+    def test_previous_https_template_is_replaced_and_backed_up(self):
+        start=self.payload.index(b'    location / {',self.payload.index(b'# HTTPS'))
+        end=self.payload.index(b'    location = /api/health',start)
+        old=self.payload[:start]+self.payload[start:end].replace(b'$http_host;',b'$host;')+self.payload[end:]
+        self.assertNotEqual(old,self.payload)
+        self.target.write_bytes(old)
+        self.nginx_source.write_bytes(old)
+        self.run_update()
+        self.assertEqual(self.target.read_bytes(),self.payload)
+        self.assertEqual(self.nginx_source.read_bytes(),self.payload)
+        backups=list(self.backups.glob('*/system/nginx/nordic-incident.conf'))
+        self.assertEqual(len(backups),1)
+        self.assertEqual(backups[0].read_bytes(),old)
+
     def test_unrelated_update_also_repairs_cached_nginx_copy(self):
         (self.runtime/"release").write_text("old release\n")
         payload=b"new release\n"
