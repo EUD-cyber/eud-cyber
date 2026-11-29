@@ -1,6 +1,6 @@
-"""Local Master administration and one fixed synthetic P11 operation.
+"""Master job queue for allowlisted P11 and bounded P01 Discovery execution.
 
-No target parameters, scripts or generic execution adapter.
+No request-supplied commands, script paths or arbitrary environment.
 Delivery is at-most-once: an expired delivery is failed, never requeued.
 """
 import argparse
@@ -8,6 +8,7 @@ import json
 import re
 import secrets
 import sqlite3
+from remote_job_spec import DISCOVERY, discovery_parameters
 from master_registry import Registry, DATABASE, Conflict, Unauthorized, Unavailable, OFFLINE_AFTER, validate_id
 
 OPERATION = 'p11-live-lab'
@@ -19,12 +20,20 @@ JOB_ID = re.compile(r'MRN-job-[0-9a-f]{32}')
 
 
 def validate_job(job, agent_id):
-    if (not isinstance(job, dict) or set(job) != {'job_id', 'agent_id', 'operation', 'status', 'stop_requested'}
+    fields = {'job_id', 'agent_id', 'operation', 'status', 'stop_requested'}
+    discovery = isinstance(job, dict) and job.get('operation') == DISCOVERY
+    if discovery:
+        fields |= {'parameters', 'deadline', 'incident_id'}
+    if (not isinstance(job, dict) or set(job) != fields
             or not isinstance(job['job_id'], str) or not JOB_ID.fullmatch(job['job_id'])
-            or job['agent_id'] != agent_id or job['operation'] != OPERATION
+            or job['agent_id'] != agent_id or job['operation'] not in {OPERATION, DISCOVERY}
             or not isinstance(job['status'], str) or job['status'] not in STATES
             or type(job['stop_requested']) is not bool):
         raise ValueError('Invalid fixed-operation job.')
+    if discovery:
+        discovery_parameters(job['parameters'])
+        if type(job['deadline']) is not int or job['deadline'] <= 0 or job['incident_id'] != job['job_id']:
+            raise ValueError('Invalid discovery job deadline or incident ID.')
     return job
 
 
@@ -36,6 +45,12 @@ class Jobs(Registry):
             status TEXT NOT NULL, stop_requested INTEGER NOT NULL DEFAULT 0,
             created_at INTEGER NOT NULL, deadline INTEGER NOT NULL,
             reason TEXT NOT NULL DEFAULT '')''')
+        # Additive migration: existing fixed P11 rows retain their exact wire shape.
+        columns = {row['name'] for row in db.execute('PRAGMA table_info(execution_jobs)')}
+        if 'operation' not in columns:
+            db.execute("ALTER TABLE execution_jobs ADD COLUMN operation TEXT NOT NULL DEFAULT 'p11-live-lab'")
+        if 'parameters' not in columns:
+            db.execute("ALTER TABLE execution_jobs ADD COLUMN parameters TEXT NOT NULL DEFAULT '{}'")
         now = int(self.clock())
         db.execute("""UPDATE execution_jobs SET status='failed', reason='deadline_exceeded'
                       WHERE status NOT IN ('succeeded','failed','stopped') AND deadline<=?""", (now,))
@@ -46,34 +61,42 @@ class Jobs(Registry):
 
     @staticmethod
     def _public(row):
-        return dict(job_id=row['job_id'], agent_id=row['agent_id'], operation=OPERATION,
+        value = dict(job_id=row['job_id'], agent_id=row['agent_id'], operation=row['operation'],
                     status=row['status'], stop_requested=bool(row['stop_requested']))
+        if row['operation'] == DISCOVERY:
+            value.update(parameters=discovery_parameters(json.loads(row['parameters'])),
+                         deadline=row['deadline'], incident_id=row['job_id'])
+        return value
 
-    def enqueue(self, agent_id, request_key, operation=OPERATION):
+    def enqueue(self, agent_id, request_key, operation=OPERATION, parameters=None):
         validate_id(agent_id)
-        if operation != OPERATION or not isinstance(request_key, str) or not KEY.fullmatch(request_key):
-            raise ValueError('Only the fixed P11 Live Lab operation and a bounded request key are supported.')
+        if operation not in {OPERATION, DISCOVERY} or not isinstance(request_key, str) or not KEY.fullmatch(request_key):
+            raise ValueError('An allowlisted operation and bounded request key are required.')
+        if operation == OPERATION and parameters is not None:
+            raise ValueError('Fixed P11 does not accept parameters.')
+        parameters = discovery_parameters(parameters) if operation == DISCOVERY else {}
+        encoded = json.dumps(parameters, sort_keys=True, separators=(',', ':'))
         with self._db(write=True) as db:
             self._table(db)
             old = db.execute('SELECT * FROM execution_jobs WHERE request_key=?', (request_key,)).fetchone()
             if old:
-                if old['agent_id'] != agent_id:
-                    raise Conflict('Request key already bound to another agent.')
+                if old['agent_id'] != agent_id or old['operation'] != operation or json.loads(old['parameters']) != parameters:
+                    raise Conflict('Request key already bound to different job inputs.')
                 return self._public(old)
             agent = db.execute('SELECT * FROM agents WHERE agent_id=?', (agent_id,)).fetchone()
             if (not agent or agent['revoked'] or agent['registered_at'] is None
                     or agent['last_seen_at'] is None or int(self.clock())-agent['last_seen_at'] > OFFLINE_AFTER):
                 raise Conflict('A registered, online, non-revoked agent is required.')
             if db.execute("SELECT 1 FROM execution_jobs WHERE status NOT IN ('succeeded','failed','stopped')").fetchone():
-                raise Conflict('Sprint 1 permits one active job globally.')
+                raise Conflict('Only one active remote job is permitted globally.')
             if db.execute('SELECT count(*) FROM execution_jobs').fetchone()[0] >= 10000:
                 raise Conflict('Job retention limit reached; archive the database administratively.')
             ident = 'MRN-job-'+secrets.token_hex(16)
             now = int(self.clock())
             db.execute('''INSERT INTO execution_jobs
-                          (job_id,request_key,agent_id,credential_hash,status,created_at,deadline)
-                          VALUES(?,?,?,?,?,?,?)''',
-                       (ident, request_key, agent_id, agent['token_hash'], 'queued', now, now+180))
+                          (job_id,request_key,agent_id,credential_hash,status,created_at,deadline,operation,parameters)
+                          VALUES(?,?,?,?,?,?,?,?,?)''',
+                       (ident, request_key, agent_id, agent['token_hash'], 'queued', now, now+180, operation, encoded))
             return self._public(db.execute('SELECT * FROM execution_jobs WHERE job_id=?', (ident,)).fetchone())
 
     def inspect(self, job_id, stop=False):
@@ -140,6 +163,8 @@ def main():
     sub = parser.add_subparsers(dest='action', required=True)
     start = sub.add_parser('start')
     start.add_argument('agent_id'); start.add_argument('request_key')
+    discovery = sub.add_parser('start-discovery')
+    discovery.add_argument('agent_id'); discovery.add_argument('request_key'); discovery.add_argument('subnet')
     for action in ('status', 'stop'):
         sub.add_parser(action).add_argument('job_id')
     args = parser.parse_args()
@@ -149,7 +174,10 @@ def main():
         if deployment.role!='master' or deployment.config_status!='loaded':
             raise ValueError('A configured Master is required for local job administration.')
         jobs = Jobs(args.database)
-        result = jobs.enqueue(args.agent_id, args.request_key) if args.action == 'start' else jobs.inspect(args.job_id, args.action == 'stop')
+        if args.action == 'start-discovery':
+            result = jobs.enqueue(args.agent_id, args.request_key, DISCOVERY, {'subnet':args.subnet})
+        else:
+            result = jobs.enqueue(args.agent_id, args.request_key) if args.action == 'start' else jobs.inspect(args.job_id, args.action == 'stop')
         print(json.dumps(result))
     except (ValueError, Conflict) as exc:
         parser.exit(2, str(exc)+'\n')

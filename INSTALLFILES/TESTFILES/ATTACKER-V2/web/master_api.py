@@ -19,6 +19,8 @@ CONTROL_CAPABILITIES = {
     "remote_scenario_stop": False,
     "execution_job_polling": True,
     "fixed_p11_live_lab_job": True,
+    "remote_discovery_job": True,
+    "remote_phase_ids": ["01"],
     "multi_agent_campaigns": False,
 }
 

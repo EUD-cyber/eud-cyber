@@ -142,7 +142,7 @@ class AdminTests(unittest.TestCase):
     def test_login_page_has_csp_and_explicit_blocker(self):
         result = self.client.get('/master/admin', base_url='https://master.lab')
         self.assertEqual(result.status_code, 200)
-        self.assertIn('Master P11 job control', result.get_data(as_text=True))
+        self.assertIn('Master job control', result.get_data(as_text=True))
         self.assertIn("frame-ancestors 'none'", result.headers['Content-Security-Policy'])
 
     def job_call(self, method='POST', body=None, path=PREFIX + '/jobs', csrf=None):
