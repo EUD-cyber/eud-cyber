@@ -8,6 +8,7 @@ on:
       - 'INSTALLFILES/single_vm_install.py'
       - 'INSTALLFILES/*/*_installer.sh'
       - 'INSTALLFILES/MRNOBODY/**'
+      - 'INSTALLFILES/SECURITYONION/**'
       - 'INSTALLFILES/tests/installer/**'
       - 'INSTALLFILES/tests/mrnobody/single_vm*.py'
       - 'INSTALLFILES/tests/mrnobody/installer_roles.py'
@@ -31,9 +32,11 @@ jobs:
         run: |
           python -m compileall -q installer_menu.py single_vm_install.py MRNOBODY tests/installer
           for file in ../install.sh deploy.sh */*_installer.sh GUACVM/GUACVM_ip.sh OPNSENSE/generate_config.sh; do bash -n "$file"; done
+          bash -n SECURITYONION/prepare-image.sh
       - name: Verify menus, hardware profiles, roles and isolated VM creation
         run: |
           python -m unittest discover -s tests/installer -v
+          python -m unittest discover -s SECURITYONION/tests -v
           python -m unittest discover -s tests/mrnobody -p 'single_vm*.py' -v
           python tests/mrnobody/installer_roles.py -v
       - name: Verify foreground prompts and closed-input worker for 1-16 labs

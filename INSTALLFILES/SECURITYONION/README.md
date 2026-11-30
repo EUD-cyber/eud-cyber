@@ -1,8 +1,9 @@
 # Security Onion i CyberLab
 
 Denne mappe indeholder en selvstændig installer og `SECURITYONION_userdata.yaml`
-til én Security Onion-VM i et eksisterende CyberLab. Integration i hovedmenuen og
-Big/Mini-tilvalg er et senere trin; denne ændring tilføjer kun denne mappe.
+til én Security Onion-VM i et eksisterende CyberLab. I hovedinstalleren vælges
+**Single VM → Security Onion → Big/Mini → labnummer**. Big/Mini angiver VM'ens
+størrelse. Security Onion er endnu ikke et tilvalg ved oprettelse af et helt lab.
 
 ## Status og forudsætning
 
@@ -67,6 +68,7 @@ beregnede SHA256. En alternativ manifeststi kan angives med
 ```bash
 cd INSTALLFILES
 python3 SECURITYONION/deploy.py 1 --preflight
+# Eller vælg Single VM → Security Onion i hovedinstalleren.
 # Gendan kun Security Onion i eksisterende lab1:
 bash SECURITYONION/SECURITYONION_installer.sh 1
 ```
@@ -77,8 +79,8 @@ bevares til fejlsøgning; der foretages ingen automatisk sletning ved fejl.
 
 | Eksempel | vCPU | RAM | Diskudvidelse oven på image |
 |---|---:|---:|---:|
-| Standard | 8 | 32 GiB | +64 GiB |
-| Mindre lab, via miljøvariabler | 4 | 24 GiB | +32 GiB |
+| Big / direkte standard | 8 | 32 GiB | +64 GiB |
+| Mini i Single VM-menuen | 4 | 24 GiB | +32 GiB |
 
 `SECURITYONION_CPU`, `SECURITYONION_MEM` (MiB) og `SECURITYONION_HDD` kan
 overskrives på samme måde som de andre VM'er. `LOCAL` vælger snippet-storage og
@@ -120,7 +122,7 @@ Offline-tests bruger stubber for Proxmox og OVS; de beviser ikke, at et image er
 klart. Før integrationen kan godkendes til brug skal en rigtig Single VM-udrulning
 gennemføres: log ind i konsollen, skab kendt testtrafik på både LAN1 og LAN2 og
 find den i Zeek/Suricata, genstart VM og Proxmox og gentag. Kontroller, at et andet
-lab ikke modtager trafikken. Menu- og tilvalgsintegration kan derefter bygges ovenpå.
+lab ikke modtager trafikken. Tilvalg ved oprettelse af hele labs kan derefter bygges ovenpå.
 
 Offline-tests (ingen rigtige VM'er eller tjenester startes):
 

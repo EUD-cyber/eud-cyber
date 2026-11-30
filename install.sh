@@ -435,6 +435,10 @@ configure_vm_resources() {
     export MRNOBODY_CPU="${MRNOBODY_CPU:-2}"
     export MRNOBODY_MEM="${MRNOBODY_MEM:-2048}"
     export MRNOBODY_HDD="${MRNOBODY_HDD:-32G}"
+    # Security Onion Single VM: a full Standalone node also needs 24 GiB in Mini.
+    export SECURITYONION_CPU="${SECURITYONION_CPU:-4}"
+    export SECURITYONION_MEM="${SECURITYONION_MEM:-24576}"
+    export SECURITYONION_HDD="${SECURITYONION_HDD:-32G}"
   fi
 }
 
