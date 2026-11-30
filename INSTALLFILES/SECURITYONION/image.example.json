@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "image_id": "REPLACE-with-your-prepared-image-id",
+  "version": "REPLACE-with-installed-version",
+  "backup": "/var/lib/vz/dump/cyberlab-securityonion.vma.zst",
+  "sha256": "REPLACE-with-sha256sum-of-backup"
+}

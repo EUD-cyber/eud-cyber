@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "component": "SECURITYONION",
+  "name": "Security Onion",
+  "host": "172.20.0.30",
+  "category": "Linux",
+  "connections": [{"key": "gui", "protocol": "https", "port": 443}]
+}

@@ -1,0 +1,17 @@
+#cloud-config
+# Used only with the prepared Security Onion appliance described in README.md.
+# Keep the configured Security Onion hostname, certificates and network settings.
+preserve_hostname: true
+manage_etc_hosts: false
+package_update: false
+package_upgrade: false
+users: []
+write_files:
+  - path: /etc/cyberlab/securityonion-deployment.json
+    owner: root:root
+    permissions: '0644'
+    content: |
+      {"schema": 1, "image_id": "__IMAGE_ID__", "version": "__VERSION__"}
+runcmd:
+  - [systemctl, enable, --now, qemu-guest-agent]
+  - [/usr/local/sbin/cyberlab-securityonion-health]
