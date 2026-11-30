@@ -246,7 +246,7 @@ class API(unittest.TestCase):
                 "remote_phase_start": False, "remote_phase_stop": False,
                 "remote_scenario_start": False, "remote_scenario_stop": False,
                 "execution_job_polling": True, "fixed_p11_live_lab_job": True, "multi_agent_campaigns": False,
-                "remote_discovery_job": True, "remote_phase_ids": ["01"],
+                "remote_discovery_job": True, "remote_phase_ids": ["01", "02", "03"],
             })
             request.is_secure=False
             self.config.lab_http=True

@@ -700,10 +700,11 @@ const MrnUI = (() => {
         };
         for (const [key, label] of Object.entries(labels)) {
             const value = masterControlCapabilities?.[key];
-            node(control, 'p', label + (key.startsWith('remote_phase_') && masterControlCapabilities?.remote_discovery_job === true ? ' (all phases)' : '') + ': ' + (key === 'execution_job_polling' && value === true ? (masterControlCapabilities?.remote_discovery_job === true ? 'P01 Discovery and fixed P11; opt-in worker required' : 'Fixed synthetic P11 only; opt-in worker required') : value === false ? 'Not implemented' : 'Unverified'));
+            node(control, 'p', label + (key.startsWith('remote_phase_') && masterControlCapabilities?.remote_discovery_job === true ? ' (all phases)' : '') + ': ' + (key === 'execution_job_polling' && value === true ? (masterControlCapabilities?.remote_discovery_job === true ? 'P01/P02/P03 and fixed P11; updated worker required' : 'Fixed synthetic P11 only; opt-in worker required') : value === false ? 'Not implemented' : 'Unverified'));
         }
         if (masterControlCapabilities?.fixed_p11_live_lab_job === true) node(control, 'p', 'Sprint 1: local Master CLI can queue, inspect and stop one synthetic P11 beacon job. No remote campaign or general phase execution. Guide: docs/master-remote-sprint1.md');
         if (masterControlCapabilities?.remote_discovery_job === true && masterControlCapabilities?.remote_phase_ids?.includes('01')) node(control, 'p', 'Remote P01 Discovery start/stop: one explicit private subnet on one Agent. Execution budget: 100 seconds, plus bounded shutdown. Update both Master and Slave.');
+        if (masterControlCapabilities?.remote_phase_ids?.includes('02')) node(control, 'p', 'Remote P02/P03: open this Agent’s Remote jobs, then Configure. Uses the same form and phase API as locally on Slave. Both sides require explicit Lab Mode. P04–P10 and remote scenarios remain unavailable.');
         node(control, 'p', 'Remote campaign submission is unavailable in this version. Existing local runs and synchronized reports remain available.');
         node(control, 'p', 'Authenticated Master control supports allowlisted jobs on one Agent. Heartbeat does not confirm that the opt-in job worker is running.');
         node(control, 'p', 'Select an Agent below to view its remote jobs and history.');
@@ -1779,7 +1780,9 @@ function prepareP11Standalone(data) {
     return "";
 }
 
-function renderPhaseDetail(phase) {
+function renderPhaseDetail(phase, remoteAgent = null) {
+    const localOutput = document.getElementById('phasesLog')?.closest('section');
+    if (localOutput) localOutput.hidden = Boolean(remoteAgent);
 
     if (!phaseDetail) {
         return;
@@ -1830,6 +1833,12 @@ function renderPhaseDetail(phase) {
 
     phaseDetail.appendChild(header);
     MrnUI.detail(phaseDetail, phase);
+    if (remoteAgent) {
+        const scope = document.createElement('p');
+        scope.id = 'remotePhaseScope';
+        scope.textContent = `Run on Slave: ${remoteAgent.name || remoteAgent.agent_id} · ${remoteAgent.agent_id}. Same phase and inputs as the local Slave form. Stop and reports: Agents → View agent → Remote jobs.`;
+        phaseDetail.appendChild(scope);
+    }
 
 
     const form =
@@ -2037,7 +2046,7 @@ function renderPhaseDetail(phase) {
         "button button-start";
 
     runButton.textContent =
-        `RUN P${phase.id}`;
+        `RUN P${phase.id}${remoteAgent ? " ON SLAVE" : ""}`;
 
 
     const dryRunButton =
@@ -2060,7 +2069,7 @@ function renderPhaseDetail(phase) {
     controls.appendChild(dryRunButton);
 
     phaseDetail.appendChild(controls);
-    MrnStandaloneReport.mount(phaseDetail, phase.id);
+    if (!remoteAgent) MrnStandaloneReport.mount(phaseDetail, phase.id);
 
 
     runButton.addEventListener(
@@ -2068,7 +2077,7 @@ function renderPhaseDetail(phase) {
         () => {
             runStandalonePhase(
                 phase,
-                false
+                false, remoteAgent
             );
         }
     );
@@ -2079,7 +2088,7 @@ function renderPhaseDetail(phase) {
         () => {
             runStandalonePhase(
                 phase,
-                true
+                true, remoteAgent
             );
         }
     );
@@ -2091,7 +2100,7 @@ function renderPhaseDetail(phase) {
 
 async function runStandalonePhase(
     phase,
-    dryRun = false
+    dryRun = false, remoteAgent = null
 ) {
 
     if (!phase) {
@@ -2265,6 +2274,18 @@ async function runStandalonePhase(
         "info"
     );
 
+
+    if (remoteAgent) {
+        try {
+            const job = await window.mrnStartRemotePhase(remoteAgent, phase, data);
+            for (const key of ['password']) {
+                const field = document.getElementById(`phase-${phase.id}-${key}`);
+                if (field) field.value = '';
+            }
+            feedback(`Slave ${job.agent_id} · ${job.job_id}: ${job.status}. Follow status, Stop and synchronized reports in Agents → View agent → Remote jobs.`, 'success');
+        } catch (error) { feedback(error.message, 'error'); }
+        return;
+    }
 
     if (phase.id === "09") { p09Feedback.pending = true; feedback("P09 submitting… Waiting for the API."); }
     if (phase.id === "06") p06Feedback.pending = true;
@@ -4664,3 +4685,13 @@ document.addEventListener(
     }
     window.MrnOverview = {refresh, render};
 })();
+
+
+window.mrnConfigureRemotePhase = async (agent, phaseId) => {
+    const data = await apiGet('/api/phases');
+    const phase = data.phases.find(item => item.id === phaseId);
+    if (!phase || !['02', '03'].includes(phaseId)) throw new Error('Remote phase unavailable.');
+    showPage('phases');
+    renderPhaseDetail(phase, Object.freeze({...agent}));
+    phaseDetail.scrollIntoView({block: 'start'});
+};

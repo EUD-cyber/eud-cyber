@@ -20,7 +20,7 @@ CONTROL_CAPABILITIES = {
     "execution_job_polling": True,
     "fixed_p11_live_lab_job": True,
     "remote_discovery_job": True,
-    "remote_phase_ids": ["01"],
+    "remote_phase_ids": ["01", "02", "03"],
     "multi_agent_campaigns": False,
 }
 

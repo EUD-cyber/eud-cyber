@@ -608,7 +608,7 @@ def api_phases():
     "/api/phase/<phase_id>/run",
     methods=["POST"],
 )
-def api_run_phase(phase_id):
+def api_run_phase(phase_id, *, remote_incident_id=None):
 
     # --------------------------------------------------------
     # Validate phase ID
@@ -763,7 +763,11 @@ def api_run_phase(phase_id):
             return jsonify({'status': 'error', 'message': str(exc)}), 400
         phase_env['MRNOBODY_P06_LIVE_LAB'] = '1' if live_lab else '0'
         phase_env['MRNOBODY_STAGING_INCIDENT'] = data.get('staging_incident', '')
-    phase_env["NORDIC_INCIDENT_ID"] = "MRN-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:12]
+    if remote_incident_id is not None:
+        from master_jobs import JOB_ID
+        if not isinstance(remote_incident_id, str) or not JOB_ID.fullmatch(remote_incident_id):
+            raise ValueError('Invalid internal remote incident ID.')
+    phase_env["NORDIC_INCIDENT_ID"] = remote_incident_id or ("MRN-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:12])
     phase_env['MRNOBODY_PASSWORD'] = str(data.get('password', ''))
     if phase_id in {'09', '10', '11'}:
         try:

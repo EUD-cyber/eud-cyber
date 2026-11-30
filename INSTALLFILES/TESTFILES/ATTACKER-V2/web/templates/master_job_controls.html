@@ -26,8 +26,13 @@
       <input id="discoverySubnet" maxlength="32" placeholder="192.168.50.0/28" autocomplete="off">
       <button class="button button-start" id="discoveryStart" type="button" disabled>Start P01 Discovery job</button>
       <p>Stop cancels this job's process group. P01 creates no target artifacts to clean up; local inventory, logs and reports remain. A complete P01 report is required for success and synchronizes through the existing Agent report flow.</p>
+      <h2>P02 / P03 — run on this Slave</h2>
+      <p>Configure with the same form, fields, protocols and Dry Run as locally on the Slave. Requires explicit Lab Mode on Master and Slave. Runtime limit: 100 seconds. Stop cancels the owned process group; read-only probe/authentication evidence is retained.</p>
+      <button class="button" id="remoteP02" type="button" disabled>Configure P02 Web Discovery</button>
+      <button class="button" id="remoteP03" type="button" disabled>Configure P03 Initial Access</button>
+      <p id="remotePhaseMessage" role="status"></p>
       <h2>Recent jobs</h2>
-      <p>Newest 50 jobs for the selected Agent. Stop is a request until the status is terminal. Receiver events show the actual received traffic. Fixed P11 jobs do not create a normal campaign report; P01 uses a standalone Discovery report.</p>
+      <p>Newest 50 jobs for the selected Agent. Stop is a request until the status is terminal. Receiver events show the actual received traffic. Fixed P11 jobs do not create a normal campaign report; P01/P02/P03 use their normal standalone phase reports.</p>
       <div id="jobList"></div>
     </section>
     <p><a href="/master/validation">Detection Validation — import P06/P11 sensor evidence</a></p>

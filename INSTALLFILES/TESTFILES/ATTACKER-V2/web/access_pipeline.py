@@ -201,6 +201,7 @@ def local_auth(target, env, invoke=subprocess.run):
         raise ContractError('invalid_access_username')
     if not password:
         return failed
+    secret_input = {}
     if protocol == 'ssh':
         command = ['sshpass', '-e', 'ssh', '-p', str(target['port']), '-o', 'StrictHostKeyChecking=no',
                    '-o', 'UserKnownHostsFile=/dev/null', '-o', 'ConnectTimeout=' + str(limit),
@@ -212,11 +213,14 @@ def local_auth(target, env, invoke=subprocess.run):
         client = shutil.which('xfreerdp3') or shutil.which('xfreerdp')
         if not client:
             return dict(failed, warning='client_unavailable')
+        if '\n' in password or '\r' in password:
+            return dict(failed, warning='invalid_runtime_credentials')
         command = [client, '/v:' + target['target'] + ':' + str(target['port']), '/u:' + target['username'],
-                   '/p:' + password, '/auth-only', '/cert:ignore', '/log-level:ERROR']
+                   '/from-stdin:force', '/auth-only', '/cert:ignore', '/log-level:ERROR']
+        secret_input = {'input': (password + '\n').encode('utf-8')}
         runtime = env
     try:
-        child = invoke(command, env=runtime, capture_output=True, timeout=limit, check=False)
+        child = invoke(command, env=runtime, capture_output=True, timeout=limit, check=False, **secret_input)
         output = child.stdout.decode('utf-8', errors='replace') if isinstance(child.stdout, bytes) else child.stdout
         errors = child.stderr.decode('utf-8', errors='replace') if isinstance(child.stderr, bytes) else child.stderr
         text = (output or '') + (errors or '')

@@ -574,7 +574,7 @@ restart_updated_agent() {
     fi
 }
 
-for agent_file in web/agent_client.py web/agent_jobs.py web/remote_job_spec.py web/remote_discovery.py web/lab_mode.py web/deployment_config.py web/master_registry.py systemd/mrnobody-agent.service systemd/mrnobody-agent-jobs.service; do
+for agent_file in web/agent_client.py web/agent_jobs.py web/remote_job_spec.py web/remote_discovery.py web/remote_phases.py web/lab_mode.py web/deployment_config.py web/master_registry.py systemd/mrnobody-agent.service systemd/mrnobody-agent-jobs.service; do
     if [[ -f "$DOWNLOAD_DIR/$agent_file" ]]; then
         AGENT_CHANGED=1
     fi

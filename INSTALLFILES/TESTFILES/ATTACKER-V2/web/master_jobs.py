@@ -1,4 +1,4 @@
-"""Master job queue for allowlisted P11 and bounded P01 Discovery execution.
+"""Master job queue for allowlisted standalone phases and fixed P11 execution.
 
 No request-supplied commands, script paths or arbitrary environment.
 Delivery is at-most-once: an expired delivery is failed, never requeued.
@@ -8,7 +8,7 @@ import json
 import re
 import secrets
 import sqlite3
-from remote_job_spec import DISCOVERY, discovery_parameters
+from remote_job_spec import DISCOVERY, PHASES, phase_parameters, runtime_credentials
 from master_registry import Registry, DATABASE, Conflict, Unauthorized, Unavailable, OFFLINE_AFTER, validate_id
 
 OPERATION = 'p11-live-lab'
@@ -16,22 +16,30 @@ OPTIONS = dict(beacon_interval=30, beacon_duration=90, beacon_count=3)
 TERMINAL = frozenset({'succeeded', 'failed', 'stopped'})
 STATES = TERMINAL | {'queued', 'delivered', 'running'}
 KEY = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}')
+# Execution-only secret leases, scoped to database and job; never serialized to disk.
+import threading
+_LEASES = {}
+_LEASE_LOCK = threading.RLock()
+
 JOB_ID = re.compile(r'MRN-job-[0-9a-f]{32}')
 
 
 def validate_job(job, agent_id):
     fields = {'job_id', 'agent_id', 'operation', 'status', 'stop_requested'}
-    discovery = isinstance(job, dict) and job.get('operation') == DISCOVERY
+    discovery = isinstance(job, dict) and isinstance(job.get('operation'), str) and job.get('operation') in PHASES
     if discovery:
         fields |= {'parameters', 'deadline', 'incident_id'}
+    if isinstance(job, dict) and 'credentials' in job and isinstance(job.get('operation'), str) and job.get('operation') in PHASES and job.get('operation') != DISCOVERY:
+        fields.add('credentials')
+        runtime_credentials(job['operation'], job['credentials'])
     if (not isinstance(job, dict) or set(job) != fields
             or not isinstance(job['job_id'], str) or not JOB_ID.fullmatch(job['job_id'])
-            or job['agent_id'] != agent_id or job['operation'] not in {OPERATION, DISCOVERY}
+            or job['agent_id'] != agent_id or not isinstance(job['operation'], str) or job['operation'] not in ({OPERATION} | PHASES.keys())
             or not isinstance(job['status'], str) or job['status'] not in STATES
             or type(job['stop_requested']) is not bool):
         raise ValueError('Invalid fixed-operation job.')
     if discovery:
-        discovery_parameters(job['parameters'])
+        phase_parameters(job['operation'], job['parameters'])
         if type(job['deadline']) is not int or job['deadline'] <= 0 or job['incident_id'] != job['job_id']:
             raise ValueError('Invalid discovery job deadline or incident ID.')
     return job
@@ -59,22 +67,32 @@ class Jobs(Registry):
                       (SELECT 1 FROM agents a WHERE a.agent_id=execution_jobs.agent_id
                        AND a.revoked=0 AND a.token_hash=execution_jobs.credential_hash)""")
 
+        with _LEASE_LOCK:
+            active = {row['job_id'] for row in db.execute("SELECT job_id FROM execution_jobs WHERE status NOT IN ('succeeded','failed','stopped')")}
+            path = str(self.path.resolve())
+            for key in list(_LEASES):
+                if key[0] == path and key[1] not in active:
+                    _LEASES.pop(key, None)
+
     @staticmethod
     def _public(row):
         value = dict(job_id=row['job_id'], agent_id=row['agent_id'], operation=row['operation'],
                     status=row['status'], stop_requested=bool(row['stop_requested']))
-        if row['operation'] == DISCOVERY:
-            value.update(parameters=discovery_parameters(json.loads(row['parameters'])),
+        if row['operation'] in PHASES:
+            value.update(parameters=phase_parameters(row['operation'], json.loads(row['parameters'])),
                          deadline=row['deadline'], incident_id=row['job_id'])
         return value
 
-    def enqueue(self, agent_id, request_key, operation=OPERATION, parameters=None):
+    def enqueue(self, agent_id, request_key, operation=OPERATION, parameters=None, credentials=None):
         validate_id(agent_id)
-        if operation not in {OPERATION, DISCOVERY} or not isinstance(request_key, str) or not KEY.fullmatch(request_key):
+        if operation not in ({OPERATION} | PHASES.keys()) or not isinstance(request_key, str) or not KEY.fullmatch(request_key):
             raise ValueError('An allowlisted operation and bounded request key are required.')
         if operation == OPERATION and parameters is not None:
             raise ValueError('Fixed P11 does not accept parameters.')
-        parameters = discovery_parameters(parameters) if operation == DISCOVERY else {}
+        parameters = phase_parameters(operation, parameters) if operation in PHASES else {}
+        credentials = runtime_credentials(operation, {} if credentials is None else credentials)
+        if operation == 'phase-03-access' and not parameters.get('dry_run') and not credentials.get('password'):
+            raise ValueError('Supply the same runtime password as on the local Slave form.')
         encoded = json.dumps(parameters, sort_keys=True, separators=(',', ':'))
         with self._db(write=True) as db:
             self._table(db)
@@ -82,6 +100,10 @@ class Jobs(Registry):
             if old:
                 if old['agent_id'] != agent_id or old['operation'] != operation or json.loads(old['parameters']) != parameters:
                     raise Conflict('Request key already bound to different job inputs.')
+                with _LEASE_LOCK:
+                    lease = _LEASES.get((str(self.path.resolve()), old['job_id']))
+                    if old['status'] in {'queued', 'delivered'} and lease is not None and lease[0] != credentials:
+                        raise Conflict('Request key already bound to different runtime credentials.')
                 return self._public(old)
             agent = db.execute('SELECT * FROM agents WHERE agent_id=?', (agent_id,)).fetchone()
             if (not agent or agent['revoked'] or agent['registered_at'] is None
@@ -97,6 +119,13 @@ class Jobs(Registry):
                           (job_id,request_key,agent_id,credential_hash,status,created_at,deadline,operation,parameters)
                           VALUES(?,?,?,?,?,?,?,?,?)''',
                        (ident, request_key, agent_id, agent['token_hash'], 'queued', now, now+180, operation, encoded))
+            if operation in PHASES and operation != DISCOVERY:
+                with _LEASE_LOCK:
+                    now_key = str(self.path.resolve())
+                    for key, lease in list(_LEASES.items()):
+                        if lease[1] <= now:
+                            _LEASES.pop(key, None)
+                    _LEASES[(now_key, ident)] = (credentials, now + 180)
             return self._public(db.execute('SELECT * FROM execution_jobs WHERE job_id=?', (ident,)).fetchone())
 
     def inspect(self, job_id, stop=False):
@@ -112,10 +141,13 @@ class Jobs(Registry):
                               status=CASE WHEN status='queued' THEN 'stopped' ELSE status END
                               WHERE job_id=?""", (job_id,))
                 row = db.execute('SELECT * FROM execution_jobs WHERE job_id=?', (job_id,)).fetchone()
+            if row['status'] in TERMINAL:
+                with _LEASE_LOCK:
+                    _LEASES.pop((str(self.path.resolve()), row['job_id']), None)
             return dict(self._public(row), reason=row['reason'], deadline=row['deadline'])
 
     def history(self, agent_id=None):
-        """Newest 50 fixed jobs only; never expose request keys or token hashes."""
+        """Newest 50 allowlisted jobs only; never expose request keys or token hashes."""
         if agent_id is not None:
             validate_id(agent_id)
         if not self.path.exists() and not self.path.is_symlink():
@@ -165,7 +197,22 @@ class Jobs(Registry):
                 if row and row['status'] == 'queued':
                     db.execute("UPDATE execution_jobs SET status='delivered' WHERE job_id=?", (row['job_id'],))
                     row = db.execute('SELECT * FROM execution_jobs WHERE job_id=?', (row['job_id'],)).fetchone()
-            return dict(agent_id=agent_id, protocol_version=1, job=self._public(row) if row else None)
+            public = self._public(row) if row else None
+            if row and row['operation'] in PHASES and row['operation'] != DISCOVERY:
+                key = (str(self.path.resolve()), row['job_id'])
+                with _LEASE_LOCK:
+                    lease = _LEASES.get(key)
+                    if row['status'] in TERMINAL:
+                        _LEASES.pop(key, None)
+                    elif lease is None:
+                        db.execute("UPDATE execution_jobs SET status='failed', reason='runtime_credentials_lost' WHERE job_id=?", (row['job_id'],))
+                        public['status'] = 'failed'
+                    elif row['status'] == 'delivered':
+                        public['credentials'] = dict(lease[0])
+                    elif row['status'] == 'running':
+                        # Worker retained delivery in memory; the Master no longer needs the password.
+                        _LEASES[key] = ({}, lease[1])
+            return dict(agent_id=agent_id, protocol_version=1, job=public)
 
 
 def main():

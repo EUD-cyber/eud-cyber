@@ -20,7 +20,7 @@ from master_registry import AGENT_ID, NAME, TOKEN, HEARTBEAT_INTERVAL, MAX_REPOR
 
 
 CREDENTIALS=Path("/etc/mrnobody/agent.json")
-MAX_RESPONSE=4096
+MAX_RESPONSE=65536
 
 
 class FatalAgentError(Exception):
