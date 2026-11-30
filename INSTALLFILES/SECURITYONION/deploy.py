@@ -22,7 +22,11 @@ def command(*args, timeout=120):
 
 
 def image_config(path):
-    config = json.loads(Path(path).read_text())
+    try:
+        config = json.loads(Path(path).read_text())
+    except FileNotFoundError as exc:
+        raise ValueError('Security Onion-image mangler. Vælg image-kilde i starten af install.sh, '
+                         'eller registrer et klargjort image som beskrevet i SECURITYONION/README.md.') from exc
     if not isinstance(config, dict) or config.get("schema") != 1:
         raise ValueError("Security Onion image manifest must have schema=1")
     for key in ("image_id", "version"):
@@ -261,11 +265,14 @@ def main():
     if not 1 <= args.lab <= 16:
         parser.error("lab must be 1-16")
     if args.preflight:
+        from image_source import resolve
         resources(os.environ)
-        userdata(image_config(os.environ.get("SECURITYONION_CONFIG", "/etc/cyberlab/securityonion.json")))
+        userdata(image_config(resolve(os.environ)))
         return
     if os.geteuid() != 0:
         parser.error("Run as root on Proxmox")
+    from image_source import resolve
+    os.environ['SECURITYONION_CONFIG'] = resolve(os.environ)
     logs = HERE.parent / "LOGS"
     logs.mkdir(exist_ok=True)
     with (logs / f"SECURITYONION_lab{args.lab}.lock").open("w") as lock:

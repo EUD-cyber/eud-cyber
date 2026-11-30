@@ -60,6 +60,28 @@ https://docs.securityonion.net/en/3/main/installation/
 
 ## Registrer image på Proxmox
 
+`install.sh` viser nu **Security Onion image-kilde** i starten sammen med Ubuntu,
+Kali og OPNsense. Vælg en lokal imagebeskrivelse, URL til en imagebeskrivelse
+eller en beskrivelse fundet på CyberRepo. Valget vises i billedoversigten.
+Hvis Security Onion ikke skal bruges, vælges **0 / Spring over**. Hvis man senere
+vælger Security Onion uden en kilde, stopper menuen med en forklaring, før der
+oprettes en VM. Der medfølger fortsat ikke et færdigt appliance-image.
+
+For CyberRepo placeres backup og JSON-beskrivelse under `images/securityonion/`,
+og JSON-filen tilføjes til den almindelige `manifest.json`-filliste. Brug
+`image.remote.example.json` som skabelon: `backup` er en URL eller en sti relativt
+til beskrivelsens URL. Udfyld image-id, version og SHA256 fra det klargjorte image.
+Der er ingen foruddefineret offentlig download af et færdigt CyberLab-image;
+en officiel Security Onion ISO kan ikke vælges som erstatning for dette image.
+
+Kun den lille imagebeskrivelse hentes ved valget. Den store backup hentes først,
+når Security Onion vælges som Single VM. Downloaden gemmes i
+`INSTALLFILES/IMAGES/SECURITYONION`, kontrolleres med SHA256 og genbruges ved
+senere installationer. Afbrudte downloads eller filer med forkert checksum bruges ikke
+til at oprette VM'er. SHA256 er en integritetskontrol; vælg en kilde, du stoler på.
+
+Den eksisterende lokale registrering kan stadig bruges:
+
 Kopier `image.example.json` til `/etc/cyberlab/securityonion.json`. Erstat alle
 pladsholdere med image-id og version fra klargøringen, absolut backupsti og den
 beregnede SHA256. En alternativ manifeststi kan angives med
