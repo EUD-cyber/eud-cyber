@@ -52,7 +52,7 @@ set -u
 # PATHS / CONFIG
 # ============================================================
 
-BASE_DIR="/opt/nordic-attack"
+BASE_DIR="${NORDIC_BASE_DIR:-/opt/nordic-attack}"
 CONFIG_FILE="$BASE_DIR/config/defaults.conf"
 
 if [[ ! -f "$CONFIG_FILE" ]]; then

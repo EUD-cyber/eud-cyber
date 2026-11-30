@@ -181,14 +181,14 @@ def install_admin_auth(app, deployment, credential_path=CREDENTIAL, clock=time.m
                     "form-action 'self'; object-src 'none'; base-uri 'none'")
         return result
 
-    def job_body(fields):
+    def job_body(fields, maximum=1024):
         if request.args:
             raise ValueError('No query parameters.')
-        if request.mimetype != 'application/json' or request.content_length is None or request.content_length > 1024:
+        if request.mimetype != 'application/json' or request.content_length is None or request.content_length > maximum:
             raise ValueError('Bounded JSON required.')
         from master_api import _object
-        raw = request.stream.read(1025)
-        if len(raw) > 1024:
+        raw = request.get_data(cache=True)
+        if len(raw) > maximum:
             raise ValueError('Request too large.')
         data = json.loads(raw, object_pairs_hook=_object)
         if not isinstance(data, dict) or set(data) != fields:
@@ -274,18 +274,29 @@ def install_admin_auth(app, deployment, credential_path=CREDENTIAL, clock=time.m
             return response({'message': 'Not found.'}, 404)
         # The same global operator Origin/session/CSRF boundary runs first.
         from master_jobs import Jobs
-        from remote_job_spec import DISCOVERY
+        from remote_job_spec import DISCOVERY, PHASES
         import sqlite3
         try:
             if limited('job_writes', 120 if getattr(config, 'lab_mode', False) else 6):
                 return response({'message': 'Try later.'}, 429)
-            data = job_body({'agent_id', 'request_key', 'parameters'})
+            fields = {'agent_id', 'request_key', 'parameters'}
+            raw = request.get_json(silent=True)
+            if isinstance(raw, dict) and 'operation' in raw:
+                fields.add('operation')
+            if isinstance(raw, dict) and 'credentials' in raw:
+                fields.add('credentials')
+            data = job_body(fields, maximum=65536)
+            operation = data.get('operation', DISCOVERY)
+            if operation not in PHASES or (operation == DISCOVERY and 'credentials' in data):
+                raise ValueError('Unsupported operation.')
+            if operation != DISCOVERY and getattr(config, 'lab_mode', False) is not True:
+                return response({'message': 'Explicit Master Lab Mode required.'}, 403)
             return response({'job': Jobs(registry_path).enqueue(data['agent_id'], data['request_key'],
-                                                               DISCOVERY, data['parameters'])})
+                                                               operation, data['parameters'], data.get('credentials'))})
         except Conflict as error:
             return response({'message': str(error)}, 409)
         except (ValueError, TypeError, UnicodeError, RecursionError):
-            return response({'message': 'P01 requires one canonical private IPv4 subnet of /24 or smaller. No other parameters are supported.'}, 400)
+            return response({'message': 'Invalid phase inputs. Use the same supported fields as the local Slave form and private lab targets.'}, 400)
         except (Unavailable, OSError, sqlite3.Error):
             return response({'message': 'Job storage unavailable.'}, 503)
 
@@ -386,7 +397,7 @@ def install_admin_auth(app, deployment, credential_path=CREDENTIAL, clock=time.m
                 return response({'message': 'JSON required.'}, 415)
             if request.content_length is None or request.content_length > 1024:
                 return response({'message': 'Bounded request required.'}, 413)
-            raw = request.stream.read(1025)
+            raw = request.get_data(cache=True)
             if len(raw) > 1024:
                 return response({'message': 'Request too large.'}, 413)
             try:

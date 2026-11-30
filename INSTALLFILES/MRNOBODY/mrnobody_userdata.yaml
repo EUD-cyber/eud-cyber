@@ -459,6 +459,10 @@ write_files:
           "$INSTALL_DIR/web/remote_discovery.py"
 
       download_file \
+          "web/remote_phases.py" \
+          "$INSTALL_DIR/web/remote_phases.py"
+
+      download_file \
           "systemd/mrnobody-agent-jobs.service" \
           "$INSTALL_DIR/systemd/mrnobody-agent-jobs.service"
 
