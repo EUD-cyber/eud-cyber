@@ -10,6 +10,8 @@ DISK_SIZE="${SECURITYONION_HDD:-64G}"
 BRIDGE="lab${LAB}_oobm"
 BRIDGE1="lab${LAB}_lan1"
 BRIDGE2="lab${LAB}_lan2"
+# Prepared-image contract: management stays 172.20.0.30/24 on OOBM;
+# deploy.py verifies it in the guest rather than rewriting Security Onion networking.
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 export SECURITYONION_MEM="$MEMORY" SECURITYONION_CPU="$CORES" SECURITYONION_HDD="$DISK_SIZE"
 mkdir -p "$SCRIPT_DIR/../LOGS"
