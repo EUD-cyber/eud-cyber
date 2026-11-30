@@ -1,0 +1,35 @@
+<section id="masterJobWorkspace" class="panel" data-embedded="{{ 'true' if embedded_jobs else 'false' }}"{% if embedded_jobs %} hidden{% endif %}>
+<h2>Remote jobs</h2>
+    <p id="adminAccessHint">Administrator login authorizes the Master webinterface, including existing local administration. Agent and enrollment tokens are not administrator credentials.</p>
+    <form id="adminLogin"{% if lab_mode_enabled %} hidden{% endif %}>
+      <label for="adminCredential">Administrator credential</label>
+      <input id="adminCredential" type="password" autocomplete="off" required maxlength="43" minlength="43">
+      <button class="button" type="submit">Log in as administrator</button>
+    </form>
+    <button class="button" id="adminLogout" type="button" hidden>Log out</button>
+    <p id="adminMessage" role="status" aria-live="polite">Checking controls…</p>
+    <section class="panel" id="jobControl" hidden>
+      <h2>Start fixed P11 job</h2>
+      <p id="jobWorkerHint">Online means heartbeat contact only. The opt-in HTTPS job worker must also be running. A queued job expires after 180 seconds.</p>
+      <div id="jobAgentPicker">
+      <label for="jobAgent">Registered Agent</label>
+      <select id="jobAgent"><option value="">Select one online Agent</option></select>
+      </div>
+      <p id="jobAgentScope" role="status"></p>
+      <button class="button button-start" id="jobStart" type="button" disabled>Start fixed P11 job</button>
+      <button class="button" id="jobRefresh" type="button">Refresh Agents and jobs</button>
+      <p id="jobMessage" role="status" aria-live="polite"></p>
+      <p id="jobRefreshStatus">Auto-refresh every 5 seconds while this page is visible.</p>
+      <h2>P01 Discovery</h2>
+      <p>Runs the installed P01 technique on the selected Slave, using unprivileged TCP discovery. Enter one explicit RFC1918 IPv4 CIDR of /24 or smaller. No auto-discovery of other networks. Execution budget: 100 seconds with up to 10 seconds for shutdown, within the 180-second job deadline.</p>
+      <label for="discoverySubnet">P01 private subnet (CIDR)</label>
+      <input id="discoverySubnet" maxlength="32" placeholder="192.168.50.0/28" autocomplete="off">
+      <button class="button button-start" id="discoveryStart" type="button" disabled>Start P01 Discovery job</button>
+      <p>Stop cancels this job's process group. P01 creates no target artifacts to clean up; local inventory, logs and reports remain. A complete P01 report is required for success and synchronizes through the existing Agent report flow.</p>
+      <h2>Recent jobs</h2>
+      <p>Newest 50 jobs for the selected Agent. Stop is a request until the status is terminal. Receiver events show the actual received traffic. Fixed P11 jobs do not create a normal campaign report; P01 uses a standalone Discovery report.</p>
+      <div id="jobList"></div>
+    </section>
+    <p><a href="/master/validation">Detection Validation — import P06/P11 sensor evidence</a></p>
+    <p id="adminSessionHint">Sessions expire after 15 minutes. Revoke the root-provisioned credential locally to invalidate all sessions. See docs/master-admin-prerequisite.md for the update and lab guide.</p>
+</section>

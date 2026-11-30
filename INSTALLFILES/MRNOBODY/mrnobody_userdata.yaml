@@ -431,6 +431,10 @@ write_files:
           "$INSTALL_DIR/web/templates/master_admin.html"
 
       download_file \
+          "web/templates/master_job_controls.html" \
+          "$INSTALL_DIR/web/templates/master_job_controls.html"
+
+      download_file \
           "web/static/master_admin.js" \
           "$INSTALL_DIR/web/static/master_admin.js"
 

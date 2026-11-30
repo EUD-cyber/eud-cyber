@@ -114,15 +114,26 @@ class Jobs(Registry):
                 row = db.execute('SELECT * FROM execution_jobs WHERE job_id=?', (job_id,)).fetchone()
             return dict(self._public(row), reason=row['reason'], deadline=row['deadline'])
 
-    def history(self):
+    def history(self, agent_id=None):
         """Newest 50 fixed jobs only; never expose request keys or token hashes."""
+        if agent_id is not None:
+            validate_id(agent_id)
         if not self.path.exists() and not self.path.is_symlink():
             return []
         with self._db(write=True) as db:
             self._table(db)
-            rows = db.execute('SELECT * FROM execution_jobs ORDER BY created_at DESC, rowid DESC LIMIT 50').fetchall()
+            where, args = (' WHERE agent_id=?', (agent_id,)) if agent_id is not None else ('', ())
+            rows = db.execute('SELECT * FROM execution_jobs' + where + ' ORDER BY created_at DESC, rowid DESC LIMIT 50', args).fetchall()
             return [dict(self._public(row), reason=row['reason'], deadline=row['deadline'],
                          created_at=row['created_at']) for row in rows]
+
+    def active(self):
+        if not self.path.exists() and not self.path.is_symlink():
+            return None
+        with self._db(write=True) as db:
+            self._table(db)
+            row = db.execute("SELECT * FROM execution_jobs WHERE status NOT IN ('succeeded','failed','stopped') LIMIT 1").fetchone()
+            return self._public(row) if row else None
 
     def exchange(self, agent_id, token, report):
         if report is not None and (not isinstance(report, dict) or set(report) != {'job_id', 'status'}

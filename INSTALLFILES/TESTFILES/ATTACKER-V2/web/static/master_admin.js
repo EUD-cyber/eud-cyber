@@ -1,6 +1,9 @@
 'use strict';
 (() => {
     const byId = id => document.getElementById(id);
+    const workspace = byId('masterJobWorkspace');
+    if (!workspace) return;
+    const embedded = workspace.dataset.embedded === 'true';
     const form = byId('adminLogin'), input = byId('adminCredential'), logout = byId('adminLogout');
     const message = byId('adminMessage'), control = byId('jobControl'), select = byId('jobAgent');
     const start = byId('jobStart'), refresh = byId('jobRefresh'), list = byId('jobList'), info = byId('jobMessage');
@@ -8,6 +11,8 @@
     const terminal = new Set(['succeeded', 'failed', 'stopped']);
     const pendingKey = 'mrn-fixed-p11-pending'; // Request identity only, never an administrator/Agent token.
     let csrf = null, canControl = true, labMode = false, busy = false, loading = false, working = false, agents = [], jobs = [], pending = null;
+    let selectedAgent = null, activeJob = null, generation = 0;
+    if (embedded) byId('jobAgentPicker').hidden = true;
     try {
         const value = JSON.parse(sessionStorage.getItem(pendingKey));
         if (value && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(value.agent_id)
@@ -25,7 +30,8 @@
     }
     function buttons() {
         const online = agents.some(agent => agent.agent_id === select.value && agent.status === 'online');
-        const unavailable = !canControl || !csrf || working || loading || (!pending && (!online || jobs.some(job => !terminal.has(job.status))));
+        const mismatch = embedded && (!selectedAgent || (pending && pending.agent_id !== selectedAgent.agent_id));
+        const unavailable = !canControl || !csrf || working || loading || mismatch || (!pending && (!online || activeJob || jobs.some(job => !terminal.has(job.status))));
         start.disabled = unavailable || Boolean(pending?.parameters);
         start.textContent = pending && !pending.parameters ? 'Retry the same start request' : 'Start fixed P11 job';
         discoveryStart.disabled = unavailable || Boolean(pending && !pending.parameters) || (!pending && !subnet.value.trim());
@@ -35,7 +41,8 @@
         refresh.disabled = working || loading;
     }
     async function api(url, options = {}) {
-        const result = await fetch(url, {credentials:'same-origin', cache:'no-store', redirect:'error', ...options,
+        const transport = embedded && window.mrnFetch && url !== '/api/master/admin/session' ? window.mrnFetch : fetch;
+        const result = await transport(url, {credentials:'same-origin', cache:'no-store', redirect:'error', ...options,
             headers:{...(options.body ? {'Content-Type':'application/json', 'X-CSRF-Token':csrf || ''} : {}), ...(options.headers || {})}});
         let body;
         try { body = await result.json(); } catch { throw new Error('Invalid server response. Refresh or retry the same request.'); }
@@ -53,8 +60,9 @@
     }
     function renderJobs() {
         list.replaceChildren();
-        if (!jobs.length) node(list, 'p', 'No remote jobs recorded.');
-        for (const job of jobs) {
+        const visible = embedded ? jobs.filter(job => job.agent_id === selectedAgent?.agent_id) : jobs;
+        if (!visible.length) node(list, 'p', 'No remote jobs recorded for this Agent.');
+        for (const job of visible) {
             const card = node(list, 'article', undefined, 'report-artifact');
             card.dataset.jobId = job.job_id;
             node(card, 'h3', job.job_id);
@@ -79,7 +87,8 @@
             const stop = node(card, 'button', 'Stop this job', 'button button-stop'); stop.type = 'button';
             stop.disabled = !canControl || working || terminal.has(job.status) || job.stop_requested;
             stop.addEventListener('click', async () => {
-                if (!canControl || working || !confirm('Stop remote job ' + job.job_id + ' on ' + job.agent_id + '?')) return;
+                if (!canControl || working || (embedded && job.agent_id !== selectedAgent?.agent_id)
+                        || !confirm('Stop remote job ' + job.job_id + ' on ' + job.agent_id + '?')) return;
                 working = true; buttons(); renderJobs();
                 try {
                     const body = await api('/api/master/admin/jobs/' + encodeURIComponent(job.job_id) + '/stop',
@@ -92,27 +101,35 @@
         }
     }
     async function load() {
-        if (!csrf || loading || working) return;
+        if (!csrf || loading || working || (embedded && !selectedAgent)) return;
+        const current = ++generation, target = selectedAgent?.agent_id;
         loading = true; buttons();
         try {
-            const [agentData, jobData] = await Promise.all([api('/api/master/agents'), api('/api/master/admin/jobs')]);
-            if (!csrf) return;
+            const [agentData, jobData] = await Promise.all([api('/api/master/agents'), api('/api/master/admin/jobs'
+                + (embedded ? '?agent_id=' + encodeURIComponent(target) : ''))]);
+            if (!csrf || current !== generation) return;
             if (!Array.isArray(agentData.agents) || !Array.isArray(jobData.jobs)) throw new Error('Invalid inventory response.');
             agents = agentData.agents; jobs = jobData.jobs;
-            const selected = pending ? pending.agent_id : select.value;
+            activeJob = embedded ? jobData.active_job || null : null;
+            const selected = embedded ? target : pending ? pending.agent_id : select.value;
             select.replaceChildren(); const empty = node(select, 'option', 'Select one online Agent'); empty.value = '';
             for (const agent of agents) {
                 const item = node(select, 'option', (agent.name || agent.agent_id) + ' · ' + agent.agent_id + ' · ' + agent.status);
                 item.value = agent.agent_id; item.disabled = agent.status !== 'online';
             }
             if (agents.some(agent => agent.agent_id === selected)) select.value = selected;
-            if (pending) info.textContent = 'Unresolved start for ' + pending.agent_id + '. Retry uses the same request key and cannot create a second job.';
+            if (embedded) byId('jobAgentScope').textContent = 'Agent: ' + (selectedAgent.name || target) + ' · ' + target + ' · ' + selectedAgent.status;
+            if (pending) info.textContent = 'Unresolved start for ' + pending.agent_id
+                + (embedded && pending.agent_id !== target ? '. Open that Agent to retry; the request cannot be moved to another Agent.'
+                    : '. Retry uses the same request key and cannot create a second job.');
+            else if (activeJob && activeJob.agent_id !== target) info.textContent = 'Remote queue busy: Agent ' + activeJob.agent_id + ' has an active job.';
             renderJobs();
             byId('jobRefreshStatus').textContent = 'Refreshed ' + new Date().toLocaleTimeString() + ' · every 5 seconds while visible';
         } catch (error) {
+            if (current !== generation) return;
             agents = []; jobs = []; select.replaceChildren(); list.replaceChildren();
             info.textContent = error.message + ' Inventory is unavailable; no start was sent.';
-        } finally { loading = false; buttons(); }
+        } finally { if (current === generation) { loading = false; buttons(); } }
     }
     async function session(method = 'GET', credential) {
         if (busy || working) return;
@@ -121,6 +138,10 @@
             const body = await api('/api/master/admin/session', method === 'GET' ? {} :
                 {method, body:JSON.stringify(method === 'POST' ? {credential} : {})});
             if (body.authenticated === true && typeof body.csrf === 'string') {
+                if (!embedded && document.body.dataset.loginRedirect) {
+                    location.assign(document.body.dataset.loginRedirect);
+                    return;
+                }
                 labMode = body.lab_mode === true;
                 canControl = body.web_job_control !== false;
                 csrf = body.csrf; form.hidden = canControl; logout.hidden = !canControl; control.hidden = false;
@@ -135,6 +156,11 @@
                     ? 'Lab Mode: controls ready. No login or activation required. Remote jobs support P01 Discovery and fixed P11 only.'
                     : 'Lab Mode: control service unavailable. Refresh and retry.')
                     : 'Administrator authenticated. Remote jobs support P01 Discovery and fixed P11 only.';
+                if (embedded) {
+                    byId('adminAccessHint').hidden = true;
+                    byId('adminSessionHint').hidden = true;
+                    message.textContent = 'P01 Discovery and fixed P11 jobs for the selected Agent.';
+                }
                 await load();
             } else signedOut('Logged out.');
         } catch (error) { signedOut(error.status === 503 ? 'Administrator authentication is not configured or unavailable. Provision it locally on Master.' : error.message); }
@@ -154,9 +180,10 @@
             .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'),
             ...(discovery ? {parameters:{subnet:subnet.value.trim()}} : {})});
         try {
-            const body = await api(pending.parameters ? '/api/master/admin/phase-jobs' : '/api/master/admin/jobs', {method:'POST', body:JSON.stringify(pending)});
-            if (!body.job || typeof body.job.job_id !== 'string') throw new Error('Start response was not verified; retry the same request.');
-            savePending(null); info.textContent = 'Job ' + body.job.job_id + ': ' + body.job.status + '. Waiting for Agent polling.';
+            const request = pending;
+            const body = await api(request.parameters ? '/api/master/admin/phase-jobs' : '/api/master/admin/jobs', {method:'POST', body:JSON.stringify(request)});
+            if (!body.job || typeof body.job.job_id !== 'string' || body.job.agent_id !== request.agent_id) throw new Error('Start response was not verified; retry the same request.');
+            savePending(null); info.textContent = 'Agent ' + request.agent_id + ' · Job ' + body.job.job_id + ': ' + body.job.status + '. Waiting for Agent polling.';
         } catch (error) {
             // A rejected retry says nothing about an earlier ambiguous attempt.
             if (firstAttempt && [400, 403, 409].includes(error.status)) savePending(null);
@@ -166,7 +193,30 @@
     start.addEventListener('click', () => startJob(false));
     discoveryStart.addEventListener('click', () => startJob(true));
     subnet.addEventListener('input', buttons);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-    setInterval(() => { if (!document.hidden) load(); }, 5000);
-    session();
+    const visible = () => !document.hidden && (!embedded || (!workspace.hidden && byId('page-agents')?.classList.contains('app-page-active')));
+    const refreshVisible = () => { if (visible()) {
+        if (embedded && selectedAgent && !csrf) selectContext(selectedAgent);
+        else load();
+    }};
+    document.addEventListener('visibilitychange', refreshVisible);
+    setInterval(refreshVisible, 5000);
+    async function selectContext(agent) {
+        if (!embedded) return;
+        const changed = selectedAgent?.agent_id !== agent?.agent_id;
+        selectedAgent = agent; generation++; loading = false;
+        workspace.hidden = !agent;
+        if (changed) {
+            jobs = []; activeJob = null; list.replaceChildren(); info.textContent = '';
+            if (!pending) subnet.value = '';
+        }
+        if (pending?.parameters && pending.agent_id === agent?.agent_id) subnet.value = pending.parameters.subnet;
+        buttons();
+        if (!agent || !visible()) return;
+        if (!csrf) { await window.mrnLabSessionReady; await session(); }
+        else await load();
+    }
+    if (embedded) {
+        window.addEventListener('mrn-agent-selected', event => selectContext(event.detail));
+        try { selectContext(JSON.parse(workspace.dataset.agentContext || 'null')); } catch {}
+    } else session();
 })();
