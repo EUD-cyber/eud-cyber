@@ -21,12 +21,8 @@ VMS = [
     ("WAZUH", "WAZUH", "Wazuh (5.0 RC2)", "WAZUH/WAZUH_installer.sh", False),
     ("TPOT", "TPOT01", "T-Pot", "TPOT01/TPOT01_installer.sh", False),
     ("MRNOBODY", "MRNOBODY", "MrNobody", "MRNOBODY/mrnobody_installer.sh", False),
-    ("SECURITYONION", "SECURITYONION", "Security Onion", "SECURITYONION/SECURITYONION_installer.sh", False),
 ]
-# Security Onion is available as Single VM first; full-lab optional deployment
-# remains deferred until the prepared appliance has been validated on Proxmox.
-SINGLE_ONLY = {"SECURITYONION"}
-OPTIONS = [vm[0] for vm in VMS if not vm[4] and vm[0] not in SINGLE_ONLY]
+OPTIONS = [vm[0] for vm in VMS if not vm[4]]
 
 
 def positive_integer(value, label):
@@ -225,7 +221,7 @@ class Menu:
         else:
             self.text(screen, 3, f"Profil: {self.profile} | Labs: {self.labs} | 4 basis-VM'er inkluderet")
             self.text(screen, 5, f'{"Tilvalg (pr. lab)":22} {"vCPU":>6} {"RAM GiB":>10} {"Disk +GiB":>11}')
-            for index, row in enumerate(r for r in rows if r["tag"] in OPTIONS):
+            for index, row in enumerate(r for r in rows if not r["base"]):
                 marker = "[x]" if row["tag"] in self.selected else "[ ]"
                 self.text(screen, 6 + index, f'{marker} {row["name"]:18} {row["cpu"]:6} {fmt(row["memory_mib"] / 1024):>10} {fmt(row["disk_gib"]):>11}', index == self.cursor)
             base = totals(rows, base_only=True)

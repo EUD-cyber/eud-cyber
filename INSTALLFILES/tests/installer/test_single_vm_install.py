@@ -17,16 +17,6 @@ from test_installer_menu import Screen, FAKE_CURSES
 
 
 class SingleInstallTests(unittest.TestCase):
-    def test_securityonion_is_single_only_and_uses_real_profile_resources(self):
-        self.assertIn('SECURITYONION', [vm[0] for vm in menu.VMS])
-        self.assertNotIn('SECURITYONION', menu.OPTIONS)
-        for profile, expected in [('Big', (8, 32768, 64)), ('Mini', (4, 24576, 32))]:
-            vm, row, env = single.single_environment(self.choice('SECURITYONION', profile), self.profiles, self.env)
-            self.assertEqual(vm[3], 'SECURITYONION/SECURITYONION_installer.sh')
-            self.assertEqual((row['cpu'], row['memory_mib'], row['disk_gib']), expected)
-        with self.assertRaises(ValueError):
-            menu.validate_selection(dict(profile='Big', labs=1, components=['SECURITYONION']))
-
     def setUp(self):
         source = (ROOT.parent / "install.sh").read_text(encoding="utf-8")
         mini = dict(re.findall(r'export ([A-Z0-9]+_(?:CPU|MEM|HDD))="\$\{[A-Z0-9_]+:-([^}]+)\}"', source))
