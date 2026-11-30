@@ -7,7 +7,7 @@
 <section class="panel" id="setup">
   <h2>Setup and access</h2>
   <p>In the main installer, choose <strong>Single VM → MrNobody → Big/Mini → Master</strong>. Configure the Master's IP/subnet, gateway, DNS and VMID on the selected bridge. Check the loaded role in <strong>Settings</strong>. Master does not need a Master URL of its own.</p>
-  <p>The current Master/Slave installation flow explicitly enables Lab Mode: operator controls open automatically and each Slave creates its own persistent identity at first boot. Lab Mode grants visitors control of the installation. Protected installations retain separate administrator login and HTTPS pairing. When required, use <strong>Master job control → Administrator credential → Log in as administrator</strong>. Agent tokens are not administrator credentials.</p>
+  <p>The current Master/Slave installation flow explicitly enables Lab Mode: operator controls open automatically and each Slave creates its own persistent identity at first boot. Lab Mode grants visitors control of the installation. Protected installations retain separate administrator login and HTTPS pairing. When required, use <strong>Administrator credential → Log in as administrator</strong>; successful login returns to Agents. Agent tokens are not administrator credentials.</p>
   <p>Update Master first, then Slave, with <code>sudo mrnobody update</code>. This command tracks main; an open PR is not installed until merged. Deployment settings, Agent identity and the Master database are retained.</p>
 </section>
 <section class="panel" id="agents">
@@ -24,13 +24,13 @@
 <section class="panel" id="jobs">
   <h2>Start and stop the supported remote job</h2>
   <ol>
-    <li>Open <strong>Master job control</strong> from the menu, or <strong>Open Master job control</strong> under Agents.</li>
-    <li>Select one Online Slave in <strong>Registered Agent</strong> and click <strong>Start fixed P11 job</strong>.</li>
+    <li>Open <strong>Agents</strong>, choose <strong>View agent …</strong>, and use <strong>Remote jobs</strong> in that Agent’s details.</li>
+    <li>The selected Online Slave is shown above the controls. Click <strong>Start fixed P11 job</strong>.</li>
     <li>Check <strong>Recent jobs</strong> and use <strong>Refresh Agents and jobs</strong>. The page also refreshes every 5 seconds while visible.</li>
     <li>Click <strong>Stop this job</strong> and confirm. Stop remains a request until the job reaches a terminal state. Check job status and actual traffic in Receiver.</li>
   </ol>
   <p>The fixed synthetic P11 job sends: three beacons, 30 seconds apart, to the configured Master Receiver. It requires a running Slave job worker, automatically enabled in explicit Lab Mode. A queued job expires after 180 seconds. This job has no target, scenario or persistence parameters and creates no normal campaign report.</p>
-  <p>MRN-01 also supports P01 Discovery: select an Online Agent, enter one canonical private IPv4 CIDR of /24 or smaller in <strong>P01 private subnet (CIDR)</strong>, click <strong>Start P01 Discovery job</strong> and confirm. The installed P01 runner executes on Slave using unprivileged TCP discovery, the shared local execution lock and a 100-second execution budget plus bounded shutdown within the 180-second job deadline. Success requires a complete P01 report. <strong>Recent jobs → View synchronized P01 report</strong> opens the transferred report after the existing Agent sync; match its incident ID to the job ID. <strong>Stop this job</strong> cancels this job’s process group. No target artifacts are created; local inventory, logs and reports remain. Update both Master and Slave before use. Other remote P01–P11 flows, remote Full Incident and multi-Agent campaigns are not implemented. Run those local flows in the Slave frontend. <strong>STOP CAMPAIGN</strong> on Master controls local execution on Master.</p>
+  <p>MRN-01 also supports P01 Discovery: open an Online Agent’s details, enter one canonical private IPv4 CIDR of /24 or smaller in <strong>P01 private subnet (CIDR)</strong>, click <strong>Start P01 Discovery job</strong> and confirm. The installed P01 runner executes on Slave using unprivileged TCP discovery, the shared local execution lock and a 100-second execution budget plus bounded shutdown within the 180-second job deadline. Success requires a complete P01 report. <strong>Recent jobs → View synchronized P01 report</strong> opens the transferred report after the existing Agent sync; match its incident ID to the job ID. <strong>Stop this job</strong> cancels this job’s process group. No target artifacts are created; local inventory, logs and reports remain. Update both Master and Slave before use. Other remote P01–P11 flows, remote Full Incident and multi-Agent campaigns are not implemented. Run those local flows in the Slave frontend. <strong>STOP CAMPAIGN</strong> on Master controls local execution on Master.</p>
 </section>
 <section class="panel" id="evidence">
   <h2>Receiver, events and reports</h2>
@@ -41,7 +41,7 @@
 <section class="panel" id="validation">
   <h2>Detection Validation</h2>
   <ol>
-    <li>Open <strong>Detection Validation — import P06/P11 sensor evidence</strong> from Master job control, or follow a comparison link from a report/job.</li>
+    <li>Open <strong>Detection Validation — import P06/P11 sensor evidence</strong> from the selected Agent’s Remote jobs panel, or follow a comparison link from a report/job.</li>
     <li>Select <strong>Registered MrNobody Agent (online or offline)</strong>. Enter <strong>Campaign / fixed P11 job ID</strong> and a tolerance around Master receipt time (0–300 seconds).</li>
     <li>Import a filtered <strong>alerts.json NDJSON slice</strong> for Wazuh with the observer's Wazuh Agent ID, or a filtered <strong>eve.json NDJSON slice</strong> for Suricata with the actually observed source/destination IPs. NAT may change these addresses. The combined limit is 512 KiB / 2000 records with timezone-aware timestamps.</li>
     <li>Click <strong>Compare imported evidence</strong>. Save with <strong>Download sanitized summary JSON</strong>, or reset with <strong>Clear imported files and result</strong>.</li>

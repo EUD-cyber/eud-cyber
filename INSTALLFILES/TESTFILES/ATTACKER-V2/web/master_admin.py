@@ -235,6 +235,10 @@ def install_admin_auth(app, deployment, credential_path=CREDENTIAL, clock=time.m
         import sqlite3
         try:
             store = Jobs(registry_path)
+            if request.method == 'GET' and job_id is None and request.args:
+                if set(request.args) != {'agent_id'} or len(request.args.getlist('agent_id')) != 1:
+                    raise ValueError('Only one Agent ID filter is supported.')
+                return response({'jobs': store.history(request.args['agent_id']), 'active_job': store.active()})
             if request.args:
                 raise ValueError('No query parameters.')
             if request.method == 'GET':

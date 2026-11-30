@@ -193,4 +193,4 @@ The platform contains intentionally vulnerable systems and offensive security to
 
 Open **Help** in the MrNobody menu (`/help`). Master has its own guide to Agents, fixed P11 remote jobs, Receiver and Detection Validation. Slave/Standalone has a separate guide to P01–P11, Live Lab, Full Incident and cleanup. See [installation and NAT validation](INSTALLFILES/docs/mrnobody-help-origin-validation.md).
 
-MRN-01 adds **Master job control → P01 Discovery** for one updated Slave and one explicit private subnet. See the [scope, update steps and live acceptance checklist](INSTALLFILES/docs/mrnobody-remote-discovery.md).
+MRN-01 adds **Agents → View agent → Remote jobs → P01 Discovery** for one updated Slave and one explicit private subnet. See the [scope, update steps and live acceptance checklist](INSTALLFILES/docs/mrnobody-remote-discovery.md).

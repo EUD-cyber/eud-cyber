@@ -76,7 +76,7 @@ async function checkNavigation(browser){
         page.on('pageerror',e=>errors.push(String(e)));
         await page.route('**/*',route=>{
             const req=route.request(),url=new URL(req.url());assert.equal(url.protocol,'http:');
-            if(url.pathname==='/master/admin')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(web,'templates/master_admin.html'),'utf8')});
+            if(url.pathname==='/master/admin')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(web,'templates/master_admin.html'),'utf8').replace("{% include 'master_job_controls.html' %}", fs.readFileSync(path.join(web,'templates/master_job_controls.html'),'utf8').replace('{% if embedded_jobs %} hidden{% endif %}', '')).replace('data-login-redirect="/#agents"', '')});
             if(url.pathname==='/lab/control')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(web,'templates/lab_control.html'),'utf8')});
             if(url.pathname.startsWith('/static/'))return route.fulfill({contentType:url.pathname.endsWith('.js')?'text/javascript':'text/css',body:fs.readFileSync(path.join(web,url.pathname.slice(1)),'utf8')});
             if(url.pathname.endsWith('/session')){

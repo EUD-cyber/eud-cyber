@@ -20,7 +20,7 @@ window.mrnFetch = async (url, options = {}) => {
 
 // Explicit Lab Mode opens controls automatically; no login or activation step.
 if (document.getElementById('labAccessStatus')) {
-    fetch('/api/master/admin/session', {cache:'no-store', credentials:'same-origin', redirect:'error'})
+    window.mrnLabSessionReady = fetch('/api/master/admin/session', {cache:'no-store', credentials:'same-origin', redirect:'error'})
         .then(async result => {
             if (!result.ok) throw new Error('Access status unavailable');
             const access = await result.json();
@@ -656,16 +656,41 @@ const MrnUI = (() => {
     const setText = (id,text) => {const el=byId(id);if(el)el.textContent=text;};
     async function get(url) {const response=await fetch(url);if(!response.ok)throw new Error('Unavailable');return response.json();}
     let masterAgentsRequest = 0, masterAgentsTimer = null, selectedMasterAgent = null, masterControlCapabilities = null;
+    const initialAgentsHash = (window.location?.hash || '').match(/^#agents(?:[/]([a-z0-9][a-z0-9_-]{0,63}))?$/);
+    let initialAgentsNavigation = Boolean(initialAgentsHash);
+    if (initialAgentsHash?.[1]) selectedMasterAgent = initialAgentsHash[1];
+    function parkAgentJobs() {
+        const workspace = byId('masterJobWorkspace'), host = byId('agentJobsHost');
+        if (workspace && host) host.appendChild(workspace);
+        return workspace;
+    }
+    function selectAgentJobs(agent) {
+        const workspace = byId('masterJobWorkspace');
+        if (!workspace) return;
+        const context = agent ? {agent_id:agent.agent_id,name:agent.name,status:agent.status} : null;
+        workspace.dataset.agentContext = JSON.stringify(context);
+        workspace.hidden = !context;
+        window.dispatchEvent?.(new CustomEvent('mrn-agent-selected', {detail:context}));
+    }
+    if (byId('masterJobWorkspace')) {
+        const controller = document.createElement('script');
+        controller.src = '/static/master_admin.js'; controller.id = 'masterJobController';
+        document.body.appendChild(controller);
+    }
     let masterRemovalBusy = false, masterRemovalNotice = '', removedMasterAgents = [];
     function renderMasterAgents(agents) {
         const root = byId('masterAgentsRuntime');
+        const workspace = parkAgentJobs();
+        const capabilitiesOpen = byId('masterControlReadiness')?.open === true;
         root.replaceChildren();
         if (masterRemovalNotice) {
             const notice = node(root, 'p', masterRemovalNotice);
             notice.setAttribute('role', 'status');
         }
-        const control = node(root, 'section', undefined, 'empty-state');
+        const control = node(root, 'details', undefined, 'empty-state');
         control.id = 'masterControlReadiness';
+        control.open = capabilitiesOpen;
+        node(control, 'summary', 'Remote control capabilities');
         node(control, 'h3', 'Campaign control prerequisites');
         node(control, 'p', 'Online indicates heartbeat contact only. It does not confirm remote start, stop or cleanup.');
         const labels = {
@@ -681,8 +706,7 @@ const MrnUI = (() => {
         if (masterControlCapabilities?.remote_discovery_job === true && masterControlCapabilities?.remote_phase_ids?.includes('01')) node(control, 'p', 'Remote P01 Discovery start/stop: one explicit private subnet on one Agent. Execution budget: 100 seconds, plus bounded shutdown. Update both Master and Slave.');
         node(control, 'p', 'Remote campaign submission is unavailable in this version. Existing local runs and synchronized reports remain available.');
         node(control, 'p', 'Authenticated Master control supports allowlisted jobs on one Agent. Heartbeat does not confirm that the opt-in job worker is running.');
-        const adminLink = node(control, 'a', 'Open Master job control');
-        adminLink.href = '/master/admin';
+        node(control, 'p', 'Select an Agent below to view its remote jobs and history.');
         const timestamp = value => Number.isFinite(value) && value > 0
             && !Number.isNaN(new Date(value * 1000).getTime())
             ? new Date(value * 1000).toLocaleString() : 'Never';
@@ -707,12 +731,18 @@ const MrnUI = (() => {
             back.onclick = () => {
                 const previous = selectedMasterAgent;
                 selectedMasterAgent = null;
+                window.history?.replaceState(null, '', '#agents');
                 renderMasterAgents(agents);
                 Array.from(root.querySelectorAll('[data-agent-id]')).find(button => button.dataset.agentId === previous)?.focus();
             };
             const agent = [...agents, ...removedMasterAgents].find(item => item.agent_id === selectedMasterAgent);
-            if (agent) fields(detail, agent);
-            else node(detail, 'p', 'This agent is no longer available in the registry.', 'empty-state');
+            if (agent) {
+                fields(detail, agent);
+                if (workspace) detail.appendChild(workspace);
+                selectAgentJobs(agent);
+                window.history?.replaceState(null, '', '#agents/' + encodeURIComponent(agent.agent_id));
+            } else selectAgentJobs(null);
+            if (!agent) node(detail, 'p', 'This agent is no longer available in the registry.', 'empty-state');
             if (agent?.removal) {
                 node(detail, 'p', `Removed: ${timestamp(agent.removal.removed_at)} by ${agent.removal.actor}. Old credentials are revoked; this ID cannot enroll again.`, 'muted');
                 const events = node(detail, 'a', 'View retained Receiver events');
@@ -736,6 +766,7 @@ const MrnUI = (() => {
             } else node(detail, 'p', agent?.status === 'removed' ? 'No report metadata was synchronized before removal.' : 'Report metadata has not been synchronized. Update the Slave and wait for its next heartbeat.', 'muted');
             node(detail, 'p', 'Finalized JSON snapshots sync one per heartbeat. Report copies persist on Master; no connection into the Slave is required.', 'muted');
         }
+        if (selectedMasterAgent === null) selectAgentJobs(null);
         if (!agents.length) {
             node(root, 'p', 'No agents registered yet. Slaves appear here after enrollment with this Master.', 'empty-state');
         }
@@ -817,6 +848,7 @@ const MrnUI = (() => {
         const panel = byId('masterAgentsPanel'), root = byId('masterAgentsRuntime');
         if (!panel || panel.hidden || !root) return;
         const request = ++masterAgentsRequest;
+        parkAgentJobs();
         root.replaceChildren();
         node(root, 'p', 'Loading agents…', 'muted');
         try {
@@ -826,8 +858,10 @@ const MrnUI = (() => {
             masterControlCapabilities = data.control_capabilities;
             renderMasterAgents(data.agents);
         } catch {
-            if (request === masterAgentsRequest && !panel.hidden)
+            if (request === masterAgentsRequest && !panel.hidden) {
+                selectAgentJobs(null);
                 setText('masterAgentsRuntime', 'Agent registry unavailable. Use Refresh agents to retry.');
+            }
         }
     }
     function configureMasterAgents(deployment) {
@@ -841,10 +875,12 @@ const MrnUI = (() => {
             masterAgentsRequest++;
             selectedMasterAgent = null;
             masterControlCapabilities = null;
+            parkAgentJobs(); selectAgentJobs(null);
             byId('masterAgentsRuntime')?.replaceChildren();
             if (page.classList.contains('app-page-active')) showPage('dashboard');
             return;
         }
+        if (initialAgentsNavigation) { initialAgentsNavigation = false; showPage('agents'); }
         byId('masterAgentsRefresh').onclick = refreshMasterAgents;
         if (masterAgentsTimer === null) masterAgentsTimer = setInterval(() => {
             if (!document.hidden && page.classList.contains('app-page-active')) refreshMasterAgents();
@@ -3770,6 +3806,11 @@ async function runUpdate() {
 // ==========================================================
 
 function showPage(pageName) {
+    if (window.location && window.history?.replaceState) {
+        if (pageName === 'agents' && !window.location.hash.startsWith('#agents')) window.history.replaceState(null, '', '#agents');
+        else if (pageName !== 'agents' && window.location.hash.startsWith('#agents')) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+
     if (pageName) ++reportNavigationVersion;
     if (["dashboard", "system", "agents", "receiver"].includes(pageName)) MrnUI.refreshDashboard(true);
     const primaryPage = {builder: "scenarios", campaigns: "scenarios", inventory: "system"}[pageName] || pageName;

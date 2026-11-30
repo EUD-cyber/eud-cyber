@@ -17,7 +17,7 @@ const web = path.resolve(__dirname, '../../TESTFILES/ATTACKER-V2/web');
         page.on('pageerror', error => errors.push(String(error)));
         await page.route('**/*', route => {
             const req = route.request(), url = new URL(req.url());
-            if (url.pathname === '/master/admin') return route.fulfill({contentType:'text/html', body:fs.readFileSync(path.join(web, 'templates/master_admin.html'), 'utf8')});
+            if (url.pathname === '/master/admin') return route.fulfill({contentType:'text/html', body:fs.readFileSync(path.join(web, 'templates/master_admin.html'), 'utf8').replace("{% include 'master_job_controls.html' %}", fs.readFileSync(path.join(web,'templates/master_job_controls.html'),'utf8').replace('{% if embedded_jobs %} hidden{% endif %}', '')).replace('data-login-redirect="/#agents"', '')});
             if (url.pathname.startsWith('/static/')) return route.fulfill({contentType:url.pathname.endsWith('.js') ? 'text/javascript' : 'text/css', body:fs.readFileSync(path.join(web, url.pathname.slice(1)), 'utf8')});
             calls.push({url, method:req.method(), headers:req.headers(), body:req.postData()});
             assert.equal(url.search, '');

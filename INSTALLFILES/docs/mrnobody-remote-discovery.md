@@ -9,15 +9,15 @@ are outside this slice. MRN-02 remains separate.
 
 ## Operator workflow
 
-1. Open **Master job control** (`/master/admin`). Use the existing administrator
+1. Open **Agents**, choose **View agent …**, then use **Remote jobs** in the Agent details. Use the existing administrator
    login on protected Master; explicit Lab Mode uses its automatic CSRF boundary.
-2. Select a **Registered Agent**. Online means heartbeat only; update the Slave
+2. The selected Agent is fixed for this panel. Online means heartbeat only; update the Slave
    and check its `mrnobody-agent-jobs` service before using P01.
 3. Enter one canonical RFC1918 IPv4 CIDR, `/24` through `/32`, in
    **P01 private subnet (CIDR)**. Automatic interface-wide discovery is not exposed.
 4. Click **Start P01 Discovery job** and confirm the selected Agent/subnet.
    The Slave polls out to Master; no inbound Slave listener/NAT mapping is added.
-5. Inspect **Recent jobs**: operation, subnet, incident ID, status and deadline.
+5. Inspect the selected Agent’s **Recent jobs**: operation, subnet, incident ID, status and deadline.
    On an ambiguous response, **Retry the same P01 request** reuses the same
    idempotence key and parameters, including after reload. Refresh never starts
    another job. The backend rejects reuse of a key with different inputs.

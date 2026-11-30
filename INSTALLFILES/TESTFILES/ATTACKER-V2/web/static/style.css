@@ -2165,3 +2165,9 @@ footer { font-size: 11px; color: var(--text-muted); padding: 18px; }
 .help-content h2, .help-content h3 { margin: 18px 0 12px; }
 .help-content table { min-width: 600px; width: 100%; }
 .help-content th:first-child, .help-content td:first-child { width: 32%; }
+
+/* Agent-scoped controls retain a single readable panel on small screens. */
+#masterControlReadiness summary { cursor: pointer; font-weight: 600; }
+#masterJobWorkspace { min-width: 0; overflow-wrap: anywhere; }
+#masterJobWorkspace[data-embedded="true"] #jobControl { padding: 0; margin: 16px 0; border: 0; background: transparent; box-shadow: none; }
+#masterJobWorkspace #jobList a { display: block; margin: 8px 0; }

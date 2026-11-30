@@ -40,6 +40,7 @@ jobs:
           python tests/mrnobody/agent_client.py -v
           python tests/mrnobody/master_registry.py -v
           python tests/mrnobody/master_jobs.py -v
+          python tests/mrnobody/agents_jobs.py -v
           python tests/mrnobody/remote_discovery.py -v
           python tests/mrnobody/master_admin.py -v
           python tests/mrnobody/agent_removal.py -v
@@ -163,6 +164,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/p06_live_lab.cjs
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/receiver_dashboard.cjs
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/master_admin.cjs
+          NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/agents_jobs.cjs
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/agent_removal.cjs
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/detection_validation.cjs
           NODE_PATH="$RUNNER_TEMP/mrn-ui/node_modules" node tests/mrnobody/lab_mode.cjs
