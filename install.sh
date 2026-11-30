@@ -486,6 +486,31 @@ select_deployment() {
   OPTIONAL_COMPONENTS=("${menu_selection[@]:3}")
 }
 
+select_securityonion_source() {
+  local selection_file
+  local -a selection=()
+  require_file "$INSTALL_DIR/SECURITYONION/image_source.py"
+  selection_file="$(mktemp)"
+  if ! python3 "$INSTALL_DIR/SECURITYONION/image_source.py" \
+      --manifest "${MANIFEST_FILE:-}" --server "${IMAGE_SERVER_URL:-}" --output "$selection_file"; then
+    rm -f -- "$selection_file"
+    die "Security Onion imagevalg blev afbrudt."
+  fi
+  mapfile -t selection < <(python3 - "$selection_file" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as source:
+    selected = json.load(source)
+for key in ('config', 'source', 'detail'):
+    print(selected[key])
+PY
+  )
+  rm -f -- "$selection_file"
+  [[ ${#selection[@]} -eq 3 ]] || die "Ugyldigt Security Onion imagevalg."
+  export SECURITYONION_CONFIG="${selection[0]}"
+  export SECURITYONION_IMAGE_SOURCE="${selection[1]}"
+  SECURITYONION_IMAGE_DETAIL="${selection[2]}"
+}
+
 ###############################################################################
 # Validate host
 ###############################################################################
@@ -614,6 +639,10 @@ export KALI_IMG
 export OPNSENSE_IMG_URL
 export OPNSENSE_VERSION
 
+# Select the appliance source alongside the other images. The large backup is
+# downloaded only if Security Onion is subsequently selected under Single VM.
+select_securityonion_source
+
 ###############################################################################
 # Confirm selected images
 ###############################################################################
@@ -635,6 +664,9 @@ echo
 echo "OPNsense (${OPNSENSE_IMAGE_SOURCE}):"
 echo "  ${OPNSENSE_IMG_URL}"
 echo "  Version: ${OPNSENSE_VERSION}"
+echo
+echo "Security Onion (${SECURITYONION_IMAGE_SOURCE}):"
+echo "  ${SECURITYONION_IMAGE_DETAIL}"
 echo
 
 read -r -p "Use these images? [Y/n]: " CONFIRM_IMAGES
