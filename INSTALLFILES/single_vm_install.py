@@ -101,11 +101,6 @@ def install_single_vm(choice, profiles, read=input, write=print):
         if not hasattr(os, "geteuid") or os.geteuid() != 0:
             raise ValueError("Start hovedinstalleren som root på Proxmox.")
         write(f"Single VM: {vm[2]} / {choice['profile']} | {summary(row)}")
-        if vm[0] == 'SECURITYONION':
-            from SECURITYONION.image_source import resolve
-            # Resolve the already selected source in the foreground. No VM or
-            # host deployment command runs if the image was skipped or is invalid.
-            env['SECURITYONION_CONFIG'] = resolve(env, write=write)
         lab = None
         if choice.get("role") != "master":
             lab = ask_lab(read=read, write=write)
