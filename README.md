@@ -35,27 +35,44 @@ Each lab has its own OPNsense firewall, LAN1/LAN2/OOBM bridges, and GUACVM acces
 
 ```mermaid
 flowchart TB
-    USER["👨‍💻 Student / Instructor"]
-    PORTAL["🌐 CyberLab V2 Portal"]
-    PVE["🖥️ Proxmox VE"]
+    USER["Student / Instructor<br/>Web browser"]
 
-    USER --> PORTAL
-    PVE --> PORTAL
+    subgraph PVE["Proxmox VE — one lab, repeated for labs 1–16"]
+        subgraph GUACVM["GUACVM — CyberLab access portal"]
+            PORTAL["CyberLab V2 Portal<br/>Settings: VM Connections"]
+            GUAC["Apache Guacamole<br/>SSH · RDP · VNC"]
+            WEB["HTTP / HTTPS forwarding<br/>Automatic external ports + NAT"]
+            TOOLS["Portainer · Topology · Documentation"]
 
-    PVE --> FW["🔥 OPNsense"]
-    PORTAL --> GUAC["Apache Guacamole"]
-    PORTAL --> DOCKER["🐳 Portainer"]
-    PORTAL --> TOPO["🗺️ Network Topology"]
+            PORTAL --> GUAC
+            PORTAL --> WEB
+            PORTAL --> TOOLS
+        end
 
-    FW --> RED["🔴 Red Team"]
-    FW --> BLUE["🔵 Blue Team"]
-    FW --> TARGET["🎯 Vulnerable Targets"]
+        ACCESS["Lab VM services<br/>Access over the OOBM network"]
 
-    RED --> KALI["Kali Linux"]
-    BLUE --> WAZUH["Wazuh SIEM"]
-    TARGET --> VULN["Vulnerable Linux"]
-    TARGET --> WEB["OWASP Juice Shop"]
+        GUAC --> ACCESS
+        WEB --> ACCESS
+
+        ACCESS --> KALI["Kali01 / Kali02"]
+        ACCESS --> TARGETS["VulnSrv01 / VulnSrv02<br/>AppSrv01 / Client01"]
+        ACCESS --> WAZUH["Wazuh<br/>Dashboard + SSH"]
+        ACCESS --> TPOT["T-Pot01<br/>Web interface + SSH"]
+        ACCESS --> MRN["MrNobody<br/>Web interface + SSH"]
+        ACCESS --> FW["OPNsense<br/>Web interface + SSH"]
+
+        FW -. "Firewall and routing" .-> LAN["Isolated lab networks<br/>LAN1 · LAN2"]
+        LAN -. "Exercise traffic" .-> KALI
+        LAN -. "Exercise traffic" .-> TARGETS
+        LAN -. "Monitoring / exercises" .-> WAZUH
+        LAN -. "Honeypot traffic" .-> TPOT
+        LAN -. "Exercise traffic" .-> MRN
+    end
+
+    USER -->|"HTTPS"| PORTAL
 ```
+
+Solid arrows show browser access to VM services. Dashed arrows show lab network connectivity and exercise traffic; sensor enrollment and detection integration remain exercise configuration tasks.
 
 ### 🖥️ Core Systems
 
