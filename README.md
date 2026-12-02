@@ -5,9 +5,7 @@
 
 Deploy complete, isolated cybersecurity environments where students can **attack, defend, investigate, and learn** using real-world security tools.
 
-WAZUH installs Wazuh 5.0 RC2 on Ubuntu 26.04 for Single VM and as a Big/Mini lab option.
-The Wazuh 4.x installer is archived under INSTALLFILES/WAZUH_OLD. TPOT01 also uses Ubuntu 26.04.
-See the [installation and fresh Single VM test guide](INSTALLFILES/docs/wazuh5x-ubuntu2604.md).
+Instructors provision a repeatable lab foundation; students configure security tools, run scoped exercises, and investigate the resulting evidence. Automated VM deployment does not replace endpoint enrollment, sensor configuration, or detection analysis.
 
 Built for 🔴 **Red Team**, 🔵 **Blue Team**, and 🟣 **Purple Team** training.
 
@@ -18,9 +16,10 @@ Built for 🔴 **Red Team**, 🔵 **Blue Team**, and 🟣 **Purple Team** traini
 - 🖥️ **Automated Deployment** – Deploy complete virtual training environments on Proxmox VE.
 - 🏗️ **Multi-Lab Support** – Create up to 16 independent labs on a single Proxmox host.
 - ⚡ **Flexible Resources** – Big and Mini profiles with configurable CPU, RAM, and disk allocation.
-- 🌐 **CyberLab V2 Portal** – A modern browser-based interface for accessing lab systems and tools.
+- 🌐 **CyberLab V2 Portal** – Browser access through GUACVM, with dynamic SSH/RDP/VNC connections and HTTP/HTTPS forwarding managed in Settings.
 - 🐉 **Offensive Security** – Kali Linux and intentionally vulnerable targets.
-- 🛡️ **Defensive Security** – Wazuh SIEM/XDR for monitoring and threat investigation.
+- 🛡️ **Defensive Security** – Optional Wazuh 5.x and T-Pot01 infrastructure for monitoring, honeypot, and investigation exercises.
+- 🎯 **MrNobody Exercises** – Local P01–P11 techniques, scenarios, scheduling, reports, and bounded Master-to-Slave remote jobs.
 - 🐳 **Docker Management** – Portainer integration for managing containers and Docker Compose stacks.
 - 🗺️ **Interactive Topology** – Visualize, edit, and save custom network diagrams.
 - 📦 **CyberRepo Integration** – Download VM images from a local image server or the internet.
@@ -31,6 +30,8 @@ Built for 🔴 **Red Team**, 🔵 **Blue Team**, and 🟣 **Purple Team** traini
 ## 🏗️ Architecture
 
 CyberLab runs on **Proxmox VE**, using Open vSwitch and OPNsense to create segmented virtual networks.
+
+Each lab has its own OPNsense firewall, LAN1/LAN2/OOBM bridges, and GUACVM access portal. Proxmox hosts the VMs; GUACVM provides browser sessions and web forwarding to their services. MrNobody can run locally or use a separate Master to coordinate the supported jobs on registered Slaves.
 
 ```mermaid
 flowchart TB
@@ -58,7 +59,7 @@ flowchart TB
 
 ### 🖥️ Core Systems
 
-CyberLab includes four essential systems, with additional virtual machines available during deployment.
+Big and Mini deployments include four core systems, with additional virtual machines selected before deployment.
 
 | Component | Purpose |
 |---|---|
@@ -71,17 +72,19 @@ CyberLab includes four essential systems, with additional virtual machines avail
 
 | Component | Purpose |
 |---|---|
-| **Wazuh** | SIEM, XDR, threat detection, and log analysis |
+| **Wazuh (WAZUH)** | Wazuh 5.0.0-rc2 all-in-one manager, indexer, and dashboard on Ubuntu 26.04 |
 | **Kali02** | Additional penetration testing workstation |
 | **VulnSrv02** | Additional vulnerable Linux target |
 | **AppSrv01** | Docker workloads and application security exercises |
 | **Client01** | Ubuntu desktop for endpoint security training |
-| **T-Pot** | Honeypot and threat intelligence platform |
-| **MrNobody** | Automated attack simulation and security exercise platform |
+| **T-Pot01 (TPOT01)** | Automated T-Pot honeypot installation on Ubuntu 26.04 |
+| **MrNobody** | Standalone exercises or Slave/Agent connected to a separate Master |
 
 Additional standalone tools and deployment scripts are available in the repository.
 
-**Windows Server 2025** may be integrated separately for Active Directory and Windows security exercises but is not part of the core CyberLab installer.
+**Windows Server 2025 — OPTIONAL add-on:** integrate separately for Active Directory and Windows security exercises; it is not part of the core installer.
+
+WAZUH currently pins a **5.x prerelease (5.0 RC2)**; the 4.x installer is archived under `INSTALLFILES/WAZUH_OLD`. Wazuh and T-Pot are selectable in Big/Mini and Single VM. See the [installation and fresh Single VM test guide](INSTALLFILES/docs/wazuh5x-ubuntu2604.md) for requirements, credentials, health checks, and live acceptance steps.
 
 ---
 
@@ -95,7 +98,7 @@ CyberLab uses **Open vSwitch (OVS)** and OPNsense to provide network isolation, 
 | LAN2 | 192.168.2.0/24 | Server and security infrastructure |
 | OOBM | 172.20.0.0/24 | Out-of-band management |
 
-Each lab receives dedicated virtual network infrastructure and lab-specific VM names.
+Each lab receives dedicated virtual network infrastructure and lab-specific VM names. The same internal subnets are reused on separate lab bridges; external OPNsense/GUACVM access is configured during installation.
 
 ---
 
@@ -103,19 +106,27 @@ Each lab receives dedicated virtual network infrastructure and lab-specific VM n
 
 The integrated HTTPS portal provides a central interface for accessing and working with the laboratory environment.
 
-- **Connections** – Browser-based SSH, RDP, VNC, and HTTPS access.
+- **Connections** – Live browser-based SSH, RDP, and VNC sessions through Apache Guacamole, plus HTTP/HTTPS service links.
 - **Labs** – Portainer-based Docker and container management.
 - **Topology** – Interactive network diagram editor with persistent storage.
 - **Documentation** – Built-in configuration and usage guides.
-- **Settings** – Dedicated area for portal configuration and future enhancements.
+- **Settings → VM Connections** – Add, edit, hide/show, or remove connections, including manual SSH/RDP/VNC credentials and HTTP/HTTPS destinations.
 
 All accessible through a standard web browser, without requiring separate remote desktop clients.
+
+Fresh GUACVM starts with an empty connection database and provisions only the selected per-VM `connections.json` profiles. Guacamole IDs are allocated dynamically. Installer reconciliation preserves manual edits and removals; a connection entry describes the installation plan, not target health.
+
+For HTTP/HTTPS, select the destination protocol, host, and actual service port. GUACVM automatically allocates an external port and applies persistent NAT, with pending/active status in Settings. Web forwarding uses TCP NAT rather than a Guacamole session; it preserves the destination protocol and certificate.
+
+Connection administration is intentionally login-free: every visitor with portal access can change connections. Use within the controlled lab network. See [Settings and API connection management](INSTALLFILES/GUACVM/VM-CONNECTIONS.md), [HTTP/HTTPS NAT](INSTALLFILES/GUACVM/HTTP-HTTPS-NAT.md), and [installer-driven profiles](INSTALLFILES/GUACVM/INSTALL-MANIFEST.md).
 
 ---
 
 ## ⚡ Automated Deployment
 
 CyberLab provides a menu-driven Bash installer with dynamic hardware calculations and optional VM selection.
+
+Run as **root on the Proxmox host**, with suitable storage, network access, and capacity for the selected systems.
 
 ```bash
 git clone https://github.com/EUD-cyber/eud-cyber.git
@@ -132,6 +143,8 @@ Both profiles use the same core systems and offer the same optional components.
 
 The installer supports **1–16 labs** and displays estimated total vCPU, RAM, and disk requirements before deployment.
 
+**Single VM** deploys one selected component to a chosen lab, with Big/Mini resource defaults and checks for required bridges and existing VMs. MrNobody Master is a Single VM role; Big/Mini offers Standalone or Slave/Agent and prompts for the Slave's reachable Master address.
+
 ```text
 CyberLab Installer
 │
@@ -143,7 +156,8 @@ CyberLab Installer
 │
 ├── Select profile
 │   ├── Big
-│   └── Mini
+│   ├── Mini
+│   └── Single VM → component / resources / lab or role
 │
 ├── Number of labs (1–16)
 │
@@ -171,6 +185,32 @@ CyberLab supports hands-on security exercises across multiple disciplines.
 
 The platform enables students to experience both sides of cybersecurity: **how attacks happen and how defenders respond.**
 
+Provisioning creates the selected VMs, network foundation, and service bootstraps. **Students still install/enroll Wazuh agents on endpoints and configure Suricata rules, logging, and Wazuh integration** as part of the exercise. A successful deployment or MrNobody Receiver receipt does not establish sensor coverage or detection.
+
+### MrNobody: roles, scenarios, and controls
+
+- **Standalone** runs techniques and scenarios locally without a Master connection.
+- **Slave/Agent** runs exercises locally and connects outbound to its configured Master for registration, heartbeat, job polling, and report synchronization. Explicit Lab Mode automatically enrolls each Slave with its own persistent identity.
+- **Master** lists Agents, shows synchronized reports and Receiver evidence, and controls the implemented remote jobs. In explicit Lab Mode, visitors can operate registered Slaves; protected installations retain separate administrator/HTTPS setup.
+
+The local **Attack Techniques** catalogue implements P01 Discovery, P02 Web Discovery, P03 Initial Access (SSH/RDP/WinRM), P04 Internal Discovery, P05 Synthetic Data Staging, P06 Exfiltration, P07 Impact/Ransomware Simulation, P08 Wordlist Authentication, P09 AD Privilege Escalation, P10 Custom Remote Command, and P11 Persistence. P07 uses synthetic exercise files without cryptographic encryption; P09 makes actual lab AD changes and requires suitable Windows access and permissions.
+
+**Scenarios** includes Recon Only (P01 → P02), the built-in Full Incident campaign, and a Custom Scenario Builder. Full Incident combines P01–P11 with optional P08/P10. Local controls include Dry Run, target/credential configuration, timing profiles, Scheduler, live execution status/output, Stop, and reports with Investigation/Ground Truth and HTML/PDF/JSON exports. Stop ends execution; target artifacts and AD changes require the documented cleanup or lab restore. See [scenario presets](INSTALLFILES/docs/mrnobody-scenario-presets.md) and [UI guide and screenshots](INSTALLFILES/docs/mrnobody-ui-redesign.md).
+
+**Agents → View agent → Remote jobs** currently supports one selected Slave and one active job at a time:
+
+| Remote operation | Implemented scope |
+|---|---|
+| **P01 Discovery** | One explicit private IPv4 CIDR (/24–/32), bounded execution, Stop, and synchronized phase report |
+| **P02 Web Discovery / P03 Initial Access** | Existing Slave configuration forms and Dry Run, execution on the selected Slave, Stop/status, and synchronized reports; both roles require updated code and explicit Lab Mode |
+| **Fixed P11 Live Lab** | Three synthetic beacons, 30 seconds apart, to Master Receiver; status and confirmed Stop request, without a normal campaign report |
+
+Remote P04–P10, general P11 persistence actions, Full Incident/custom scenario dispatch, and multi-Agent campaigns are not implemented. Run those supported local exercises through the Slave frontend. Remote Stop remains a request until terminal job status; an Online heartbeat alone does not verify execution or cleanup.
+
+Local Slave **P06/P11 Live Lab**, including explicit opt-ins for a manual Full Incident run, can send a generated P06 test file or bounded synthetic P11 beacons to Master Receiver. **Detection Validation** compares operator-imported Wazuh/Suricata NDJSON with verified receipts; it does not fetch SIEM alerts or deploy detection rules automatically.
+
+Open **Help** (`/help`) on the installed frontend for separate English [Master](INSTALLFILES/TESTFILES/ATTACKER-V2/web/templates/help_master.html) and [Slave/Standalone](INSTALLFILES/TESTFILES/ATTACKER-V2/web/templates/help_slave.html) guides. See [Master/Slave installation](INSTALLFILES/docs/mrnobody-single-vm.md), [Lab Mode setup](INSTALLFILES/TESTFILES/ATTACKER-V2/docs/lab-mode-ztd.md), [P01 remote control](INSTALLFILES/docs/mrnobody-remote-discovery.md), [P02/P03 scope and acceptance](INSTALLFILES/docs/mrnobody-remote-phases-batch1.md), and [HTTPS/NAT validation](INSTALLFILES/docs/mrnobody-help-origin-validation.md). Live Proxmox deployment and target-side acceptance remain separate from the documented automated tests.
+
 ---
 
 ## 🧰 Technology Stack
@@ -188,9 +228,3 @@ The platform contains intentionally vulnerable systems and offensive security to
 ---
 
 ### 🛡️ CyberLab — Learn. Attack. Detect. Defend.
-
-### MrNobody: frontend help
-
-Open **Help** in the MrNobody menu (`/help`). Master has its own guide to Agents, fixed P11 remote jobs, Receiver and Detection Validation. Slave/Standalone has a separate guide to P01–P11, Live Lab, Full Incident and cleanup. See [installation and NAT validation](INSTALLFILES/docs/mrnobody-help-origin-validation.md).
-
-MRN-01 adds **Agents → View agent → Remote jobs → P01 Discovery** for one updated Slave and one explicit private subnet. See the [scope, update steps and live acceptance checklist](INSTALLFILES/docs/mrnobody-remote-discovery.md).
