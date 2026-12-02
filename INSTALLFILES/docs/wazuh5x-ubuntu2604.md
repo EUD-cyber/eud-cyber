@@ -1,7 +1,6 @@
 # Wazuh 5.x and TPOT01 on Ubuntu 26.04
 
-WAZUH installs **Wazuh 5.0.0-rc2** for fresh lab deployments. The 4.x files are archived in
-WAZUH_OLD. To replace an existing VM, back up and retire it before provisioning the new VM.
+WAZUH installs **Wazuh 5.0.0-rc2** for fresh lab deployments. To replace an existing VM, back up and retire it before provisioning the new VM.
 Plan agent re-enrollment and any data migration separately.
 
 ## Version and installation evidence

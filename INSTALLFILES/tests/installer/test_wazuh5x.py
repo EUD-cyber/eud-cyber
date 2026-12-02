@@ -49,9 +49,10 @@ class Wazuh5xTests(unittest.TestCase):
         standard = next(user for user in reference['users'] if user['name'] == 'ubuntu')
         for field in ('name', 'sudo', 'shell', 'lock_passwd'):
             self.assertEqual(user[field], standard[field])
-        archived = yaml.safe_load((ROOT / 'WAZUH_OLD/WAZUH_userdata.yaml').read_text())
         guacamole_user = next(user for user in config['users'] if user['name'] == 'wazuh')
-        self.assertEqual(guacamole_user, archived['users'][0])
+        for field in ('sudo', 'shell', 'lock_passwd'):
+            self.assertEqual(guacamole_user[field], standard[field])
+        self.assertTrue(guacamole_user['passwd'].startswith('$6$'))
         self.assertFalse(config['chpasswd']['expire'])
         self.assertNotIn('ssh_authorized_keys', user)
         self.assertNotIn('__WAZUH5X_SSH_KEY__', (ROOT / 'WAZUH/WAZUH_userdata.yaml').read_text())

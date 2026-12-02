@@ -101,7 +101,7 @@ Additional standalone tools and deployment scripts are available in the reposito
 
 **Windows Server 2025 — OPTIONAL add-on:** integrate separately for Active Directory and Windows security exercises; it is not part of the core installer.
 
-WAZUH currently pins a **5.x prerelease (5.0 RC2)**; the 4.x installer is archived under `INSTALLFILES/WAZUH_OLD`. Wazuh and T-Pot are selectable in Big/Mini and Single VM. See the [installation and fresh Single VM test guide](INSTALLFILES/docs/wazuh5x-ubuntu2604.md) for requirements, credentials, health checks, and live acceptance steps.
+WAZUH currently pins a **5.x prerelease (5.0 RC2)**. Wazuh and T-Pot are selectable in Big/Mini and Single VM. See the [installation and fresh Single VM test guide](INSTALLFILES/docs/wazuh5x-ubuntu2604.md) for requirements, credentials, health checks, and live acceptance steps.
 
 ---
 
