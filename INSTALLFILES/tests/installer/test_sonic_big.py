@@ -95,8 +95,9 @@ class CablePreparationTests(unittest.TestCase):
             return SimpleNamespace(stdout=json.dumps(self.inventory),returncode=0)
         if args[:2]==('ovs-vsctl','br-exists'):
             return SimpleNamespace(stdout='',returncode=0 if args[2].endswith('oobm') or args[2] in self.bridges or self.foreign else 2)
-        if args[:3]==('ovs-vsctl','get','Bridge'):
-            return SimpleNamespace(stdout=str(self.bridges.get(args[3],9999)),returncode=0)
+        if args[:4]==('ovs-vsctl','--if-exists','get','Bridge'):
+            value=self.bridges.get(args[4],9999)
+            return SimpleNamespace(stdout='' if value is None else str(value),returncode=0)
         if args[:2]==('ovs-vsctl','list-ports'):
             return SimpleNamespace(stdout=self.live.get(args[2],''),returncode=0)
         if args[:3]==('ovs-vsctl','--may-exist','add-br'):
@@ -146,6 +147,24 @@ class CablePreparationTests(unittest.TestCase):
         self.assertEqual(self.p.INTERFACES.read_text(),original)
         self.assertFalse(any(args[0]=='qm' for args in self.calls))
         self.assertFalse(any('del-br' in args for args in self.calls))
+
+    def test_ifreload_bridges_without_metadata_require_matching_persistent_ownership(self):
+        ids=network.prepare(1)
+        self.bridges={name:None for name in self.bridges}
+        self.assertEqual(network.prepare(1),ids)
+        self.assertEqual(self.bridges['SW_LAN1_Eth0'],ids[0])
+        # A retained record alone cannot adopt an unmarked runtime-only bridge.
+        self.p.INTERFACES.write_text('auto lo\niface lo inet loopback\n')
+        self.bridges['SW_LAN1_Eth0']=None
+        with self.assertRaisesRegex(self.p.PortError,'Foreign OVS ownership'): network.prepare(1)
+
+    def test_ifreload_does_not_override_foreign_metadata_or_changed_stanza(self):
+        network.prepare(1)
+        self.bridges['SW_LAN1_Eth0']=9999
+        with self.assertRaisesRegex(self.p.PortError,'Foreign OVS ownership'): network.prepare(1)
+        self.bridges['SW_LAN1_Eth0']=None
+        self.p.INTERFACES.write_text(self.p.INTERFACES.read_text().replace('iface SW_LAN1_Eth0 inet manual','iface SW_LAN1_Eth0 inet static'))
+        with self.assertRaisesRegex(self.p.PortError,'inet manual'): network.prepare(1)
 
     def test_retired_legacy_state_migrates_to_current_empty_cables_with_backup(self):
         state,cfg=self.legacy()

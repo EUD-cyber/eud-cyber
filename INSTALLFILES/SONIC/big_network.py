@@ -72,14 +72,14 @@ def check_unused(names):
                 raise ports.PortError(f'{file.name} still references a switch cable; no automatic reuse')
 
 
-def check_empty_bridge(bridge, owner=None):
+def check_empty_bridge(bridge, owner=None, *, persistent_owner=False):
     result=ports.command('ovs-vsctl','br-exists',bridge,check=False)
     if result.returncode==2:
         return False
     if result.returncode!=0 or owner is None:
         raise ports.PortError('Cable already exists without matching ownership, or cannot be checked: '+bridge)
-    actual=ports.command('ovs-vsctl','get','Bridge',bridge,'external_ids:cyberlab_switch_vmid').stdout.strip().strip('"')
-    if actual!=str(owner):
+    actual=ports.command('ovs-vsctl','--if-exists','get','Bridge',bridge,'external_ids:cyberlab_switch_vmid').stdout.strip().strip('"')
+    if actual!=str(owner) and not (persistent_owner and actual in ('','[]')):
         raise ports.PortError('Foreign OVS ownership on '+bridge)
     if ports.command('ovs-vsctl','list-ports',bridge).stdout.strip():
         raise ports.PortError('Cable still has live ports: '+bridge)
@@ -108,11 +108,18 @@ def retained(settings, lab, count, occupied):
         tracked=list({row[1]:row for style in styles for row in ports.wiring(settings['name'],max(counts),style)}.values())
     names={row[1] for row in rows+tracked}
     check_unused(names)
-    owned_runtime={name for name in names if check_empty_bridge(name,owner)}
     legacy_file=ports.SNIPPETS/('cyberlab-'+settings['name']+'.cfg')
     legacy_text=legacy_file.read_text() if legacy_file.exists() else None
     if legacy_text is not None and (old is None or not any(legacy_text==ports.snippet(ports.wiring(settings['name'],n,style)) for n in counts for style in styles)):
         raise ports.PortError('Edited/unowned legacy cable snippet: '+str(legacy_file))
+    # ifreload can recreate persistent OVS bridges without their external_ids.
+    # Only a retained record plus an unchanged persistent stanza proves ownership.
+    network=ports.INTERFACES.read_text()
+    ports.visible_network(network,tracked,owned=True)
+    persistent={row[1] for row in tracked if re.search(r'^iface\s+'+re.escape(row[1])+r'\s',network,re.M)}
+    if legacy_text is not None:
+        persistent.update(row[1] for row in tracked if re.search(r'^iface\s+'+re.escape(row[1])+r'\s',legacy_text,re.M))
+    owned_runtime={name for name in names if check_empty_bridge(name,owner,persistent_owner=name in persistent)}
     for snippet in ports.SNIPPETS.glob('*'):
         if snippet==legacy_file or not snippet.is_file(): continue
         for line in snippet.read_text().splitlines():
@@ -121,7 +128,7 @@ def retained(settings, lab, count, occupied):
                 raise ports.PortError('Cable also configured in '+str(snippet))
     return dict(settings=settings,state_file=file,old_text=text,owner=owner,rows=rows,
                 tracked=tracked,counts=counts,styles=styles,owned_runtime=owned_runtime,
-                legacy_file=legacy_file,legacy_text=legacy_text)
+                legacy_file=legacy_file,legacy_text=legacy_text,persistent=persistent)
 
 
 def prepare(labs, count=8):
@@ -185,13 +192,13 @@ def prepare(labs, count=8):
                 raise ports.PortError('Legacy snippet changed during preparation')
             work['legacy_file'].unlink()
         for port,bridge,_,_ in work['rows']:
-            check_empty_bridge(bridge,work['vmid'])
+            check_empty_bridge(bridge,work['vmid'],persistent_owner=bridge in work['persistent'])
             ports.command('ovs-vsctl','--may-exist','add-br',bridge,'--','set','Bridge',bridge,
                           f'external_ids:cyberlab_switch_vmid={work["vmid"]}',f'external_ids:cyberlab_port={port}')
             ports.command('ip','link','set','dev',bridge,'up')
         for bridge in sorted(work['retired']):
             check_unused({bridge})
-            if check_empty_bridge(bridge,work['vmid']):
+            if check_empty_bridge(bridge,work['vmid'],persistent_owner=bridge in work['persistent']):
                 ports.command('ovs-vsctl','--if-exists','del-br',bridge)
         finished=dict(work['state'],previous_ports=count)
         finished.pop('legacy_port_naming',None)
