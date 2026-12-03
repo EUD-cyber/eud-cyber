@@ -47,7 +47,7 @@ class Wazuh5xTests(unittest.TestCase):
         self.assertTrue(config['ssh_pwauth'])
         user = config['users'][0]
         standard = next(user for user in reference['users'] if user['name'] == 'ubuntu')
-        for field in ('name', 'sudo', 'shell', 'lock_passwd'):
+        for field in ('name', 'sudo', 'shell', 'lock_passwd', 'passwd'):
             self.assertEqual(user[field], standard[field])
         guacamole_user = next(user for user in config['users'] if user['name'] == 'wazuh')
         for field in ('sudo', 'shell', 'lock_passwd'):

@@ -10,7 +10,7 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     shell: /bin/bash
     lock_passwd: false
-    passwd: $6$rounds=656000$EIJevHcgOcbBAWJH$4ITaOdQ/.TqZCJ81esVdmNt8m0WF1y2afKMmVlU2Ukjc/RxWuX00Mcdt.g55AnmSgQ6KO8d0KqPcbT2WHPhpS0
+    passwd: $6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0
   # Existing Guacamole SSH connection uses this account and its saved password.
   - name: wazuh
     sudo: ALL=(ALL) NOPASSWD:ALL
