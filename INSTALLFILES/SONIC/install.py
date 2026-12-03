@@ -3,12 +3,15 @@
 import argparse
 import gzip
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 
 from serial_bootstrap import provision
@@ -63,6 +66,60 @@ def digest(path):
     return value.hexdigest()
 
 
+def download_image(resolve, destination, attempts=5):
+    """Retry transport failures; append only a validated range of the same object."""
+    destination.unlink(missing_ok=True)
+    validator = None
+    total = None
+    for attempt in range(1, attempts + 1):
+        offset = destination.stat().st_size if destination.exists() and validator else 0
+        try:
+            with Progress('Resolving image download', activity=True):
+                url = resolve()
+            headers = {'Accept-Encoding': 'identity'}
+            if offset:
+                headers.update({'Range': f'bytes={offset}-', 'If-Range': validator})
+            with Progress('Connecting to image server', activity=True):
+                response = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=180)
+            with response:
+                status = response.status
+                length = response.headers.get('Content-Length', '')
+                remaining = int(length) if length.isdigit() else None
+                etag = response.headers.get('ETag', '')
+                if status == 206:
+                    match = re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)', response.headers.get('Content-Range', ''))
+                    if (not offset or not match or int(match[1]) != offset
+                            or int(match[2]) != int(match[3]) - 1
+                            or (total is not None and int(match[3]) != total)
+                            or (etag and etag != validator)):
+                        raise ValueError('Image server returned an invalid resume range or changed object')
+                    total = int(match[3])
+                    if remaining is not None and remaining != total - offset:
+                        raise ValueError('Image server returned inconsistent range length')
+                    remaining = total - offset
+                elif status == 200:
+                    # A server ignoring Range or a changed If-Range object requires a fresh file.
+                    offset = 0
+                    total = remaining
+                    validator = etag if etag and not etag.startswith('W/') else None
+                else:
+                    raise ValueError(f'Unexpected image HTTP status {status}')
+                label = f'Download remaining (resumed at {offset / 1024**2:.1f} MiB)' if offset else 'Download'
+                with destination.open('ab' if offset else 'wb') as output:
+                    copy_stream(response, output, label, remaining)
+            return
+        except (OSError, http.client.HTTPException) as error:
+            if isinstance(error, urllib.error.HTTPError) and error.code not in (408, 429, 500, 502, 503, 504):
+                raise
+            if attempt == attempts:
+                raise
+            delay = min(5 * 2**(attempt - 1), 30)
+            reason = f'HTTP {error.code}' if isinstance(error, urllib.error.HTTPError) else type(error).__name__
+            print(f'Image download interrupted ({reason}); retry {attempt + 1}/{attempts} in {delay}s. '
+                  + ('Will attempt to resume verified partial data.' if validator else 'Server has no strong ETag; restarting transfer.'), flush=True)
+            time.sleep(delay)
+
+
 def image():
     CACHE.mkdir(parents=True, exist_ok=True, mode=0o700)
     target = CACHE / f'sonic-vs-{BUILD}.img'
@@ -86,14 +143,8 @@ def image():
             with local.open('rb') as src, download.open('wb') as dst:
                 copy_stream(src, dst, 'Copying local image', local.stat().st_size)
         else:
-            with Progress('Resolving image download', activity=True):
-                url = source or azure_url()
             print(f'Downloading SONiC VS build {BUILD} from Azure / configured HTTPS source...', flush=True)
-            with Progress('Connecting to image server', activity=True):
-                response = urllib.request.urlopen(url, timeout=180)
-            with response, download.open('wb') as output:
-                length = response.headers.get('Content-Length', '')
-                copy_stream(response, output, 'Download', int(length) if length.isdigit() else None)
+            download_image(lambda: source or azure_url(), download)
         if expected and digest(download) != expected:
             raise ValueError('Downloaded/input image checksum mismatch')
         with download.open('rb') as f:
@@ -212,7 +263,7 @@ def main():
         with open('/run/lock/cyberlab-sonic-install.lock', 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             install(args)
-    except (ValueError, RuntimeError, OSError, StopIteration, KeyError, subprocess.SubprocessError) as exc:
+    except (ValueError, RuntimeError, OSError, http.client.HTTPException, StopIteration, KeyError, subprocess.SubprocessError) as exc:
         print(f'SONiC installation stopped: {exc}. Any created VM is retained for inspection.', file=sys.stderr)
         return 1
     return 0

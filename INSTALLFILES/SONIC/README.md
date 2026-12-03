@@ -78,6 +78,16 @@ login, script transfer and configuration/SSH checks without printing credentials
 Already running installers keep their original code/output; these changes apply
 to the next run. Do not interrupt a working install solely to change its display.
 
+Image downloads retry transport failures and transient HTTP errors up to five
+attempts, with delays of 5, 10, 20 and 30 seconds. Partial data is resumed only
+with a strong ETag and a validated HTTP range response for the same object. If
+the server ignores ranges or supplies no strong ETag, the transfer restarts
+instead of appending. Azure artifact URLs are resolved again on each attempt.
+Permanent HTTP errors such as 403/404 and invalid resume responses stop the
+download. Failed attempts never create a switch VM; temporary download files
+are removed when the image preparation exits. Retry/resume applies within one
+installer run; separate runs reuse only a completed, verified cached image.
+
 An optional `SONIC_IMAGE` environment variable accepts an existing `.img` /
 `.img.gz` or HTTPS URL for the **same build**. `SONIC_IMAGE_SHA256` verifies the
 input file. A successful download is cached with a SHA-256 receipt under
