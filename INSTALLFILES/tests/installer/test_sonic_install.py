@@ -107,6 +107,26 @@ class SonicTests(unittest.TestCase):
                 guest_config.wait_for_config()
             sleep.assert_not_called()
 
+    def test_reload_retries_only_the_known_first_boot_guards(self):
+        results = [types.SimpleNamespace(returncode=1, stdout=message+'\n') for message in guest_config.RELOAD_NOT_READY]
+        results.append(types.SimpleNamespace(returncode=0, stdout='Reload complete\n'))
+        with patch.object(guest_config.subprocess, 'run', side_effect=results) as run, patch.object(guest_config.time, 'sleep') as sleep:
+            guest_config.reload_config()
+            self.assertEqual(run.call_count, 3)
+            self.assertEqual(sleep.call_count, 2)
+            for call in run.call_args_list:
+                self.assertEqual(call.args[0], ['config','reload','-y'])
+        bad = types.SimpleNamespace(returncode=1, stdout='Invalid configuration: PORT table\n')
+        with patch.object(guest_config.subprocess, 'run', return_value=bad) as run, patch.object(guest_config.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(RuntimeError, 'Invalid configuration: PORT table'):
+                guest_config.reload_config()
+            run.assert_called_once()
+            sleep.assert_not_called()
+        not_ready = types.SimpleNamespace(returncode=1, stdout=guest_config.RELOAD_NOT_READY[1]+'\n')
+        with patch.object(guest_config.subprocess, 'run', return_value=not_ready), patch.object(guest_config.time, 'monotonic', side_effect=[0,301]):
+            with self.assertRaisesRegex(RuntimeError, 'not ready within 300s'):
+                guest_config.reload_config()
+
     def test_local_gzip_cache_is_verified_and_corruption_stops_reuse(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(install, 'CACHE', Path(tmp) / 'cache'):
             source = Path(tmp) / 'sonic.img.gz'

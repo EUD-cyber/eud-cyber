@@ -76,7 +76,7 @@ def provision(vmid):
             console.run("printf '%s' '" + payload[offset:offset+768] + "' >> /var/lib/cyberlab/guest-config.b64", label='configuration script transfer')
         console.run('base64 -d /var/lib/cyberlab/guest-config.b64 > /var/lib/cyberlab/guest-config.py', label='configuration script decoding')
         print('SONiC: applying VLAN 100 / OOBM, reloading services and checking SSH...', flush=True)
-        output = console.run('python3 /var/lib/cyberlab/guest-config.py > /var/lib/cyberlab/bootstrap.log 2>&1; status=$?; tail -n 1 /var/lib/cyberlab/bootstrap.log; (exit "$status")', 1200, label='VLAN/OOBM configuration and SSH verification')
+        output = console.run('python3 /var/lib/cyberlab/guest-config.py > /var/lib/cyberlab/bootstrap.log 2>&1; status=$?; tail -n 1 /var/lib/cyberlab/bootstrap.log; (exit "$status")', 1500, label='VLAN/OOBM configuration and SSH verification')
         if b'CYBERLAB_SONIC_READY' not in output:
             raise RuntimeError('SONiC did not confirm successful configuration')
         console.run("ip -4 -o addr show dev eth0 | grep -q '172.20.0.201/24'", label='management IP verification')
