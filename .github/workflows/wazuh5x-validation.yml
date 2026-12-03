@@ -4,6 +4,7 @@ on:
     paths:
       - 'install.sh'
       - 'INSTALLFILES/WAZUH/**'
+      - 'INSTALLFILES/SONIC/**'
       - 'INSTALLFILES/TESTFILES/WAZUH-DETECTION/**'
       - 'INSTALLFILES/TPOT01/**'
       - 'INSTALLFILES/ubuntu2604-image.sh'

@@ -23,6 +23,18 @@ VMS = [
     ("MRNOBODY", "MRNOBODY", "MrNobody", "MRNOBODY/mrnobody_installer.sh", False),
 ]
 OPTIONS = [vm[0] for vm in VMS if not vm[4]]
+# Single-only components are deliberately absent from Big/Mini lab selection.
+SINGLE_VMS = VMS + [("SONIC", "SONIC", "SONiC LAN1", "SONIC/SONIC_installer.sh", False)]
+
+
+def sonic_hardware(environ=None):
+    env = os.environ if environ is None else environ
+    cpu = positive_integer(env.get("SONIC_CPU", "2"), "SONIC_CPU")
+    memory = positive_integer(env.get("SONIC_MEM", "4096"), "SONIC_MEM")
+    disk = env.get("SONIC_HDD", "16G")
+    return dict(tag="SONIC", name="SONiC LAN1", base=False, cpu=cpu,
+                memory_mib=memory, disk_gib=disk_gib(disk, "SONIC_HDD"),
+                settings={"SONIC_CPU": str(cpu), "SONIC_MEM": str(memory), "SONIC_HDD": disk})
 
 
 def positive_integer(value, label):
@@ -147,7 +159,7 @@ class Menu:
         self.mrnobody_role = "standalone"
 
     def single_choice(self, role=None):
-        return dict(kind="single-install", vm=VMS[self.vm_cursor][0],
+        return dict(kind="single-install", vm=SINGLE_VMS[self.vm_cursor][0],
                     profile=self.single_profile, role=role)
 
     def text(self, screen, y, text, highlighted=False):
@@ -192,12 +204,12 @@ class Menu:
             self.text(screen, 21, "Op/ned: vælg | Enter: fortsæt | B: tilvalg | Q: stop")
         elif self.stage == "single":
             self.text(screen, 3, "Single VM")
-            for index, vm in enumerate(VMS):
+            for index, vm in enumerate(SINGLE_VMS):
                 self.text(screen, 5 + index, vm[2], index == self.vm_cursor)
             self.text(screen, 18, "Tilføj én VM til et eksisterende lab. Labnummer [1].")
             self.text(screen, 21, "Op/ned: vælg VM | Enter: Big/Mini | B: tilbage | Q: stop")
         elif self.stage == "single-size":
-            vm = VMS[self.vm_cursor]
+            vm = SINGLE_VMS[self.vm_cursor]
             self.text(screen, 3, "Single VM - " + vm[2])
             for index, profile in enumerate(("Big", "Mini")):
                 row = next(row for row in self.profiles[profile]["rows"] if row["tag"] == vm[0])
@@ -264,10 +276,13 @@ class Menu:
                 return "accept"
         elif self.stage == "single":
             if key in (curses.KEY_UP, curses.KEY_DOWN):
-                self.vm_cursor = (self.vm_cursor + (-1 if key == curses.KEY_UP else 1)) % len(VMS)
+                self.vm_cursor = (self.vm_cursor + (-1 if key == curses.KEY_UP else 1)) % len(SINGLE_VMS)
             elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
                 self.stage = "profile"
             elif key in (10, 13, curses.KEY_ENTER):
+                if SINGLE_VMS[self.vm_cursor][0] == "SONIC":
+                    self.single_profile = "Big"
+                    return self.single_choice()
                 self.stage = "single-size"
         elif self.stage == "single-size":
             if key in (curses.KEY_UP, curses.KEY_DOWN, ord(" ")):
@@ -275,7 +290,7 @@ class Menu:
             elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
                 self.stage = "single"
             elif key in (10, 13, curses.KEY_ENTER):
-                if VMS[self.vm_cursor][0] == "MRNOBODY":
+                if SINGLE_VMS[self.vm_cursor][0] == "MRNOBODY":
                     self.stage = "single-role"
                 else:
                     return self.single_choice()

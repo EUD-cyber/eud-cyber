@@ -51,6 +51,13 @@ validator are generic; no central VM/IP/connection-ID table needs editing.
 The new VM must still be selectable by the host deployment script, as with
 other installer components. The profile host should be reachable over OOBM.
 
+Single-only VM types use `installer_menu.SINGLE_VMS` and are not added to the
+Big/Mini component picker. SONiC LAN1 already declares its SSH profile at
+`SONIC/connections.json` (172.20.0.201:22). A fresh GUACVM discovers an existing
+same-lab switch and includes it in its manifest. This prepares future Big/Mini
+switch provisioning; adding a switch later does not update an existing running
+GUACVM manifest/database automatically. Use Settings for that initial test.
+
 ## Selection delivery and startup
 
 Both Big and Mini send `GUACVM_COMPONENTS` to the isolated tmux worker, containing

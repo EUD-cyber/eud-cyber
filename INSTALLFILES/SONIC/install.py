@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Install the pinned SONiC VS build as a clean LAN1 switch on Proxmox."""
+import argparse
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import urllib.request
+
+from serial_bootstrap import provision
+
+ROOT = Path(__file__).resolve().parent
+BUILD = 1293322
+REVISION = '5febf156d1251b717ffe5add13f9fd37ed045151'
+CACHE = Path('/var/lib/cyberlab-switches/images')
+
+
+def command(*args):
+    return subprocess.run([str(x) for x in args], check=True, capture_output=True, text=True, timeout=600).stdout
+
+
+def azure_url(fetch=None):
+    def get_json(url):
+        with urllib.request.urlopen(url, timeout=45) as response:
+            return json.load(response)
+    fetch = fetch or get_json
+    base = f'https://dev.azure.com/mssonic/build/_apis/build/builds/{BUILD}'
+    build = fetch(base + '?api-version=7.1')
+    if (build.get('result') != 'succeeded' or build.get('sourceBranch') != 'refs/heads/202605'
+            or build.get('sourceVersion') != REVISION or build.get('definition', {}).get('name') != 'Azure.sonic-buildimage.official.vs'):
+        raise ValueError('Azure build identity mismatch')
+    artifacts = fetch(base + '/artifacts?api-version=7.1')
+    resource = next(a['resource'] for a in artifacts['value'] if a['name'] == 'sonic-buildimage.vs')
+    url = resource['downloadUrl']
+    if not url.startswith('https://') or 'format=zip' not in url:
+        raise ValueError('Unexpected Azure artifact URL')
+    # Same redirect used by Azure/sonic-build-web/routes/api.js; no whole-artifact ZIP.
+    return url.replace('format=zip', 'format=file') + '&subPath=%2Ftarget%2Fsonic-vs.img.gz'
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open('rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            value.update(chunk)
+    return value.hexdigest()
+
+
+def image():
+    CACHE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    target = CACHE / f'sonic-vs-{BUILD}.img'
+    receipt = target.with_suffix('.json')
+    source = os.environ.get('SONIC_IMAGE', '')
+    expected = os.environ.get('SONIC_IMAGE_SHA256', '').lower()
+    if expected and not re.fullmatch('[0-9a-f]{64}', expected):
+        raise ValueError('Invalid SONIC_IMAGE_SHA256 (checksum of the input file)')
+    if target.exists() and receipt.exists() and not source:
+        if digest(target) != json.loads(receipt.read_text())['sha256']:
+            raise ValueError('Cached SONiC image checksum mismatch; inspect the cache')
+        return target
+    download = target.with_suffix('.download.part')
+    expanded = target.with_suffix('.img.part')
+    try:
+        if source and not source.startswith('https://'):
+            local = Path(source)
+            if not local.is_file():
+                raise ValueError('SONIC_IMAGE must be an existing image file or HTTPS URL')
+            shutil.copyfile(local, download)
+        else:
+            url = source or azure_url()
+            print(f'Downloading SONiC VS build {BUILD} from Azure / configured HTTPS source...', flush=True)
+            with urllib.request.urlopen(url, timeout=180) as response, download.open('wb') as output:
+                shutil.copyfileobj(response, output, 1024 * 1024)
+        if expected and digest(download) != expected:
+            raise ValueError('Downloaded/input image checksum mismatch')
+        with download.open('rb') as f:
+            compressed = f.read(2) == b'\x1f\x8b'
+        if compressed:
+            with gzip.open(download, 'rb') as src, expanded.open('wb') as dst:
+                shutil.copyfileobj(src, dst, 1024 * 1024)
+        else:
+            download.replace(expanded)
+        info = json.loads(command('qemu-img', 'info', '--output=json', expanded))
+        if info.get('format') not in ('raw', 'qcow2') or info.get('virtual-size', 0) < 1024**3 or info.get('backing-filename'):
+            raise ValueError('Not a standalone SONiC VM disk image')
+        expanded.replace(target)
+        receipt.write_text(json.dumps({'build': BUILD, 'revision': REVISION, 'sha256': digest(target)}, indent=2) + '\n')
+        return target
+    finally:
+        download.unlink(missing_ok=True)
+        expanded.unlink(missing_ok=True)
+
+
+def preflight(args):
+    if args.lab != 1:
+        raise ValueError('SONiC Single VM currently supports lab1 / LAN1 only')
+    if not 1 <= args.cores <= 32 or not 2048 <= args.memory <= 131072 or not re.fullmatch(r'[1-9][0-9]*G', args.disk):
+        raise ValueError('Invalid SONiC hardware settings')
+    if int(args.disk[:-1]) < 16:
+        raise ValueError('SONiC disk must be at least 16G (total size)')
+    if not 1 <= args.ports <= 31:
+        raise ValueError('SONIC_PORTS must be 1..31')
+    storage = os.environ.get('LVM', 'local-lvm')
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', storage):
+        raise ValueError('Invalid disk storage')
+    guests = json.loads(command('pvesh', 'get', '/cluster/resources', '--type', 'vm', '--output-format', 'json'))
+    if any(int(g['vmid']) == 1901 or str(g.get('name', '')).lower().startswith('lab1-sonicsw01') for g in guests):
+        raise ValueError('VM 1901 / lab1-sonicsw01 already exists; no VM changed. Use a fresh lab for this test.')
+    command('ovs-vsctl', 'br-exists', 'lab1_oobm')
+    state_file = Path('/var/lib/cyberlab-switches/SW_LAN1.json')
+    if state_file.exists():
+        state = json.loads(state_file.read_text())
+        if state.get('port_naming') != 'sonic' or state.get('legacy_port_naming') or state.get('ports', 0) > args.ports:
+            raise ValueError('Existing cables need migration/review before a fresh switch installation')
+    if Path('/etc/network/interfaces.new').exists():
+        raise ValueError('Apply/revert pending Proxmox network changes first')
+    status = command('pvesm', 'status', '--storage', storage, '--content', 'images')
+    if not any(len(fields) >= 3 and fields[0] == storage and fields[2] == 'active'
+               for line in status.splitlines() if (fields := line.split())):
+        raise ValueError('Selected disk storage is not active')
+    return storage
+
+
+def install(args):
+    storage = preflight(args)
+    disk = image()  # A failed download never leaves an empty VM behind.
+    info = json.loads(command('qemu-img', 'info', '--output=json', disk))
+    if info['virtual-size'] > int(args.disk[:-1]) * 1024**3:
+        raise ValueError('Selected disk is smaller than the image; increase SONIC_HDD')
+    # Recheck cluster/host after the potentially long download.
+    preflight(args)
+    print('Creating VM 1901 / lab1-sonicsw01; OOBM net0, data ports net1 onwards...', flush=True)
+    command('qm', 'create', 1901, '--name', 'lab1-sonicsw01', '--cores', args.cores,
+            '--memory', args.memory, '--balloon', 0, '--cpu', 'host', '--ostype', 'l26',
+            '--bios', 'seabios', '--machine', 'pc', '--serial0', 'socket', '--vga', 'serial0',
+            '--net0', 'e1000,bridge=lab1_oobm,firewall=0', '--onboot', 0)
+    command('qm', 'disk', 'import', 1901, disk, storage)
+    from switch_ports import parse_config
+    config = parse_config(command('qm', 'config', 1901))
+    volume = config.get('unused0', '').split(',')[0]
+    if not volume.startswith(storage + ':'):
+        raise ValueError('Cannot identify the newly imported SONiC disk; VM retained for inspection')
+    command('qm', 'set', 1901, '--virtio0', volume, '--boot', 'order=virtio0')
+    if info['virtual-size'] < int(args.disk[:-1]) * 1024**3:
+        command('qm', 'disk', 'resize', 1901, 'virtio0', args.disk)
+    subprocess.run([sys.executable, str(ROOT / 'switch_ports.py'), '--switch-vmid', '1901',
+                    '--name', 'SW_LAN1', '--ports', str(args.ports), '--apply'], check=True)
+    command('qm', 'start', 1901)
+    print('Waiting for first boot and configuring SONiC through serial (up to 30 minutes)...', flush=True)
+    provision(1901)
+    command('qm', 'set', 1901, '--onboot', 1)
+    print('SONiC ready: admin@172.20.0.201:22. All data ports: untagged VLAN 100, no data IP. No endpoint VMs moved.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--lab', type=int, default=1)
+    parser.add_argument('--cores', type=int, default=2)
+    parser.add_argument('--memory', type=int, default=4096)
+    parser.add_argument('--disk', default='16G')
+    parser.add_argument('--ports', type=int, default=int(os.environ.get('SONIC_PORTS', '8')))
+    args = parser.parse_args()
+    if not hasattr(os, 'geteuid') or os.geteuid() != 0:
+        parser.error('Run through install.sh as root on Proxmox')
+    try:
+        import fcntl
+        with open('/run/lock/cyberlab-sonic-install.lock', 'a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            install(args)
+    except (ValueError, RuntimeError, OSError, StopIteration, KeyError, subprocess.SubprocessError) as exc:
+        print(f'SONiC installation stopped: {exc}. Any created VM is retained for inspection.', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

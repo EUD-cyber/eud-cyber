@@ -51,6 +51,8 @@ class ManifestTests(unittest.TestCase):
                 self.assertEqual({r['component'] for r in connections(plan)},set(selected))
 
     def test_single_guacvm_uses_only_actual_same_lab_inventory(self):
+        sonic = renderer.inventory_components([dict(name='lab1-sonicsw01'), dict(name='lab2-sonicsw01')], 1)
+        self.assertEqual(set(sonic), {'GUACVM', 'SONIC'})
         selected=renderer.inventory_components([dict(name='lab1-KALI01'),dict(name='lab1-VULN-SRV01'),
             dict(name='lab2-WAZUH'),dict(name='lab16-APPSRV01')],1)
         self.assertEqual(set(selected),{'GUACVM','KALI01','VULNSRV01'})

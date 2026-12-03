@@ -54,6 +54,7 @@
         <button class="docs-link" type="button" data-page="topology">
           Topology
         </button>
+        <button class="docs-link" type="button" data-page="sonic">SONiC LAN1</button>
       </nav>
     </aside>
 
@@ -606,6 +607,72 @@ docker compose logs --tail=100 topology-api
 docker compose logs --tail=100 nginx</code></pre>
       </section>
 
+      <section id="sonic" class="doc-page" hidden>
+        <p class="eyebrow">NETWORK LAB</p>
+        <h1>SONiC LAN1</h1>
+        <p>Install with install.sh: Single VM &rarr; SONiC LAN1 &rarr; lab 1.
+        The first version uses VM 1901, OOBM 172.20.0.201/24 and SSH port 22.
+        Login: <code>admin</code> / <code>YourPaSsWoRd</code>.</p>
+        <h2>Choose the correct virtual cable</h2>
+        <p>In Proxmox, open the endpoint VM's Hardware, select its LAN network
+        device, and change Bridge. Preserve its MAC address and OOBM device.
+        Stop that endpoint before changing an existing NIC. Switch net0 stays on
+        lab1_oobm; never move it to a data cable.</p>
+        <table class="doc-table"><thead><tr><th>OVS cable</th><th>Switch NIC</th><th>SONiC port</th></tr></thead>
+        <tbody><tr><td>SW_LAN1_Eth0</td><td>net1</td><td>Ethernet0</td></tr>
+        <tr><td>SW_LAN1_Eth4</td><td>net2</td><td>Ethernet4</td></tr>
+        <tr><td>SW_LAN1_Eth8</td><td>net3</td><td>Ethernet8</td></tr></tbody></table>
+        <p>Each cable joins one switch NIC to one endpoint NIC. Put endpoints on
+        different cables so SONiC forwards the traffic. Eight cables are created
+        by default. Names increase by four because this image uses a 40G port profile.</p>
+        <h2>Default access ports: VLAN 100</h2>
+        <p>All data ports are untagged members of VLAN 100 with no IP address.
+        Connect OPNsense LAN1 to Eth0 and Kali LAN1 to Eth4, leaving Proxmox VLAN
+        Tag empty. Existing VMs are not moved automatically. Management eth0
+        remains separate. Two access ports need a common VLAN to exchange frames.</p>
+        <pre><code>show interfaces status
+show vlan brief
+show mac
+sudo config save -y</code></pre>
+        <h2>Move one access port to another VLAN</h2>
+        <p>Example: move Ethernet4 from VLAN 100 to a new VLAN 200.
+        It will no longer reach endpoints in VLAN 100 through Layer 2.</p>
+        <pre><code>sudo config vlan add 200
+sudo config vlan member del 100 Ethernet4
+sudo config switchport mode access Ethernet4
+sudo config vlan member add -u 200 Ethernet4
+sudo config save -y</code></pre>
+        <p>If already in access mode, skip the mode command. To undo, remove its
+        VLAN 200 membership and add it untagged to VLAN 100. Delete VLAN 200 only
+        after removing all members and any VLAN interface IP.</p>
+        <h2>Tagged trunk or routed port</h2>
+        <p>For a tagged-only trunk to a VLAN-aware endpoint, first remove the
+        default untagged membership. VLAN 200 must exist. Leave Proxmox VLAN Tag
+        empty to let the guest handle tagging and verify any bridge trunk filters.</p>
+        <pre><code>sudo config vlan member del 100 Ethernet4
+sudo config switchport mode trunk Ethernet4
+sudo config vlan member add 200 Ethernet4
+sudo config save -y</code></pre>
+        <p>For a routed port, remove every VLAN membership first. This example
+        uses a documentation subnet; configure a matching peer before testing.</p>
+        <pre><code>sudo config vlan member del 200 Ethernet4
+sudo config switchport mode routed Ethernet4
+sudo config interface ip add Ethernet4 192.0.2.1/30
+sudo config save -y</code></pre>
+        <p>To restore an access port, remove that routed IP, set access mode and
+        add untagged VLAN 100 membership. These alternative CLI examples require
+        lab testing with the installed build; inspect <code>config --help</code>.</p>
+        <h2>Troubleshooting</h2>
+        <p>Check both links are up, VLAN membership, endpoint subnet/gateway,
+        firewall and learned MAC addresses. A port in access mode without a VLAN
+        is insufficient. New installation uses VLAN 100; the earlier manual lab
+        used VLAN 101. Save before rebooting. Guest setup logs are under
+        <code>/var/lib/cyberlab/bootstrap.log</code>. Mirroring and a Wireshark
+        capture desktop are planned separately.</p>
+        <p>The SSH profile is prepared for future Big/Mini provisioning. For a
+        switch added after Guacamole already exists, create the SSH connection in
+        Settings. A fresh Guacamole installation can discover the existing switch.</p>
+      </section>
     </main>
   </div>
 
