@@ -15,9 +15,9 @@ VLAN 101. Rename migration, reboot persistence and mirroring still require lab a
 ## Single VM test through install.sh
 
 Start the normal `install.sh`, select **Single VM -> SONiC LAN1 / LAN2 / LAN3**,
-and accept lab 1. Single VM currently supports these three switches in lab1 only;
-Big network mode and multi-lab integration remain the draft below. It requires
-an existing `lab1_oobm` OVS bridge and a free VMID in **1901..1999**. The first free
+and choose the existing lab (1..16). Single VM supports all three switches;
+automatic endpoint wiring is enabled only for Big -> SONiC. It requires
+an existing `labN_oobm` OVS bridge and a free VMID in the lab's **x901..x999** interval (1901..1999 for lab1). The first free
 cluster-wide ID is selected (1901 first); it is checked again after download.
 Role/name/management IP are independent of VMID. A valid retained cable ownership
 record reuses its own ID only if free, rather than adopting another owner's cables.
@@ -278,22 +278,38 @@ Then rerun `bash install.sh` and select Single VM -> SONiC LAN1 -> lab 1. Keep
 the VM GUI console closed during automated serial bootstrap; open it afterwards.
 
 
-## Draft: Big network choice and fixed endpoint wiring
+## Big network choice and fixed endpoint wiring
 
-This section is a design draft, not an enabled Big deployment mode. After choosing
-Big, show Normal OVS (current shared LAN bridges) or SONiC (three switches per lab),
-then the required/optional VM selection. Show an additional **6 vCPU, 12 GiB RAM,
-48 GiB total VM disk per lab** for the three default switches; include overrides
-and lab count in the final resource total. Mini keeps its current network for now.
+After choosing Big, select **Normal OVS** (current shared LAN bridges) or **SONiC**
+(three switches per lab), then choose the optional VMs. The network page shows the
+additional **6 vCPU, 12 GiB RAM, 48 GiB total VM disk per lab** at defaults. Switch
+resource overrides and lab count are included in minimum/total estimates. Mini
+keeps Normal OVS. Single VM explicitly disables inherited Big endpoint overrides.
+
+For direct CLI deployments, set `CYBERLAB_NETWORK_MODE=sonic` and use Big. The menu
+sets this automatically. Big/SONiC requires at least eight data cables per switch;
+`SONIC_PORTS` may increase that to 31. Invalid settings stop before host setup.
 
 All three full switch installs, including download/cache, VM creation and serial
-bootstrap, must run sequentially inside the existing **tmux worker**, with status
-in deploy.log. Prompts and network/resource choices finish in the foreground.
-This mode still needs integration with deployment ordering, lab-specific names,
-VMID ownership, endpoint installers and the Guacamole manifest. Preserve the
-existing OPNsense foreground requirements while preparing the correct dedicated
-cables before its VM is created; do not install switches in the foreground or
-create temporary shared-LAN bypass connections.
+bootstrap, run sequentially inside the existing **tmux worker**, with status in
+`deploy.log`. Prompts and network/resource choices finish in the foreground.
+Host preparation allocates the three switch IDs, writes owned cable state and
+creates only the dedicated OVS cables. OPNsense remains in the foreground for its
+existing console-import sequence and uses those final cables immediately, while
+skipping the reserved switch IDs. The worker installs all three switches for each
+lab before Guacamole and the remaining endpoints. No temporary shared-LAN bypass
+is used. A switch failure stops that worker before endpoint installation.
+
+Lab1 retains SW_LAN1/SW_LAN2/SW_LAN3 names. Other labs use L2_SW1 through L16_SW3
+so cable names remain unique and below Linux's 15-character limit (including
+Ethernet120). For example lab2 Kali01 uses L2_SW1_Eth4. Each lab has its own OOBM
+bridge and can reuse management .201/.202/.203 inside that isolated network.
+
+Fresh Big/SONiC deployment rejects existing lab VMs, existing cable state or
+foreign bridges. Configuration is backed up before cable preparation. Partial
+failures leave VMs/ownership state for inspection; there is no automatic deletion
+or full-deployment resume. The original cleanup helper remains restricted to its
+owned VM1901/LAN1 target. Do not use it as a whole-Big cleanup tool.
 
 Every port assignment is a fixed slot, never computed from the index of the
 selected optional VMs. Omitted options leave the slot unused. Keep the existing
@@ -317,13 +333,16 @@ The obsolete second LAN1 NIC on Kali02 is removed for new installations: it has
 only net0/LAN1 and net1/OOBM. Running VMs are not edited by this code change.
 
 OPNsense retains net0/LAN1, net1/WAN, net2/LAN2, net3/OOBM and adds net4/LAN3 in
-the proposed Big mode. Proposed LAN3 is 192.168.3.0/24 with gateway 192.168.3.1,
-VLAN 300 and initially no migrated endpoint VMs. DHCP/DNS/firewall provisioning
-must be explicit when this network is activated. There are no switch-to-switch
-links in this draft; OPNsense routes between the LANs.
+Big/SONiC. LAN3 is 192.168.3.0/24 with gateway 192.168.3.1, VLAN 300 and initially
+no endpoint VMs. opt3/vtnet4 and an IPv4 allow-to-any rule match the existing lab
+LAN policy; automatic outbound NAT and all-interface Unbound cover the new LAN.
+No LAN3 DHCP pool is enabled. Configuration ISO is regenerated from the current
+selected mode so a prior Normal/SOniC ISO is never silently reused. There are no
+switch-to-switch links; OPNsense routes between the LANs.
 
 All switch management eth0/net0 and existing VM management NICs stay on OOBM.
 Guacamole retains its external NIC and OOBM, with no switch data port. Its fresh
-installation manifest must select all three switch SSH profiles for Big/SONiC.
-Mirroring/capture remains separate future work; Ethernet28 is available to reserve
+installation manifest selects all three switch SSH profiles for Big/SONiC.
+Live Big multi-lab acceptance is still required; offline tests use stubbed host
+commands. Mirroring/capture remains separate future work; Ethernet28 is available to reserve
 for that later, without taking a VM's established port.

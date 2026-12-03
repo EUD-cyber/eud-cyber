@@ -12,6 +12,10 @@ CORES="${WAZUH_CPU:-4}"
 DISK_SIZE="${WAZUH_HDD:-100G}"
 BRIDGE="lab${LAB}_lan2"
 BRIDGE1="lab${LAB}_oobm"
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+  source "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/network.sh"
+  cyberlab_sonic_network WAZUH
+fi
 ISO_STORAGE="${LOCAL:-local}"
 DISK_STORAGE="${LVM:-local-lvm}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

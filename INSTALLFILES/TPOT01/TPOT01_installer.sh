@@ -32,6 +32,10 @@ CORES="${TPOT01_CPU:-4}"
 DISK_SIZE="${TPOT01_HDD:-60G}"    # the number is in GB
 BRIDGE="lab${LAB}_lan1"
 BRIDGE1="lab${LAB}_oobm"
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+  source "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/network.sh"
+  cyberlab_sonic_network TPOT
+fi
 IP_ADDR="ip=192.168.1.210/24"
 DNS_SERVER="192.168.1.1"
 IP_GW="gw=192.168.1.1"

@@ -78,6 +78,10 @@ DISK_SIZE="${MRNOBODY_HDD:-32G}"    # the number is in GB
 BRIDGE="lab${LAB}_lan1"
 BRIDGE2="lab${LAB}_lan2"
 BRIDGE1="lab${LAB}_oobm"
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+  source "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/network.sh"
+  cyberlab_sonic_network MRNOBODY
+fi
 IP_ADDR="ip=192.168.1.254/24"
 IP_ADDR2="ip=192.168.2.254/24"
 DNS_SERVER="192.168.1.1"

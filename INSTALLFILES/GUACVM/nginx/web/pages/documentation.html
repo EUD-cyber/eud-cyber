@@ -610,14 +610,14 @@ docker compose logs --tail=100 nginx</code></pre>
       <section id="sonic" class="doc-page" hidden>
         <p class="eyebrow">NETWORK LAB</p>
         <h1>SONiC switches</h1>
-        <p>Install with install.sh: Single VM &rarr; SONiC LAN1, LAN2 or LAN3 &rarr; lab 1.
-        The installer chooses the first free VMID from 1901 to 1999. Switch management
+        <p>Install with install.sh: Single VM &rarr; SONiC LAN1, LAN2 or LAN3 &rarr; lab 1-16.
+        The installer chooses the first free switch VMID in the lab interval (1901-1999 for lab1). Switch management
         addresses are 172.20.0.201, .202 and .203/24, with access VLANs 100, 200 and 300.
         Each switch gets eight empty data cables by default; attach VM NICs manually.
-        Big automatic wiring remains a design draft. All switches use SSH port 22.
+        Big &rarr; SONiC installs all three switches in tmux and attaches selected VMs to fixed ports. All switches use SSH port 22.
         Login: <code>admin</code> / <code>YourPaSsWoRd</code>.</p>
         <h2>Choose the correct virtual cable</h2>
-        <p>The examples below use LAN1. For switch 2 or 3, use the matching SW_LAN2 or SW_LAN3 cable prefix and VLAN 200 or 300.</p>
+        <p>The examples below use lab1/LAN1. Switch 2 or 3 uses SW_LAN2 or SW_LAN3 and VLAN 200 or 300. Other labs use a short unique prefix, for example L2_SW1_Eth4 in lab2.</p>
         <p>In Proxmox, open the endpoint VM's Hardware, select its LAN network
         device, and change Bridge. Preserve its MAC address and OOBM device.
         Stop that endpoint before changing an existing NIC. Switch net0 stays on
@@ -629,6 +629,25 @@ docker compose logs --tail=100 nginx</code></pre>
         <p>Each cable joins one switch NIC to one endpoint NIC. Put endpoints on
         different cables so SONiC forwards the traffic. Eight cables are created
         by default. Names increase by four because this image uses a 40G port profile.</p>
+        <h2>Big network mode</h2>
+        <p>After selecting Big, choose Normal OVS or SONiC. Three switches add
+        6 vCPU, 12 GiB RAM and 48 GiB VM disk per lab at defaults. All three switch
+        installs run in tmux before the remaining VM installs. Follow deploy.log.
+        Single VM only creates one selected switch and cables; attach endpoints manually.</p>
+        <table class="doc-table"><thead><tr><th>Port</th><th>Switch 1 / LAN1</th><th>Switch 2 / LAN2</th><th>Switch 3 / LAN3</th></tr></thead>
+        <tbody><tr><td>Ethernet0</td><td>OPNsense</td><td>OPNsense</td><td>OPNsense new net4</td></tr>
+        <tr><td>Ethernet4</td><td>Kali01</td><td>Wazuh</td><td>Reserved</td></tr>
+        <tr><td>Ethernet8</td><td>VulnSrv01</td><td>VulnSrv02</td><td>Reserved</td></tr>
+        <tr><td>Ethernet12</td><td>Kali02</td><td>AppSrv01</td><td>Reserved</td></tr>
+        <tr><td>Ethernet16</td><td>Client01</td><td>Reserved</td><td>Reserved</td></tr>
+        <tr><td>Ethernet20</td><td>T-Pot</td><td>Reserved</td><td>Reserved</td></tr>
+        <tr><td>Ethernet24</td><td>MrNobody</td><td>MrNobody</td><td>Reserved</td></tr>
+        <tr><td>Ethernet28</td><td>Reserved</td><td>Reserved</td><td>Reserved</td></tr></tbody></table>
+        <p>Omitted optional VMs leave their fixed ports empty. Existing LAN1/LAN2
+        addresses and VM NIC numbers are preserved; OOBM and WAN stay separate.
+        LAN3 gateway/DNS is 192.168.3.1/24 with the lab's allow-to-any policy;
+        initially no endpoint is moved there and no DHCP pool is enabled.
+        Close VM serial/GUI consoles during automatic switch bootstrap.</p>
         <h2>Default access ports: VLAN 100</h2>
         <p>All data ports are untagged members of VLAN 100 with no IP address.
         Connect OPNsense LAN1 to Eth0 and Kali LAN1 to Eth4, leaving Proxmox VLAN
@@ -673,7 +692,7 @@ sudo config save -y</code></pre>
         used VLAN 101. Save before rebooting. Guest setup logs are under
         <code>/var/lib/cyberlab/bootstrap.log</code>. Mirroring and a Wireshark
         capture desktop are planned separately.</p>
-        <p>The SSH profile is prepared for future Big/Mini provisioning. For a
+        <p>Big/SONiC includes all three SSH profiles automatically in the fresh Guacamole manifest; Mini keeps Normal OVS. For a
         switch added after Guacamole already exists, create the SSH connection in
         Settings. A fresh Guacamole installation can discover the existing switch.</p>
       </section>
