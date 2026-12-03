@@ -11,6 +11,7 @@ import ssl
 import sys
 import urllib.error
 import urllib.request
+import urllib.parse
 
 API = '/_plugins/_anomaly_detection/detectors'
 
@@ -148,13 +149,21 @@ def ensure_detector(client, config, check_only=False):
                 wanted.get('imputation_option', {}).get('method', '')).lower():
             raise DetectionError('Existing detector has a different imputation method; no changes made')
         return matches[0]['_id'], False
+    # OpenSearch 3.6 rejects creation against an empty source, even with a
+    # valid template. Defer only this condition; API/permission errors still fail.
+    indices = ','.join(urllib.parse.quote(index, safe='*-_.') for index in config['indices'])
+    count = client.request('GET', '/' + indices + '/_count?ignore_unavailable=true&allow_no_indices=true')
+    if count.get('_shards', {}).get('failed', 0):
+        raise DetectionError('Source document count failed on one or more shards')
+    if count['count'] == 0:
+        return None, False
     if check_only:
         raise DetectionError('Prepared detector is missing')
     created = client.request('POST', API, config)
     detector_id = created.get('_id')
     if not detector_id:
         raise DetectionError('Create response did not contain a detector ID')
-    # No _start request is issued. An empty source stream is valid at provisioning time.
+    # No _start request is issued.
     return detector_id, True
 
 
@@ -169,7 +178,8 @@ def main():
     try:
         client = Client(admin_password(), args.url, args.ca)
         detector_id, created = ensure_detector(client, render_template(args.template, args.target_host), args.check)
-        print(json.dumps({'detector_id': detector_id, 'created': created, 'start_requested': False}))
+        print(json.dumps({'detector_id': detector_id, 'created': created, 'start_requested': False,
+                          'status': 'prepared' if detector_id else 'waiting_for_source_data'}))
         return 0
     except Exception as exc:
         message = str(exc) if isinstance(exc, DetectionError) else type(exc).__name__

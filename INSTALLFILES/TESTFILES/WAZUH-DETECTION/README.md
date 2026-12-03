@@ -25,8 +25,11 @@ generate traffic, create Wazuh detection rules, change existing detectors, or st
 a detector that an operator has already started. Repeated imports reuse a matching
 detector. Conflicting settings or duplicate names fail for manual review.
 
-A fresh installation can prepare a detector while its source stream is empty.
-Enroll the endpoint and verify event collection before starting the detector.
+OpenSearch 3.6 refuses to create a detector while its source stream is empty.
+In that case the importer returns `status: waiting_for_source_data`, a null ID
+and no create/start request. Enroll the endpoint and repeat the import after
+documents reach the source stream. ZTD retries this automatically as described below.
+Verify SSH event collection before starting the detector.
 
 ## Download one detector when needed
 
@@ -63,7 +66,11 @@ same event twice. Templates target the pinned OpenSearch **3.6.0** engine.
 
 Fresh Wazuh deployments include the SSH template and importer locally under
 `/usr/local/share/cyberlab/wazuh-ml/`. With ML enabled, ZTD creates the detector
-but never submits a start job. The prepared ID is saved in:
+once source documents exist but never submits a start job. An empty stream leaves
+`/var/lib/wazuh5x/ml/ssh-detector.pending`; the enabled
+`wazuh5x-detector-prepare.timer` retries every minute, including after a reboot.
+After creation the pending marker is removed and subsequent timer activations
+skip the worker. The prepared ID is saved in:
 
 ```text
 /var/lib/wazuh5x/ml/ssh-detector-id

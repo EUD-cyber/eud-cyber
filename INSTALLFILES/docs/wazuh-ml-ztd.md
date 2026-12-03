@@ -48,8 +48,12 @@ The helper runs after the standard RC2 bootstrap and admin password rotation, be
 the successful bootstrap marker and `First_snapshot`.
 
 The helper is `/usr/local/sbin/wazuh5x-ml`. It checks local root-only credentials,
-TLS and the Anomaly Detection API. It creates the hostname-scoped detector even
-when no endpoint has enrolled and its event stream is still empty. It does not
+TLS and the Anomaly Detection API. OpenSearch 3.6 rejects detector creation when
+the source stream contains no documents. ZTD therefore records a pending detector
+and enables `wazuh5x-detector-prepare.timer` to retry every minute. The template is
+already local, and normal Wazuh bootstrap can finish without an enrolled endpoint.
+Once source documents arrive, the worker creates the hostname-scoped detector,
+saves its ID and removes the pending marker. It does not
 call `_start`. Re-running does not replace an operator's detector, stop a running
 job or create a duplicate. Conflicting detector settings fail for manual review.
 
@@ -59,7 +63,9 @@ sudo /usr/local/sbin/wazuh5x-ml check
 
 The normal Wazuh healthcheck includes this check. It verifies plugin loading,
 the corrected agent URL code, the verified agent package cache and the prepared
-detector. Dashboard HTTPS readiness and a real admin login are checked by the
+detector, or an empty source with a pending marker and enabled/active retry timer.
+Permission errors, invalid configurations and other API failures still fail checks.
+Dashboard HTTPS readiness and a real admin login are checked by the
 existing healthcheck. No network download is performed during health checks.
 
 ## Why the agent download needs a correction
@@ -96,13 +102,16 @@ double-counting findings. ZTD saves its ID in `/var/lib/wazuh5x/ml/ssh-detector-
 
 1. Deploy one new Wazuh VM through the normal installer. Verify successful cloud-init,
    the existing Wazuh healthcheck, the ML check and the baseline snapshot.
-2. Open Anomaly Detection. Confirm the prepared detector is present and not running.
-   Leave it stopped until the endpoint and baseline exercise are ready.
+2. Before enrolling an endpoint, verify that bootstrap succeeds with an empty
+   source, a pending marker and an enabled/active retry timer. No detector should
+   have been created and no synthetic events should have been indexed.
 3. Use **Deploy new agent > Linux > DEB amd64**, select the reachable manager address,
    generate a token and copy the command exactly as a student would. Verify it names
    the prerelease RC2 package; run the unmodified command on a fresh VulnSrv01.
 4. Enable/start the agent and confirm it is Active. Verify actual SSH events in
-   `wazuh-events-v5-system-activity`, including successful and failed logins.
+   `wazuh-events-v5-system-activity`, including successful and failed logins. Within
+   a timer interval, verify that the pending marker disappears and exactly one
+   stopped detector is present. The timer never starts training or detection.
 5. Explicitly start the detector, establish baseline data, inspect initialization
    progress and run the bounded demonstration described in its README.
 6. Re-run the import and healthcheck. Confirm there is one detector and the operator's
@@ -117,8 +126,13 @@ Anomaly Detection API, agent enrollment using the RC2 package, and decoded SSH e
 The manually created detector reached initialization. A trained model and successful
 anomaly demonstration have **not** yet been confirmed.
 
+Fresh-install lab evidence exposed HTTP 400 on creation against an empty source;
+the pending/retry flow replaces the previous incorrect assumption that OpenSearch
+accepts such creation. Live acceptance of this repair is still required.
+
 Automated tests cover rendering, checksum/cache failures, archive dependencies,
 compressed-asset consistency, repeat provisioning, detector drift/duplicates and the
-absence of automatic start/stop calls. They do not establish that a fresh Proxmox
+empty-to-populated source transition, pending health checks and absence of automatic
+start/stop calls. They do not establish that a fresh Proxmox
 deployment or the student-facing command works end to end. Complete the acceptance
 procedure above before declaring this installation validated for a class.
