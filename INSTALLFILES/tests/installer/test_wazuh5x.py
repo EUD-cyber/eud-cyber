@@ -38,6 +38,8 @@ class Wazuh5xTests(unittest.TestCase):
             config = yaml.safe_load((ROOT / relative).read_text())
             for entry in config['write_files']:
                 code = entry['content']
+                if entry.get('encoding') == 'b64':
+                    continue  # Rendered self-contained payloads are tested in test_wazuh_ml.py.
                 if code.startswith('#!/usr/bin/env python3'):
                     compile(code, entry['path'], 'exec')
                 elif code.startswith(('#!/bin/bash', '#!/usr/bin/env bash')):
@@ -70,6 +72,9 @@ class Wazuh5xTests(unittest.TestCase):
                 binary.mkdir()
                 for name in ('WAZUH_installer.sh', 'WAZUH_userdata.yaml'):
                     shutil.copyfile(ROOT / 'WAZUH' / name, root / 'WAZUH' / name)
+                for name in ('prepare_userdata.py', 'wazuh_ml.py', 'ml-assets.json'):
+                    shutil.copyfile(ROOT / 'WAZUH' / name, root / 'WAZUH' / name)
+                shutil.copytree(ROOT / 'TESTFILES/WAZUH-DETECTION', root / 'TESTFILES/WAZUH-DETECTION')
                 (root / 'ubuntu2604-image.sh').write_text('fetch_ubuntu2604() { IMG_PATH="$PWD/fake.img"; }\n')
                 password_file = root / 'admin-password'
                 password_file.write_text('FixtureAdmin123@\n')

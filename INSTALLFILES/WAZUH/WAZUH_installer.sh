@@ -80,7 +80,9 @@ DST_PATH="$(pvesm path "${ISO_STORAGE}:snippets/${DST_USERDATA}")"
 mkdir -p -- "$(dirname -- "$DST_PATH")"
 # Use the same ubuntu/password cloud-init login as the other Ubuntu lab VMs.
 # The guest bootstrap rotates the Wazuh Dashboard/Indexer admin account.
-cp -- "$SCRIPT_DIR/WAZUH_userdata.yaml" "$DST_PATH"
+python3 "$SCRIPT_DIR/prepare_userdata.py" "$DST_PATH" \
+  --enabled "${WAZUH_ML_ENABLED:-1}" \
+  --target-host "${WAZUH_ML_TARGET_HOST:-vulnsrv01}"
 chmod 600 "$DST_PATH"
 source ./ubuntu2604-image.sh
 fetch_ubuntu2604
