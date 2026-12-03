@@ -8,6 +8,7 @@ on:
       - 'INSTALLFILES/single_vm_install.py'
       - 'INSTALLFILES/*/*_installer.sh'
       - 'INSTALLFILES/MRNOBODY/**'
+      - 'INSTALLFILES/SONIC/**'
       - 'INSTALLFILES/tests/installer/**'
       - 'INSTALLFILES/tests/mrnobody/single_vm*.py'
       - 'INSTALLFILES/tests/mrnobody/installer_roles.py'
