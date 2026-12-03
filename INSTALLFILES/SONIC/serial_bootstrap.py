@@ -47,11 +47,13 @@ class Console:
 
 
 def provision(vmid):
+    print('SONiC: waiting for the serial login prompt...', flush=True)
     console = Console(Path('/run/qemu-server') / f'{vmid}.serial0')
     try:
         console.send('')
         console.expect(rb'login:\s*$', 900)
         console.send('admin')
+        print('SONiC: logging in and obtaining administrator access...', flush=True)
         console.expect(rb'[Pp]assword:\s*$')
         console.send('YourPaSsWoRd')
         console.expect(rb'admin@[^\r\n]*[\$#] ', 120)
@@ -64,10 +66,12 @@ def provision(vmid):
         console.run('test "$(id -u)" = 0')
         console.run('umask 077; mkdir -p /var/lib/cyberlab; : > /var/lib/cyberlab/guest-config.b64')
         payload = base64.b64encode(Path(__file__).with_name('guest_config.py').read_bytes()).decode()
+        print('SONiC: transferring the switch configuration script...', flush=True)
         # Stay below the TTY's canonical line limit, including commands and markers.
         for offset in range(0, len(payload), 768):
             console.run("printf '%s' '" + payload[offset:offset+768] + "' >> /var/lib/cyberlab/guest-config.b64")
         console.run('base64 -d /var/lib/cyberlab/guest-config.b64 > /var/lib/cyberlab/guest-config.py')
+        print('SONiC: applying VLAN 100 / OOBM, reloading services and checking SSH...', flush=True)
         output = console.run('python3 /var/lib/cyberlab/guest-config.py > /var/lib/cyberlab/bootstrap.log 2>&1 && tail -n 1 /var/lib/cyberlab/bootstrap.log', 900)
         if b'CYBERLAB_SONIC_READY' not in output:
             raise RuntimeError('SONiC did not confirm successful configuration')

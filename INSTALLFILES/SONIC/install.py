@@ -7,12 +7,12 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import urllib.request
 
 from serial_bootstrap import provision
+from progress import Progress, copy_stream
 
 ROOT = Path(__file__).resolve().parent
 BUILD = 1293322
@@ -45,9 +45,10 @@ def azure_url(fetch=None):
 
 def digest(path):
     value = hashlib.sha256()
-    with path.open('rb') as source:
+    with path.open('rb') as source, Progress('Checking image SHA-256', path.stat().st_size) as progress:
         for chunk in iter(lambda: source.read(1024 * 1024), b''):
             value.update(chunk)
+            progress.advance(len(chunk))
     return value.hexdigest()
 
 
@@ -62,6 +63,7 @@ def image():
     if target.exists() and receipt.exists() and not source:
         if digest(target) != json.loads(receipt.read_text())['sha256']:
             raise ValueError('Cached SONiC image checksum mismatch; inspect the cache')
+        print('Using verified cached SONiC image.', flush=True)
         return target
     download = target.with_suffix('.download.part')
     expanded = target.with_suffix('.img.part')
@@ -70,19 +72,25 @@ def image():
             local = Path(source)
             if not local.is_file():
                 raise ValueError('SONIC_IMAGE must be an existing image file or HTTPS URL')
-            shutil.copyfile(local, download)
+            with local.open('rb') as src, download.open('wb') as dst:
+                copy_stream(src, dst, 'Copying local image', local.stat().st_size)
         else:
-            url = source or azure_url()
+            with Progress('Resolving image download', activity=True):
+                url = source or azure_url()
             print(f'Downloading SONiC VS build {BUILD} from Azure / configured HTTPS source...', flush=True)
-            with urllib.request.urlopen(url, timeout=180) as response, download.open('wb') as output:
-                shutil.copyfileobj(response, output, 1024 * 1024)
+            with Progress('Connecting to image server', activity=True):
+                response = urllib.request.urlopen(url, timeout=180)
+            with response, download.open('wb') as output:
+                length = response.headers.get('Content-Length', '')
+                copy_stream(response, output, 'Download', int(length) if length.isdigit() else None)
         if expected and digest(download) != expected:
             raise ValueError('Downloaded/input image checksum mismatch')
         with download.open('rb') as f:
             compressed = f.read(2) == b'\x1f\x8b'
         if compressed:
             with gzip.open(download, 'rb') as src, expanded.open('wb') as dst:
-                shutil.copyfileobj(src, dst, 1024 * 1024)
+                # Gzip's original-size field wraps at 4 GiB; do not invent a total.
+                copy_stream(src, dst, 'Decompressing image')
         else:
             download.replace(expanded)
         info = json.loads(command('qemu-img', 'info', '--output=json', expanded))
@@ -127,19 +135,22 @@ def preflight(args):
 
 
 def install(args):
+    print('[1/6] Checking Proxmox host, VMID and storage...', flush=True)
     storage = preflight(args)
+    print('[2/6] Preparing SONiC image...', flush=True)
     disk = image()  # A failed download never leaves an empty VM behind.
     info = json.loads(command('qemu-img', 'info', '--output=json', disk))
     if info['virtual-size'] > int(args.disk[:-1]) * 1024**3:
         raise ValueError('Selected disk is smaller than the image; increase SONIC_HDD')
     # Recheck cluster/host after the potentially long download.
     preflight(args)
-    print('Creating VM 1901 / lab1-sonicsw01; OOBM net0, data ports net1 onwards...', flush=True)
+    print('[3/6] Creating VM 1901 / lab1-sonicsw01 and importing disk...', flush=True)
     command('qm', 'create', 1901, '--name', 'lab1-sonicsw01', '--cores', args.cores,
             '--memory', args.memory, '--balloon', 0, '--cpu', 'host', '--ostype', 'l26',
             '--bios', 'seabios', '--machine', 'pc', '--serial0', 'socket', '--vga', 'serial0',
             '--net0', 'e1000,bridge=lab1_oobm,firewall=0', '--onboot', 0)
-    command('qm', 'disk', 'import', 1901, disk, storage)
+    with Progress('Importing disk into Proxmox storage', activity=True):
+        command('qm', 'disk', 'import', 1901, disk, storage)
     from switch_ports import parse_config
     config = parse_config(command('qm', 'config', 1901))
     volume = config.get('unused0', '').split(',')[0]
@@ -148,11 +159,14 @@ def install(args):
     command('qm', 'set', 1901, '--virtio0', volume, '--boot', 'order=virtio0')
     if info['virtual-size'] < int(args.disk[:-1]) * 1024**3:
         command('qm', 'disk', 'resize', 1901, 'virtio0', args.disk)
+    print('[4/6] Creating OVS cables and attaching switch data NICs...', flush=True)
     subprocess.run([sys.executable, str(ROOT / 'switch_ports.py'), '--switch-vmid', '1901',
                     '--name', 'SW_LAN1', '--ports', str(args.ports), '--apply'], check=True)
     command('qm', 'start', 1901)
-    print('Waiting for first boot and configuring SONiC through serial (up to 30 minutes)...', flush=True)
-    provision(1901)
+    print('[5/6] First boot and serial configuration (up to 30 minutes)...', flush=True)
+    with Progress('SONiC boot / configuration', activity=True):
+        provision(1901)
+    print('[6/6] Enabling automatic VM startup...', flush=True)
     command('qm', 'set', 1901, '--onboot', 1)
     print('SONiC ready: admin@172.20.0.201:22. All data ports: untagged VLAN 100, no data IP. No endpoint VMs moved.')
 
