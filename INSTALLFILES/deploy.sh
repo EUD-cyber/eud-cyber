@@ -183,7 +183,7 @@ done
 # Validate the complete plan before writing logs/configuration or running setup.
 missing=()
 if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
-    for script in SONIC/SONIC_installer.sh SONIC/big_network.py SONIC/network.sh SONIC/install.py SONIC/serial_bootstrap.py SONIC/guest_config.py SONIC/progress.py SONIC/switch_ports.py; do
+    for script in SONIC/SONIC_installer.sh SONIC/big_network.py SONIC/network.sh SONIC/install.py SONIC/serial_bootstrap.py SONIC/guest_config.py SONIC/progress.py SONIC/switch_ports.py SONIC/cleanup.py; do
         [[ -s "$script" ]] || missing+=("$script")
     done
 fi
