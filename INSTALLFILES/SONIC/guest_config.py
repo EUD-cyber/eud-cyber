@@ -5,16 +5,43 @@ from pathlib import Path
 import subprocess
 import socket
 import time
+import sys
+import traceback
+
+EXPECTED_PORTS = {f'Ethernet{n}' for n in range(0, 128, 4)}
+
+
+def wait_for_config(timeout=300):
+    """The login/getty can be available before first-boot ConfigDB initialization."""
+    deadline = time.monotonic() + timeout
+    reason = 'ConfigDB has not been read yet'
+    while True:
+        try:
+            data = json.loads(subprocess.check_output(
+                ['sonic-cfggen', '-d', '--print-data'], text=True, timeout=20))
+            sku = data.get('DEVICE_METADATA', {}).get('localhost', {}).get('hwsku')
+            ports = data.get('PORT', {})
+            if sku and sku != 'Force10-S6000':
+                raise ValueError(f'Unsupported HwSKU {sku!r}; expected Force10-S6000. No configuration changed.')
+            if sku == 'Force10-S6000' and set(ports) == EXPECTED_PORTS:
+                return data
+            reason = f'HwSKU={sku!r}, ports={len(ports)}/32'
+        except (subprocess.SubprocessError, OSError, json.JSONDecodeError) as error:
+            reason = 'ConfigDB read unavailable: ' + type(error).__name__
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f'ConfigDB did not become ready within {timeout}s: {reason}. No configuration changed.')
+        print('Waiting for first-boot ConfigDB: ' + reason, flush=True)
+        time.sleep(5)
 
 
 def clean_config(original):
     config = copy.deepcopy(original)
     metadata = config.get('DEVICE_METADATA', {}).get('localhost', {})
     if metadata.get('hwsku') != 'Force10-S6000':
-        raise ValueError('This installer requires the tested Force10-S6000 VS profile')
+        raise ValueError(f'Unsupported HwSKU {metadata.get("hwsku")!r}; expected Force10-S6000')
     ports = config.get('PORT', {})
-    if not ports or any(not name.startswith('Ethernet') for name in ports):
-        raise ValueError('Invalid SONiC PORT table')
+    if set(ports) != EXPECTED_PORTS:
+        raise ValueError('Incomplete or unsupported SONiC PORT table; expected Ethernet0,4,...124')
     for table in list(config):
         if (table.startswith(('BGP_', 'VLAN', 'PORTCHANNEL', 'LOOPBACK_', 'VXLAN_', 'VNET', 'ACL_', 'MIRROR_'))
                 or table in {'INTERFACE', 'DEVICE_NEIGHBOR', 'DEVICE_NEIGHBOR_METADATA',
@@ -37,7 +64,8 @@ def main():
     version = Path('/etc/sonic/sonic_version.yml').read_text()
     if '202605.1293322-5febf156d' not in version:
         raise RuntimeError('Image differs from the tested Azure VS build 1293322')
-    current = json.loads(subprocess.check_output(['sonic-cfggen', '-d', '--print-data'], text=True))
+    print('Checking first-boot ConfigDB readiness...', flush=True)
+    current = wait_for_config()
     cleaned = clean_config(current)
     root = Path('/var/lib/cyberlab')
     root.mkdir(mode=0o700, exist_ok=True)
@@ -50,6 +78,7 @@ def main():
     temp.write_text(json.dumps(cleaned, indent=2) + '\n')
     temp.chmod(0o600)
     temp.replace(target)
+    print('Reloading VLAN 100 / OOBM configuration...', flush=True)
     subprocess.run(['config', 'reload', '-y'], check=True, timeout=600)
     subprocess.run(['systemctl', 'enable', '--now', 'ssh'], check=True)
     subprocess.run(['config', 'save', '-y'], check=True, timeout=60)
@@ -76,4 +105,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception as error:
+        traceback.print_exc()
+        print(f'CYBERLAB_SONIC_ERROR: {type(error).__name__}: {error}', flush=True)
+        sys.exit(1)

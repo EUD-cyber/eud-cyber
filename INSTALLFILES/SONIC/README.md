@@ -38,7 +38,11 @@ configuration under `/var/lib/cyberlab/factory-config.json`, reloads/saves the
 new configuration and checks access membership, management IP and local SSH TCP
 readiness. Guest bootstrap output is in `/var/lib/cyberlab/bootstrap.log`.
 Automatic VM startup after a host reboot is enabled only after bootstrap succeeds.
-First boot/bootstrap can take up to 30 minutes. Do not open `qm terminal` while
+First boot/bootstrap can take up to 35 minutes. Login can be available before
+first-boot ConfigDB initialization finishes, so bootstrap waits up to five minutes
+for the expected HwSKU and all 32 port definitions before changing configuration.
+A different nonempty HwSKU is rejected with its actual value; missing/partial data
+is retried and logged. Close other `qm terminal` and GUI console sessions while
 the installer owns the serial socket. A failed bootstrap retains the VM for
 inspection and reports failure, rather than automatically deleting/retrying it.
 
@@ -228,3 +232,26 @@ access/trunk/routed CLI, saving configuration and troubleshooting. Examples use
 the 202605 community CLI; the newly automated installation still requires lab
 acceptance. Mirroring remains future work; see [MIRRORING.md](MIRRORING.md).
 No mirror session or capture VM is created by the installer.
+
+## Reset the failed LAN1 Single VM test
+
+Run on the Proxmox node that owns VM 1901, as root:
+
+```bash
+python3 INSTALLFILES/SONIC/cleanup.py          # read-only plan
+python3 INSTALLFILES/SONIC/cleanup.py --apply  # delete VM 1901 and its disks/cables
+```
+
+Cleanup requires matching SW_LAN1 ownership state, the expected VM name/OOBM
+connection and ordinary VM-1901-owned disks. It refuses cleanup if any other VM
+(including a snapshot NIC configuration) references one of those cables, if live
+foreign ports exist, if bridge ownership/network options changed, or if Proxmox
+network changes are pending. It shuts the VM down gracefully and stops if that
+fails. Configuration backups are written before deletion; these are not disk
+backups. Only the matching cable stanzas are removed from the main interfaces
+file. No whole-host network reload is performed. Management/other lab bridges,
+the downloaded image cache and prior backups are retained. Cleanup can continue
+after a partial failure if the VM was already deleted but ownership state remains.
+
+Then rerun `bash install.sh` and select Single VM -> SONiC LAN1 -> lab 1. Keep
+the VM GUI console closed during automated serial bootstrap; open it afterwards.
