@@ -5,6 +5,8 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -113,6 +115,39 @@ class DetectionTests(unittest.TestCase):
 
 
 class ProvisionTests(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'POSIX mode bits and service identities')
+    def test_dashboard_plugin_is_readable_under_private_bootstrap_umask(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            plugin = root / 'plugins/anomalyDetectionDashboards'
+            # Reproduce the root installer inheriting the bootstrap umask 077.
+            old_mask = os.umask(0o077)
+            try:
+                plugin.mkdir(parents=True)
+                (plugin / 'public').mkdir()
+                file = plugin / 'public/plugin.js'
+                file.write_text('public plugin code')
+            finally:
+                os.umask(old_mask)
+            # Packaged parent directories are accessible; only the plugin is private.
+            root.chmod(0o755); plugin.parent.chmod(0o755)
+            probe = ['python3', '-c', 'from pathlib import Path; print(Path(__import__("sys").argv[1]).read_text())', str(file)]
+            if os.geteuid() == 0:
+                denied = subprocess.run(probe, user='nobody', group='nogroup', capture_output=True)
+                self.assertNotEqual(denied.returncode, 0)
+            with patch.object(ml, 'DASHBOARD', root):
+                with self.assertRaisesRegex(ml.SetupError, 'permissions need repair'):
+                    ml.dashboard_plugin_permissions(check_only=True)
+                self.assertTrue(ml.dashboard_plugin_permissions())
+                self.assertFalse(ml.dashboard_plugin_permissions())
+                ml.dashboard_plugin_permissions(check_only=True)
+            self.assertEqual(plugin.stat().st_mode & 0o777, 0o755)
+            self.assertEqual(file.stat().st_mode & 0o777, 0o644)
+            if os.geteuid() == 0:
+                allowed = subprocess.run(probe, user='nobody', group='nogroup', capture_output=True)
+                self.assertEqual(allowed.returncode, 0, allowed.stderr)
+            self.assertEqual(os.umask(old_mask), old_mask)
+
     def test_archive_version_and_required_dependencies(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -185,9 +220,15 @@ class ProvisionTests(unittest.TestCase):
                  patch.object(ml, 'load_importer', return_value=importer), \
                  patch.object(ml.subprocess, 'check_output', return_value='5.0.0-1'), \
                  patch.object(ml, 'download', side_effect=download), \
+                 patch.object(ml, 'dashboard_plugin_permissions',
+                              side_effect=(lambda **kw: False) if os.name == 'nt' else ml.dashboard_plugin_permissions), \
                  patch.object(ml, 'check_archives'), patch.object(ml, 'patch_dashboard', return_value=False), \
                  patch.object(ml, 'run', side_effect=run) as commands:
                 ml.provision()
+                installs = [call for call in commands.call_args_list
+                            if call.args[0][0].endswith(('opensearch-plugin', 'opensearch-dashboards-plugin'))]
+                self.assertEqual(len(installs), 2)
+                self.assertTrue(all(call.kwargs.get('umask') == 0o022 for call in installs))
                 self.assertTrue((root / 'state/setup.complete').is_file())
                 self.assertTrue((root / 'state/ssh-detector.pending').is_file())
                 self.assertFalse((root / 'state/ssh-detector-id').exists())

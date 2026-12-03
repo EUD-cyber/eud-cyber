@@ -25,6 +25,27 @@ engine versions, Job Scheduler, Security, Painless, plugin archive metadata and
 Dashboard dependency IDs before installing. Existing incompatible plugins fail
 with an error; they are not removed automatically.
 
+Plugin installer subprocesses use umask `022`. The bootstrap's private umask `077`
+is retained for credentials, caches and state. After installation, public Anomaly
+Detection Dashboard code has readable files (`0644`, preserving executable bits)
+and traversable directories (`0755`). Setup also repairs an already installed
+compatible plugin with restrictive permissions and restarts the Dashboard when
+needed. The ML health check rejects restrictive plugin permissions.
+
+If an installation made before this repair fails with `EACCES: permission denied,
+scandir .../plugins/anomalyDetectionDashboards`, run as root inside Wazuh:
+
+```bash
+systemctl stop wazuh-dashboard
+chmod -R u=rwX,go=rX /usr/share/wazuh-dashboard/plugins/anomalyDetectionDashboards
+systemctl reset-failed wazuh-dashboard
+systemctl start wazuh-dashboard
+```
+
+Then verify HTTPS readiness and the normal Wazuh healthcheck. This repairs the
+public plugin code only and does not complete a previously failed bootstrap;
+inspect its log before resuming the existing setup.
+
 ## Deployment controls
 
 Use the existing **Single VM > Wazuh** or **Big/Mini > Wazuh** flows. ML is enabled

@@ -181,6 +181,24 @@ def run(command, **kwargs):
     return subprocess.run(command, check=True, **kwargs)
 
 
+def dashboard_plugin_permissions(check_only=False):
+    # The bootstrap deliberately uses umask 077 for credentials. The public,
+    # checksum-pinned plugin code must also be readable by the Dashboard service.
+    plugin = DASHBOARD / 'plugins/anomalyDetectionDashboards'
+    changed = False
+    for path in [plugin, *plugin.rglob('*')]:
+        if path.is_symlink():
+            raise SetupError('Unexpected symlink in Anomaly Detection Dashboard plugin')
+        mode = path.stat().st_mode & 0o777
+        wanted = 0o755 if path.is_dir() else 0o644 | (mode & 0o111)
+        if mode != wanted:
+            if check_only:
+                raise SetupError('Anomaly Detection Dashboard plugin permissions need repair')
+            path.chmod(wanted)
+            changed = True
+    return changed
+
+
 def load_importer():
     spec = importlib.util.spec_from_file_location('cyberlab_detection', SHARE / 'install-detector.py')
     module = importlib.util.module_from_spec(spec)
@@ -264,25 +282,28 @@ def provision(check_only=False):
                 env = dict(os.environ, OPENSEARCH_PATH_CONF='/etc/wazuh-indexer',
                            OPENSEARCH_JAVA_HOME=str(INDEXER / 'jdk'))
                 # The plugin loader validates Java and all extended plugin dependencies too.
-                run([str(INDEXER / 'bin/opensearch-plugin'), 'install', '--batch', 'file:' + str(backend)], env=env)
+                run([str(INDEXER / 'bin/opensearch-plugin'), 'install', '--batch', 'file:' + str(backend)], env=env, umask=0o022)
                 run(['systemctl', 'restart', 'wazuh-indexer'])
             wait_for(client, '/_plugins/_anomaly_detection/stats')
         patched = patch_dashboard(lock['dashboard_patch'])
         needs_frontend = False
+        permissions_repaired = False
         manifest = DASHBOARD / 'plugins/anomalyDetectionDashboards/opensearch_dashboards.json'
         if config['enabled']:
             if manifest.exists():
                 installed = json.loads(manifest.read_text())
                 if (installed.get('version'), installed.get('opensearchDashboardsVersion')) != ('3.6.0.0', '3.6.0'):
                     raise SetupError('Existing Anomaly Detection Dashboard plugin has a different version')
+                permissions_repaired = dashboard_plugin_permissions()
             else:
                 needs_frontend = True
-        if needs_frontend or patched:
+        if needs_frontend or patched or permissions_repaired:
             run(['systemctl', 'stop', 'wazuh-dashboard'])
             try:
                 if needs_frontend:
                     run([str(DASHBOARD / 'bin/opensearch-dashboards-plugin'), 'install',
-                         'file:' + str(frontend), '--allow-root'], cwd=DASHBOARD)
+                         'file:' + str(frontend), '--allow-root'], cwd=DASHBOARD, umask=0o022)
+                    dashboard_plugin_permissions()
             finally:
                 run(['systemctl', 'start', 'wazuh-dashboard'])
         if config['enabled']:
@@ -303,6 +324,7 @@ def provision(check_only=False):
             installed = json.loads(manifest.read_text())
             if installed.get('version') != lock['plugin_version']:
                 raise SetupError('Anomaly Detection Dashboard plugin is missing or incompatible')
+            dashboard_plugin_permissions(check_only=True)
             prepare_detector(importer, client, config, check_only=True)
     print('WAZUH ML ready' if config['enabled'] else 'WAZUH RC2 agent download ready; ML disabled')
 
