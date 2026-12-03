@@ -26,14 +26,14 @@ from test_installer_menu import FAKE_CURSES, Screen
 
 class SonicTests(unittest.TestCase):
     def args(self):
-        return types.SimpleNamespace(lab=1, cores=2, memory=4096, disk='16G', ports=8)
+        return types.SimpleNamespace(lab=1, lan=1, vmid=1901, cores=2, memory=4096, disk='16G', ports=8)
 
     def test_single_menu_dispatches_sonic_without_adding_big_mini_component(self):
         profiles = {p: menu.hardware(ROOT, p, {}) for p in ('Big', 'Mini')}
         view = menu.Menu(profiles)
         with patch.dict(sys.modules, {'curses': FAKE_CURSES}):
             view.handle(ord('s'))
-            view.vm_cursor = len(menu.SINGLE_VMS) - 1
+            view.vm_cursor = len(menu.VMS)
             screen = Screen(size=(24, 76))
             view.draw(screen)
             self.assertIn('SONiC LAN1', screen.lines[16])
@@ -159,13 +159,100 @@ class SonicTests(unittest.TestCase):
             run.assert_not_called()
 
     def test_preflight_refuses_duplicate_vmid_and_other_labs(self):
-        with patch.object(install, 'command', return_value='[{"vmid":1901,"name":"existing"}]') as run:
+        with patch.object(install, 'command', return_value='[{"vmid":1901,"name":"lab1-sonicsw01"}]') as run:
             with self.assertRaisesRegex(ValueError, 'already exists'): install.preflight(self.args())
             self.assertEqual(run.call_count, 1)
         args = self.args();args.lab=2
         with patch.object(install, 'command') as run:
             with self.assertRaises(ValueError): install.preflight(args)
             run.assert_not_called()
+
+    def test_all_three_single_choices_keep_manual_wiring_and_fit_the_menu(self):
+        profiles = {p: menu.hardware(ROOT, p, {}) for p in ('Big', 'Mini')}
+        for offset, tag in enumerate(('SONIC','SONIC2','SONIC3')):
+            view = menu.Menu(profiles)
+            with patch.dict(sys.modules, {'curses': FAKE_CURSES}):
+                view.handle(ord('s'))
+                view.vm_cursor = len(menu.VMS) + offset
+                screen = Screen(size=(24,76))
+                view.draw(screen)
+                self.assertIn(f'SONiC LAN{offset+1}', screen.lines[5+view.vm_cursor])
+                choice = view.handle(10)
+            self.assertEqual(choice['vm'], tag)
+            vm, row, env = single.single_environment(choice, profiles, {'SONIC_CPU':'3'})
+            self.assertEqual(row['tag'], tag)
+            self.assertEqual(row['cpu'], 3)
+            self.assertEqual(vm[1], 'SONIC')
+            self.assertNotIn(tag, menu.OPTIONS)
+
+    def test_three_guest_profiles_have_distinct_vlan_hostname_and_oobm(self):
+        original = {'DEVICE_METADATA': {'localhost': {'hwsku':'Force10-S6000'}},
+                    'PORT': {name: {} for name in guest_config.EXPECTED_PORTS}}
+        for lan, address, vlan in ((1,'172.20.0.201',100),(2,'172.20.0.202',200),(3,'172.20.0.203',300)):
+            config = guest_config.clean_config(original, lan)
+            self.assertEqual(config['DEVICE_METADATA']['localhost']['hostname'], f'SW-LAN{lan}')
+            self.assertEqual(config['MGMT_INTERFACE'], {f'eth0|{address}/24':{}})
+            self.assertEqual(config['VLAN'], {f'Vlan{vlan}':{'vlanid':str(vlan)}})
+            self.assertEqual(len(config['VLAN_MEMBER']),32)
+            self.assertEqual(guest_config.clean_config(config,lan),config)
+        with self.assertRaises(ValueError): guest_config.clean_config(original,4)
+
+    def test_switch_allocator_checks_all_ids_and_exhaustion(self):
+        self.assertEqual(install.allocate_vmid([]),1901)
+        self.assertEqual(install.allocate_vmid([{'vmid':1901},{'vmid':1903},{'vmid':1000}]),1902)
+        self.assertEqual(install.allocate_vmid([{'vmid':2901}],2),2902)
+        with self.assertRaisesRegex(ValueError,'No free switch VMID'):
+            install.allocate_vmid([{'vmid':n} for n in range(1901,2000)])
+
+    def test_preflight_rechecks_free_id_after_download_without_renaming_the_switch_role(self):
+        inventories = iter([[{'vmid':1901,'name':'lab1-sonicsw01'}],
+                            [{'vmid':1901,'name':'lab1-sonicsw01'}, {'vmid':1902,'name':'unrelated'}]])
+        args=self.args();args.lan=2
+        def commands(*values):
+            if values[:2] == ('pvesh','get'): return json.dumps(next(inventories))
+            if values[:2] == ('pvesm','status'): return 'Name Type Status\nlocal-lvm lvmthin active\n'
+            if values[:2] == ('qemu-img','info'): return json.dumps({'virtual-size':16*1024**3})
+            if values[:2] == ('qm','config'): return f'unused0: local-lvm:vm-{args.vmid}-disk-0\n'
+            return ''
+        with tempfile.TemporaryDirectory() as tmp, patch.object(install,'STATE',Path(tmp)), patch.dict('os.environ',{'LVM':'local-lvm'}), patch.object(install,'command',side_effect=commands) as run, patch.object(install,'image',return_value=Path('image')), patch.object(install.subprocess,'run'), patch.object(install,'provision') as bootstrap:
+            install.install(args)
+            create=next(call.args for call in run.call_args_list if call.args[:2]==('qm','create'))
+            self.assertEqual(create[2],1903)
+            self.assertIn('lab1-sonicsw02',create)
+            bootstrap.assert_called_once_with(1903,2)
+
+    def test_cable_owner_is_reused_only_when_its_vmid_is_free(self):
+        def commands(*values):
+            if values[:2] == ('pvesh','get'): return json.dumps([{'vmid':1901,'name':'lab1-sonicsw01'}])
+            if values[:2] == ('pvesm','status'): return 'Name Type Status\nlocal-lvm lvmthin active\n'
+            return ''
+        with tempfile.TemporaryDirectory() as tmp, patch.object(install,'STATE',Path(tmp)), patch.object(install,'command',side_effect=commands), patch.dict('os.environ',{'LVM':'local-lvm'}):
+            path=Path(tmp)/'SW_LAN2.json'
+            state=dict(name='SW_LAN2',port_naming='sonic',ports=8,switch_vmid=1904)
+            path.write_text(json.dumps(state))
+            args=self.args();args.lan=2
+            install.preflight(args)
+            self.assertEqual(args.vmid,1904)
+            state['switch_vmid']=1901;path.write_text(json.dumps(state))
+            with self.assertRaisesRegex(ValueError,'occupied VMID 1901'): install.preflight(args)
+
+    def test_single_lan2_and_lan3_never_pass_endpoint_connections(self):
+        for lan in (2,3):
+            args = self.args();args.lan=lan;args.vmid=1900+lan
+            def commands(*values):
+                if values[:2] == ('qemu-img','info'): return json.dumps({'virtual-size':16*1024**3})
+                if values[:2] == ('qm','config'): return f'unused0: local-lvm:vm-{args.vmid}-disk-0\n'
+                return ''
+            with patch.object(install,'preflight',return_value='local-lvm'), patch.object(install,'image',return_value=Path('image')), patch.object(install,'command',side_effect=commands) as run, patch.object(install.subprocess,'run') as helper, patch.object(install,'provision') as bootstrap:
+                install.install(args)
+                bootstrap.assert_called_once_with(args.vmid,lan)
+                create=next(call.args for call in run.call_args_list if call.args[:2]==('qm','create'))
+                self.assertEqual(create[2],args.vmid)
+                self.assertIn(f'lab1-sonicsw{lan:02}',create)
+                argv=helper.call_args.args[0]
+                self.assertIn(f'SW_LAN{lan}',argv)
+                self.assertIn(f'lab1_lan{lan}',argv)
+                self.assertNotIn('--connect',argv)
 
     def test_serial_run_waits_for_status_not_echo_and_reports_failure(self):
         console = serial_bootstrap.Console.__new__(serial_bootstrap.Console)

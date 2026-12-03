@@ -1,4 +1,4 @@
-# SONiC LAN1 Single VM and port cables
+# SONiC Single VM switches and port cables
 
 `switch_ports.py` creates one persistent Open vSwitch bridge per virtual switch
 cable on a Proxmox host. Each bridge joins one SONiC data NIC to at most one
@@ -14,22 +14,37 @@ VLAN 101. Rename migration, reboot persistence and mirroring still require lab a
 
 ## Single VM test through install.sh
 
-Start the normal `install.sh`, select **Single VM -> SONiC LAN1**, and accept lab 1.
-The first version deliberately supports LAN1 in lab1 only, not Big/Mini deployment.
-It requires an existing `lab1_oobm` OVS bridge and an unused VMID 1901 / management
-address 172.20.0.201. An existing switch is never removed or overwritten.
+Start the normal `install.sh`, select **Single VM -> SONiC LAN1 / LAN2 / LAN3**,
+and accept lab 1. Single VM currently supports these three switches in lab1 only;
+Big network mode and multi-lab integration remain the draft below. It requires
+an existing `lab1_oobm` OVS bridge and a free VMID in **1901..1999**. The first free
+cluster-wide ID is selected (1901 first); it is checked again after download.
+Role/name/management IP are independent of VMID. A valid retained cable ownership
+record reuses its own ID only if free, rather than adopting another owner's cables.
+A duplicate switch name or occupied retained owner ID stops installation.
+
+| Single VM entry | VM name | Cable prefix | Management IP | Access VLAN |
+| --- | --- | --- | --- | --- |
+| SONiC LAN1 | lab1-sonicsw01 | SW_LAN1_Eth | 172.20.0.201/24 | 100 |
+| SONiC LAN2 | lab1-sonicsw02 | SW_LAN2_Eth | 172.20.0.202/24 | 200 |
+| SONiC LAN3 | lab1-sonicsw03 | SW_LAN3_Eth | 172.20.0.203/24 | 300 |
+
+**Single VM only creates the selected switch and its cables. Connect endpoint VM
+NICs manually. It does not create/configure an OPNsense LAN3 interface, move any
+existing VM or automatically attach an optional VM.** A flat `lab1_lan3` bridge
+is not required to create SW_LAN3; only the shared OOBM bridge is required.
 
 The installer downloads Azure VS build **1293322**, branch **202605**, commit
 `5febf156d1251b717ffe5add13f9fd37ed045151`. It resolves the artifact using the
 Azure DevOps API directly, avoiding the unreliable sonic-build web redirect.
-It creates VM 1901 (`lab1-sonicsw01`), 2 vCPU, 4 GiB RAM, 16 GiB total disk,
+Each selected switch gets 2 vCPU, 4 GiB RAM, 16 GiB total disk,
 serial console, management `net0` and eight data NICs/cables by default.
 Resource overrides are `SONIC_CPU`, `SONIC_MEM`, `SONIC_HDD`; `SONIC_PORTS` accepts
 1..31. The Force10-S6000 image exposes 32 logical ports; extra ports without a
 virtual NIC remain disconnected. All 32 logical data ports are configured as
-untagged access members of **VLAN 100**, without routed IPs, BGP neighbours or
+untagged access members of the selected **VLAN 100 / 200 / 300**, without routed IPs, BGP neighbours or
 the factory loopback. Platform/QoS tables are retained. OOBM is separate on
-`eth0`, **172.20.0.201/24**, SSH `admin` / `YourPaSsWoRd`, with no default gateway.
+`eth0`, using the corresponding **172.20.0.201 / .202 / .203**, SSH `admin` / `YourPaSsWoRd`, with no default gateway.
 No existing endpoint VM is moved to the new cables.
 
 A host-side serial bootstrap replaces native ZTP (unavailable in this image).
@@ -261,3 +276,54 @@ after a partial failure if the VM was already deleted but ownership state remain
 
 Then rerun `bash install.sh` and select Single VM -> SONiC LAN1 -> lab 1. Keep
 the VM GUI console closed during automated serial bootstrap; open it afterwards.
+
+
+## Draft: Big network choice and fixed endpoint wiring
+
+This section is a design draft, not an enabled Big deployment mode. After choosing
+Big, show Normal OVS (current shared LAN bridges) or SONiC (three switches per lab),
+then the required/optional VM selection. Show an additional **6 vCPU, 12 GiB RAM,
+48 GiB total VM disk per lab** for the three default switches; include overrides
+and lab count in the final resource total. Mini keeps its current network for now.
+
+All three full switch installs, including download/cache, VM creation and serial
+bootstrap, must run sequentially inside the existing **tmux worker**, with status
+in deploy.log. Prompts and network/resource choices finish in the foreground.
+This mode still needs integration with deployment ordering, lab-specific names,
+VMID ownership, endpoint installers and the Guacamole manifest. Preserve the
+existing OPNsense foreground requirements while preparing the correct dedicated
+cables before its VM is created; do not install switches in the foreground or
+create temporary shared-LAN bypass connections.
+
+Every port assignment is a fixed slot, never computed from the index of the
+selected optional VMs. Omitted options leave the slot unused. Keep the existing
+LAN1/LAN2 IPs, gateways, VM NIC numbers and OOBM wiring.
+
+| SONiC port | SW_LAN1: current LAN1 VMs | SW_LAN2: current LAN2 VMs | SW_LAN3: new network |
+| --- | --- | --- | --- |
+| Ethernet0 | OPNsense net0 | OPNsense net2 | OPNsense net4 (new) |
+| Ethernet4 | Kali01 net0 | Wazuh net0 | Reserved |
+| Ethernet8 | VulnSrv01 net0 | VulnSrv02 net0 | Reserved |
+| Ethernet12 | Kali02 net0 | AppSrv01 net0 | Reserved |
+| Ethernet16 | Client01 net0 | Reserved | Reserved |
+| Ethernet20 | T-Pot net0 | Reserved | Reserved |
+| Ethernet24 | MrNobody net0 | MrNobody net2 | Reserved |
+| Ethernet28 | Reserved | Reserved | Reserved |
+
+The cable is SW_LANn_EthX for EthernetX. Example: Kali01 net0 goes to
+SW_LAN1_Eth4; Wazuh net0 goes to SW_LAN2_Eth4. The switch's own net1 maps to
+Ethernet0, net2 to Ethernet4 and so on. VM NIC index does not identify a LAN number.
+The obsolete second LAN1 NIC on Kali02 is removed for new installations: it has
+only net0/LAN1 and net1/OOBM. Running VMs are not edited by this code change.
+
+OPNsense retains net0/LAN1, net1/WAN, net2/LAN2, net3/OOBM and adds net4/LAN3 in
+the proposed Big mode. Proposed LAN3 is 192.168.3.0/24 with gateway 192.168.3.1,
+VLAN 300 and initially no migrated endpoint VMs. DHCP/DNS/firewall provisioning
+must be explicit when this network is activated. There are no switch-to-switch
+links in this draft; OPNsense routes between the LANs.
+
+All switch management eth0/net0 and existing VM management NICs stay on OOBM.
+Guacamole retains its external NIC and OOBM, with no switch data port. Its fresh
+installation manifest must select all three switch SSH profiles for Big/SONiC.
+Mirroring/capture remains separate future work; Ethernet28 is available to reserve
+for that later, without taking a VM's established port.

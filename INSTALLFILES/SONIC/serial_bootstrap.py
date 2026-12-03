@@ -5,6 +5,7 @@ import re
 import socket
 import time
 import uuid
+from guest_config import switch_settings
 
 
 class Console:
@@ -48,7 +49,8 @@ class Console:
         self.socket.close()
 
 
-def provision(vmid):
+def provision(vmid, lan=1):
+    settings = switch_settings(lan)
     print('SONiC: waiting for the serial login prompt...', flush=True)
     console = Console(Path('/run/qemu-server') / f'{vmid}.serial0')
     try:
@@ -75,10 +77,10 @@ def provision(vmid):
         for offset in range(0, len(payload), 768):
             console.run("printf '%s' '" + payload[offset:offset+768] + "' >> /var/lib/cyberlab/guest-config.b64", label='configuration script transfer')
         console.run('base64 -d /var/lib/cyberlab/guest-config.b64 > /var/lib/cyberlab/guest-config.py', label='configuration script decoding')
-        print('SONiC: applying VLAN 100 / OOBM, reloading services and checking SSH...', flush=True)
-        output = console.run('python3 /var/lib/cyberlab/guest-config.py > /var/lib/cyberlab/bootstrap.log 2>&1; status=$?; tail -n 1 /var/lib/cyberlab/bootstrap.log; (exit "$status")', 1500, label='VLAN/OOBM configuration and SSH verification')
+        print(f'SONiC: applying VLAN {settings["vlan"]} / OOBM, reloading services and checking SSH...', flush=True)
+        output = console.run(f'python3 /var/lib/cyberlab/guest-config.py --lan {lan} > /var/lib/cyberlab/bootstrap.log 2>&1; status=$?; tail -n 1 /var/lib/cyberlab/bootstrap.log; (exit "$status")', 1500, label='VLAN/OOBM configuration and SSH verification')
         if b'CYBERLAB_SONIC_READY' not in output:
             raise RuntimeError('SONiC did not confirm successful configuration')
-        console.run("ip -4 -o addr show dev eth0 | grep -q '172.20.0.201/24'", label='management IP verification')
+        console.run(f"ip -4 -o addr show dev eth0 | grep -q '{settings['address']}/24'", label='management IP verification')
     finally:
         console.close()
