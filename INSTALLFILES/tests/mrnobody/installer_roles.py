@@ -58,6 +58,8 @@ class MenuRoles(unittest.TestCase):
     def test_mrnobody_remains_optional_and_returns_original_selection_shape(self):
         self.assertNotIn("MRNOBODY", self.view.selected)
         self.view.handle(10)
+        self.assertEqual(self.view.stage, 'network')
+        self.view.handle(10)  # Keep the default Normal OVS choice.
         for _ in range(menu.OPTIONS.index("MRNOBODY")):
             self.view.handle(CURSES.KEY_DOWN)
         self.view.handle(ord(" "))
