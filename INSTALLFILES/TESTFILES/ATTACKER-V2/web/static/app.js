@@ -1959,6 +1959,17 @@ function renderPhaseDetail(phase, remoteAgent = null) {
 
 
     phaseDetail.appendChild(form);
+    if (phase.id === "08") {
+        const notice = document.createElement("div");
+        notice.id = "phase-08-feedback"; notice.hidden = true;
+        notice.setAttribute("role", "status"); notice.setAttribute("aria-live", "polite");
+        phaseDetail.appendChild(notice);
+        const file = document.getElementById("phase-08-file");
+        if (file) { file.accept = ".txt,text/plain"; }
+        const help = document.createElement("p");
+        help.textContent = "Upload a non-empty text wordlist (maximum 5 MiB), one password per line. Dry Run previews the command without contacting the target. The upload is stored privately on this MrNobody server for execution.";
+        phaseDetail.appendChild(help);
+    }
     if (phase.id === "09") {
         const box = document.createElement("div"); box.id = "phase-09-feedback";
         box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
@@ -2116,7 +2127,12 @@ async function runStandalonePhase(
         dry_run: dryRun,
     };
     const feedback = (message, type = "info") => {
-        if (phase.id === "09") showP09Feedback(message, type);
+        if (phase.id === "08") {
+            const box = document.getElementById("phase-08-feedback");
+            if (box) { box.textContent = message; box.className = `message-box message-${type}`; box.hidden = false; }
+            else showMessage(message, type);
+        }
+        else if (phase.id === "09") showP09Feedback(message, type);
         else if (phase.id === "06") showP06Feedback(message, type);
         else showMessage(message, type);
     };
@@ -2159,6 +2175,10 @@ async function runStandalonePhase(
         // File parameters
         // --------------------------------------------------
 
+        if (parameter === "file" && phase.id === "08") {
+            // Browser file paths cannot be sent as JSON; append the actual File below.
+            continue;
+        }
         if (parameter === "file" && phase.id !== "06") {
 
             if (
@@ -2255,6 +2275,13 @@ async function runStandalonePhase(
             feedback("P09 timeout must be 5–300 seconds.", "error"); return;
         }
     }
+    if (phase.id === "08") {
+        const file = document.getElementById("phase-08-file")?.files?.[0];
+        if (!data.target || !data.username) { feedback("P08 requires a target and at least one username.", "error"); return; }
+        if (!file || file.size === 0 || file.size > 5 * 1024 * 1024) {
+            feedback("Choose a non-empty wordlist file of at most 5 MiB.", "error"); return;
+        }
+    }
     if (!dryRun && !["06", "09"].includes(phase.id)) {
 
         const confirmed =
@@ -2291,11 +2318,18 @@ async function runStandalonePhase(
     if (phase.id === "06") p06Feedback.pending = true;
     try {
 
-        const result =
-            await apiPost(
+        let result;
+        if (phase.id === "08") {
+            const form = new FormData();
+            for (const [key, value] of Object.entries(data)) form.append(key, String(value));
+            form.append("wordlist_file", document.getElementById("phase-08-file").files[0]);
+            result = await apiPostForm(`/api/phase/${phase.id}/run`, form);
+        } else {
+            result = await apiPost(
                 `/api/phase/${phase.id}/run`,
                 data, phase.id === "09" ? 20000 : 0
             );
+        }
 
 
         feedback(

@@ -18,10 +18,12 @@ const walk = n => [n, ...n.children.flatMap(walk)];
 const root = element('div'), requests = [], messages = [];
 const byId = id => walk(root).find(n => n.id === id);
 const context = vm.createContext({document: {createElement: element, getElementById: byId}, phaseDetail: root,
+    FormData,
     MrnUI: {detail() {}}, MrnStandaloneReport: {mount() {}, track() {}},
     window: {confirm: () => true}, showMessage: (...args) => messages.push(args),
     p06Feedback: {pending: false}, showP06Feedback() {},
     apiPost: async (url, data) => {requests.push({url, data}); return {message: 'submitted'};},
+    apiPostForm: async (url, data) => {requests.push({url, data: Object.fromEntries(data)}); return {message: 'P08 submitted', incident_id:'offline-p08'};},
     refreshLog: async () => {}, console: {log() {}, error() {}}, followP06Job() {}});
 vm.runInContext(standalone, context);
 const phase = (id, options) => ({id, name: 'Offline test', standalone: true,
@@ -84,6 +86,34 @@ const mount = p => {current = p; context.renderPhaseDetail(p);};
         await context.runStandalonePhase(current, true); assert.equal(requests.length, count);
         assert.match(messages.at(-1)[0], /Port must be/);
     }
+
+    // P08 sends the actual upload in both real button callbacks, with visible local feedback.
+    mount({...phase('08', ['ssh', 'rdp']), parameters:['target','port','protocol','username','file']});
+    input('target').value = '192.168.1.20'; input('username').value = 'ubuntu';
+    let beforeP08 = requests.length;
+    await context.runStandalonePhase(current, true);
+    assert.equal(requests.length, beforeP08);
+    assert.equal(byId('phase-08-feedback').hidden, false);
+    assert.match(byId('phase-08-feedback').textContent, /Choose a non-empty wordlist/);
+    input('file').files = [new Blob(['offline-only-password\n'], {type:'text/plain'})];
+    for (const label of ['DRY RUN','RUN P08']) {
+        button(label).fire('click'); await new Promise(r => setImmediate(r));
+    }
+    assert.equal(requests.length, beforeP08 + 2);
+    for (const {url,data} of requests.slice(beforeP08)) {
+        assert.equal(url, '/api/phase/08/run');
+        assert.equal(data.target, '192.168.1.20'); assert.equal(data.username, 'ubuntu');
+        assert.equal(data.port, '22'); assert.equal('file' in data, false);
+        assert.equal(await data.wordlist_file.text(), 'offline-only-password\n');
+    }
+    assert.equal(requests[beforeP08].data.dry_run, 'true');
+    assert.equal(requests[beforeP08 + 1].data.dry_run, 'false');
+    assert.match(byId('phase-08-feedback').textContent, /P08 submitted/);
+    context.apiPostForm = async () => {throw new Error('P08 upload rejected by server');};
+    await context.runStandalonePhase(current, true);
+    assert.match(byId('phase-08-feedback').textContent, /P08 upload rejected by server/);
+    assert.equal(byId('phase-08-feedback').className, 'message-box message-error');
+    assert.equal(input('file').files.length, 1, 'Dry Run retains the selected file for Run');
 
     // P11 uses the shared renderer and real submit callbacks, with no remote execution.
     const p11 = {...phase('11', ['ssh', 'winrm-http', 'winrm-https']),

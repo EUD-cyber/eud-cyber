@@ -24,6 +24,27 @@ Report lists add recorded technique names/statuses from saved report snapshots. 
 
 ## Distribution
 
+### P08 standalone wordlist uploads
+
+In Attack Techniques > P08, select a target, transport/port, candidate usernames
+and a non-empty text wordlist (one password per line, maximum 5 MiB). Both
+**DRY RUN** and **RUN P08** submit the actual file as multipart form data. Status
+and validation/API errors appear directly in the P08 detail panel. Dry Run keeps
+the selected file available for Run and previews the runner without contacting
+the target.
+
+The server stores each upload under a generated unique name in `runtime/uploads`
+with owner-only permissions; browser filenames are not used as server paths.
+Only the path reaches the phase runner. Wordlist contents are excluded from API
+responses, campaign logs and saved scenario definitions. Accepted uploads remain
+private runtime inputs; uploads belonging to rejected or failed launches are removed.
+Empty, binary-NUL and oversized uploads are rejected before launch. The existing
+campaign upload flow is unchanged.
+
+Offline API tests, DOM callback tests and intercepted Playwright requests cover
+both buttons, the multipart file payload and visible feedback without executing
+authentication attempts. Live target acceptance remains a lab check.
+
 The current product exposes P01–P11. The userdata download list and update manifest
 also include retirement handling for old installations. See the
 [phase removal and migration instructions](mrnobody-phase-retirement.md).

@@ -168,6 +168,41 @@ async function checkStandalonePorts(page, catalogue) {
     } finally {
         page.off('dialog', accept); await page.unroute('**/api/phase/10/run');
     }
+    await page.evaluate(item => renderPhaseDetail(item), catalogue.phases.find(p => p.id === '08'));
+    await page.locator('#phase-08-target').fill('192.168.1.20');
+    await page.locator('#phase-08-username').fill('ubuntu');
+    await page.getByRole('button', {name:'DRY RUN',exact:true}).click();
+    await page.waitForFunction(() => document.getElementById('phase-08-feedback').textContent.includes('Choose a non-empty wordlist'));
+    assert.equal(await page.locator('#phase-08-feedback').isVisible(), true);
+    await page.locator('#phase-08-file').setInputFiles({
+        name:'offline.txt', mimeType:'text/plain', buffer:Buffer.from('OFFLINE_P08_WORDLIST\n')});
+    const uploads = []; let rejectP08 = false;
+    await page.route('**/api/phase/08/run', route => {
+        uploads.push({type:route.request().headers()['content-type'], body:route.request().postData()});
+        return route.fulfill({status:rejectP08 ? 400 : 200,
+            json:{message:rejectP08 ? 'Offline P08 upload rejected' : 'Offline P08 accepted'}});
+    });
+    page.on('dialog', accept);
+    try {
+        for (const label of ['DRY RUN','RUN P08']) {
+            await page.getByRole('button', {name:label,exact:true}).click();
+            await page.waitForFunction(() => document.getElementById('phase-08-feedback').textContent === 'Offline P08 accepted');
+        }
+        assert.equal(uploads.length, 2);
+        for (const upload of uploads) {
+            assert.match(upload.type, /^multipart\/form-data; boundary=/);
+            assert.match(upload.body, /name="wordlist_file"; filename="offline.txt"/);
+            assert.match(upload.body, /OFFLINE_P08_WORDLIST/);
+        }
+        assert.match(uploads[0].body, /name="dry_run"\r\n\r\ntrue/);
+        assert.match(uploads[1].body, /name="dry_run"\r\n\r\nfalse/);
+        rejectP08 = true;
+        await page.getByRole('button', {name:'DRY RUN',exact:true}).click();
+        await page.waitForFunction(() => document.getElementById('phase-08-feedback').textContent === 'Offline P08 upload rejected');
+        assert.equal(await page.locator('#phase-08-feedback').isVisible(), true);
+    } finally {
+        page.off('dialog', accept); await page.unroute('**/api/phase/08/run');
+    }
 }
 
 async function checkP06(page, phase) {
