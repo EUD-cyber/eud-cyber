@@ -65,7 +65,7 @@ manifest is changed; that manifest does not cover these files.
 1. Check out this change on the Proxmox host. Use an existing lab with LAN2/OOBM bridges,
    working DNS/internet, and available addresses `.20`. The installer rejects existing lab Wazuh VMs,
    including historical Wazuh 5.x test VMs and suffixed duplicates.
-2. The `ubuntu` SSH login uses the lab password `Password1?`.
+2. The `ubuntu` SSH login uses the shared Ubuntu lab password `Password1!`, matching the Guacamole connection profile.
    Guacamole's existing Wazuh SSH link uses the preserved `wazuh` account.
    Before running ZTD, provision the agreed Dashboard password on each Proxmox host
    in `/etc/cyberlab/wazuh-admin-password` as one line in a root-owned mode `0600`
