@@ -320,7 +320,9 @@ rerun the installer: retained ownership records and empty owned cables are reuse
 missing cables are recreated, and older `_portN` cables are migrated to `_EthN`
 names. Configuration and ownership records are backed up before changes. A retained
 switch VMID must be free, and its cables must have no VM/snapshot references or
-live ports. Foreign bridges and edited cable definitions stop preparation before
+live ports. Bridges recreated by `ifreload` may have lost OVS ownership metadata;
+the installer restores it only when the retained ownership record and unchanged
+persistent cable definition match. Foreign bridges and edited cable definitions stop preparation before
 changes. No VM is deleted automatically; this resumes cable preparation, not a
 partially installed Big deployment. The original cleanup helper remains restricted
 to its owned VM1901/LAN1 target. Do not use it as a whole-Big cleanup tool.
