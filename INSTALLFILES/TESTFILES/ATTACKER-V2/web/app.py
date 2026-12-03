@@ -17,6 +17,7 @@ import os
 import signal
 import subprocess
 import threading
+import tempfile
 from pathlib import Path
 
 from flask import Flask, Response, jsonify, render_template, request
@@ -38,6 +39,7 @@ SCRIPT_DIR = BASE_DIR / "scripts"
 PHASE_RUNNER = SCRIPT_DIR / "run-phase.sh"
 UPDATE_SCRIPT = SCRIPT_DIR / "update.sh"
 UPLOAD_DIR = BASE_DIR / "runtime" / "uploads"
+P08_WORDLIST_MAX = 5 * 1024 * 1024
 
 SCENARIO_DIR = BASE_DIR / "scenarios"
 
@@ -840,6 +842,32 @@ def api_run_phase(phase_id, *, remote_incident_id=None):
         ), 500
 
 
+    phase_upload = None
+    if phase_id == '08':
+        if not str(data.get('target', '')).strip() or not str(data.get('username', '')).strip():
+            return jsonify(status='error', message='P08 requires a target and at least one username.'), 400
+        upload = request.files.get('wordlist_file')
+        if upload is not None and upload.filename:
+            if data.get('file'):
+                return jsonify(status='error', message='Choose either an upload or a server wordlist path.'), 400
+            content = upload.stream.read(P08_WORDLIST_MAX + 1)
+            if not content.strip() or len(content) > P08_WORDLIST_MAX or b'\x00' in content:
+                return jsonify(status='error', message='Upload a non-empty text wordlist of at most 5 MiB.'), 400
+            try:
+                UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+                fd, name = tempfile.mkstemp(prefix=phase_env['NORDIC_INCIDENT_ID'] + '-',
+                                            suffix='-wordlist.txt', dir=UPLOAD_DIR)
+                phase_upload = Path(name)
+                with os.fdopen(fd, 'wb') as handle:
+                    handle.write(content)
+                data['file'] = str(phase_upload)
+            except OSError:
+                if phase_upload:
+                    phase_upload.unlink(missing_ok=True)
+                return jsonify(status='error', message='Unable to store the P08 wordlist upload.'), 500
+        elif not str(data.get('file', '')).strip():
+            return jsonify(status='error', message='A P08 wordlist file is required.'), 400
+
     command = [
         "/usr/bin/env",
         "bash",
@@ -988,11 +1016,15 @@ def api_run_phase(phase_id, *, remote_incident_id=None):
         log_handle.close()
 
     except BusyError:
+        if phase_upload:
+            phase_upload.unlink(missing_ok=True)
         if log_handle:
             log_handle.write(f"Phase {phase_id} submission rejected: an execution is already running.\n")
             log_handle.close()
         return jsonify({"status": "error", "message": "An execution is already running."}), 409
     except Exception:
+        if phase_upload:
+            phase_upload.unlink(missing_ok=True)
         if log_handle:
             log_handle.write(f"Phase {phase_id} launch failed. Check runner permissions, runtime directories and service configuration.\n")
             log_handle.close()
