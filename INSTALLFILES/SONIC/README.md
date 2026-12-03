@@ -38,11 +38,17 @@ configuration under `/var/lib/cyberlab/factory-config.json`, reloads/saves the
 new configuration and checks access membership, management IP and local SSH TCP
 readiness. Guest bootstrap output is in `/var/lib/cyberlab/bootstrap.log`.
 Automatic VM startup after a host reboot is enabled only after bootstrap succeeds.
-First boot/bootstrap can take up to 35 minutes. Login can be available before
+First boot/bootstrap can take up to 40 minutes. Login can be available before
 first-boot ConfigDB initialization finishes, so bootstrap waits up to five minutes
 for the expected HwSKU and all 32 port definitions before changing configuration.
 A different nonempty HwSKU is rejected with its actual value; missing/partial data
-is retried and logged. Close other `qm terminal` and GUI console sessions while
+is retried and logged. The reload command also rejects an OS that is still
+starting or a SwSS service that has not been active for over two minutes. These
+two specific pre-reload responses are retried every five seconds for up to five
+minutes, preserving SONiC's readiness checks. Other reload errors fail immediately
+with command output in the guest log and a bounded error summary on the host.
+See the upstream [202605 reload checks](https://github.com/sonic-net/sonic-utilities/blob/202605/config/main.py).
+Close other `qm terminal` and GUI console sessions while
 the installer owns the serial socket. A failed bootstrap retains the VM for
 inspection and reports failure, rather than automatically deleting/retrying it.
 

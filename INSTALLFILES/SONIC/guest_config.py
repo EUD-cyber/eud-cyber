@@ -9,6 +9,32 @@ import sys
 import traceback
 
 EXPECTED_PORTS = {f'Ethernet{n}' for n in range(0, 128, 4)}
+RELOAD_NOT_READY = (
+    'System is not up. Retry later or use -f to avoid system checks',
+    'SwSS container is not ready. Retry later or use -f to avoid system checks',
+)
+
+
+def reload_config(timeout=300):
+    """Retry only upstream pre-reload boot guards; never bypass system checks."""
+    deadline = time.monotonic() + timeout
+    while True:
+        result = subprocess.run(['config', 'reload', '-y'], text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=600)
+        output = result.stdout or ''
+        print(output, end='' if output.endswith('\n') else '\n', flush=True)
+        if result.returncode == 0:
+            return
+        reason = next((message for message in RELOAD_NOT_READY if message in output.splitlines()), None)
+        if result.returncode != 1 or reason is None:
+            # Keep full command output in bootstrap.log; surface a bounded summary.
+            lines = [line.strip() for line in output.splitlines() if line.strip()]
+            detail = ' | '.join(lines[-5:])[-1200:] or 'no command output'
+            raise RuntimeError(f'config reload failed (exit {result.returncode}): {detail}')
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f'config reload was not ready within {timeout}s: {reason}')
+        print('Waiting for SONiC boot / SwSS readiness before config reload...', flush=True)
+        time.sleep(5)
 
 
 def wait_for_config(timeout=300):
@@ -79,7 +105,7 @@ def main():
     temp.chmod(0o600)
     temp.replace(target)
     print('Reloading VLAN 100 / OOBM configuration...', flush=True)
-    subprocess.run(['config', 'reload', '-y'], check=True, timeout=600)
+    reload_config()
     subprocess.run(['systemctl', 'enable', '--now', 'ssh'], check=True)
     subprocess.run(['config', 'save', '-y'], check=True, timeout=60)
     actual = json.loads(subprocess.check_output(['sonic-cfggen', '-d', '--print-data'], text=True))
