@@ -477,6 +477,9 @@ select_deployment() {
   export SPEC="${menu_selection[0]}"
   export LABCOUNT="${menu_selection[1]}"
   export MRNOBODY_ROLE="${menu_selection[2]}"
+  export CYBERLAB_NETWORK_MODE
+  CYBERLAB_NETWORK_MODE="$(python3 "$INSTALL_DIR/installer_menu.py" network-mode "$MENU_SELECTION_FILE")" ||
+    die "Cannot read network selection."
   # The new selection owns these settings; never reuse a previous Master.
   export MRNOBODY_MASTER_URL=""
   OPTIONAL_COMPONENTS=("${menu_selection[@]:3}")

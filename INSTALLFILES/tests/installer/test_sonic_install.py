@@ -44,7 +44,7 @@ class SonicTests(unittest.TestCase):
         self.assertNotIn('SONIC', menu.OPTIONS)
         self.assertFalse(any(r['tag'] == 'SONIC' for r in profiles['Big']['rows']))
         with self.assertRaises(ValueError):
-            single.check_lab_vm(vm, 2, env, run=Mock())
+            single.check_lab_vm(vm, 17, env, run=Mock())
         run = Mock()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -162,7 +162,7 @@ class SonicTests(unittest.TestCase):
         with patch.object(install, 'command', return_value='[{"vmid":1901,"name":"lab1-sonicsw01"}]') as run:
             with self.assertRaisesRegex(ValueError, 'already exists'): install.preflight(self.args())
             self.assertEqual(run.call_count, 1)
-        args = self.args();args.lab=2
+        args = self.args();args.lab=17
         with patch.object(install, 'command') as run:
             with self.assertRaises(ValueError): install.preflight(args)
             run.assert_not_called()

@@ -97,6 +97,13 @@ case "$SPEC" in
 esac
 [[ "$LABCOUNT" =~ ^([1-9]|1[0-6])$ ]] || die "Lab count must be between 1 and 16."
 export SPEC LABCOUNT
+export CYBERLAB_NETWORK_MODE="${CYBERLAB_NETWORK_MODE:-ovs}"
+case "$CYBERLAB_NETWORK_MODE" in
+    ovs) ;;
+    sonic) [[ "$SPEC" == Big ]] || die "SONiC network requires Big." ;;
+    *) die "Unknown network mode." ;;
+esac
+export SONIC_RESERVED_VMIDS=""
 
 # Direct calls retain the historical agent default; the menu passes its choice.
 export MRNOBODY_ROLE="${MRNOBODY_ROLE:-agent}"
@@ -128,6 +135,9 @@ done
 
 # Reject invalid roles/addresses before any host setup. Master is Single VM only.
 components=(OPNSENSE GUACVM KALI01 VULNSRV01)
+if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
+    components+=(SONIC SONIC2 SONIC3)
+fi
 for component in VULNSRV02 KALI02 APPSRV01 CLIENT01 WAZUH TPOT MRNOBODY; do
     if [[ -n "${selected[$component]:-}" ]]; then components+=("$component"); fi
 done
@@ -150,7 +160,7 @@ fi
 # Validate per-VM hardware overrides before any configuration or host setup.
 # HDD retains each VM installer's existing resize semantics (+SIZE).
 RESOURCE_KEYS=(OPNSENSE GUACVM KALI01 KALI02 VULNSRV01 VULNSRV02
-               APPSRV01 CLIENT01 WAZUH TPOT01 MRNOBODY)
+               APPSRV01 CLIENT01 WAZUH TPOT01 MRNOBODY SONIC)
 HARDWARE_SETTINGS=()
 for resource_key in "${RESOURCE_KEYS[@]}"; do
     for resource_type in CPU MEM HDD; do
@@ -172,11 +182,19 @@ done
 
 # Validate the complete plan before writing logs/configuration or running setup.
 missing=()
+if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
+    for script in SONIC/SONIC_installer.sh SONIC/big_network.py SONIC/network.sh SONIC/install.py SONIC/serial_bootstrap.py SONIC/guest_config.py SONIC/progress.py SONIC/switch_ports.py; do
+        [[ -s "$script" ]] || missing+=("$script")
+    done
+fi
 for script in installer_menu.py repo.sh open-vswitch-pre.sh open-vswitch.sh \
     open-vswitch-last.sh OPNSENSE/generate_config.sh "$GUAC_CONFIG" \
     "$OPNSENSE" "${VM_SCRIPTS[@]}"; do
     [[ -f "$script" && -s "$script" ]] || missing+=("$script")
 done
+if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
+    python3 SONIC/big_network.py validate || die "Invalid SONiC hardware/cable settings."
+fi
 if (( ${#missing[@]} )); then
     printf '[ERROR] Required deployment files are missing or empty:\n' >&2
     printf '  %s\n' "${missing[@]}" >&2
@@ -247,6 +265,11 @@ for ((lab = 1; lab <= LABCOUNT; lab++)); do
     bash open-vswitch.sh "$lab"
 done
 bash open-vswitch-last.sh
+if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
+    log "Preparing fixed SONiC cables; switch installations will run in tmux."
+    SONIC_RESERVED_VMIDS="$(python3 SONIC/big_network.py prepare --labs "$LABCOUNT" --ports "${SONIC_PORTS:-8}")"
+    export SONIC_RESERVED_VMIDS
+fi
 
 # Finish every OPNsense installer in the foreground before starting other VMs.
 for ((lab = 1; lab <= LABCOUNT; lab++)); do
@@ -259,6 +282,12 @@ done
 printf -v worker 'set -Eeuo pipefail\ncd -- %q\nexec > >(tee -a deploy.log) 2>&1\n' "$SCRIPT_DIR"
 worker+=$'trap \'result=$?; if (( result == 0 )); then echo "[+] CyberLab deployment completed."; else echo "[ERROR] Background deployment failed (exit $result). See deploy.log." >&2; fi\' EXIT\n'
 for ((lab = 1; lab <= LABCOUNT; lab++)); do
+    if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
+        for lan in 1 2 3; do
+            printf -v worker '%sprintf %q\nbash %q %q %q\n' "$worker" \
+                "[+] lab${lab}: SONiC LAN${lan}\\n" "$SCRIPT_DIR/SONIC/SONIC_installer.sh" "$lab" "$lan"
+        done
+    fi
     for script in "${VM_SCRIPTS[@]}"; do
         printf -v worker '%sprintf %q\nbash %q %q\n' "$worker" \
             "[+] lab${lab}: ${script}\\n" "$SCRIPT_DIR/$script" "$lab"
@@ -268,6 +297,7 @@ done
 # An existing tmux server may retain old environment values. Pass the settings
 # selected by install.sh explicitly, clearing stale values when they are unset.
 settings=(SPEC LABCOUNT GUACVM_COMPONENTS LINUX_IMG KALI_IMG OPNSENSE_IMG_URL
+          CYBERLAB_NETWORK_MODE SONIC_RESERVED_VMIDS SONIC_IMAGE SONIC_IMAGE_SHA256 SONIC_PORTS
           UBUNTU2604_IMG UBUNTU2604_SHA256 WAZUH_BOOT_TIMEOUT
           WAZUH_ML_ENABLED WAZUH_ML_TARGET_HOST
           OPNSENSE_VERSION LOCAL LVM BRIDGE MRNOBODY_ROLE MRNOBODY_MASTER_URL

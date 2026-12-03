@@ -37,6 +37,10 @@ if [[ -n "${KALI02_CPU:-}" ]]; then SOCKETS=1; fi
 DISK_SIZE="${KALI02_HDD:-32G}" # the number is in GB
 BRIDGE="lab${LAB}_lan1"
 BRIDGE1="lab${LAB}_oobm"
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+  source "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/network.sh"
+  cyberlab_sonic_network KALI02
+fi
 IP_ADDR="ip=192.168.1.150/24,gw=192.168.1.1"
 DNS_SERVER="192.168.1.1"
 OOBM_IP="ip=172.20.0.150/24"

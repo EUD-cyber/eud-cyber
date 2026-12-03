@@ -144,6 +144,46 @@ exec "$@" </dev/null
                             self.assertIn(f"      MRNOBODY_ROLE={role}\n", rendered)
                             self.assertIn("      MRNOBODY_MASTER_URL=" + ("http://master.test:8080" if role == "agent" else "''") + "\n", rendered)
 
+    def test_sonic_switches_run_only_inside_closed_input_worker_before_endpoints(self):
+        # Host preparation is stubbed; execute the actual deploy.sh worker builder.
+        self.write('SONIC/big_network.py', '''import sys
+if sys.argv[1] == 'prepare':
+    with open('events','a') as f: f.write('sonic-cables\\n')
+    print('1901,1902,1903,2901,2902,2903')
+''')
+        for name in ('network.sh','install.py','serial_bootstrap.py','guest_config.py','progress.py','switch_ports.py'):
+            self.write('SONIC/'+name,'# fixture dependency\n')
+        self.write('SONIC/SONIC_installer.sh', '''#!/bin/bash
+set -e
+if read -r value; then echo 'Worker input should be closed' >&2; exit 99; fi
+[[ "$CYBERLAB_NETWORK_MODE" == sonic && "$SONIC_CPU" == 3 ]]
+printf 'SONIC %s %s\\n' "$1" "$2" >> events
+printf 'manifest %s\\n' "$GUACVM_COMPONENTS" >> events
+''')
+        self.write('bin/tmux', '''#!/bin/bash
+if [[ "$1" == has-session ]]; then exit 1; fi
+printf 'tmux\\n' >> events
+shift 4
+export CYBERLAB_NETWORK_MODE=ovs SONIC_CPU=999
+exec "$@" </dev/null
+''')
+        env=dict(os.environ,PATH=str(self.bin)+':'+os.environ['PATH'],CYBERLAB_NETWORK_MODE='sonic',SONIC_CPU='3')
+        result=subprocess.run(['bash','deploy.sh','Big','2'],cwd=self.root,env=env,input='',text=True,capture_output=True,timeout=20)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        events=(self.root/'events').read_text().splitlines()
+        self.assertLess(events.index('sonic-cables'),events.index('OPNSENSE/OPNSENSE_installer.sh 1'))
+        tmux_index=events.index('tmux')
+        for lab in (1,2):
+            switch_indices=[events.index(f'SONIC {lab} {lan}') for lan in (1,2,3)]
+            self.assertTrue(all(index>tmux_index for index in switch_indices))
+            self.assertEqual(switch_indices,sorted(switch_indices))
+            self.assertLess(switch_indices[-1],events.index(f'GUACVM/GUACVM_installer.sh {lab}'))
+        self.assertEqual(events.count('manifest OPNSENSE,GUACVM,KALI01,VULNSRV01,SONIC,SONIC2,SONIC3'),6)
+        (self.root/'events').unlink()
+        result=subprocess.run(['bash','deploy.sh','Mini','1'],cwd=self.root,env=env,input='',text=True,capture_output=True,timeout=20)
+        self.assertNotEqual(result.returncode,0)
+        self.assertFalse((self.root/'events').exists())
+
     def test_wazuh_worker_runs_once_per_lab(self):
         self.write("WAZUH/WAZUH_installer.sh",
                    '#!/bin/bash\nprintf "WAZUH %s\\n" "$1" >> events\n')

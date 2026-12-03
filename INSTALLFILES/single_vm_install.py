@@ -47,6 +47,9 @@ def single_environment(choice, profiles, environ=None):
     for key, value in settings.items():
         disk_gib(value, key) if key.endswith("_HDD") else positive_integer(value, key)
         env[key] = str(value)
+    # Single VM always leaves existing endpoint placement under manual control.
+    env["CYBERLAB_NETWORK_MODE"] = "ovs"
+    env.pop("SONIC_RESERVED_VMIDS", None)
     env["SPEC"] = choice["profile"]
     return vm, row, env
 
@@ -55,8 +58,6 @@ def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
     """Require existing networks and reject a duplicate VM before any writes."""
     if type(lab) is not int or not 1 <= lab <= 16:
         raise ValueError("Labnummer skal være 1-16.")
-    if vm[0].startswith("SONIC") and lab != 1:
-        raise ValueError("SONiC currently supports lab1 only.")
     source = (root / vm[3]).read_text(encoding="utf-8")
     inventory = inspect_host(run=run)
     bridges = {name.replace("${LAB}", str(lab)) for name in
@@ -107,7 +108,7 @@ def install_single_vm(choice, profiles, read=input, write=print):
         write(f"Single VM: {vm[2]} / {choice['profile']} | {summary(row)}")
         if vm[0].startswith("SONIC"):
             lan = {"SONIC": 1, "SONIC2": 2, "SONIC3": 3}[vm[0]]
-            write(f"LAN{lan}: first free VMID 1901-1999, OOBM 172.20.0.{200+lan}/24, VLAN {100*lan}.")
+            write(f"LAN{lan}: first free switch VMID, OOBM 172.20.0.{200+lan}/24, VLAN {100*lan}.")
             write("Single VM creates only the switch/cables; connect endpoint VMs manually.")
         lab = None
         if choice.get("role") != "master":

@@ -14,6 +14,7 @@ import urllib.request
 from serial_bootstrap import provision
 from progress import Progress, copy_stream
 from guest_config import switch_settings
+from big_network import identity
 
 ROOT = Path(__file__).resolve().parent
 BUILD = 1293322
@@ -115,9 +116,7 @@ def image():
 
 
 def preflight(args):
-    settings = switch_settings(getattr(args, 'lan', 1))
-    if args.lab != 1:
-        raise ValueError('SONiC Single VM currently supports lab1 only')
+    settings = identity(args.lab, getattr(args, 'lan', 1))
     if not 1 <= args.cores <= 32 or not 2048 <= args.memory <= 131072 or not re.fullmatch(r'[1-9][0-9]*G', args.disk):
         raise ValueError('Invalid SONiC hardware settings')
     if int(args.disk[:-1]) < 16:
@@ -128,10 +127,10 @@ def preflight(args):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', storage):
         raise ValueError('Invalid disk storage')
     guests = json.loads(command('pvesh', 'get', '/cluster/resources', '--type', 'vm', '--output-format', 'json'))
-    name = f'lab1-sonicsw{getattr(args, "lan", 1):02}'
+    name = settings['vm_name']
     if any(str(g.get('name', '')).lower() == name or str(g.get('name', '')).lower().startswith(name + '-') for g in guests):
         raise ValueError(f'{name} already exists; no VM changed')
-    command('ovs-vsctl', 'br-exists', 'lab1_oobm')
+    command('ovs-vsctl', 'br-exists', settings['management_bridge'])
     args.vmid = allocate_vmid(guests, args.lab)
     state_file = STATE / (settings['name'] + '.json')
     if state_file.exists():
@@ -139,7 +138,7 @@ def preflight(args):
         if state.get('port_naming') != 'sonic' or state.get('legacy_port_naming') or state.get('ports', 0) > args.ports:
             raise ValueError('Existing cables need migration/review before a fresh switch installation')
         owned_id = state.get('switch_vmid')
-        if type(owned_id) is not int or not 1901 <= owned_id <= 1999 or state.get('name') != settings['name']:
+        if type(owned_id) is not int or not args.lab * 1000 + 901 <= owned_id < (args.lab + 1) * 1000 or state.get('name') != settings['name']:
             raise ValueError('Invalid cable ownership state')
         if owned_id in {int(guest['vmid']) for guest in guests}:
             raise ValueError(f'Existing cables belong to occupied VMID {owned_id}; review before installing')
@@ -155,7 +154,7 @@ def preflight(args):
 
 def install(args):
     lan = getattr(args, 'lan', 1)
-    settings = switch_settings(lan)
+    settings = identity(args.lab, lan)
     print('[1/6] Checking Proxmox host, VMID and storage...', flush=True)
     storage = preflight(args)
     print('[2/6] Preparing SONiC image...', flush=True)
@@ -166,11 +165,11 @@ def install(args):
     # Recheck cluster/host after the potentially long download.
     preflight(args)
     vmid = args.vmid
-    print(f'[3/6] Creating VM {vmid} / lab1-sonicsw{lan:02} and importing disk...', flush=True)
-    command('qm', 'create', vmid, '--name', f'lab1-sonicsw{lan:02}', '--cores', args.cores,
+    print(f'[3/6] Creating VM {vmid} / {settings["vm_name"]} and importing disk...' , flush=True)
+    command('qm', 'create', vmid, '--name', settings['vm_name'], '--cores', args.cores,
             '--memory', args.memory, '--balloon', 0, '--cpu', 'host', '--ostype', 'l26',
             '--bios', 'seabios', '--machine', 'pc', '--serial0', 'socket', '--vga', 'serial0',
-            '--net0', 'e1000,bridge=lab1_oobm,firewall=0', '--onboot', 0)
+            '--net0', f'e1000,bridge={settings["management_bridge"]},firewall=0' , '--onboot', 0)
     with Progress('Importing disk into Proxmox storage', activity=True):
         command('qm', 'disk', 'import', vmid, disk, storage)
     from switch_ports import parse_config
@@ -184,7 +183,7 @@ def install(args):
     print('[4/6] Creating OVS cables and attaching switch data NICs...', flush=True)
     subprocess.run([sys.executable, str(ROOT / 'switch_ports.py'), '--switch-vmid', str(vmid),
                     '--name', settings['name'], '--ports', str(args.ports),
-                    '--source-bridge', f'lab1_lan{lan}', '--apply'], check=True)
+                    '--source-bridge', settings['source_bridge'], '--management-bridge', settings['management_bridge'], '--apply'], check=True)
     command('qm', 'start', vmid)
     print('[5/6] First boot and serial configuration (up to 40 minutes); close other serial/GUI consoles...', flush=True)
     with Progress('SONiC boot / configuration', activity=True):

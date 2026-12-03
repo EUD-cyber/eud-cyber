@@ -89,11 +89,13 @@ def hardware(root, profile, environ=None):
                          memory_mib=memory, disk_gib=disk_gib(values["HDD"], prefix + "_HDD"),
                          settings={prefix + "_" + kind: values[kind] for kind in ("CPU", "MEM", "HDD")
                                    if environ.get(prefix + "_" + kind)}))
-    return dict(profile=profile, rows=rows)
+    return dict(profile=profile, rows=rows, switch_hardware=sonic_hardware(environ))
 
 
-def totals(rows, selected=(), labs=1, base_only=False):
+def totals(rows, selected=(), labs=1, base_only=False, *, network_mode='ovs', switch_hardware=None):
     included = [r for r in rows if r["base"] or (not base_only and r["tag"] in selected)]
+    if network_mode == 'sonic':
+        included += [switch_hardware or sonic_hardware({})] * 3
     return dict(cpu=sum(r["cpu"] for r in included) * labs,
                 memory_mib=sum(r["memory_mib"] for r in included) * labs,
                 disk_gib=sum(r["disk_gib"] for r in included) * labs,
@@ -119,6 +121,11 @@ def validate_selection(value):
         raise ValueError("Ugyldigt VM-tilvalg fra menuen.")
     result = dict(profile=value["profile"], labs=labs,
                   components=[tag for tag in OPTIONS if tag in selected])
+    mode = value.get('network_mode', 'ovs')
+    if mode not in ('ovs','sonic') or (mode == 'sonic' and value['profile'] != 'Big'):
+        raise ValueError('SONiC network is available for Big only')
+    if mode == 'sonic':
+        result['network_mode'] = mode
     if "MRNOBODY" in selected:
         role = value.get("mrnobody_role", "standalone")
         if role not in ("standalone", "agent"):
@@ -162,6 +169,12 @@ class Menu:
         self.vm_cursor = 0
         self.single_profile = "Big"
         self.mrnobody_role = "standalone"
+        self.network_mode = 'ovs'
+
+    def resource_total(self, rows, selected=(), labs=1, base_only=False):
+        return totals(rows, selected, labs, base_only,
+                      network_mode=self.network_mode if self.profile == 'Big' else 'ovs',
+                      switch_hardware=self.profiles['Big'].get('switch_hardware'))
 
     def single_choice(self, role=None):
         return dict(kind="single-install", vm=SINGLE_VMS[self.vm_cursor][0],
@@ -200,6 +213,18 @@ class Menu:
             self.text(screen, 18, "MrNobody i Big/Mini: vælg Standalone eller Slave/Agent.")
             self.text(screen, 19, "S: Single VM - vælg VM, Big/Mini og labnummer [1].")
             self.text(screen, 21, "Op/ned: Big/Mini/Single VM | Enter: vælg | Q/Esc: annullér")
+        elif self.stage == 'network':
+            self.text(screen, 3, 'Big - netværk')
+            self.text(screen, 5, 'Normal OVS - nuværende fælles LAN bridges', self.network_mode == 'ovs')
+            self.text(screen, 7, 'SONiC - 3 switches pr. lab, faste VM-porte', self.network_mode == 'sonic')
+            switch = self.profiles['Big'].get('switch_hardware', sonic_hardware({}))
+            extra = dict(cpu=3*switch['cpu'], memory_mib=3*switch['memory_mib'], disk_gib=3*switch['disk_gib'])
+            self.text(screen, 9, 'SONiC ekstra/lab: ' + summary(extra))
+            self.text(screen, 11, f'Labs: {self.labs} | Switch-VM disk er total størrelse.')
+            self.text(screen, 13, 'Alle 3 switch-installationer kører i tmux.')
+            self.text(screen, 14, 'Optional fra: fast port forbliver tom. LAN3 klargøres.')
+            self.text(screen, 16, 'Valgt minimum: ' + summary(self.resource_total(rows, labs=self.labs, base_only=True)))
+            self.text(screen, 21, 'Op/ned: vælg | Enter: VM-tilvalg | B: tilbage | Q: stop')
         elif self.stage == "lab-role":
             self.text(screen, 3, f"{self.profile} - MrNobody / {self.labs} lab(s)")
             self.text(screen, 5, "Standalone - kør uden Master", self.mrnobody_role == "standalone")
@@ -236,17 +261,17 @@ class Menu:
             self.text(screen, 17, summary(row))
             self.text(screen, 21, "Op/ned: vælg | Enter: fortsæt | B: tilbage | Q: stop")
         else:
-            self.text(screen, 3, f"Profil: {self.profile} | Labs: {self.labs} | 4 basis-VM'er inkluderet")
+            self.text(screen, 3, f"Profil: {self.profile} | Labs: {self.labs} | Net: {self.network_mode if self.profile == 'Big' else 'ovs'}")
             self.text(screen, 5, f'{"Tilvalg (pr. lab)":22} {"vCPU":>6} {"RAM GiB":>10} {"Disk +GiB":>11}')
             for index, row in enumerate(r for r in rows if not r["base"]):
                 marker = "[x]" if row["tag"] in self.selected else "[ ]"
                 self.text(screen, 6 + index, f'{marker} {row["name"]:18} {row["cpu"]:6} {fmt(row["memory_mib"] / 1024):>10} {fmt(row["disk_gib"]):>11}', index == self.cursor)
-            base = totals(rows, base_only=True)
-            all_one = totals(rows, self.selected)
+            base = self.resource_total(rows, base_only=True)
+            all_one = self.resource_total(rows, self.selected)
             extra = {key: all_one[key] - base[key] for key in base}
             self.text(screen, 15, "Basis/lab:   " + summary(base))
             self.text(screen, 16, "Tilvalg/lab: " + summary(extra))
-            total = totals(rows, self.selected, self.labs)
+            total = self.resource_total(rows, self.selected, self.labs)
             self.text(screen, 18, f'I alt, {total["vms"]} VM: {summary(total)}', True)
             self.text(screen, 20, "MrNobody: næste trin vælger Standalone eller Slave/Agent.")
             self.text(screen, 21, "Op/ned: flyt | Space: vælg | B: tilbage | Enter: fortsæt | Q: stop")
@@ -271,7 +296,14 @@ class Menu:
                 self.profile = "Single VM"
                 self.stage = "single"
             elif key in (10, 13, curses.KEY_ENTER):
-                self.stage = "single" if self.profile == "Single VM" else "options"
+                self.stage = 'single' if self.profile == 'Single VM' else ('network' if self.profile == 'Big' else 'options')
+        elif self.stage == 'network':
+            if key in (curses.KEY_UP, curses.KEY_DOWN, ord(' ')):
+                self.network_mode = 'sonic' if self.network_mode == 'ovs' else 'ovs'
+            elif key in (ord('b'), ord('B'), curses.KEY_LEFT):
+                self.stage = 'profile'
+            elif key in (10,13,curses.KEY_ENTER):
+                self.stage = 'options'
         elif self.stage == "lab-role":
             if key in (curses.KEY_UP, curses.KEY_DOWN, ord(" ")):
                 self.mrnobody_role = "agent" if self.mrnobody_role == "standalone" else "standalone"
@@ -283,7 +315,7 @@ class Menu:
             if key in (curses.KEY_UP, curses.KEY_DOWN):
                 self.vm_cursor = (self.vm_cursor + (-1 if key == curses.KEY_UP else 1)) % len(SINGLE_VMS)
             elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
-                self.stage = "profile"
+                self.stage = 'profile'
             elif key in (10, 13, curses.KEY_ENTER):
                 if SINGLE_VMS[self.vm_cursor][0].startswith("SONIC"):
                     self.single_profile = "Big"
@@ -315,7 +347,7 @@ class Menu:
                 tag = OPTIONS[self.cursor]
                 self.selected.symmetric_difference_update({tag})
             elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
-                self.stage = "profile"
+                self.stage = 'network' if self.profile == 'Big' else 'profile'
             elif key in (10, 13, curses.KEY_ENTER):
                 if "MRNOBODY" in self.selected:
                     self.stage = "lab-role"
@@ -342,6 +374,7 @@ class Menu:
                 return action
             if action == "accept":
                 return validate_selection(dict(profile=self.profile, labs=self.labs,
+                                               network_mode=self.network_mode if self.profile == 'Big' else 'ovs',
                                                mrnobody_role=self.mrnobody_role,
                                                components=[c for c in OPTIONS if c in self.selected]))
 
@@ -486,6 +519,8 @@ def main():
     preview.add_argument("--offline", action="store_true", help="Valider kun input uden værtskontrol")
     selection = commands.add_parser("selection")
     selection.add_argument("file", type=Path)
+    network = commands.add_parser('network-mode')
+    network.add_argument('file', type=Path)
     master = commands.add_parser("master-url")
     master.add_argument("value", nargs="?")
     args = parser.parse_args()
@@ -496,6 +531,8 @@ def main():
         interactive_preview(default_bridge=os.environ.get("BRIDGE", ""), offline=args.offline)
     elif args.command == "master-url":
         print(master_url(args.value) if args.value is not None else ask_master_url())
+    elif args.command == 'network-mode':
+        print(validate_selection(json.loads(args.file.read_text())).get('network_mode', 'ovs'))
     elif args.command == "selection":
         result = validate_selection(json.loads(args.file.read_text()))
         print("\n".join([result["profile"], str(result["labs"]),

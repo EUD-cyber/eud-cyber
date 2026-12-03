@@ -36,6 +36,10 @@ WAN_BRIDGE="${BRIDGE:-vmbr0}"
 LAN_BRIDGE="lab${LAB}_lan1"
 LAN_BRIDGE1="lab${LAB}_lan2"
 OOBM="lab${LAB}_oobm"
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+  source "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/network.sh"
+  cyberlab_sonic_network OPNSENSE
+fi
 
 
 #gammel image
@@ -91,9 +95,8 @@ if [[ ! -f "$IMG_PATH" ]]; then
 fi
 
 
-## ===== CHECK IF ISO EXITS =====
-if [[ ! -f "$ISO_PATH" ]]; then
-#  echo opnsense-config.iso not found at $ISO_PATH"
+## ===== REBUILD ISO FROM THE CURRENT NETWORK PLAN =====
+if [[ -f "$CONFIG_SRC" ]]; then
   echo "Generating config ISO for lab $LAB"
   cd "$CONFIG_ISO"
   genisoimage -o "$ISO_PATH" -J -r -V "OPNCONF_LAB${LAB}" .
@@ -102,7 +105,7 @@ fi
 
 # ===== Find next free VMID =====
 VMID=$START_VMID
-while qm status $VMID &>/dev/null; do
+while qm status $VMID &>/dev/null || [[ ",${SONIC_RESERVED_VMIDS:-}," == *",${VMID},"* ]]; do
     VMID=$((VMID + 1))
 done
 echo "Selected free VMID: $VMID"
@@ -117,6 +120,11 @@ done
 echo "VM name to use: $VM_NAME"
 
 
+EXTRA_NICS=()
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+  EXTRA_NICS=(--net4 "virtio,bridge=$LAN3_BRIDGE")
+fi
+
 ### ===== CREATE VM =====
 qm create $VMID \
   --name "$VM_NAME" \
@@ -130,6 +138,7 @@ qm create $VMID \
   --net1 virtio,bridge=$WAN_BRIDGE \
   --net2 virtio,bridge=$LAN_BRIDGE1 \
   --net3 virtio,bridge=$OOBM \
+  "${EXTRA_NICS[@]}" \
   --boot order=scsi0 \
   --serial0 socket \
   --vga std
