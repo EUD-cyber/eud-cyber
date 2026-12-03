@@ -89,8 +89,9 @@ class PortTests(unittest.TestCase):
         self.assertEqual(self.configs[1901]['net0'], original_mgmt)
         self.assertEqual(ports.bridge_of(self.configs[1901]['net2']), 'SW_LAN1_port2')
         self.assertEqual(self.configs[1005]['net1'], 'virtio=02:00:00:00:00:03,bridge=lab1_oobm')
-        self.assertEqual((ports.SNIPPETS/'cyberlab-SW_LAN1.cfg').read_text(), ports.snippet(ports.wiring('SW_LAN1',2)))
-        self.assertNotIn('address ', (ports.SNIPPETS/'cyberlab-SW_LAN1.cfg').read_text())
+        self.assertIn('iface SW_LAN1_port1 inet manual', ports.INTERFACES.read_text())
+        self.assertIn('iface SW_LAN1_port2 inet manual', ports.INTERFACES.read_text())
+        self.assertFalse((ports.SNIPPETS/'cyberlab-SW_LAN1.cfg').exists())
         self.assertTrue(list((ports.STATE/'backups').glob('*/1901.conf')))
         self.assertEqual(ports.plan(self.args)['edits'], [])
 
@@ -134,17 +135,52 @@ class PortTests(unittest.TestCase):
         with self.assertRaisesRegex(ports.PortError, 'Reducing'):
             ports.plan(self.args)
         self.args.ports=4
-        self.assertEqual(ports.plan(self.args)['state']['previous_ports'], 2)
+        self.assertIn('iface SW_LAN1_port4 inet manual', ports.plan(self.args)['network_text'])
 
-    def test_edited_snippet_and_missing_source_are_rejected(self):
+    def test_edited_legacy_snippet_is_rejected(self):
         ports.apply(self.args, ports.plan(self.args))
+        ports.SNIPPETS.mkdir()
         (ports.SNIPPETS/'cyberlab-SW_LAN1.cfg').write_text('operator configuration')
         with self.assertRaisesRegex(ports.PortError, 'was edited'):
             ports.plan(self.args)
-        (ports.SNIPPETS/'cyberlab-SW_LAN1.cfg').unlink()
-        ports.INTERFACES.write_text('auto vmbr0\n')
-        with self.assertRaisesRegex(ports.PortError, 'must source'):
+
+    def test_legacy_cables_become_gui_visible_without_restarting_vms(self):
+        original = 'auto vmbr0\niface vmbr0 inet static\n    address 10.134.71.100/24\n    gateway 10.134.71.1\n\nsource /etc/network/interfaces.d/*\n'
+        ports.apply(self.args, ports.plan(self.args))
+        ports.INTERFACES.write_text(original)
+        ports.SNIPPETS.mkdir()
+        legacy = ports.SNIPPETS/'cyberlab-SW_LAN1.cfg'
+        legacy.write_text(ports.snippet(ports.wiring('SW_LAN1',2)))
+        self.running = {1901,1005}
+        work = ports.plan(self.args)
+        self.assertEqual(work['edits'], [])
+        ports.apply(self.args, work)
+        text = ports.INTERFACES.read_text()
+        self.assertTrue(text.startswith(original))
+        self.assertEqual(text.count('iface SW_LAN1_port1 inet manual'), 1)
+        self.assertFalse(legacy.exists())
+        self.assertTrue(list((ports.STATE/'backups').glob('*/cyberlab-SW_LAN1.cfg')))
+        self.assertTrue(list((ports.STATE/'backups').glob('*/interfaces')))
+        self.assertEqual(ports.plan(self.args)['network_text'], text)
+
+    def test_pending_network_and_conflicting_main_stanza_are_rejected(self):
+        pending = ports.INTERFACES.with_name('interfaces.new')
+        pending.write_text('pending operator network changes')
+        with self.assertRaisesRegex(ports.PortError, 'pending network'):
             ports.plan(self.args)
+        self.assertFalse(ports.STATE.exists())
+        pending.unlink()
+        ports.INTERFACES.write_text('iface SW_LAN1_port1 inet static\n    address 10.0.0.1/24\n')
+        with self.assertRaisesRegex(ports.PortError, 'unmanaged'):
+            ports.plan(self.args)
+
+    def test_network_change_after_plan_does_not_get_overwritten(self):
+        work = ports.plan(self.args)
+        ports.INTERFACES.write_text('new operator configuration\n')
+        with self.assertRaisesRegex(ports.PortError, 'changed after planning'):
+            ports.apply(self.args, work)
+        self.assertEqual(ports.INTERFACES.read_text(), 'new operator configuration\n')
+        self.assertFalse(ports.STATE.exists())
 
 
 if __name__ == '__main__':

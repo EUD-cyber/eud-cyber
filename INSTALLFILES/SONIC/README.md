@@ -66,8 +66,8 @@ qm start 1901
 qm start 1005
 ```
 
-Repeat `--connect PORT:VMID:netN` for multiple endpoints. All explicitly selected
-VMs must be stopped before apply. Only the selected bridge field changes on an
+Repeat `--connect PORT:VMID:netN` for multiple endpoints. VMs whose NICs will change
+must be stopped before apply. Only the selected bridge field changes on an
 endpoint; its model, MAC, firewall and other NIC settings are retained. The source
 must be `lab1_lan1` by default, protecting OOBM and other networks from accidental
 selection. `--source-bridge` and `--management-bridge` support other labs.
@@ -84,10 +84,21 @@ connect two SONiC data ports to a single shared bridge; keep one bridge per cabl
 
 ## Persistence, diagnostics and recovery
 
-Persistent definitions are written to `/etc/network/interfaces.d/cyberlab-SW_LAN1.cfg`.
-The existing `/etc/network/interfaces` must include
-`source /etc/network/interfaces.d/*`. New bridges are created directly with OVS
-and brought up; a reload of the host's whole network configuration is unnecessary.
+Persistent definitions are appended directly to `/etc/network/interfaces`, which
+is where Proxmox discovers bridges for Node > Network and the VM bridge selector.
+Proxmox preserves source directives but does not read bridge definitions from
+sourced `interfaces.d` files into that GUI list. Existing unrelated interfaces,
+management IPs, routes and source directives are preserved. Pending
+`/etc/network/interfaces.new` changes must be resolved first.
+
+An earlier helper version wrote `/etc/network/interfaces.d/cyberlab-SW_LAN1.cfg`.
+Rerunning this version migrates that verified helper-owned snippet into the main
+file, backs up both files and removes the duplicate snippet. Existing OVS objects
+and matching VM NICs are reused. If no NIC changes are needed, registration can be
+applied while the VMs run. Refresh the Proxmox page after applying.
+
+New bridges are created directly with OVS and brought up; a reload of the host's
+whole network configuration is unnecessary.
 No host IP, physical uplink or default route is configured on the cable bridges.
 
 Ownership is stored in `/var/lib/cyberlab-switches/SW_LAN1.json` and OVS external
@@ -107,6 +118,7 @@ Verify cables with:
 ovs-vsctl list-br
 ovs-vsctl list-ports SW_LAN1_port1
 qm config 1901
+pvesh get /nodes/"$(hostname -s)"/network --output-format json-pretty
 ```
 
 In SONiC, check port link state and MAC learning, then run traffic between two
@@ -122,3 +134,4 @@ image and performs no image download or redistribution.
 
 - [SONiC build-image license](https://github.com/sonic-net/sonic-buildimage/blob/master/LICENSE)
 - [SONiC VS port mapping](https://github.com/sonic-net/SONiC/issues/760)
+- [Proxmox network parser and sourced-file limitation](https://github.com/proxmox/pve-common/blob/master/src/PVE/Network/Interfaces.pm)

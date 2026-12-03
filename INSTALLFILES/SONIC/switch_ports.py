@@ -62,6 +62,41 @@ def snippet(rows):
     return text
 
 
+def visible_network(text, rows, owned=False):
+    """Append missing cable stanzas to the file Proxmox actually reads for its GUI.
+
+    Preserve existing text, including GUI-reformatted matching bridge stanzas.
+    Never adopt or replace a conflicting host interface.
+    """
+    lines = text.splitlines()
+    automatic = {name for line in lines if line.strip().startswith('auto ')
+                 for name in line.strip().split()[1:]}
+    additions = []
+    for _, bridge, _, _ in rows:
+        starts = [i for i, line in enumerate(lines) if re.match(r'^iface\s+' + re.escape(bridge) + r'\s', line)]
+        if starts:
+            if not owned or len(starts) != 1:
+                raise PortError('Conflicting or unmanaged host interface: ' + bridge)
+            start = starts[0]
+            if lines[start].split() != ['iface', bridge, 'inet', 'manual']:
+                raise PortError('Cable interface must remain inet manual: ' + bridge)
+            options = []
+            for line in lines[start + 1:]:
+                if re.match(r'^(?:iface|auto|allow-\S+|source|source-directory|mapping)\s', line):
+                    break
+                if line.strip() and not line.lstrip().startswith('#'):
+                    options.append(line.strip())
+            if options != ['ovs_type OVSBridge']:
+                raise PortError('Cable bridge configuration was changed: ' + bridge)
+            if bridge not in automatic:
+                additions.append('auto ' + bridge + '\n')
+        else:
+            additions.append(f'auto {bridge}\niface {bridge} inet manual\n    ovs_type OVSBridge\n')
+    if not additions:
+        return text
+    return text.rstrip('\n') + '\n\n# CyberLab SONiC virtual port cables\n' + '\n'.join(additions)
+
+
 def connections(values, ports, switch_vmid):
     result = {}
     used = set()
@@ -85,6 +120,9 @@ def plan(args):
     state_file = STATE / (args.name + '.json')
     config_file = SNIPPETS / ('cyberlab-' + args.name + '.cfg')
     old = json.loads(state_file.read_text()) if state_file.exists() else None
+    if INTERFACES.with_name(INTERFACES.name + '.new').exists():
+        raise PortError('Proxmox has pending network changes in interfaces.new; resolve them first')
+    network_original = INTERFACES.read_text()
     if old and (old.get('switch_vmid') != args.switch_vmid or old.get('name') != args.name):
         raise PortError('This switch name already belongs to another VM')
     if old and args.ports < old['ports']:
@@ -96,8 +134,7 @@ def plan(args):
         if not matched:
             raise PortError('Network snippet is unmanaged or was edited; review it before proceeding')
         configured_ports = matched[0]
-    if not re.search(r'^\s*source\s+/etc/network/interfaces\.d/\*\s*$', INTERFACES.read_text(), re.M):
-        raise PortError('/etc/network/interfaces must source /etc/network/interfaces.d/*')
+    network_text = visible_network(network_original, rows, owned=bool(old))
     configs = {int(p.stem): parse_config(p.read_text()) for p in VM_CONFIGS.glob('*.conf')}
     originals = {}
     for vmid in {args.switch_vmid, *(vmid for vmid, _ in peers.values())}:
@@ -146,8 +183,10 @@ def plan(args):
         if len(ends) > 2:
             raise PortError(f'{bridge} would contain more than two VM NICs: {ends}')
     return dict(rows=rows, edits=edits, originals=originals, config_file=config_file,
+                network_original=network_original, network_text=network_text,
                 state_file=state_file, state=dict(version=1, name=args.name,
-                switch_vmid=args.switch_vmid, ports=args.ports, previous_ports=configured_ports))
+                switch_vmid=args.switch_vmid, ports=args.ports, previous_ports=configured_ports,
+                network_layout='main'))
 
 
 def atomic_write(path, data, mode=0o600):
@@ -164,14 +203,18 @@ def atomic_write(path, data, mode=0o600):
 
 
 def apply(args, work):
-    # All selected VMs must be offline: SONiC discovers data NIC ordering at boot.
-    for vmid in work['originals']:
+    # VMs with NIC edits must be offline. Registering existing cables in the GUI
+    # alone needs no guest restart or live network reload.
+    for vmid in {vmid for vmid, _, _ in work['edits']}:
         if command('qm', 'status', str(vmid)).stdout.strip() != 'status: stopped':
             raise PortError(f'Shut down VM {vmid} first: qm shutdown {vmid} --timeout 60')
+    if INTERFACES.read_text() != work['network_original'] or INTERFACES.with_name(INTERFACES.name + '.new').exists():
+        raise PortError('Host network configuration changed after planning; review a new plan')
     backup = STATE / 'backups' / (args.name + '-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8])
     backup.mkdir(parents=True, mode=0o700, exist_ok=False)
     for vmid, text in work['originals'].items():
         atomic_write(backup / (str(vmid) + '.conf'), text)
+    atomic_write(backup / 'interfaces', work['network_original'])
     for label in ('config_file', 'state_file'):
         path = work[label]
         if path.exists():
@@ -180,7 +223,11 @@ def apply(args, work):
     # Record ownership before mutations. A partial failure is resumable using the
     # same command; do not erase bridges or overwrite full Proxmox configuration.
     atomic_write(work['state_file'], json.dumps(work['state'], indent=2) + '\n')
-    atomic_write(work['config_file'], snippet(work['rows']), mode=0o644)
+    if work['network_text'] != work['network_original']:
+        atomic_write(INTERFACES, work['network_text'], mode=INTERFACES.stat().st_mode & 0o777)
+    # Migrate only the verified helper-owned legacy snippet; never source the
+    # same bridge twice. Existing OVS objects and VM connections stay in place.
+    work['config_file'].unlink(missing_ok=True)
     for port, bridge, _, _ in work['rows']:
         command('ovs-vsctl', '--may-exist', 'add-br', bridge, '--', 'set', 'Bridge', bridge,
                 f'external_ids:cyberlab_switch_vmid={args.switch_vmid}', f'external_ids:cyberlab_port={port}')
@@ -198,7 +245,7 @@ def main():
     parser.add_argument('--management-bridge', default='lab1_oobm')
     parser.add_argument('--source-bridge', default='lab1_lan1')
     parser.add_argument('--connect', action='append', default=[], metavar='PORT:VMID:netN')
-    parser.add_argument('--apply', action='store_true', help='Apply the plan; selected VMs must be stopped')
+    parser.add_argument('--apply', action='store_true', help='Apply the plan; VMs with NIC changes must be stopped')
     args = parser.parse_args()
     try:
         if args.switch_vmid < 100:
