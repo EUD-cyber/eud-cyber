@@ -305,11 +305,15 @@ so cable names remain unique and below Linux's 15-character limit (including
 Ethernet120). For example lab2 Kali01 uses L2_SW1_Eth4. Each lab has its own OOBM
 bridge and can reuse management .201/.202/.203 inside that isolated network.
 
-Fresh Big/SONiC deployment rejects existing lab VMs, existing cable state or
-foreign bridges. Configuration is backed up before cable preparation. Partial
-failures leave VMs/ownership state for inspection; there is no automatic deletion
-or full-deployment resume. The original cleanup helper remains restricted to its
-owned VM1901/LAN1 target. Do not use it as a whole-Big cleanup tool.
+Fresh Big/SONiC deployment still rejects existing lab VMs. After deleting the VMs,
+rerun the installer: retained ownership records and empty owned cables are reused,
+missing cables are recreated, and older `_portN` cables are migrated to `_EthN`
+names. Configuration and ownership records are backed up before changes. A retained
+switch VMID must be free, and its cables must have no VM/snapshot references or
+live ports. Foreign bridges and edited cable definitions stop preparation before
+changes. No VM is deleted automatically; this resumes cable preparation, not a
+partially installed Big deployment. The original cleanup helper remains restricted
+to its owned VM1901/LAN1 target. Do not use it as a whole-Big cleanup tool.
 
 Every port assignment is a fixed slot, never computed from the index of the
 selected optional VMs. Omitted options leave the slot unused. Keep the existing

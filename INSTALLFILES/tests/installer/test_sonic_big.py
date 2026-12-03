@@ -82,18 +82,30 @@ class CablePreparationTests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name);self.p=network.ports
-        for key in ('INTERFACES','STATE'):
+        for key in ('INTERFACES','STATE','SNIPPETS','VM_CONFIGS'):
             scope=patch.object(self.p,key,self.root/key);scope.start();self.addCleanup(scope.stop)
+        self.p.SNIPPETS.mkdir();self.p.VM_CONFIGS.mkdir()
         self.p.INTERFACES.write_text('auto vmbr0\niface vmbr0 inet static\n    address 10.0.0.100/24\n')
-        self.calls=[];self.foreign=False
+        self.calls=[];self.foreign=False;self.bridges={};self.live={};self.inventory=[{'vmid':1901}];self.fail_bridge=None
         scope=patch.object(self.p,'command',side_effect=self.command);scope.start();self.addCleanup(scope.stop)
 
     def command(self,*args,check=True):
         self.calls.append(args)
         if args[:2]==('pvesh','get'):
-            return SimpleNamespace(stdout=json.dumps([{'vmid':1901}]),returncode=0)
+            return SimpleNamespace(stdout=json.dumps(self.inventory),returncode=0)
         if args[:2]==('ovs-vsctl','br-exists'):
-            return SimpleNamespace(stdout='',returncode=0 if args[2].endswith('oobm') or self.foreign else 2)
+            return SimpleNamespace(stdout='',returncode=0 if args[2].endswith('oobm') or args[2] in self.bridges or self.foreign else 2)
+        if args[:3]==('ovs-vsctl','get','Bridge'):
+            return SimpleNamespace(stdout=str(self.bridges.get(args[3],9999)),returncode=0)
+        if args[:2]==('ovs-vsctl','list-ports'):
+            return SimpleNamespace(stdout=self.live.get(args[2],''),returncode=0)
+        if args[:3]==('ovs-vsctl','--may-exist','add-br'):
+            if self.fail_bridge==args[3]:
+                self.fail_bridge=None
+                raise subprocess.CalledProcessError(1,args)
+            self.bridges[args[3]]=int(next(value.split('=',1)[1] for value in args if value.startswith('external_ids:cyberlab_switch_vmid=')))
+        if args[:3]==('ovs-vsctl','--if-exists','del-br'):
+            self.bridges.pop(args[3],None)
         return SimpleNamespace(stdout='',returncode=0)
 
     def test_prepare_creates_cables_and_owned_reservations_without_creating_any_vm(self):
@@ -114,6 +126,75 @@ class CablePreparationTests(unittest.TestCase):
         with self.assertRaises(self.p.PortError): network.prepare(1)
         self.assertEqual(self.p.INTERFACES.read_text(),original)
         self.assertFalse(self.p.STATE.exists())
+
+    def legacy(self):
+        self.inventory=[]
+        self.p.STATE.mkdir(exist_ok=True)
+        state=self.p.STATE/'SW_LAN1.json'
+        state.write_text(json.dumps(dict(version=1,name='SW_LAN1',switch_vmid=1901,ports=2)))
+        rows=self.p.wiring('SW_LAN1',2,'ordinal')
+        for _,name,_,_ in rows: self.bridges[name]=1901
+        cfg=self.p.SNIPPETS/'cyberlab-SW_LAN1.cfg'
+        cfg.write_text(self.p.snippet(rows))
+        return state,cfg
+
+    def test_correct_unused_cables_can_be_prepared_twice_without_vm_changes(self):
+        first=network.prepare(1)
+        original=self.p.INTERFACES.read_text()
+        self.calls=[]
+        self.assertEqual(network.prepare(1),first)
+        self.assertEqual(self.p.INTERFACES.read_text(),original)
+        self.assertFalse(any(args[0]=='qm' for args in self.calls))
+        self.assertFalse(any('del-br' in args for args in self.calls))
+
+    def test_retired_legacy_state_migrates_to_current_empty_cables_with_backup(self):
+        state,cfg=self.legacy()
+        old=state.read_text()
+        self.assertEqual(network.prepare(1),[1901,1902,1903])
+        self.assertFalse(cfg.exists())
+        self.assertNotIn('SW_LAN1_port1',self.bridges)
+        self.assertEqual(self.bridges['SW_LAN1_Eth0'],1901)
+        self.assertEqual(self.bridges['SW_LAN1_Eth28'],1901)
+        updated=json.loads(state.read_text())
+        self.assertEqual(updated['port_naming'],'sonic')
+        self.assertNotIn('legacy_port_naming',updated)
+        backups=list((self.p.STATE/'backups').glob('*/SW_LAN1.json'))
+        self.assertEqual(backups[0].read_text(),old)
+        self.assertTrue(list((self.p.STATE/'backups').glob('*/cyberlab-SW_LAN1.cfg')))
+        self.assertIn('address 10.0.0.100/24',self.p.INTERFACES.read_text())
+
+    def test_live_vm_id_references_ports_or_foreign_owner_prevent_reuse(self):
+        state,cfg=self.legacy()
+        original=self.p.INTERFACES.read_text()
+        self.inventory=[{'vmid':1901,'name':'some-VM'}]
+        with self.assertRaisesRegex(self.p.PortError,'VMID 1901 still exists'): network.prepare(1)
+        self.inventory=[]
+        reference=self.p.VM_CONFIGS/'1000.conf'
+        reference.write_text('[snapshot]\nnet0: virtio=00:00:00:00:00:01,bridge=SW_LAN1_port1\n')
+        with self.assertRaisesRegex(self.p.PortError,'1000.conf'): network.prepare(1)
+        reference.unlink()
+        self.live['SW_LAN1_port1']='tap9999i0'
+        with self.assertRaisesRegex(self.p.PortError,'live ports'): network.prepare(1)
+        self.live.clear();self.bridges['SW_LAN1_port1']=9999
+        with self.assertRaisesRegex(self.p.PortError,'Foreign OVS ownership'): network.prepare(1)
+        self.assertEqual(self.p.INTERFACES.read_text(),original)
+        self.assertFalse((self.p.STATE/'backups').exists())
+
+    def test_edited_legacy_snippet_is_not_deleted(self):
+        state,cfg=self.legacy()
+        cfg.write_text(cfg.read_text()+'# manually changed\n')
+        with self.assertRaisesRegex(self.p.PortError,'Edited/unowned'): network.prepare(1)
+        self.assertTrue(cfg.exists())
+        self.assertEqual(json.loads(state.read_text())['version'],1)
+
+    def test_interrupted_migration_is_resumable_without_losing_old_ownership(self):
+        state,cfg=self.legacy()
+        self.fail_bridge='SW_LAN1_Eth4'
+        with self.assertRaises(subprocess.CalledProcessError): network.prepare(1)
+        self.assertEqual(json.loads(state.read_text())['legacy_port_naming'],'ordinal')
+        self.assertEqual(network.prepare(1),[1901,1902,1903])
+        self.assertNotIn('SW_LAN1_port1',self.bridges)
+        self.assertNotIn('legacy_port_naming',json.loads(state.read_text()))
 
 
 @unittest.skipUnless(shutil.which('bash') and sys.platform=='linux','Linux Bash fixture')

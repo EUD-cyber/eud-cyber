@@ -64,48 +64,141 @@ def add_lan3(path):
     temporary.replace(path)
 
 
+def check_unused(names):
+    # Include snapshots, not only the active VM NIC configuration.
+    for file in ports.VM_CONFIGS.glob('*.conf'):
+        for line in file.read_text().splitlines():
+            if re.match(r'net[0-9]+: ',line) and ports.bridge_of(line.split(': ',1)[1]) in names:
+                raise ports.PortError(f'{file.name} still references a switch cable; no automatic reuse')
+
+
+def check_empty_bridge(bridge, owner=None):
+    result=ports.command('ovs-vsctl','br-exists',bridge,check=False)
+    if result.returncode==2:
+        return False
+    if result.returncode!=0 or owner is None:
+        raise ports.PortError('Cable already exists without matching ownership, or cannot be checked: '+bridge)
+    actual=ports.command('ovs-vsctl','get','Bridge',bridge,'external_ids:cyberlab_switch_vmid').stdout.strip().strip('"')
+    if actual!=str(owner):
+        raise ports.PortError('Foreign OVS ownership on '+bridge)
+    if ports.command('ovs-vsctl','list-ports',bridge).stdout.strip():
+        raise ports.PortError('Cable still has live ports: '+bridge)
+    return True
+
+
+def retained(settings, lab, count, occupied):
+    file=ports.STATE/(settings['name']+'.json')
+    text=file.read_text() if file.exists() else None
+    old=json.loads(text) if text is not None else None
+    rows=ports.wiring(settings['name'],count)
+    tracked=[];counts=[];styles=[];owner=None
+    if old is not None:
+        owner=old.get('switch_vmid')
+        if old.get('name')!=settings['name'] or old.get('version') not in (1,2) or type(owner) is not int or not lab*1000+901<=owner<(lab+1)*1000:
+            raise ports.PortError('Invalid retained switch ownership: '+str(file))
+        if owner in occupied:
+            raise ports.PortError(f'VMID {owner} still exists; retained switch cannot be overwritten')
+        counts=[old.get('ports'),old.get('previous_ports',old.get('ports'))]
+        if any(type(n) is not int or not 1<=n<=31 for n in counts):
+            raise ports.PortError('Invalid retained port count: '+str(file))
+        styles=[old.get('port_naming','ordinal' if old['version']==1 else 'sonic')]
+        if old.get('legacy_port_naming'): styles.append(old['legacy_port_naming'])
+        if any(style not in ('ordinal','sonic') for style in styles):
+            raise ports.PortError('Unknown retained port naming: '+str(file))
+        tracked=list({row[1]:row for style in styles for row in ports.wiring(settings['name'],max(counts),style)}.values())
+    names={row[1] for row in rows+tracked}
+    check_unused(names)
+    owned_runtime={name for name in names if check_empty_bridge(name,owner)}
+    legacy_file=ports.SNIPPETS/('cyberlab-'+settings['name']+'.cfg')
+    legacy_text=legacy_file.read_text() if legacy_file.exists() else None
+    if legacy_text is not None and (old is None or not any(legacy_text==ports.snippet(ports.wiring(settings['name'],n,style)) for n in counts for style in styles)):
+        raise ports.PortError('Edited/unowned legacy cable snippet: '+str(legacy_file))
+    for snippet in ports.SNIPPETS.glob('*'):
+        if snippet==legacy_file or not snippet.is_file(): continue
+        for line in snippet.read_text().splitlines():
+            tokens=line.split('#',1)[0].split()
+            if tokens and tokens[0] in ('auto','iface') and names.intersection(tokens[1:]):
+                raise ports.PortError('Cable also configured in '+str(snippet))
+    return dict(settings=settings,state_file=file,old_text=text,owner=owner,rows=rows,
+                tracked=tracked,counts=counts,styles=styles,owned_runtime=owned_runtime,
+                legacy_file=legacy_file,legacy_text=legacy_text)
+
+
 def prepare(labs, count=8):
-    """Prepare cables only; switch VM creation/bootstrap belongs to tmux."""
-    if type(labs) is not int or not 1 <= labs <= 16 or not 8 <= count <= 31:
+    """Reconcile only empty owned cables; switch VM creation belongs to tmux."""
+    from cleanup import remove_stanzas
+    if type(labs) is not int or not 1<=labs<=16 or not 8<=count<=31:
         raise ValueError('Use 1..16 labs and 8..31 SONiC data cables per switch')
     inventory=json.loads(ports.command('pvesh','get','/cluster/resources','--type','vm','--output-format','json').stdout)
-    used={int(guest['vmid']) for guest in inventory}
+    occupied={int(guest['vmid']) for guest in inventory}
     original=ports.INTERFACES.read_text()
     if ports.INTERFACES.with_name('interfaces.new').exists():
         raise ports.PortError('Apply/revert pending Proxmox network changes first')
-    switches=[];all_rows=[]
-    # Validate the complete plan before changing any host network configuration.
+    switches=[];reserved=set(occupied)
+    # Reserve retained identities first, before allocating IDs for missing roles.
     for lab in range(1,labs+1):
         ports.command('ovs-vsctl','br-exists',f'lab{lab}_oobm')
         for lan in (1,2,3):
-            settings=identity(lab,lan)
-            state_file=ports.STATE/(settings['name']+'.json')
-            if state_file.exists():
-                raise ports.PortError('Existing switch ownership requires review: '+str(state_file))
-            vmid=next((v for v in range(lab*1000+901,(lab+1)*1000) if v not in used),None)
-            if vmid is None:
-                raise ports.PortError(f'No free switch VMID for lab{lab}')
-            used.add(vmid)
-            rows=ports.wiring(settings['name'],count)
-            for _,bridge,_,_ in rows:
-                result=ports.command('ovs-vsctl','br-exists',bridge,check=False)
-                if result.returncode != 2:
-                    raise ports.PortError('Cable already exists or could not be checked: '+bridge)
-            all_rows.extend(rows)
-            switches.append((settings,state_file,vmid,rows))
-    network=ports.visible_network(original,all_rows)
+            work=retained(identity(lab,lan),lab,count,occupied)
+            if work['owner'] is not None:
+                if work['owner'] in reserved:
+                    raise ports.PortError('Duplicate retained switch VMID')
+                reserved.add(work['owner'])
+            work['lab']=lab;switches.append(work)
+    network=original
+    for work in switches:
+        lab=work['lab'];vmid=work['owner']
+        if vmid is None:
+            vmid=next((v for v in range(lab*1000+901,(lab+1)*1000) if v not in reserved),None)
+            if vmid is None: raise ports.PortError(f'No free switch VMID for lab{lab}')
+            reserved.add(vmid)
+        work['vmid']=vmid
+        tracked_names={row[1] for row in work['tracked']}
+        desired_names={row[1] for row in work['rows']}
+        ports.visible_network(network,work['tracked'],owned=True)  # Validate existing owned definitions.
+        work['retired']=tracked_names-desired_names
+        network=remove_stanzas(network,work['retired'])
+        proven=tracked_names|work['owned_runtime']
+        network=ports.visible_network(network,[row for row in work['rows'] if row[1] in proven],owned=True)
+        network=ports.visible_network(network,[row for row in work['rows'] if row[1] not in proven])
+    # Validate everything before backups/mutations; retain a journal until reconciliation completes.
+    if ports.INTERFACES.read_text()!=original or ports.INTERFACES.with_name('interfaces.new').exists():
+        raise ports.PortError('Host network configuration changed during preparation')
+    for work in switches:
+        file=work['state_file']
+        if (file.read_text() if file.exists() else None)!=work['old_text']:
+            raise ports.PortError('Switch ownership changed during preparation')
     backup=ports.STATE/'backups'/('big-prepare-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+uuid.uuid4().hex[:8])
     ports.atomic_write(backup/'interfaces',original)
-    for settings,state_file,vmid,rows in switches:
-        ports.atomic_write(state_file,json.dumps(dict(version=2,name=settings['name'],port_naming='sonic',
-            switch_vmid=vmid,ports=count,previous_ports=count,network_layout='main'),indent=2)+'\n')
+    for work in switches:
+        if work['old_text'] is not None: ports.atomic_write(backup/work['state_file'].name,work['old_text'])
+        if work['legacy_text'] is not None: ports.atomic_write(backup/work['legacy_file'].name,work['legacy_text'])
+        state=dict(version=2,name=work['settings']['name'],port_naming='sonic',switch_vmid=work['vmid'],
+                   ports=count,previous_ports=max(work['counts'] or [count]),network_layout='main')
+        if 'ordinal' in work['styles']: state['legacy_port_naming']='ordinal'
+        work['state']=state
+        ports.atomic_write(work['state_file'],json.dumps(state,indent=2)+'\n')
     ports.atomic_write(ports.INTERFACES,network,mode=ports.INTERFACES.stat().st_mode & 0o777)
-    for settings,_,vmid,rows in switches:
-        for port,bridge,_,_ in rows:
+    for work in switches:
+        if work['legacy_text'] is not None:
+            if work['legacy_file'].read_text()!=work['legacy_text']:
+                raise ports.PortError('Legacy snippet changed during preparation')
+            work['legacy_file'].unlink()
+        for port,bridge,_,_ in work['rows']:
+            check_empty_bridge(bridge,work['vmid'])
             ports.command('ovs-vsctl','--may-exist','add-br',bridge,'--','set','Bridge',bridge,
-                          f'external_ids:cyberlab_switch_vmid={vmid}',f'external_ids:cyberlab_port={port}')
+                          f'external_ids:cyberlab_switch_vmid={work["vmid"]}',f'external_ids:cyberlab_port={port}')
             ports.command('ip','link','set','dev',bridge,'up')
-    return [vmid for _,_,vmid,_ in switches]
+        for bridge in sorted(work['retired']):
+            check_unused({bridge})
+            if check_empty_bridge(bridge,work['vmid']):
+                ports.command('ovs-vsctl','--if-exists','del-br',bridge)
+        finished=dict(work['state'],previous_ports=count)
+        finished.pop('legacy_port_naming',None)
+        ports.atomic_write(work['state_file'],json.dumps(finished,indent=2)+'\n')
+        if work['old_text'] is not None:
+            print('Reused/reconciled unused switch cables: '+work['settings']['name'],file=sys.stderr,flush=True)
+    return [work['vmid'] for work in switches]
 
 
 def main():

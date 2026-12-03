@@ -151,7 +151,7 @@ if sys.argv[1] == 'prepare':
     with open('events','a') as f: f.write('sonic-cables\\n')
     print('1901,1902,1903,2901,2902,2903')
 ''')
-        for name in ('network.sh','install.py','serial_bootstrap.py','guest_config.py','progress.py','switch_ports.py'):
+        for name in ('network.sh','install.py','serial_bootstrap.py','guest_config.py','progress.py','switch_ports.py','cleanup.py'):
             self.write('SONIC/'+name,'# fixture dependency\n')
         self.write('SONIC/SONIC_installer.sh', '''#!/bin/bash
 set -e
