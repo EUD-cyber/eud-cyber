@@ -90,7 +90,7 @@ const reportFor = (id, phase = '04', status = 'complete') => ({incident: {id, st
     // Integration with the existing execution and report detail entry points.
     const detailSource = source.slice(source.indexOf('function renderPhaseDetail('), source.indexOf('// RUN STANDALONE PHASE'));
     assert.ok(detailSource.indexOf('MrnStandaloneReport.mount(phaseDetail, phase.id)') > detailSource.indexOf('phaseDetail.appendChild(controls)'));
-    const runSource = source.slice(source.indexOf('async function runStandalonePhase('), source.indexOf('async function runStandalonePhase(') + 8000);
+    const runSource = source.slice(source.indexOf('async function runStandalonePhase('), source.indexOf('document.addEventListener("DOMContentLoaded", () => {', source.indexOf('async function runStandalonePhase(')));
     assert.match(runSource, /MrnStandaloneReport.track\(phase.id, result.incident_id\)/);
     assert.match(source, /function renderReport\(detail, report, id, mode = "investigation"/);
     assert.match(source, /Ground Truth View/);
@@ -100,10 +100,11 @@ const reportFor = (id, phase = '04', status = 'complete') => ({incident: {id, st
     const submitted = harness();
     const fields = {target: '192.168.1.20', protocol: 'ssh', username: 'student', password: 'temporary-secret'};
     submitted.context.document.getElementById = id => {
+        if (id === 'phase-08-file') return {files:[new Blob(['offline-only\n'])]};
         const key = id.replace(/^phase-\d+-/, '');
         return key in fields ? {value: fields[key]} : null;
     };
-    Object.assign(submitted.context, {p09Feedback: {pending: false}, showP09Feedback() {}, followP09Job() {}, p06Feedback: {pending: false}, showP06Feedback() {}, showMessage() {},
+    Object.assign(submitted.context, {FormData, p09Feedback: {pending: false}, showP09Feedback() {}, followP09Job() {}, p06Feedback: {pending: false}, showP06Feedback() {}, showMessage() {},
         phaseFieldLabel: value => value, followP06Job() {}, refreshLog: async () => {}, console: {log() {}, error() {}}});
     submitted.context.window.confirm = () => true;
     const portPolicy = source.slice(source.indexOf('const standalonePorts ='), source.indexOf('function mountStandalonePort('));
@@ -117,6 +118,12 @@ const reportFor = (id, phase = '04', status = 'complete') => ({incident: {id, st
         submitted.context.apiPost = async (url, data) => {
             assert.equal(url, `/api/phase/${phase}/run`);
             assert.equal(data.dry_run, false);
+            return {incident_id: `MRN-handler-${phase}`};
+        };
+        submitted.context.apiPostForm = async (url, data) => {
+            assert.equal(phase, '08'); assert.equal(url, '/api/phase/08/run');
+            assert.equal(data.get('dry_run'), 'false');
+            assert.equal(await data.get('wordlist_file').text(), 'offline-only\n');
             return {incident_id: `MRN-handler-${phase}`};
         };
         await submitted.context.runStandalonePhase({id: phase, name: 'Fixture', parameters: Object.keys(fields)});
