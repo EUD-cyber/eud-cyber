@@ -37,6 +37,7 @@ It checks the exact guest build/HwSKU before configuration, saves the factory
 configuration under `/var/lib/cyberlab/factory-config.json`, reloads/saves the
 new configuration and checks access membership, management IP and local SSH TCP
 readiness. Guest bootstrap output is in `/var/lib/cyberlab/bootstrap.log`.
+Automatic VM startup after a host reboot is enabled only after bootstrap succeeds.
 First boot/bootstrap can take up to 30 minutes. Do not open `qm terminal` while
 the installer owns the serial socket. A failed bootstrap retains the VM for
 inspection and reports failure, rather than automatically deleting/retrying it.

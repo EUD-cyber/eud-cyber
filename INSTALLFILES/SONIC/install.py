@@ -153,6 +153,7 @@ def install(args):
     command('qm', 'start', 1901)
     print('Waiting for first boot and configuring SONiC through serial (up to 30 minutes)...', flush=True)
     provision(1901)
+    command('qm', 'set', 1901, '--onboot', 1)
     print('SONiC ready: admin@172.20.0.201:22. All data ports: untagged VLAN 100, no data IP. No endpoint VMs moved.')
 
 

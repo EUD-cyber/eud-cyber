@@ -114,6 +114,7 @@ class SonicTests(unittest.TestCase):
             self.assertIn('e1000,bridge=lab1_oobm,firewall=0', calls[1])
             self.assertIn('--ports', helper.call_args.args[0])
             bootstrap.assert_called_once_with(1901)
+            self.assertEqual(calls[-1], ('qm', 'set', 1901, '--onboot', 1))
         with patch.object(install, 'preflight', return_value='local-lvm'), patch.object(install, 'image', side_effect=OSError('download failed')), patch.object(install, 'command') as run:
             with self.assertRaises(OSError): install.install(self.args())
             run.assert_not_called()
