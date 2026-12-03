@@ -13,11 +13,21 @@ import urllib.request
 
 from serial_bootstrap import provision
 from progress import Progress, copy_stream
+from guest_config import switch_settings
 
 ROOT = Path(__file__).resolve().parent
 BUILD = 1293322
 REVISION = '5febf156d1251b717ffe5add13f9fd37ed045151'
 CACHE = Path('/var/lib/cyberlab-switches/images')
+STATE = Path('/var/lib/cyberlab-switches')
+
+
+def allocate_vmid(guests, lab=1):
+    used = {int(guest['vmid']) for guest in guests}
+    candidate = next((vmid for vmid in range(lab * 1000 + 901, (lab + 1) * 1000) if vmid not in used), None)
+    if candidate is None:
+        raise ValueError(f'No free switch VMID in {lab * 1000 + 901}..{(lab + 1) * 1000 - 1}')
+    return candidate
 
 
 def command(*args):
@@ -105,8 +115,9 @@ def image():
 
 
 def preflight(args):
+    settings = switch_settings(getattr(args, 'lan', 1))
     if args.lab != 1:
-        raise ValueError('SONiC Single VM currently supports lab1 / LAN1 only')
+        raise ValueError('SONiC Single VM currently supports lab1 only')
     if not 1 <= args.cores <= 32 or not 2048 <= args.memory <= 131072 or not re.fullmatch(r'[1-9][0-9]*G', args.disk):
         raise ValueError('Invalid SONiC hardware settings')
     if int(args.disk[:-1]) < 16:
@@ -117,14 +128,22 @@ def preflight(args):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', storage):
         raise ValueError('Invalid disk storage')
     guests = json.loads(command('pvesh', 'get', '/cluster/resources', '--type', 'vm', '--output-format', 'json'))
-    if any(int(g['vmid']) == 1901 or str(g.get('name', '')).lower().startswith('lab1-sonicsw01') for g in guests):
-        raise ValueError('VM 1901 / lab1-sonicsw01 already exists; no VM changed. Use a fresh lab for this test.')
+    name = f'lab1-sonicsw{getattr(args, "lan", 1):02}'
+    if any(str(g.get('name', '')).lower() == name or str(g.get('name', '')).lower().startswith(name + '-') for g in guests):
+        raise ValueError(f'{name} already exists; no VM changed')
     command('ovs-vsctl', 'br-exists', 'lab1_oobm')
-    state_file = Path('/var/lib/cyberlab-switches/SW_LAN1.json')
+    args.vmid = allocate_vmid(guests, args.lab)
+    state_file = STATE / (settings['name'] + '.json')
     if state_file.exists():
         state = json.loads(state_file.read_text())
         if state.get('port_naming') != 'sonic' or state.get('legacy_port_naming') or state.get('ports', 0) > args.ports:
             raise ValueError('Existing cables need migration/review before a fresh switch installation')
+        owned_id = state.get('switch_vmid')
+        if type(owned_id) is not int or not 1901 <= owned_id <= 1999 or state.get('name') != settings['name']:
+            raise ValueError('Invalid cable ownership state')
+        if owned_id in {int(guest['vmid']) for guest in guests}:
+            raise ValueError(f'Existing cables belong to occupied VMID {owned_id}; review before installing')
+        args.vmid = owned_id
     if Path('/etc/network/interfaces.new').exists():
         raise ValueError('Apply/revert pending Proxmox network changes first')
     status = command('pvesm', 'status', '--storage', storage, '--content', 'images')
@@ -135,6 +154,8 @@ def preflight(args):
 
 
 def install(args):
+    lan = getattr(args, 'lan', 1)
+    settings = switch_settings(lan)
     print('[1/6] Checking Proxmox host, VMID and storage...', flush=True)
     storage = preflight(args)
     print('[2/6] Preparing SONiC image...', flush=True)
@@ -144,36 +165,42 @@ def install(args):
         raise ValueError('Selected disk is smaller than the image; increase SONIC_HDD')
     # Recheck cluster/host after the potentially long download.
     preflight(args)
-    print('[3/6] Creating VM 1901 / lab1-sonicsw01 and importing disk...', flush=True)
-    command('qm', 'create', 1901, '--name', 'lab1-sonicsw01', '--cores', args.cores,
+    vmid = args.vmid
+    print(f'[3/6] Creating VM {vmid} / lab1-sonicsw{lan:02} and importing disk...', flush=True)
+    command('qm', 'create', vmid, '--name', f'lab1-sonicsw{lan:02}', '--cores', args.cores,
             '--memory', args.memory, '--balloon', 0, '--cpu', 'host', '--ostype', 'l26',
             '--bios', 'seabios', '--machine', 'pc', '--serial0', 'socket', '--vga', 'serial0',
             '--net0', 'e1000,bridge=lab1_oobm,firewall=0', '--onboot', 0)
     with Progress('Importing disk into Proxmox storage', activity=True):
-        command('qm', 'disk', 'import', 1901, disk, storage)
+        command('qm', 'disk', 'import', vmid, disk, storage)
     from switch_ports import parse_config
-    config = parse_config(command('qm', 'config', 1901))
+    config = parse_config(command('qm', 'config', vmid))
     volume = config.get('unused0', '').split(',')[0]
     if not volume.startswith(storage + ':'):
         raise ValueError('Cannot identify the newly imported SONiC disk; VM retained for inspection')
-    command('qm', 'set', 1901, '--virtio0', volume, '--boot', 'order=virtio0')
+    command('qm', 'set', vmid, '--virtio0', volume, '--boot', 'order=virtio0')
     if info['virtual-size'] < int(args.disk[:-1]) * 1024**3:
-        command('qm', 'disk', 'resize', 1901, 'virtio0', args.disk)
+        command('qm', 'disk', 'resize', vmid, 'virtio0', args.disk)
     print('[4/6] Creating OVS cables and attaching switch data NICs...', flush=True)
-    subprocess.run([sys.executable, str(ROOT / 'switch_ports.py'), '--switch-vmid', '1901',
-                    '--name', 'SW_LAN1', '--ports', str(args.ports), '--apply'], check=True)
-    command('qm', 'start', 1901)
+    subprocess.run([sys.executable, str(ROOT / 'switch_ports.py'), '--switch-vmid', str(vmid),
+                    '--name', settings['name'], '--ports', str(args.ports),
+                    '--source-bridge', f'lab1_lan{lan}', '--apply'], check=True)
+    command('qm', 'start', vmid)
     print('[5/6] First boot and serial configuration (up to 40 minutes); close other serial/GUI consoles...', flush=True)
     with Progress('SONiC boot / configuration', activity=True):
-        provision(1901)
+        if lan == 1:
+            provision(vmid)
+        else:
+            provision(vmid, lan)
     print('[6/6] Enabling automatic VM startup...', flush=True)
-    command('qm', 'set', 1901, '--onboot', 1)
-    print('SONiC ready: admin@172.20.0.201:22. All data ports: untagged VLAN 100, no data IP. No endpoint VMs moved.')
+    command('qm', 'set', vmid, '--onboot', 1)
+    print(f'SONiC ready: VM {vmid}; admin@{settings["address"]}:22. All data ports: untagged VLAN {settings["vlan"]}, no data IP. No endpoint VMs moved.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--lab', type=int, default=1)
+    parser.add_argument('--lan', type=int, choices=(1, 2, 3), default=1)
     parser.add_argument('--cores', type=int, default=2)
     parser.add_argument('--memory', type=int, default=4096)
     parser.add_argument('--disk', default='16G')

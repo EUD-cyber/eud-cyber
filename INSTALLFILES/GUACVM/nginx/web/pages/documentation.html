@@ -54,7 +54,7 @@
         <button class="docs-link" type="button" data-page="topology">
           Topology
         </button>
-        <button class="docs-link" type="button" data-page="sonic">SONiC LAN1</button>
+        <button class="docs-link" type="button" data-page="sonic">SONiC switches</button>
       </nav>
     </aside>
 
@@ -609,11 +609,15 @@ docker compose logs --tail=100 nginx</code></pre>
 
       <section id="sonic" class="doc-page" hidden>
         <p class="eyebrow">NETWORK LAB</p>
-        <h1>SONiC LAN1</h1>
-        <p>Install with install.sh: Single VM &rarr; SONiC LAN1 &rarr; lab 1.
-        The first version uses VM 1901, OOBM 172.20.0.201/24 and SSH port 22.
+        <h1>SONiC switches</h1>
+        <p>Install with install.sh: Single VM &rarr; SONiC LAN1, LAN2 or LAN3 &rarr; lab 1.
+        The installer chooses the first free VMID from 1901 to 1999. Switch management
+        addresses are 172.20.0.201, .202 and .203/24, with access VLANs 100, 200 and 300.
+        Each switch gets eight empty data cables by default; attach VM NICs manually.
+        Big automatic wiring remains a design draft. All switches use SSH port 22.
         Login: <code>admin</code> / <code>YourPaSsWoRd</code>.</p>
         <h2>Choose the correct virtual cable</h2>
+        <p>The examples below use LAN1. For switch 2 or 3, use the matching SW_LAN2 or SW_LAN3 cable prefix and VLAN 200 or 300.</p>
         <p>In Proxmox, open the endpoint VM's Hardware, select its LAN network
         device, and change Bridge. Preserve its MAC address and OOBM device.
         Stop that endpoint before changing an existing NIC. Switch net0 stays on

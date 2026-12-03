@@ -24,15 +24,20 @@ VMS = [
 ]
 OPTIONS = [vm[0] for vm in VMS if not vm[4]]
 # Single-only components are deliberately absent from Big/Mini lab selection.
-SINGLE_VMS = VMS + [("SONIC", "SONIC", "SONiC LAN1", "SONIC/SONIC_installer.sh", False)]
+SINGLE_VMS = VMS + [
+    ("SONIC", "SONIC", "SONiC LAN1", "SONIC/SONIC_installer.sh", False),
+    ("SONIC2", "SONIC", "SONiC LAN2", "SONIC2/SONIC2_installer.sh", False),
+    ("SONIC3", "SONIC", "SONiC LAN3", "SONIC3/SONIC3_installer.sh", False),
+]
 
 
-def sonic_hardware(environ=None):
+def sonic_hardware(environ=None, tag="SONIC"):
     env = os.environ if environ is None else environ
     cpu = positive_integer(env.get("SONIC_CPU", "2"), "SONIC_CPU")
     memory = positive_integer(env.get("SONIC_MEM", "4096"), "SONIC_MEM")
     disk = env.get("SONIC_HDD", "16G")
-    return dict(tag="SONIC", name="SONiC LAN1", base=False, cpu=cpu,
+    lan = {"SONIC": 1, "SONIC2": 2, "SONIC3": 3}[tag]
+    return dict(tag=tag, name=f"SONiC LAN{lan}", base=False, cpu=cpu,
                 memory_mib=memory, disk_gib=disk_gib(disk, "SONIC_HDD"),
                 settings={"SONIC_CPU": str(cpu), "SONIC_MEM": str(memory), "SONIC_HDD": disk})
 
@@ -206,7 +211,7 @@ class Menu:
             self.text(screen, 3, "Single VM")
             for index, vm in enumerate(SINGLE_VMS):
                 self.text(screen, 5 + index, vm[2], index == self.vm_cursor)
-            self.text(screen, 18, "Tilføj én VM til et eksisterende lab. Labnummer [1].")
+            self.text(screen, 19, "Tilføj én VM til et eksisterende lab. Labnummer [1].")
             self.text(screen, 21, "Op/ned: vælg VM | Enter: Big/Mini | B: tilbage | Q: stop")
         elif self.stage == "single-size":
             vm = SINGLE_VMS[self.vm_cursor]
@@ -280,7 +285,7 @@ class Menu:
             elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
                 self.stage = "profile"
             elif key in (10, 13, curses.KEY_ENTER):
-                if SINGLE_VMS[self.vm_cursor][0] == "SONIC":
+                if SINGLE_VMS[self.vm_cursor][0].startswith("SONIC"):
                     self.single_profile = "Big"
                     return self.single_choice()
                 self.stage = "single-size"
