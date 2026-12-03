@@ -21,6 +21,30 @@ CACHE = Path('/var/cache/cyberlab/wazuh-ml')
 CONFIG = Path('/etc/cyberlab/wazuh-ml.json')
 DASHBOARD = Path('/usr/share/wazuh-dashboard')
 INDEXER = Path('/usr/share/wazuh-indexer')
+UNIT_DIR = Path('/etc/systemd/system')
+
+DETECTOR_SERVICE = '''[Unit]
+Description=Prepare the CyberLab SSH detector after source data arrives
+After=network-online.target wazuh-indexer.service
+ConditionPathExists=/var/lib/wazuh5x/ml/ssh-detector.pending
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wazuh5x-ml prepare
+TimeoutStartSec=180
+UMask=0077
+'''
+DETECTOR_TIMER = '''[Unit]
+Description=Retry pending CyberLab SSH detector preparation
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+Unit=wazuh5x-detector-prepare.service
+
+[Install]
+WantedBy=timers.target
+'''
 
 
 class SetupError(Exception):
@@ -175,6 +199,44 @@ def wait_for(client, path):
             time.sleep(3)
 
 
+def prepare_detector(importer, client, config, check_only=False, schedule_retry=True):
+    template = importer.render_template(SHARE / 'ssh-auth-volume/detector.json', config['target_host'])
+    try:
+        detector_id, created = importer.ensure_detector(client, template, check_only=check_only)
+    except importer.DetectionError as exc:
+        raise SetupError(str(exc)) from None
+    pending = STATE / 'ssh-detector.pending'
+    if detector_id:
+        if not check_only:
+            atomic_write(STATE / 'ssh-detector-id', (detector_id + '\n').encode())
+            pending.unlink(missing_ok=True)
+        print('SSH detector prepared; start_requested=false; created=' + str(created).lower())
+        return
+    if check_only:
+        if not pending.is_file():
+            raise SetupError('Empty source without a pending detector retry')
+        run(['systemctl', 'is-enabled', '--quiet', 'wazuh5x-detector-prepare.timer'])
+        run(['systemctl', 'is-active', '--quiet', 'wazuh5x-detector-prepare.timer'])
+    else:
+        atomic_write(pending, b'waiting_for_source_data\n')
+        (STATE / 'ssh-detector-id').unlink(missing_ok=True)
+        if schedule_retry:
+            atomic_write(UNIT_DIR / 'wazuh5x-detector-prepare.service', DETECTOR_SERVICE.encode(), 0o644)
+            atomic_write(UNIT_DIR / 'wazuh5x-detector-prepare.timer', DETECTOR_TIMER.encode(), 0o644)
+            run(['systemctl', 'daemon-reload'])
+            run(['systemctl', 'enable', '--now', 'wazuh5x-detector-prepare.timer'])
+    print('SSH detector pending: source is empty; automatic retry enabled; start_requested=false')
+
+
+def retry_detector():
+    config = json.loads(CONFIG.read_text())
+    if not config['enabled']:
+        return
+    importer = load_importer()
+    client = importer.Client(importer.admin_password())
+    prepare_detector(importer, client, config, schedule_retry=False)
+
+
 def provision(check_only=False):
     config = json.loads(CONFIG.read_text())
     lock = json.loads((SHARE / 'assets.json').read_text())
@@ -224,11 +286,7 @@ def provision(check_only=False):
             finally:
                 run(['systemctl', 'start', 'wazuh-dashboard'])
         if config['enabled']:
-            template = importer.render_template(SHARE / 'ssh-auth-volume/detector.json', config['target_host'])
-            detector_id, created = importer.ensure_detector(client, template)
-            STATE.mkdir(parents=True, exist_ok=True)
-            atomic_write(STATE / 'ssh-detector-id', (detector_id + '\n').encode())
-            print('SSH detector prepared; start_requested=false; created=' + str(created).lower())
+            prepare_detector(importer, client, config)
         atomic_write(STATE / 'setup.complete', b'complete\n')
     else:
         patch_dashboard(lock['dashboard_patch'], check_only=True)
@@ -245,19 +303,21 @@ def provision(check_only=False):
             installed = json.loads(manifest.read_text())
             if installed.get('version') != lock['plugin_version']:
                 raise SetupError('Anomaly Detection Dashboard plugin is missing or incompatible')
-            template = importer.render_template(SHARE / 'ssh-auth-volume/detector.json', config['target_host'])
-            importer.ensure_detector(client, template, check_only=True)
+            prepare_detector(importer, client, config, check_only=True)
     print('WAZUH ML ready' if config['enabled'] else 'WAZUH RC2 agent download ready; ML disabled')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('setup', 'check'))
+    parser.add_argument('command', choices=('setup', 'check', 'prepare'))
     args = parser.parse_args()
     try:
         if hasattr(os, 'geteuid') and os.geteuid() != 0:
             raise SetupError('Run as root inside the Wazuh VM')
-        provision(check_only=args.command == 'check')
+        if args.command == 'prepare':
+            retry_detector()
+        else:
+            provision(check_only=args.command == 'check')
     except Exception as exc:
         # Never log credentials, authorization headers or API response bodies.
         text = str(exc) if isinstance(exc, SetupError) else type(exc).__name__

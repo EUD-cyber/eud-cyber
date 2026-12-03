@@ -31,9 +31,10 @@ renderer = load('wazuh_userdata', ROOT / 'WAZUH/prepare_userdata.py')
 
 
 class FakeClient:
-    def __init__(self, existing=None):
+    def __init__(self, existing=None, documents=1):
         self.calls = []
         self.existing = existing
+        self.documents = documents
 
     def request(self, method, path, body=None, **kwargs):
         self.calls.append((method, path, body))
@@ -43,9 +44,13 @@ class FakeClient:
             return {'detector_count': 0, 'nodes': {}}
         if path == '/_cat/plugins?format=json':
             return [{'component': 'opensearch-anomaly-detection', 'version': '3.6.0.0'}]
+        if '/_count?' in path:
+            return {'count': self.documents, '_shards': {'failed': 0}}
         if path.endswith('/_search'):
             return {'hits': {'hits': self.existing or []}}
         if path == detectors.API and method == 'POST':
+            if not self.documents:
+                raise detectors.DetectionError('Indexer HTTP 400: no document is found in the indices')
             self.existing = [{'_id': 'prepared-id', '_source': copy.deepcopy(body)}]
             return {'_id': 'prepared-id'}
         raise AssertionError('Unexpected API call: ' + path)
@@ -55,7 +60,7 @@ class DetectionTests(unittest.TestCase):
     def setUp(self):
         self.config = detectors.render_template(LIBRARY / 'ssh-auth-volume/detector.json', 'vulnsrv01')
 
-    def test_create_without_events_or_agent_id_never_starts(self):
+    def test_create_with_source_data_without_fixed_agent_id_never_starts(self):
         client = FakeClient()
         self.assertEqual(detectors.ensure_detector(client, self.config), ('prepared-id', True))
         self.assertEqual(detectors.ensure_detector(client, self.config), ('prepared-id', False))
@@ -64,6 +69,17 @@ class DetectionTests(unittest.TestCase):
         self.assertNotIn('001', json.dumps(self.config))
         self.assertEqual(self.config['indices'], ['wazuh-events-v5-system-activity'])
         self.assertNotIn('findings', json.dumps(self.config))
+
+    def test_empty_source_is_pending_and_real_api_failures_are_not_swallowed(self):
+        client = FakeClient(documents=0)
+        self.assertEqual(detectors.ensure_detector(client, self.config), (None, False))
+        self.assertEqual(detectors.ensure_detector(client, self.config, check_only=True), (None, False))
+        self.assertFalse(any(p == detectors.API for _, p, _ in client.calls))
+        with patch.object(client, 'request', side_effect=detectors.DetectionError('Indexer HTTP 403')):
+            with self.assertRaisesRegex(detectors.DetectionError, '403'):
+                detectors.ensure_detector(client, self.config)
+        client.documents = 1
+        self.assertEqual(detectors.ensure_detector(client, self.config), ('prepared-id', True))
 
     def test_host_rendering_and_injection_rejected(self):
         config = detectors.render_template(LIBRARY / 'ssh-auth-volume/detector.json', 'another-host')
@@ -124,12 +140,13 @@ class ProvisionTests(unittest.TestCase):
                     ml.check_archives(backend, frontend)
 
     def test_complete_setup_repeat_and_health_never_start_detector(self):
-        client = FakeClient()
+        client = FakeClient(documents=0)
         importer = type('Importer', (), {
             'Client': lambda *args: client,
             'admin_password': lambda: 'fixture',
             'render_template': detectors.render_template,
             'ensure_detector': detectors.ensure_detector,
+            'DetectionError': detectors.DetectionError,
         })
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -164,12 +181,22 @@ class ProvisionTests(unittest.TestCase):
             with patch.object(ml, 'CONFIG', config), patch.object(ml, 'SHARE', share), \
                  patch.object(ml, 'STATE', root / 'state'), patch.object(ml, 'DASHBOARD', dashboard), \
                  patch.object(ml, 'INDEXER', root / 'indexer'), patch.object(ml, 'CACHE', cache), \
+                 patch.object(ml, 'UNIT_DIR', root / 'units'), \
                  patch.object(ml, 'load_importer', return_value=importer), \
                  patch.object(ml.subprocess, 'check_output', return_value='5.0.0-1'), \
                  patch.object(ml, 'download', side_effect=download), \
                  patch.object(ml, 'check_archives'), patch.object(ml, 'patch_dashboard', return_value=False), \
                  patch.object(ml, 'run', side_effect=run) as commands:
                 ml.provision()
+                self.assertTrue((root / 'state/setup.complete').is_file())
+                self.assertTrue((root / 'state/ssh-detector.pending').is_file())
+                self.assertFalse((root / 'state/ssh-detector-id').exists())
+                self.assertFalse(any(p == detectors.API for _, p, _ in client.calls))
+                ml.provision(check_only=True)
+                ml.retry_detector()  # Still empty: stays pending, no plugin/service operations.
+                client.documents = 1
+                ml.retry_detector()
+                self.assertFalse((root / 'state/ssh-detector.pending').exists())
                 first_calls = commands.call_count
                 ml.provision()
                 self.assertEqual(commands.call_count, first_calls)
@@ -177,6 +204,25 @@ class ProvisionTests(unittest.TestCase):
             self.assertEqual((root / 'state/ssh-detector-id').read_text(), 'prepared-id\n')
             self.assertEqual(sum(p == detectors.API for _, p, _ in client.calls), 1)
             self.assertFalse(any('_start' in p or '_stop' in p for _, p, _ in client.calls))
+
+    def test_pending_health_requires_retry_and_api_errors_remain_failures(self):
+        client = FakeClient(documents=0)
+        config = {'target_host': 'vulnsrv01'}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with patch.object(ml, 'SHARE', LIBRARY), patch.object(ml, 'STATE', root), \
+                 patch.object(ml, 'UNIT_DIR', root / 'units'), patch.object(ml, 'run') as commands:
+                with self.assertRaisesRegex(ml.SetupError, 'without a pending'):
+                    ml.prepare_detector(detectors, client, config, check_only=True)
+                ml.prepare_detector(detectors, client, config)
+                self.assertIn('ConditionPathExists=', (root / 'units/wazuh5x-detector-prepare.service').read_text())
+                self.assertIn('OnUnitActiveSec=1min', (root / 'units/wazuh5x-detector-prepare.timer').read_text())
+                ml.prepare_detector(detectors, client, config, check_only=True)
+                self.assertIn(unittest.mock.call(['systemctl', 'is-active', '--quiet',
+                                                  'wazuh5x-detector-prepare.timer']), commands.call_args_list)
+                with patch.object(client, 'request', side_effect=detectors.DetectionError('Indexer HTTP 400 for POST')):
+                    with self.assertRaisesRegex(ml.SetupError, 'HTTP 400'):
+                        ml.prepare_detector(detectors, client, config)
 
     def test_self_contained_userdata_and_optout(self):
         for enabled in (False, True):

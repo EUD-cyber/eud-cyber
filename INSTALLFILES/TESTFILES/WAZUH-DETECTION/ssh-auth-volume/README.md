@@ -47,7 +47,9 @@ python3 install-detector.py ssh-auth-volume/detector.json --target-host vulnsrv0
 ```
 
 The returned detector ID identifies the prepared detector. Importing does **not**
-start training or detection. No endpoint traffic is required to prepare it.
+start training or detection. The source stream must contain at least one document;
+otherwise the importer returns `waiting_for_source_data` with a null ID. Repeat
+the import after agent data arrives, or let the ZTD retry timer do this automatically.
 
 After enrolling the Wazuh agent on VulnSrv01, confirm that successful and failed
 SSH authentication events reach the source stream. Then explicitly start the
