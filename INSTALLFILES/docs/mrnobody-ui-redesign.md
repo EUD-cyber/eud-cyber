@@ -39,7 +39,9 @@ Only the path reaches the phase runner. Wordlist contents are excluded from API
 responses, campaign logs and saved scenario definitions. Accepted uploads remain
 private runtime inputs; uploads belonging to rejected or failed launches are removed.
 Empty, binary-NUL and oversized uploads are rejected before launch. The existing
-campaign upload flow is unchanged.
+campaign upload flow is unchanged. HTTP Lab Mode and HTTPS nginx proxies allow
+6 MiB requests for the 5 MiB file plus multipart overhead; exact agent endpoint
+limits retain their existing smaller overrides.
 
 Offline API tests, DOM callback tests and intercepted Playwright requests cover
 both buttons, the multipart file payload and visible feedback without executing
