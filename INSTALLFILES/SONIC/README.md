@@ -42,6 +42,17 @@ First boot/bootstrap can take up to 30 minutes. Do not open `qm terminal` while
 the installer owns the serial socket. A failed bootstrap retains the VM for
 inspection and reports failure, rather than automatically deleting/retrying it.
 
+The console shows six installation stages. Download status updates every five
+seconds with received/total MiB, percentage, average transfer speed, elapsed time
+and ETA when the server supplies a size. Unknown totals (including gzip output)
+show processed MiB and speed without a percentage. A stalled read still produces
+status and reports how long no new chunk has arrived. Disk import and serial boot
+show an elapsed-time heartbeat; this indicates the installer is waiting, not
+proof that the underlying task is making progress. Serial messages identify
+login, script transfer and configuration/SSH checks without printing credentials.
+Already running installers keep their original code/output; these changes apply
+to the next run. Do not interrupt a working install solely to change its display.
+
 An optional `SONIC_IMAGE` environment variable accepts an existing `.img` /
 `.img.gz` or HTTPS URL for the **same build**. `SONIC_IMAGE_SHA256` verifies the
 input file. A successful download is cached with a SHA-256 receipt under
