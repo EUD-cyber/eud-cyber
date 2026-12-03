@@ -1,29 +1,101 @@
-# SONiC virtual switch port cables
+# SONiC LAN1 Single VM and port cables
 
 `switch_ports.py` creates one persistent Open vSwitch bridge per virtual switch
 cable on a Proxmox host. Each bridge joins one SONiC data NIC to at most one
 endpoint VM NIC. Traffic between cables must be forwarded by SONiC.
 
-This is the manual lab wiring helper, not the complete SONiC installer or native
-ZTP. The tested VM image reports platform `x86_64-kvm_x86_64-r0`, ASIC `vs`,
+The standalone `switch_ports.py` remains a manual wiring helper. The new Single
+VM installer wraps it with VM creation and serial bootstrap, without native ZTP. The tested VM image reports platform `x86_64-kvm_x86_64-r0`, ASIC `vs`,
 HwSKU `Force10-S6000`, build family `202605.1293322-5febf156d`. Its native ZTP
 command reports unavailable. Management at `172.20.0.201/24` and SSH through
-Guacamole were verified in lab 1 before this helper was introduced. Data-plane
-forwarding and persistence of these new cables still require lab acceptance.
+Guacamole were verified in lab 1. The user subsequently confirmed ICMP between
+Kali01 and OPNsense through Ethernet0/Ethernet4 after both were placed untagged in
+VLAN 101. Rename migration, reboot persistence and mirroring still require lab acceptance.
+
+## Single VM test through install.sh
+
+Start the normal `install.sh`, select **Single VM -> SONiC LAN1**, and accept lab 1.
+The first version deliberately supports LAN1 in lab1 only, not Big/Mini deployment.
+It requires an existing `lab1_oobm` OVS bridge and an unused VMID 1901 / management
+address 172.20.0.201. An existing switch is never removed or overwritten.
+
+The installer downloads Azure VS build **1293322**, branch **202605**, commit
+`5febf156d1251b717ffe5add13f9fd37ed045151`. It resolves the artifact using the
+Azure DevOps API directly, avoiding the unreliable sonic-build web redirect.
+It creates VM 1901 (`lab1-sonicsw01`), 2 vCPU, 4 GiB RAM, 16 GiB total disk,
+serial console, management `net0` and eight data NICs/cables by default.
+Resource overrides are `SONIC_CPU`, `SONIC_MEM`, `SONIC_HDD`; `SONIC_PORTS` accepts
+1..31. The Force10-S6000 image exposes 32 logical ports; extra ports without a
+virtual NIC remain disconnected. All 32 logical data ports are configured as
+untagged access members of **VLAN 100**, without routed IPs, BGP neighbours or
+the factory loopback. Platform/QoS tables are retained. OOBM is separate on
+`eth0`, **172.20.0.201/24**, SSH `admin` / `YourPaSsWoRd`, with no default gateway.
+No existing endpoint VM is moved to the new cables.
+
+A host-side serial bootstrap replaces native ZTP (unavailable in this image).
+It checks the exact guest build/HwSKU before configuration, saves the factory
+configuration under `/var/lib/cyberlab/factory-config.json`, reloads/saves the
+new configuration and checks access membership, management IP and local SSH TCP
+readiness. Guest bootstrap output is in `/var/lib/cyberlab/bootstrap.log`.
+First boot/bootstrap can take up to 30 minutes. Do not open `qm terminal` while
+the installer owns the serial socket. A failed bootstrap retains the VM for
+inspection and reports failure, rather than automatically deleting/retrying it.
+
+An optional `SONIC_IMAGE` environment variable accepts an existing `.img` /
+`.img.gz` or HTTPS URL for the **same build**. `SONIC_IMAGE_SHA256` verifies the
+input file. A successful download is cached with a SHA-256 receipt under
+`/var/lib/cyberlab-switches/images`; cached corruption stops reuse. No mutable
+latest-build URL is used. Provisioning still checks guest version for local files.
+
+After installation, attach OPNsense LAN1 to `SW_LAN1_Eth0` and Kali LAN1 to
+`SW_LAN1_Eth4` in Proxmox (only move the intended LAN NIC, preserve OOBM). Leave
+Proxmox VLAN tags empty: these are untagged access ports. Confirm ping through
+the switch and SSH from Guacamole. Test a VM reboot and host reboot before wider
+rollout. Automated tests use simulated Proxmox/serial; full VM acceptance remains
+necessary. The previously confirmed manual ping used VLAN 101; new installs use
+VLAN 100 as requested.
+
+`connections.json` is prepared for the generic Guacamole catalog. A fresh GUACVM
+can discover an existing SONiC VM and include its SSH connection. The switch is
+not yet a Big/Mini option. Adding a switch after GUACVM installation does not
+rewrite that running database: use Settings for this first Single VM test.
+
+- [Pinned successful Azure build](https://dev.azure.com/mssonic/build/_build/results?buildId=1293322)
+- [Official artifact redirect implementation](https://github.com/Azure/sonic-build-web/blob/main/sonic-build/routes/api.js)
 
 ## Naming and port mapping
 
 | Logical front-panel port | OVS cable | Proxmox NIC | Expected SONiC port |
 | --- | --- | --- | --- |
 | Management | `lab1_oobm` | `net0` | `eth0` |
-| 1 | `SW_LAN1_port1` | `net1` | `Ethernet0` |
-| 2 | `SW_LAN1_port2` | `net2` | `Ethernet4` |
-| 3 | `SW_LAN1_port3` | `net3` | `Ethernet8` |
+| 1 | `SW_LAN1_Eth0` | `net1` | `Ethernet0` |
+| 2 | `SW_LAN1_Eth4` | `net2` | `Ethernet4` |
+| 3 | `SW_LAN1_Eth8` | `net3` | `Ethernet8` |
 
 The Ethernet numbering follows the current Force10-S6000 profile, not consecutive
 Ethernet1/Ethernet2 names. Verify ordering after boot with `ip -br link`,
 `show interfaces status` and the platform port configuration. Different HwSKUs
 may use different numbering. The helper does not rename SONiC interfaces.
+
+Cable names use `Eth0`, `Eth4`, `Eth8`, etc. to match the SONiC port number.
+`SW_LAN1_Ethernet0` would exceed the 15-character interface-name limit, so only
+the word Ethernet is abbreviated. `SW_LAN1_Eth0` is a data cable; management is
+the distinct lowercase guest interface `eth0` on `lab1_oobm`.
+
+### Upgrade from ordinal cable names
+
+Previous helper versions used `SW_LAN1_port1`, `SW_LAN1_port2`, etc. A dry run
+detects the owned previous naming, discovers all connected VM NICs and shows
+each move to `SW_LAN1_Eth0`, `SW_LAN1_Eth4`, etc. Review the VM IDs and shut down
+all VMs whose NIC bridge fields change, including OPNsense/Kali endpoints.
+This is a maintenance operation that temporarily interrupts their lab traffic.
+Management NIC settings, data NIC order, models, MACs and SONiC VLAN settings are
+preserved. Existing SONiC configuration does not need to be reapplied.
+
+Apply the same command after shutdown, then start the affected VMs. The helper
+creates the new named bridges, updates both cable ends, and removes only old
+owned bridges that have no remaining VM references or live ports. Interrupted
+renames are resumable. Verify GUI inventory, link state and ICMP again afterward.
 
 Management addresses are reserved by lab convention: LAN1 `.201`, LAN2 `.202`,
 LAN3 `.203` in `172.20.0.0/24`. The helper does not assign management addresses.
@@ -108,15 +180,16 @@ backed up under `/var/lib/cyberlab-switches/backups/` before changes.
 If an operation fails, the helper stops, retains the backup, and leaves selected
 VMs offline. Correct the reported fault, review another dry run, and retry the
 same command. Repeated application completes partial wiring without duplicating
-NICs. The helper does not automatically erase bridges or restore entire VM
-configuration files. For manual recovery, use the backup to restore only the
+NICs. During a name migration, the helper removes only verified old owned bridges
+after all VM references and live ports have been removed. It does not restore entire
+VM configuration files. For manual recovery, use the backup to restore only the
 affected NIC bridge fields with `qm set`; preserve unrelated VM configuration.
 
 Verify cables with:
 
 ```bash
 ovs-vsctl list-br
-ovs-vsctl list-ports SW_LAN1_port1
+ovs-vsctl list-ports SW_LAN1_Eth0
 qm config 1901
 pvesh get /nodes/"$(hostname -s)"/network --output-format json-pretty
 ```
@@ -129,9 +202,17 @@ window to verify persistence before integrating this into ZTD.
 
 SONiC is open source. `sonic-buildimage` uses Apache 2.0; a complete image includes
 components with their own licenses. Preserve applicable licenses/notices when
-redistributing images or modified software. The helper uses the existing local
-image and performs no image download or redistribution.
+redistributing images or modified software. The standalone cable helper performs no image download; the installer downloads
+the upstream image into a local cache.
 
 - [SONiC build-image license](https://github.com/sonic-net/sonic-buildimage/blob/master/LICENSE)
 - [SONiC VS port mapping](https://github.com/sonic-net/SONiC/issues/760)
 - [Proxmox network parser and sourced-file limitation](https://github.com/proxmox/pve-common/blob/master/src/PVE/Network/Interfaces.pm)
+
+## Guacamole frontend help and future mirroring
+
+The portal Documentation -> SONiC LAN1 page explains NIC/cable mapping, VLAN 100,
+access/trunk/routed CLI, saving configuration and troubleshooting. Examples use
+the 202605 community CLI; the newly automated installation still requires lab
+acceptance. Mirroring remains future work; see [MIRRORING.md](MIRRORING.md).
+No mirror session or capture VM is created by the installer.

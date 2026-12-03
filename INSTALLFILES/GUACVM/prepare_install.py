@@ -16,7 +16,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(Path(__file__).parent/'topology-api'))
-from installer_menu import VMS, assignment
+from installer_menu import SINGLE_VMS as VMS, assignment
 from install_catalog import connections as validate_manifest
 TAGS=tuple(vm[0] for vm in VMS)
 BASE=tuple(vm[0] for vm in VMS if vm[4])

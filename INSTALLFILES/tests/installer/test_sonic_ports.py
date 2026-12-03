@@ -64,13 +64,15 @@ class PortTests(unittest.TestCase):
             result.stdout = ''
         elif args[:3] == ('ovs-vsctl', '--may-exist', 'add-br'):
             self.bridges[args[3]] = 1901
+        elif args[:3] == ('ovs-vsctl', '--if-exists', 'del-br'):
+            self.bridges.pop(args[3], None)
         elif args[:3] != ('ip', 'link', 'set'):
             raise AssertionError(args)
         return result
 
     def test_names_and_s6000_mapping_and_interface_length(self):
         self.assertEqual(ports.wiring('SW_LAN1', 2), [
-            (1,'SW_LAN1_port1','net1','Ethernet0'), (2,'SW_LAN1_port2','net2','Ethernet4')])
+            (1,'SW_LAN1_Eth0','net1','Ethernet0'), (2,'SW_LAN1_Eth4','net2','Ethernet4')])
         for name, count in [('SW;bad',2), ('SW_LAN1',0), ('SW_LAN1',32), ('VeryLongSwitchName',2)]:
             with self.assertRaises(ports.PortError):
                 ports.wiring(name, count)
@@ -78,7 +80,7 @@ class PortTests(unittest.TestCase):
     def test_dry_plan_preserves_oobm_mac_and_endpoint_options(self):
         work = ports.plan(self.args)
         self.assertEqual(work['edits'][-1], (1005,'net0',
-            'virtio=02:00:00:00:00:02,bridge=SW_LAN1_port2,firewall=1,mtu=1500'))
+            'virtio=02:00:00:00:00:02,bridge=SW_LAN1_Eth4,firewall=1,mtu=1500'))
         self.assertNotIn((1901,'net0'), [(vmid,nic) for vmid,nic,_ in work['edits']])
         self.assertFalse(any(call[:2] == ('qm','set') or call[0] == 'ip' for call in self.calls))
         self.assertFalse(ports.STATE.exists()); self.assertFalse(ports.SNIPPETS.exists())
@@ -87,10 +89,10 @@ class PortTests(unittest.TestCase):
         original_mgmt = self.configs[1901]['net0']
         ports.apply(self.args, ports.plan(self.args))
         self.assertEqual(self.configs[1901]['net0'], original_mgmt)
-        self.assertEqual(ports.bridge_of(self.configs[1901]['net2']), 'SW_LAN1_port2')
+        self.assertEqual(ports.bridge_of(self.configs[1901]['net2']), 'SW_LAN1_Eth4')
         self.assertEqual(self.configs[1005]['net1'], 'virtio=02:00:00:00:00:03,bridge=lab1_oobm')
-        self.assertIn('iface SW_LAN1_port1 inet manual', ports.INTERFACES.read_text())
-        self.assertIn('iface SW_LAN1_port2 inet manual', ports.INTERFACES.read_text())
+        self.assertIn('iface SW_LAN1_Eth0 inet manual', ports.INTERFACES.read_text())
+        self.assertIn('iface SW_LAN1_Eth4 inet manual', ports.INTERFACES.read_text())
         self.assertFalse((ports.SNIPPETS/'cyberlab-SW_LAN1.cfg').exists())
         self.assertTrue(list((ports.STATE/'backups').glob('*/1901.conf')))
         self.assertEqual(ports.plan(self.args)['edits'], [])
@@ -100,7 +102,7 @@ class PortTests(unittest.TestCase):
         with self.assertRaisesRegex(ports.PortError, 'Shut down VM'):
             ports.apply(self.args, ports.plan(self.args))
         self.assertFalse(ports.STATE.exists())
-        self.bridges['SW_LAN1_port1'] = 9999
+        self.bridges['SW_LAN1_Eth0'] = 9999
         with self.assertRaisesRegex(ports.PortError, 'not owned'):
             ports.plan(self.args)
 
@@ -109,7 +111,7 @@ class PortTests(unittest.TestCase):
             self.args.connect = links
             with self.assertRaises(ports.PortError): ports.plan(self.args)
         self.args.connect = ['2:1005:net0']
-        self.configs[1003] = {'net0':'virtio=02:00:00:00:00:04,bridge=SW_LAN1_port2'}
+        self.configs[1003] = {'net0':'virtio=02:00:00:00:00:04,bridge=SW_LAN1_Eth4'}
         self.save_configs()
         with self.assertRaisesRegex(ports.PortError, 'more than two'):
             ports.plan(self.args)
@@ -135,7 +137,7 @@ class PortTests(unittest.TestCase):
         with self.assertRaisesRegex(ports.PortError, 'Reducing'):
             ports.plan(self.args)
         self.args.ports=4
-        self.assertIn('iface SW_LAN1_port4 inet manual', ports.plan(self.args)['network_text'])
+        self.assertIn('iface SW_LAN1_Eth12 inet manual', ports.plan(self.args)['network_text'])
 
     def test_edited_legacy_snippet_is_rejected(self):
         ports.apply(self.args, ports.plan(self.args))
@@ -157,7 +159,7 @@ class PortTests(unittest.TestCase):
         ports.apply(self.args, work)
         text = ports.INTERFACES.read_text()
         self.assertTrue(text.startswith(original))
-        self.assertEqual(text.count('iface SW_LAN1_port1 inet manual'), 1)
+        self.assertEqual(text.count('iface SW_LAN1_Eth0 inet manual'), 1)
         self.assertFalse(legacy.exists())
         self.assertTrue(list((ports.STATE/'backups').glob('*/cyberlab-SW_LAN1.cfg')))
         self.assertTrue(list((ports.STATE/'backups').glob('*/interfaces')))
@@ -170,7 +172,7 @@ class PortTests(unittest.TestCase):
             ports.plan(self.args)
         self.assertFalse(ports.STATE.exists())
         pending.unlink()
-        ports.INTERFACES.write_text('iface SW_LAN1_port1 inet static\n    address 10.0.0.1/24\n')
+        ports.INTERFACES.write_text('iface SW_LAN1_Eth0 inet static\n    address 10.0.0.1/24\n')
         with self.assertRaisesRegex(ports.PortError, 'unmanaged'):
             ports.plan(self.args)
 
@@ -181,6 +183,51 @@ class PortTests(unittest.TestCase):
             ports.apply(self.args, work)
         self.assertEqual(ports.INTERFACES.read_text(), 'new operator configuration\n')
         self.assertFalse(ports.STATE.exists())
+
+    def ordinal_install(self):
+        rows = ports.wiring('SW_LAN1',2,'ordinal')
+        self.bridges = {row[1]:1901 for row in rows}
+        self.configs[1901].update(net1='e1000=02:00:00:00:00:11,bridge=SW_LAN1_port1,firewall=0',
+                                  net2='e1000=02:00:00:00:00:12,bridge=SW_LAN1_port2,firewall=0')
+        self.configs[1005]['net0'] = ports.rebridge(self.configs[1005]['net0'],'SW_LAN1_port2')
+        self.configs[1000] = {'net0':'virtio=02:00:00:00:00:20,bridge=SW_LAN1_port1,firewall=0',
+                              'net3':'virtio=02:00:00:00:00:23,bridge=lab1_oobm'}
+        self.save_configs()
+        ports.STATE.mkdir()
+        (ports.STATE/'SW_LAN1.json').write_text(json.dumps(dict(version=1,name='SW_LAN1',
+                                                              switch_vmid=1901,ports=2,previous_ports=2)))
+        ports.INTERFACES.write_text('source /etc/network/interfaces.d/*\n'+ports.snippet(rows))
+        self.args.connect = []
+
+    def test_rename_discovers_both_endpoint_vms_and_keeps_macs_and_oobm(self):
+        self.ordinal_install()
+        work = ports.plan(self.args)
+        self.assertEqual(set(work['originals']), {1901,1000,1005})
+        self.assertEqual(len(work['edits']),4)
+        self.running.add(1000)
+        with self.assertRaisesRegex(ports.PortError,'Shut down VM 1000'):
+            ports.apply(self.args,work)
+        self.assertEqual(set(self.bridges), {'SW_LAN1_port1','SW_LAN1_port2'})
+        self.running.clear()
+        ports.apply(self.args,work)
+        self.assertEqual(set(self.bridges), {'SW_LAN1_Eth0','SW_LAN1_Eth4'})
+        self.assertEqual(self.configs[1000]['net0'],'virtio=02:00:00:00:00:20,bridge=SW_LAN1_Eth0,firewall=0')
+        self.assertEqual(self.configs[1901]['net1'],'e1000=02:00:00:00:00:11,bridge=SW_LAN1_Eth0,firewall=0')
+        self.assertEqual(self.configs[1000]['net3'],'virtio=02:00:00:00:00:23,bridge=lab1_oobm')
+        self.assertNotIn('SW_LAN1_port',ports.INTERFACES.read_text())
+        self.assertEqual(ports.plan(self.args)['edits'],[])
+        self.assertFalse(ports.plan(self.args)['renames'])
+
+    def test_interrupted_rename_resumes_and_preserves_backup(self):
+        self.ordinal_install()
+        self.fail_nic='net2'
+        with self.assertRaises(subprocess.CalledProcessError):
+            ports.apply(self.args,ports.plan(self.args))
+        self.assertEqual(json.loads((ports.STATE/'SW_LAN1.json').read_text())['legacy_port_naming'],'ordinal')
+        ports.apply(self.args,ports.plan(self.args))
+        self.assertEqual(set(self.bridges),{'SW_LAN1_Eth0','SW_LAN1_Eth4'})
+        self.assertFalse(ports.plan(self.args)['renames'])
+        self.assertTrue(list((ports.STATE/'backups').glob('*/1000.conf')))
 
 
 if __name__ == '__main__':

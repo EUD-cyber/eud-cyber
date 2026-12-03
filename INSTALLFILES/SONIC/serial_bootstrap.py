@@ -1,0 +1,76 @@
+"""Bounded serial login and commands; never print the credential-bearing stream."""
+import base64
+from pathlib import Path
+import re
+import socket
+import time
+import uuid
+
+
+class Console:
+    def __init__(self, path):
+        self.socket = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.socket.settimeout(1)
+        self.socket.connect(str(path))
+        self.buffer = b''
+
+    def send(self, value):
+        self.socket.sendall((value + '\n').encode())
+
+    def expect(self, pattern, timeout=120):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            match = re.search(pattern, self.buffer)
+            if match:
+                output = self.buffer[:match.end()]
+                self.buffer = self.buffer[match.end():]
+                return output, match
+            try:
+                data = self.socket.recv(65536)
+            except socket.timeout:
+                continue
+            if not data:
+                raise RuntimeError('SONiC serial connection closed')
+            self.buffer = (self.buffer + data)[-262144:]
+        raise RuntimeError('SONiC serial timeout; inspect qm terminal (Ctrl+O closes it)')
+
+    def run(self, command, timeout=120):
+        marker = 'CYBERLAB_' + uuid.uuid4().hex
+        self.send(command + "; printf '\\n" + marker + ":%s\\n' \"$?\"")
+        output, match = self.expect(marker.encode() + rb':([0-9]+)\r?\n', timeout)
+        if int(match[1]):
+            raise RuntimeError('SONiC bootstrap command failed; inspect the VM console and /var/lib/cyberlab')
+        return output
+
+    def close(self):
+        self.socket.close()
+
+
+def provision(vmid):
+    console = Console(Path('/run/qemu-server') / f'{vmid}.serial0')
+    try:
+        console.send('')
+        console.expect(rb'login:\s*$', 900)
+        console.send('admin')
+        console.expect(rb'[Pp]assword:\s*$')
+        console.send('YourPaSsWoRd')
+        console.expect(rb'admin@[^\r\n]*[\$#] ', 120)
+        # Standard VS admin may require a password for the first sudo invocation.
+        console.send("sudo -S -p 'CYBERLAB_SUDO:' /bin/bash --noprofile --norc")
+        _, match = console.expect(rb'(CYBERLAB_SUDO:|(?:root@[^\r\n]*|bash[^\r\n]*)# )\s*$', 30)
+        if match[1] == b'CYBERLAB_SUDO:':
+            console.send('YourPaSsWoRd')
+            console.expect(rb'(?:root@[^\r\n]*|bash[^\r\n]*)# ', 30)
+        console.run('test "$(id -u)" = 0')
+        console.run('umask 077; mkdir -p /var/lib/cyberlab; : > /var/lib/cyberlab/guest-config.b64')
+        payload = base64.b64encode(Path(__file__).with_name('guest_config.py').read_bytes()).decode()
+        # Stay below the TTY's canonical line limit, including commands and markers.
+        for offset in range(0, len(payload), 768):
+            console.run("printf '%s' '" + payload[offset:offset+768] + "' >> /var/lib/cyberlab/guest-config.b64")
+        console.run('base64 -d /var/lib/cyberlab/guest-config.b64 > /var/lib/cyberlab/guest-config.py')
+        output = console.run('python3 /var/lib/cyberlab/guest-config.py > /var/lib/cyberlab/bootstrap.log 2>&1 && tail -n 1 /var/lib/cyberlab/bootstrap.log', 900)
+        if b'CYBERLAB_SONIC_READY' not in output:
+            raise RuntimeError('SONiC did not confirm successful configuration')
+        console.run("ip -4 -o addr show dev eth0 | grep -q '172.20.0.201/24'")
+    finally:
+        console.close()

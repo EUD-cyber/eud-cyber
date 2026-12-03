@@ -46,10 +46,11 @@ def rebridge(nic, bridge):
     return ','.join('bridge=' + bridge if part.startswith('bridge=') else part for part in nic.split(','))
 
 
-def wiring(name, ports):
+def wiring(name, ports, style='sonic'):
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', name) or not 1 <= ports <= 31:
         raise PortError('Use an alphanumeric/underscore switch name and 1-31 data ports')
-    rows = [(n, f'{name}_port{n}', f'net{n}', f'Ethernet{4 * (n - 1)}') for n in range(1, ports + 1)]
+    rows = [(n, f'{name}_Eth{4 * (n - 1)}' if style == 'sonic' else f'{name}_port{n}',
+             f'net{n}', f'Ethernet{4 * (n - 1)}') for n in range(1, ports + 1)]
     if any(len(bridge) > 15 for _, bridge, _, _ in rows):
         raise PortError('Linux interface names must fit within 15 characters; shorten the switch name')
     return rows
@@ -127,17 +128,30 @@ def plan(args):
         raise PortError('This switch name already belongs to another VM')
     if old and args.ports < old['ports']:
         raise PortError('Reducing the port count requires manual review; no ports were removed')
+    old_style = old.get('legacy_port_naming', old.get('port_naming', 'ordinal')) if old else 'sonic'
+    renames = {old_bridge: new_bridge for (_, old_bridge, _, _), (_, new_bridge, _, _)
+               in zip(wiring(args.name, old['ports'], old_style), rows)
+               if old_bridge != new_bridge} if old else {}
     configured_ports = args.ports
     if config_file.exists():
         candidates = {old['ports'], old.get('previous_ports', old['ports'])} if old else set()
-        matched = [count for count in candidates if config_file.read_text() == snippet(wiring(args.name, count))]
+        matched = [count for count in candidates if config_file.read_text() == snippet(wiring(args.name, count, old_style))]
         if not matched:
             raise PortError('Network snippet is unmanaged or was edited; review it before proceeding')
         configured_ports = matched[0]
-    network_text = visible_network(network_original, rows, owned=bool(old))
+    network_text = network_original
+    if renames:
+        # Validate helper-owned old stanzas before renaming their identifiers.
+        visible_network(network_text, wiring(args.name, old['ports'], old_style), owned=True)
+        for source, target in renames.items():
+            network_text = re.sub(r'(?<![A-Za-z0-9_.-])' + re.escape(source) + r'(?![A-Za-z0-9_.-])',
+                                  target, network_text)
+    network_text = visible_network(network_text, rows, owned=bool(old))
     configs = {int(p.stem): parse_config(p.read_text()) for p in VM_CONFIGS.glob('*.conf')}
     originals = {}
-    for vmid in {args.switch_vmid, *(vmid for vmid, _ in peers.values())}:
+    affected = {vmid for vmid, config in configs.items() if any(
+        re.fullmatch(r'net\d+', nic) and bridge_of(value) in renames for nic, value in config.items())}
+    for vmid in {args.switch_vmid, *(vmid for vmid, _ in peers.values()), *affected}:
         text = command('qm', 'config', str(vmid)).stdout
         config = parse_config(text)
         if config.get('template') == '1' or config.get('lock'):
@@ -148,17 +162,17 @@ def plan(args):
     if bridge_of(switch.get('net0', '')) != args.management_bridge:
         raise PortError('Switch net0 must already be on the selected OOBM management bridge')
     edits, bridges = [], []
+    for source in renames:
+        inspect_bridge(source, args.switch_vmid)
+    # Move every attached endpoint as well as the switch side of each cable.
+    for vmid in originals:
+        for nic, value in list(configs[vmid].items()):
+            if re.fullmatch(r'net\d+', nic) and bridge_of(value) in renames:
+                replacement = rebridge(value, renames[bridge_of(value)])
+                configs[vmid][nic] = replacement
+                edits.append((vmid, nic, replacement))
     for port, bridge, nic, sonic in rows:
-        exists = command('ovs-vsctl', 'br-exists', bridge, check=False)
-        if exists.returncode not in (0, 2):
-            raise PortError('Unable to inspect OVS bridge ' + bridge)
-        if exists.returncode == 0:
-            owner = command('ovs-vsctl', 'get', 'Bridge', bridge, 'external_ids:cyberlab_switch_vmid').stdout.strip().strip('"')
-            if owner != str(args.switch_vmid):
-                raise PortError('Existing OVS bridge is not owned by this switch: ' + bridge)
-            live_ports = command('ovs-vsctl', 'list-ports', bridge).stdout.splitlines()
-            if any(not re.fullmatch(r'(?:tap\d+i\d+|fwpr\d+p\d+)', item) for item in live_ports):
-                raise PortError('Unexpected non-VM connection on cable ' + bridge)
+        inspect_bridge(bridge, args.switch_vmid)
         bridges.append(bridge)
         previous = switch.get(nic)
         if previous and bridge_of(previous) != bridge:
@@ -183,10 +197,24 @@ def plan(args):
         if len(ends) > 2:
             raise PortError(f'{bridge} would contain more than two VM NICs: {ends}')
     return dict(rows=rows, edits=edits, originals=originals, config_file=config_file,
-                network_original=network_original, network_text=network_text,
-                state_file=state_file, state=dict(version=1, name=args.name,
+                network_original=network_original, network_text=network_text, renames=renames,
+                state_file=state_file, state=dict(version=2, name=args.name, port_naming='sonic',
                 switch_vmid=args.switch_vmid, ports=args.ports, previous_ports=configured_ports,
-                network_layout='main'))
+                network_layout='main', **({'legacy_port_naming': old_style} if renames else {})))
+
+
+def inspect_bridge(bridge, vmid):
+    exists = command('ovs-vsctl', 'br-exists', bridge, check=False)
+    if exists.returncode not in (0, 2):
+        raise PortError('Unable to inspect OVS bridge ' + bridge)
+    if exists.returncode == 0:
+        owner = command('ovs-vsctl', 'get', 'Bridge', bridge, 'external_ids:cyberlab_switch_vmid').stdout.strip().strip('"')
+        if owner != str(vmid):
+            raise PortError('Existing OVS bridge is not owned by this switch: ' + bridge)
+        live_ports = command('ovs-vsctl', 'list-ports', bridge).stdout.splitlines()
+        if any(not re.fullmatch(r'(?:tap\d+i\d+|fwpr\d+p\d+)', item) for item in live_ports):
+            raise PortError('Unexpected non-VM connection on cable ' + bridge)
+    return exists.returncode == 0
 
 
 def atomic_write(path, data, mode=0o600):
@@ -234,6 +262,19 @@ def apply(args, work):
         command('ip', 'link', 'set', 'dev', bridge, 'up')
     for vmid, nic, value in work['edits']:
         command('qm', 'set', str(vmid), '--' + nic, value)
+    if work['renames']:
+        for file in VM_CONFIGS.glob('*.conf'):
+            if any(re.fullmatch(r'net\d+', nic) and bridge_of(value) in work['renames']
+                   for nic, value in parse_config(file.read_text()).items()):
+                raise PortError('An old cable is still referenced by ' + file.name + '; retry after reviewing VM configuration')
+        for old_bridge in work['renames']:
+            if inspect_bridge(old_bridge, args.switch_vmid):
+                if command('ovs-vsctl', 'list-ports', old_bridge).stdout.strip():
+                    raise PortError('Old cable still has live ports; review before removing: ' + old_bridge)
+                command('ovs-vsctl', '--if-exists', 'del-br', old_bridge)
+        completed = dict(work['state'])
+        completed.pop('legacy_port_naming', None)
+        atomic_write(work['state_file'], json.dumps(completed, indent=2) + '\n')
     print('Applied. Start the selected VMs, then configure the SONiC data ports/VLANs.')
 
 
@@ -274,6 +315,8 @@ def display(args, work):
         print(f'{port:<5} {bridge:<17} {nic:<12} {sonic}')
     for vmid, nic, value in work['edits']:
         print(f'VM {vmid}: {nic} -> {bridge_of(value)}')
+    for source, target in work['renames'].items():
+        print(f'Rename cable: {source} -> {target}')
     print(f'Management remains on net0 / {args.management_bridge}.')
 
 

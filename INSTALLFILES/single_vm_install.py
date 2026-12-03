@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from installer_menu import VMS, assignment, positive_integer, disk_gib, summary
+from installer_menu import VMS, SINGLE_VMS, sonic_hardware, assignment, positive_integer, disk_gib, summary
 from MRNOBODY.single_vm_host import inspect_host
 
 
@@ -30,14 +30,14 @@ def single_environment(choice, profiles, environ=None):
     """Use the exact overrides captured alongside the displayed profile row."""
     if choice.get("profile") not in {"Big", "Mini"}:
         raise ValueError("Vælg Big eller Mini.")
-    vm = next((vm for vm in VMS if vm[0] == choice.get("vm")), None)
+    vm = next((vm for vm in SINGLE_VMS if vm[0] == choice.get("vm")), None)
     if vm is None:
         raise ValueError("Ukendt VM.")
     if (vm[0] == "MRNOBODY" and choice.get("role") not in {"master", "agent", "standalone"}) or (vm[0] != "MRNOBODY" and choice.get("role") is not None):
         raise ValueError("Ugyldigt rollevalg.")
-    row = next(row for row in profiles[choice["profile"]]["rows"] if row["tag"] == vm[0])
+    row = sonic_hardware(environ) if vm[0] == "SONIC" else next(row for row in profiles[choice["profile"]]["rows"] if row["tag"] == vm[0])
     env = dict(os.environ if environ is None else environ)
-    for _, prefix, _, _, _ in VMS:
+    for _, prefix, _, _, _ in SINGLE_VMS:
         for kind in ("CPU", "MEM", "HDD"):
             env.pop(prefix + "_" + kind, None)
     settings = row["settings"]
@@ -55,6 +55,8 @@ def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
     """Require existing networks and reject a duplicate VM before any writes."""
     if type(lab) is not int or not 1 <= lab <= 16:
         raise ValueError("Labnummer skal være 1-16.")
+    if vm[0] == "SONIC" and lab != 1:
+        raise ValueError("SONiC currently supports lab1 / LAN1 only.")
     source = (root / vm[3]).read_text(encoding="utf-8")
     inventory = inspect_host(run=run)
     bridges = {name.replace("${LAB}", str(lab)) for name in
@@ -101,6 +103,8 @@ def install_single_vm(choice, profiles, read=input, write=print):
         if not hasattr(os, "geteuid") or os.geteuid() != 0:
             raise ValueError("Start hovedinstalleren som root på Proxmox.")
         write(f"Single VM: {vm[2]} / {choice['profile']} | {summary(row)}")
+        if vm[0] == "SONIC":
+            write("LAN1: VM 1901, OOBM 172.20.0.201/24, access-porte i VLAN 100 uden data-IP.")
         lab = None
         if choice.get("role") != "master":
             lab = ask_lab(read=read, write=write)
