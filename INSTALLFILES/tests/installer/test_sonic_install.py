@@ -88,6 +88,25 @@ class SonicTests(unittest.TestCase):
         build['sourceVersion'] = 'changed'
         with self.assertRaises(ValueError): install.azure_url(Mock(return_value=build))
 
+    def test_first_boot_waits_for_metadata_and_all_ports_before_cleanup(self):
+        ready = {'DEVICE_METADATA': {'localhost': {'hwsku': 'Force10-S6000'}},
+                 'PORT': {name: {} for name in guest_config.EXPECTED_PORTS}}
+        partial = copy.deepcopy(ready)
+        partial['PORT'].pop('Ethernet124')
+        outputs = [json.dumps({}), json.dumps(partial), json.dumps(ready)]
+        with patch.object(guest_config.subprocess, 'check_output', side_effect=outputs) as read, patch.object(guest_config.time, 'sleep') as sleep:
+            self.assertEqual(guest_config.wait_for_config(), ready)
+            self.assertEqual(read.call_count, 3)
+            self.assertEqual(sleep.call_count, 2)
+        with patch.object(guest_config.subprocess, 'check_output', return_value='{}'), patch.object(guest_config.time, 'monotonic', side_effect=[0,301]):
+            with self.assertRaisesRegex(RuntimeError, 'HwSKU=None, ports=0/32'):
+                guest_config.wait_for_config()
+        ready['DEVICE_METADATA']['localhost']['hwsku'] = 'another-hwsku'
+        with patch.object(guest_config.subprocess, 'check_output', return_value=json.dumps(ready)), patch.object(guest_config.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(ValueError, 'another-hwsku'):
+                guest_config.wait_for_config()
+            sleep.assert_not_called()
+
     def test_local_gzip_cache_is_verified_and_corruption_stops_reuse(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(install, 'CACHE', Path(tmp) / 'cache'):
             source = Path(tmp) / 'sonic.img.gz'
@@ -139,6 +158,9 @@ class SonicTests(unittest.TestCase):
             self.assertEqual(console.socket.recv.call_count, 2)
             console.socket.recv.side_effect = [b'CYBERLAB_testmarker:1\r\n']
             with self.assertRaisesRegex(RuntimeError, 'command failed'): console.run('false')
+            console.socket.recv.side_effect = [b'CYBERLAB_SONIC_ERROR: RuntimeError: ConfigDB did not become ready\r\nCYBERLAB_testmarker:1\r\n']
+            with self.assertRaisesRegex(RuntimeError, 'RuntimeError: ConfigDB did not become ready'):
+                console.run('false', label='VLAN configuration')
 
     def test_serial_bootstrap_handles_sudo_password_and_bounded_payload_lines(self):
         class SerialPeer:

@@ -163,7 +163,7 @@ def install(args):
     subprocess.run([sys.executable, str(ROOT / 'switch_ports.py'), '--switch-vmid', '1901',
                     '--name', 'SW_LAN1', '--ports', str(args.ports), '--apply'], check=True)
     command('qm', 'start', 1901)
-    print('[5/6] First boot and serial configuration (up to 30 minutes)...', flush=True)
+    print('[5/6] First boot and serial configuration (up to 35 minutes); close other serial/GUI consoles...', flush=True)
     with Progress('SONiC boot / configuration', activity=True):
         provision(1901)
     print('[6/6] Enabling automatic VM startup...', flush=True)
