@@ -3,6 +3,11 @@
 WAZUH installs **Wazuh 5.0.0-rc2** for fresh lab deployments. To replace an existing VM, back up and retire it before provisioning the new VM.
 Plan agent re-enrollment and any data migration separately.
 
+Fresh Wazuh deployments also include native Anomaly Detection and a prepared,
+stopped SSH detector, plus the RC2 Dashboard agent-download URL correction.
+See [ML provisioning and fresh-install acceptance](wazuh-ml-ztd.md) and the
+[detector library](../TESTFILES/WAZUH-DETECTION/README.md).
+
 ## Version and installation evidence
 
 - [Official RC2 release](https://github.com/wazuh/wazuh-installation-assistant/releases/tag/v5.0.0-rc2).

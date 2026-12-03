@@ -1,0 +1,25 @@
+{
+  "opensearch_version": "3.6.0",
+  "plugin_version": "3.6.0.0",
+  "deb_version": "5.0.0-1",
+  "assets": {
+    "anomaly-detection.zip": {
+      "url": "https://ci.opensearch.org/ci/dbc/distribution-build-opensearch/3.6.0/11832/linux/x64/tar/builds/opensearch/plugins/opensearch-anomaly-detection-3.6.0.0.zip",
+      "sha256": "c2bcd8824a24a0df17abab82868abfd8dc9b4440fd89c08620085a84d0a42c11"
+    },
+    "anomaly-dashboard.zip": {
+      "url": "https://ci.opensearch.org/ci/dbc/distribution-build-opensearch-dashboards/3.6.0/8857/linux/x64/tar/builds/opensearch-dashboards/plugins/anomalyDetectionDashboards-3.6.0.zip",
+      "sha256": "56c4bd738d8b89b706e90d366492f6b9c3fd968c037cf6d4094e453316d7c2b5"
+    },
+    "wazuh-agent_5.0.0-rc2_amd64.deb": {
+      "url": "https://packages-staging.xdrsiem.wazuh.info/pre-release/5.x/apt/pool/main/w/wazuh-agent/wazuh-agent_5.0.0-rc2_amd64.deb",
+      "sha256": "20b4978d8cff37b56214769c5ae477bc545377d15586e501088f5bb95dd0343b"
+    }
+  },
+  "dashboard_patch": {
+    "path": "plugins/wazuh/target/public/wazuh.plugin.js",
+    "sha256": "74bcf34d3b5a09a2961580f5c06f130374507edf2012b50e4bea958b4e61b8c0",
+    "old": "function isWazuhPreRelease(){return/^(alpha|beta)/i.test(eO.stage)}",
+    "new": "function isWazuhPreRelease(){return/^(alpha|beta|rc)/i.test(eO.stage)}"
+  }
+}

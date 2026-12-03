@@ -24,7 +24,33 @@ packages:
   - ca-certificates
   - gnupg
   - python3
+  - python3-brotli
 write_files:
+  - path: /etc/cyberlab/wazuh-ml.json
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: __WAZUH_ML_CONFIG_B64__
+  - path: /usr/local/sbin/wazuh5x-ml
+    owner: root:root
+    permissions: '0700'
+    encoding: b64
+    content: __WAZUH_ML_HELPER_B64__
+  - path: /usr/local/share/cyberlab/wazuh-ml/assets.json
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: __WAZUH_ML_ASSETS_B64__
+  - path: /usr/local/share/cyberlab/wazuh-ml/install-detector.py
+    owner: root:root
+    permissions: '0700'
+    encoding: b64
+    content: __WAZUH_DETECTOR_IMPORT_B64__
+  - path: /usr/local/share/cyberlab/wazuh-ml/ssh-auth-volume/detector.json
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: __WAZUH_SSH_DETECTOR_B64__
   - path: /usr/local/sbin/wazuh5x-terminal-compat
     permissions: '0755'
     owner: root:root
@@ -171,6 +197,10 @@ write_files:
               raise HealthError('Dashboard not ready')
           phase = 'dashboard admin login'
           dashboard_login(admin_password)
+          if pathlib.Path('/etc/cyberlab/wazuh-ml.json').is_file():
+              phase = 'ML plugins, prepared detector and RC2 agent download'
+              subprocess.run(['/usr/local/sbin/wazuh5x-ml', 'check'], check=True,
+                             stdout=subprocess.DEVNULL, timeout=120)
           print('WAZUH5X healthy: manager API, indexer and dashboard')
       except RotationError as exc:
           print('WAZUH5X ' + phase + ' failed: ' + str(exc), file=sys.stderr)
@@ -264,6 +294,11 @@ write_files:
         fi
         sleep 10
       done
+      # ML setup never starts the prepared detector or enrolls an endpoint.
+      # The config is embedded by prepare_userdata.py for fresh deployments.
+      if [[ -f /etc/cyberlab/wazuh-ml.json ]]; then
+        /usr/local/sbin/wazuh5x-ml setup
+      fi
       for attempt in $(seq 1 60); do
         if /usr/local/sbin/wazuh5x-healthcheck --bootstrap; then
           chmod 600 /etc/wazuh-indexer/export/credentials.env /etc/wazuh-manager/export/credentials.env

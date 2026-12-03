@@ -1,0 +1,28 @@
+{
+  "name": "ssh-auth-volume-__TARGET_HOST__",
+  "description": "CyberLab: SSH authentication event volume per minute on __TARGET_HOST__. Prepared only; start explicitly after enrolling the endpoint.",
+  "time_field": "@timestamp",
+  "indices": ["wazuh-events-v5-system-activity"],
+  "filter_query": {
+    "bool": {
+      "filter": [
+        {"term": {"wazuh.agent.host.hostname": "__TARGET_HOST__"}},
+        {"match_phrase": {"process.name": "sshd"}},
+        {"match_phrase": {"event.category": "authentication"}}
+      ]
+    }
+  },
+  "feature_attributes": [
+    {
+      "feature_name": "ssh_auth_events",
+      "feature_enabled": true,
+      "aggregation_query": {
+        "ssh_auth_events": {"value_count": {"field": "wazuh.agent.id"}}
+      }
+    }
+  ],
+  "detection_interval": {"period": {"interval": 1, "unit": "Minutes"}},
+  "window_delay": {"period": {"interval": 1, "unit": "Minutes"}},
+  "shingle_size": 4,
+  "imputation_option": {"method": "zero"}
+}

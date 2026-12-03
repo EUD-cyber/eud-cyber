@@ -269,6 +269,7 @@ done
 # selected by install.sh explicitly, clearing stale values when they are unset.
 settings=(SPEC LABCOUNT GUACVM_COMPONENTS LINUX_IMG KALI_IMG OPNSENSE_IMG_URL
           UBUNTU2604_IMG UBUNTU2604_SHA256 WAZUH_BOOT_TIMEOUT
+          WAZUH_ML_ENABLED WAZUH_ML_TARGET_HOST
           OPNSENSE_VERSION LOCAL LVM BRIDGE MRNOBODY_ROLE MRNOBODY_MASTER_URL
           "${HARDWARE_SETTINGS[@]}")
 worker_env=(env)
