@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "ports": [
+    {"port": 1, "ethernet": "Ethernet0", "vlan": 100, "role": "OPNSENSE", "nic": "net0", "variable": "LAN_BRIDGE"},
+    {"port": 2, "ethernet": "Ethernet4", "vlan": 100, "role": "KALI01", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 3, "ethernet": "Ethernet8", "vlan": 100, "role": "VULNSRV01", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 4, "ethernet": "Ethernet12", "vlan": 100, "role": "KALI02", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 5, "ethernet": "Ethernet16", "vlan": 100, "role": "CLIENT01", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 6, "ethernet": "Ethernet20", "vlan": 100, "role": "TPOT", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 7, "ethernet": "Ethernet24", "vlan": 100, "role": "MRNOBODY", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 8, "ethernet": "Ethernet28", "vlan": 200, "role": "OPNSENSE", "nic": "net2", "variable": "LAN_BRIDGE1"},
+    {"port": 9, "ethernet": "Ethernet32", "vlan": 200, "role": "WAZUH", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 10, "ethernet": "Ethernet36", "vlan": 200, "role": "VULNSRV02", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 11, "ethernet": "Ethernet40", "vlan": 200, "role": "APPSRV01", "nic": "net0", "variable": "BRIDGE"},
+    {"port": 12, "ethernet": "Ethernet44", "vlan": 200, "role": "MRNOBODY", "nic": "net2", "variable": "BRIDGE2"},
+    {"port": 13, "ethernet": "Ethernet48", "vlan": 300, "role": "OPNSENSE", "nic": "net4", "variable": "LAN3_BRIDGE"},
+    {"port": 14, "ethernet": "Ethernet52", "vlan": 100},
+    {"port": 15, "ethernet": "Ethernet56", "vlan": 100},
+    {"port": 16, "ethernet": "Ethernet60", "vlan": 100},
+    {"port": 17, "ethernet": "Ethernet64", "vlan": 200},
+    {"port": 18, "ethernet": "Ethernet68", "vlan": 200},
+    {"port": 19, "ethernet": "Ethernet72", "vlan": 300},
+    {"port": 20, "ethernet": "Ethernet76", "vlan": 300}
+  ]
+}

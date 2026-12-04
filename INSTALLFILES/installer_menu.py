@@ -25,9 +25,7 @@ VMS = [
 OPTIONS = [vm[0] for vm in VMS if not vm[4]]
 # Single-only components are deliberately absent from Big/Mini lab selection.
 SINGLE_VMS = VMS + [
-    ("SONIC", "SONIC", "SONiC LAN1", "SONIC/SONIC_installer.sh", False),
-    ("SONIC2", "SONIC", "SONiC LAN2", "SONIC2/SONIC2_installer.sh", False),
-    ("SONIC3", "SONIC", "SONiC LAN3", "SONIC3/SONIC3_installer.sh", False),
+    ("SONIC", "SONIC", "SONiC switch (20 ports)", "SONIC/SONIC_installer.sh", False),
 ]
 
 
@@ -36,8 +34,7 @@ def sonic_hardware(environ=None, tag="SONIC"):
     cpu = positive_integer(env.get("SONIC_CPU", "2"), "SONIC_CPU")
     memory = positive_integer(env.get("SONIC_MEM", "4096"), "SONIC_MEM")
     disk = env.get("SONIC_HDD", "16G")
-    lan = {"SONIC": 1, "SONIC2": 2, "SONIC3": 3}[tag]
-    return dict(tag=tag, name=f"SONiC LAN{lan}", base=False, cpu=cpu,
+    return dict(tag=tag, name="SONiC switch (20 ports)", base=False, cpu=cpu,
                 memory_mib=memory, disk_gib=disk_gib(disk, "SONIC_HDD"),
                 settings={"SONIC_CPU": str(cpu), "SONIC_MEM": str(memory), "SONIC_HDD": disk})
 
@@ -95,7 +92,7 @@ def hardware(root, profile, environ=None):
 def totals(rows, selected=(), labs=1, base_only=False, *, network_mode='ovs', switch_hardware=None):
     included = [r for r in rows if r["base"] or (not base_only and r["tag"] in selected)]
     if network_mode == 'sonic':
-        included += [switch_hardware or sonic_hardware({})] * 3
+        included += [switch_hardware or sonic_hardware({})]
     return dict(cpu=sum(r["cpu"] for r in included) * labs,
                 memory_mib=sum(r["memory_mib"] for r in included) * labs,
                 disk_gib=sum(r["disk_gib"] for r in included) * labs,
@@ -216,12 +213,12 @@ class Menu:
         elif self.stage == 'network':
             self.text(screen, 3, 'Big - netværk')
             self.text(screen, 5, 'Normal OVS - nuværende fælles LAN bridges', self.network_mode == 'ovs')
-            self.text(screen, 7, 'SONiC - 3 switches pr. lab, faste VM-porte', self.network_mode == 'sonic')
+            self.text(screen, 7, 'SONiC - 1 switch, 20 porte, VLAN 100/200/300', self.network_mode == 'sonic')
             switch = self.profiles['Big'].get('switch_hardware', sonic_hardware({}))
-            extra = dict(cpu=3*switch['cpu'], memory_mib=3*switch['memory_mib'], disk_gib=3*switch['disk_gib'])
+            extra = dict(cpu=switch['cpu'], memory_mib=switch['memory_mib'], disk_gib=switch['disk_gib'])
             self.text(screen, 9, 'SONiC ekstra/lab: ' + summary(extra))
             self.text(screen, 11, f'Labs: {self.labs} | Switch-VM disk er total størrelse.')
-            self.text(screen, 13, 'Alle 3 switch-installationer kører i tmux.')
+            self.text(screen, 13, 'Switch-installationen kører i tmux.')
             self.text(screen, 14, 'Optional fra: fast port forbliver tom. LAN3 klargøres.')
             self.text(screen, 16, 'Valgt minimum: ' + summary(self.resource_total(rows, labs=self.labs, base_only=True)))
             self.text(screen, 21, 'Op/ned: vælg | Enter: VM-tilvalg | B: tilbage | Q: stop')
@@ -387,6 +384,7 @@ def single_menu_plan(role, read=input, write=print, *, lab=None, environ=None):
         raise ValueError("Ukendt Single VM-rolle.")
     environ = os.environ if environ is None else environ
     inventory = inspect_host()
+    network_mode = environ.get('CYBERLAB_NETWORK_MODE','ovs') if role != 'master' else 'ovs'
     bridge, disk, snippets = (environ.get(key, "") for key in ("BRIDGE", "LVM", "LOCAL"))
     if (role == "master" and bridge not in inventory["bridges"]) or disk not in inventory["disk_storages"] or snippets not in inventory["snippet_storages"]:
         raise ValueError("De oprindelige bridge/storage-valg er ikke tilgængelige. Kontrollér hovedinstallerens valg og snippets-understøttelse.")
@@ -398,8 +396,8 @@ def single_menu_plan(role, read=input, write=print, *, lab=None, environ=None):
     labs = []
     if role != "master":
         labs = sorted({int(match[1]) for name in inventory["bridges"]
-                       if (match := re.fullmatch(r"lab([1-9][0-9]*)_lan1", name))
-                       and all(lab_network_defaults(int(match[1]))[key] in inventory["bridges"]
+                       if (match := re.fullmatch(r"lab([1-9][0-9]*)_oobm", name))
+                       and all(lab_network_defaults(int(match[1]), network_mode=network_mode)[key] in inventory["bridges"]
                                for key in ("bridge", "bridge1", "bridge2"))})
         if not labs:
             raise ValueError("Ingen komplette lab-netværk med LAN1/LAN2/OOBM. Opret labbet først.")
@@ -431,8 +429,9 @@ def single_menu_plan(role, read=input, write=print, *, lab=None, environ=None):
                 if lab not in labs:
                     raise ValueError("Det valgte lab mangler LAN1/LAN2/OOBM-bridges.")
                 vmid = next((value for value in range(lab * 1000, (lab + 1) * 1000) if value not in used), None)
-                network = lab_network_defaults(lab)
+                network = lab_network_defaults(lab, network_mode=network_mode)
                 lab_fields = dict(lab=lab)
+                if network_mode == 'sonic': lab_fields['network_mode'] = 'sonic'
                 bridge = network["bridge"]
                 answers = [network[key] for key in ("ipv4", "gateway", "dns")]
                 write(f"Lab {lab}: LAN1 {network['ipv4']}, LAN2 {network['ipv4_2']}, OOBM {network['ipv4_1']}")

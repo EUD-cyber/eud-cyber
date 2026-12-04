@@ -113,7 +113,7 @@ def create_vm(value, image, *, run=None, inspect=None, template=None, write=prin
             "--ipconfig0", ipconfig, "--nameserver", plan["dns"], "--cicustom", "user=" + volume,
         ]
         if "lab" in plan:
-            network = lab_network_defaults(plan["lab"])
+            network = lab_network_defaults(plan["lab"], network_mode=plan.get('network_mode','ovs'))
             for index in (1, 2):
                 argv += [f"--net{index}", "virtio,bridge=" + network[f"bridge{index}"],
                          f"--ipconfig{index}", "ip=" + network[f"ipv4_{index}"]]

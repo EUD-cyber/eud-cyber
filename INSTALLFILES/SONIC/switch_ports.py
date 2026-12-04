@@ -200,7 +200,8 @@ def plan(args):
                 network_original=network_original, network_text=network_text, renames=renames,
                 state_file=state_file, state=dict(version=2, name=args.name, port_naming='sonic',
                 switch_vmid=args.switch_vmid, ports=args.ports, previous_ports=configured_ports,
-                network_layout='main', **({'legacy_port_naming': old_style} if renames else {})))
+                network_layout='main', **({key:old[key] for key in ('topology','lab','management_address','port_plan','ready') if key in old} if old else {}),
+                **({'legacy_port_naming': old_style} if renames else {})))
 
 
 def inspect_bridge(bridge, vmid):

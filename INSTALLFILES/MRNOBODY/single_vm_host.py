@@ -74,7 +74,7 @@ def check_host_plan(plan, inventory):
     """Check a validated plan against a snapshot. This does not reserve a VMID."""
     if "lab" in plan:
         from .single_vm_plan import lab_network_defaults
-        network = lab_network_defaults(plan["lab"])
+        network = lab_network_defaults(plan["lab"], network_mode=plan.get('network_mode','ovs'))
         if any(network[key] not in inventory["bridges"] for key in ("bridge", "bridge1", "bridge2")):
             raise ValueError("Labbet skal have eksisterende LAN1-, LAN2- og OOBM-bridges.")
     if plan["vmid"] in inventory["vmids"]:

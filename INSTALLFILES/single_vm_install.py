@@ -10,6 +10,7 @@ from MRNOBODY.single_vm_host import inspect_host
 
 
 ROOT = Path(__file__).resolve().parent
+SWITCH_STATE = Path('/var/lib/cyberlab-switches')
 
 
 def ask_lab(read=input, write=print):
@@ -47,11 +48,66 @@ def single_environment(choice, profiles, environ=None):
     for key, value in settings.items():
         disk_gib(value, key) if key.endswith("_HDD") else positive_integer(value, key)
         env[key] = str(value)
-    # Single VM always leaves existing endpoint placement under manual control.
+    # Clear inherited mode; detect the selected lab's topology after asking its number.
     env["CYBERLAB_NETWORK_MODE"] = "ovs"
     env.pop("SONIC_RESERVED_VMIDS", None)
+    env.pop("SONIC_NEW_SWITCH", None)
+    env.pop("SONIC_MANAGEMENT_IP", None)
     env["SPEC"] = choice["profile"]
     return vm, row, env
+
+
+def configure_switch(read=input, write=print):
+    """Default is the primary OOBM switch; additional switches ask for an IP."""
+    import sys
+    sys.path.insert(0, str(ROOT / 'SONIC'))
+    from guest_config import switch_settings
+    while True:
+        value = read('SONiC: 1) Standardswitch .201  2) Tilføj ny switch [1]: ').strip() or '1'
+        if value == '1': return {'SONIC_PORTS': '20'}
+        if value == '2':
+            while True:
+                try:
+                    address = switch_settings(2, read('Ledig OOBM IPv4-adresse (172.20.0.x/24): ').strip())['address']
+                    reserved = {'172.20.0.201'}
+                    for profile in ROOT.glob('*/connections.json'):
+                        host = json.loads(profile.read_text(encoding='utf-8')).get('host')
+                        if host: reserved.add(host)
+                    if address in reserved: raise ValueError('IP-adressen er reserveret til en standard-VM/switch.')
+                    return {'SONIC_PORTS':'20', 'SONIC_NEW_SWITCH':'1', 'SONIC_MANAGEMENT_IP':address}
+                except ValueError as exc:
+                    write(str(exc))
+        else:
+            write('Vælg 1 eller 2.')
+
+
+def detect_single_network(vm, lab, env, *, state_root=None, run=subprocess.run):
+    """Known endpoint roles follow the primary switch's installed port plan."""
+    if vm[0] in ('SONIC','GUACVM'): return
+    import sys
+    sys.path.insert(0, str(ROOT / 'SONIC'))
+    from big_network import identity, endpoint_bridges, ENDPOINTS
+    from guest_config import load_plan
+    import switch_ports
+    file = (state_root or SWITCH_STATE) / (identity(lab)['name']+'.json')
+    if not file.exists(): return
+    if vm[0] not in ENDPOINTS:
+        raise ValueError('VM-rollen mangler i SONIC/port-plan.json. Vælg dens faste port/VLAN før ZTD-installation.')
+    data = json.loads(file.read_text())
+    guests = json.loads(run(['pvesh','get','/cluster/resources','--type','vm','--output-format','json'],
+                            check=True,capture_output=True,text=True,timeout=10).stdout)
+    owner = data.get('switch_vmid')
+    if not any(g.get('vmid') == owner and g.get('name') == identity(lab)['vm_name'] for g in guests):
+        raise ValueError('Switchens ejerskabsfil findes, men standardswitchen mangler. Ingen VM oprettet.')
+    if data.get('topology') != 'single-20-v1' or data.get('ready') is not True or data.get('port_plan') != load_plan():
+        raise ValueError('Standardswitchen har ikke den færdige 20-port/VLAN-plan. Ingen VM oprettet.')
+    bridges = set(endpoint_bridges(lab, vm[0]).values())
+    for config in switch_ports.VM_CONFIGS.glob('*.conf'):
+        for line in config.read_text().splitlines():
+            if re.match(r'net[0-9]+: ', line) and switch_ports.bridge_of(line.split(': ',1)[1]) in bridges and config.stem != str(owner):
+                raise ValueError('En reserveret switchport er allerede i brug: '+config.name)
+    env['CYBERLAB_NETWORK_MODE'] = 'sonic'
+    env['SONIC_PORTS'] = '20'
 
 
 def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
@@ -64,6 +120,12 @@ def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
                re.findall(r'^\w+="(lab\$\{LAB\}_[a-z0-9]+)"', source, re.M)}
     if vm[0].startswith("SONIC"):
         bridges.add(f"lab{lab}_oobm")
+    elif env.get('CYBERLAB_NETWORK_MODE') == 'sonic' and vm[0] != 'GUACVM':
+        import sys
+        sys.path.insert(0, str(ROOT / 'SONIC'))
+        from big_network import endpoint_bridges
+        bridges = {bridge for bridge in bridges if not re.fullmatch(r'lab[0-9]+_lan[0-9]+', bridge)}
+        bridges.update(endpoint_bridges(lab, vm[0]).values())
     if vm[0] in {"OPNSENSE", "GUACVM"}:
         bridges.add(env.get("BRIDGE", ""))
     if not bridges <= set(inventory["bridges"]):
@@ -78,6 +140,7 @@ def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
         raise ValueError("Ugyldigt VM-inventory.")
     name = assignment(source, "BASE_NAME").replace("${LAB}", str(lab))
     for guest in guests:
+        if vm[0] == 'SONIC' and env.get('SONIC_NEW_SWITCH') == '1': continue
         existing = str(guest.get("name", ""))
         if existing.lower() == name.lower() or existing.lower().startswith(name.lower() + "-"):
             raise ValueError(f"{name} findes allerede (VMID {guest.get('vmid')}). Ingen ekstra VM oprettet.")
@@ -107,14 +170,15 @@ def install_single_vm(choice, profiles, read=input, write=print):
             raise ValueError("Start hovedinstalleren som root på Proxmox.")
         write(f"Single VM: {vm[2]} / {choice['profile']} | {summary(row)}")
         if vm[0].startswith("SONIC"):
-            lan = {"SONIC": 1, "SONIC2": 2, "SONIC3": 3}[vm[0]]
-            write(f"LAN{lan}: first free switch VMID, OOBM 172.20.0.{200+lan}/24, VLAN {100*lan}.")
+            env.update(configure_switch(read, write))
+            write('20 dataporte, VLAN 100/200/300; separat OOBM på net0.')
             write("Single VM creates only the switch/cables; connect endpoint VMs manually.")
         lab = None
         if choice.get("role") != "master":
             lab = ask_lab(read=read, write=write)
             if lab is None:
                 return
+            detect_single_network(vm, lab, env)
             check_lab_vm(vm, lab, env)
         if vm[0] == "MRNOBODY":
             from installer_menu import install_single_master

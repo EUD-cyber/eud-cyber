@@ -149,9 +149,9 @@ exec "$@" </dev/null
         self.write('SONIC/big_network.py', '''import sys
 if sys.argv[1] == 'prepare':
     with open('events','a') as f: f.write('sonic-cables\\n')
-    print('1901,1902,1903,2901,2902,2903')
+    print('1901,2901')
 ''')
-        for name in ('network.sh','install.py','serial_bootstrap.py','guest_config.py','progress.py','switch_ports.py','cleanup.py'):
+        for name in ('network.sh','install.py','serial_bootstrap.py','guest_config.py','port-plan.json','progress.py','switch_ports.py','cleanup.py'):
             self.write('SONIC/'+name,'# fixture dependency\n')
         self.write('SONIC/SONIC_installer.sh', '''#!/bin/bash
 set -e
@@ -174,11 +174,13 @@ exec "$@" </dev/null
         self.assertLess(events.index('sonic-cables'),events.index('OPNSENSE/OPNSENSE_installer.sh 1'))
         tmux_index=events.index('tmux')
         for lab in (1,2):
-            switch_indices=[events.index(f'SONIC {lab} {lan}') for lan in (1,2,3)]
+            switch_indices=[events.index(f'SONIC {lab} 1')]
+            self.assertNotIn(f'SONIC {lab} 2', events)
+            self.assertNotIn(f'SONIC {lab} 3', events)
             self.assertTrue(all(index>tmux_index for index in switch_indices))
             self.assertEqual(switch_indices,sorted(switch_indices))
             self.assertLess(switch_indices[-1],events.index(f'GUACVM/GUACVM_installer.sh {lab}'))
-        self.assertEqual(events.count('manifest OPNSENSE,GUACVM,KALI01,VULNSRV01,SONIC,SONIC2,SONIC3'),6)
+        self.assertEqual(events.count('manifest OPNSENSE,GUACVM,KALI01,VULNSRV01,SONIC'),2)
         (self.root/'events').unlink()
         result=subprocess.run(['bash','deploy.sh','Mini','1'],cwd=self.root,env=env,input='',text=True,capture_output=True,timeout=20)
         self.assertNotEqual(result.returncode,0)

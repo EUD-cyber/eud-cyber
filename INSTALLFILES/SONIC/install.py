@@ -16,7 +16,7 @@ import urllib.request
 
 from serial_bootstrap import provision
 from progress import Progress, copy_stream
-from guest_config import switch_settings
+from guest_config import switch_settings, load_plan
 from big_network import identity
 
 ROOT = Path(__file__).resolve().parent
@@ -167,17 +167,32 @@ def image():
 
 
 def preflight(args):
-    settings = identity(args.lab, getattr(args, 'lan', 1))
+    settings = identity(args.lab, getattr(args, 'lan', 1), getattr(args, 'management_ip', None))
+    if getattr(args, 'lan', 1) == 1 and settings['address'] != '172.20.0.201':
+        raise ValueError('The default switch uses 172.20.0.201; choose a new switch for a custom management IP')
+    if getattr(args, 'lan', 1) != 1:
+        reserved = {'172.20.0.201'}
+        for profile in ROOT.parent.glob('*/connections.json'):
+            address = json.loads(profile.read_text(encoding='utf-8')).get('host')
+            if address: reserved.add(address)
+        if settings['address'] in reserved:
+            raise ValueError('Management IP is reserved for a standard VM/switch')
     if not 1 <= args.cores <= 32 or not 2048 <= args.memory <= 131072 or not re.fullmatch(r'[1-9][0-9]*G', args.disk):
         raise ValueError('Invalid SONiC hardware settings')
     if int(args.disk[:-1]) < 16:
         raise ValueError('SONiC disk must be at least 16G (total size)')
-    if not 1 <= args.ports <= 31:
-        raise ValueError('SONIC_PORTS must be 1..31')
+    if args.ports != 20:
+        raise ValueError('This topology requires exactly 20 SONiC data ports')
     storage = os.environ.get('LVM', 'local-lvm')
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', storage):
         raise ValueError('Invalid disk storage')
     guests = json.loads(command('pvesh', 'get', '/cluster/resources', '--type', 'vm', '--output-format', 'json'))
+    for file in STATE.glob('*.json'):
+        state = json.loads(file.read_text())
+        owner = state.get('switch_vmid', 0)
+        same_lab = state.get('lab', owner // 1000 if type(owner) is int else None) == args.lab
+        if state.get('name') != settings['name'] and state.get('management_address') == settings['address'] and same_lab:
+            raise ValueError('Management IP is already reserved by another switch')
     name = settings['vm_name']
     if any(str(g.get('name', '')).lower() == name or str(g.get('name', '')).lower().startswith(name + '-') for g in guests):
         raise ValueError(f'{name} already exists; no VM changed')
@@ -203,9 +218,35 @@ def preflight(args):
     return storage
 
 
+def select_new_switch(args):
+    """Extra switches get independent names/cables; never reuse an existing role."""
+    settings = switch_settings(2, args.management_ip)
+    if settings['address'] == '172.20.0.201':
+        raise ValueError('172.20.0.201 is reserved for the default switch')
+    guests = json.loads(command('pvesh','get','/cluster/resources','--type','vm','--output-format','json'))
+    for number in range(2, 100):
+        candidate = identity(args.lab, number, settings['address'])
+        if (STATE / (candidate['name']+'.json')).exists(): continue
+        if any(str(g.get('name','')).lower().startswith(candidate['vm_name']) for g in guests): continue
+        args.lan = number
+        return
+    raise ValueError('No free additional switch identity (2..99)')
+
+
+def save_topology(args, settings, ready):
+    file = STATE / (settings['name']+'.json')
+    data = json.loads(file.read_text())
+    if data.get('switch_vmid') != args.vmid:
+        raise ValueError('Switch ownership changed during installation')
+    data.update(topology='single-20-v1', lab=args.lab, management_address=settings['address'],
+                port_plan=load_plan(), ready=ready)
+    from switch_ports import atomic_write
+    atomic_write(file, json.dumps(data, indent=2)+'\n')
+
+
 def install(args):
     lan = getattr(args, 'lan', 1)
-    settings = identity(args.lab, lan)
+    settings = identity(args.lab, lan, getattr(args, 'management_ip', None))
     print('[1/6] Checking Proxmox host, VMID and storage...', flush=True)
     storage = preflight(args)
     print('[2/6] Preparing SONiC image...', flush=True)
@@ -235,26 +276,30 @@ def install(args):
     subprocess.run([sys.executable, str(ROOT / 'switch_ports.py'), '--switch-vmid', str(vmid),
                     '--name', settings['name'], '--ports', str(args.ports),
                     '--source-bridge', settings['source_bridge'], '--management-bridge', settings['management_bridge'], '--apply'], check=True)
+    save_topology(args, settings, False)
     command('qm', 'start', vmid)
     print('[5/6] First boot and serial configuration (up to 40 minutes); close other serial/GUI consoles...', flush=True)
     with Progress('SONiC boot / configuration', activity=True):
-        if lan == 1:
+        if lan == 1 and not getattr(args, 'management_ip', None):
             provision(vmid)
         else:
-            provision(vmid, lan)
+            provision(vmid, lan, settings['address'])
     print('[6/6] Enabling automatic VM startup...', flush=True)
     command('qm', 'set', vmid, '--onboot', 1)
-    print(f'SONiC ready: VM {vmid}; admin@{settings["address"]}:22. All data ports: untagged VLAN {settings["vlan"]}, no data IP. No endpoint VMs moved.')
+    save_topology(args, settings, True)
+    print(f'SONiC ready: VM {vmid}; admin@{settings["address"]}:22. 20 access ports, VLAN 100/200/300; no data IP. No endpoint VMs moved.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--lab', type=int, default=1)
-    parser.add_argument('--lan', type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument('--lan', type=int, default=1)
+    parser.add_argument('--new-switch', action='store_true', default=os.environ.get('SONIC_NEW_SWITCH') == '1')
+    parser.add_argument('--management-ip', default=os.environ.get('SONIC_MANAGEMENT_IP') or None)
     parser.add_argument('--cores', type=int, default=2)
     parser.add_argument('--memory', type=int, default=4096)
     parser.add_argument('--disk', default='16G')
-    parser.add_argument('--ports', type=int, default=int(os.environ.get('SONIC_PORTS', '8')))
+    parser.add_argument('--ports', type=int, default=int(os.environ.get('SONIC_PORTS', '20')))
     args = parser.parse_args()
     if not hasattr(os, 'geteuid') or os.geteuid() != 0:
         parser.error('Run through install.sh as root on Proxmox')
@@ -262,6 +307,7 @@ def main():
         import fcntl
         with open('/run/lock/cyberlab-sonic-install.lock', 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
+            if args.new_switch: select_new_switch(args)
             install(args)
     except (ValueError, RuntimeError, OSError, http.client.HTTPException, StopIteration, KeyError, subprocess.SubprocessError) as exc:
         print(f'SONiC installation stopped: {exc}. Any created VM is retained for inspection.', file=sys.stderr)

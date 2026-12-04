@@ -104,6 +104,7 @@ case "$CYBERLAB_NETWORK_MODE" in
     *) die "Unknown network mode." ;;
 esac
 export SONIC_RESERVED_VMIDS=""
+export SONIC_NEW_SWITCH="" SONIC_MANAGEMENT_IP=""
 
 # Direct calls retain the historical agent default; the menu passes its choice.
 export MRNOBODY_ROLE="${MRNOBODY_ROLE:-agent}"
@@ -136,7 +137,7 @@ done
 # Reject invalid roles/addresses before any host setup. Master is Single VM only.
 components=(OPNSENSE GUACVM KALI01 VULNSRV01)
 if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
-    components+=(SONIC SONIC2 SONIC3)
+    components+=(SONIC)
 fi
 for component in VULNSRV02 KALI02 APPSRV01 CLIENT01 WAZUH TPOT MRNOBODY; do
     if [[ -n "${selected[$component]:-}" ]]; then components+=("$component"); fi
@@ -183,7 +184,7 @@ done
 # Validate the complete plan before writing logs/configuration or running setup.
 missing=()
 if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
-    for script in SONIC/SONIC_installer.sh SONIC/big_network.py SONIC/network.sh SONIC/install.py SONIC/serial_bootstrap.py SONIC/guest_config.py SONIC/progress.py SONIC/switch_ports.py SONIC/cleanup.py; do
+    for script in SONIC/SONIC_installer.sh SONIC/big_network.py SONIC/network.sh SONIC/install.py SONIC/serial_bootstrap.py SONIC/guest_config.py SONIC/port-plan.json SONIC/progress.py SONIC/switch_ports.py SONIC/cleanup.py; do
         [[ -s "$script" ]] || missing+=("$script")
     done
 fi
@@ -267,7 +268,7 @@ done
 bash open-vswitch-last.sh
 if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
     log "Preparing fixed SONiC cables; switch installations will run in tmux."
-    SONIC_RESERVED_VMIDS="$(python3 SONIC/big_network.py prepare --labs "$LABCOUNT" --ports "${SONIC_PORTS:-8}")"
+    SONIC_RESERVED_VMIDS="$(python3 SONIC/big_network.py prepare --labs "$LABCOUNT" --ports "${SONIC_PORTS:-20}")"
     export SONIC_RESERVED_VMIDS
 fi
 
@@ -283,9 +284,9 @@ printf -v worker 'set -Eeuo pipefail\ncd -- %q\nexec > >(tee -a deploy.log) 2>&1
 worker+=$'trap \'result=$?; if (( result == 0 )); then echo "[+] CyberLab deployment completed."; else echo "[ERROR] Background deployment failed (exit $result). See deploy.log." >&2; fi\' EXIT\n'
 for ((lab = 1; lab <= LABCOUNT; lab++)); do
     if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
-        for lan in 1 2 3; do
+        for lan in 1; do
             printf -v worker '%sprintf %q\nbash %q %q %q\n' "$worker" \
-                "[+] lab${lab}: SONiC LAN${lan}\\n" "$SCRIPT_DIR/SONIC/SONIC_installer.sh" "$lab" "$lan"
+                "[+] lab${lab}: SONiC 20-port switch / VLAN 100,200,300\\n" "$SCRIPT_DIR/SONIC/SONIC_installer.sh" "$lab" "$lan"
         done
     fi
     for script in "${VM_SCRIPTS[@]}"; do
@@ -297,7 +298,7 @@ done
 # An existing tmux server may retain old environment values. Pass the settings
 # selected by install.sh explicitly, clearing stale values when they are unset.
 settings=(SPEC LABCOUNT GUACVM_COMPONENTS LINUX_IMG KALI_IMG OPNSENSE_IMG_URL
-          CYBERLAB_NETWORK_MODE SONIC_RESERVED_VMIDS SONIC_IMAGE SONIC_IMAGE_SHA256 SONIC_PORTS
+          CYBERLAB_NETWORK_MODE SONIC_RESERVED_VMIDS SONIC_IMAGE SONIC_IMAGE_SHA256 SONIC_PORTS SONIC_NEW_SWITCH SONIC_MANAGEMENT_IP
           UBUNTU2604_IMG UBUNTU2604_SHA256 WAZUH_BOOT_TIMEOUT
           WAZUH_ML_ENABLED WAZUH_ML_TARGET_HOST
           OPNSENSE_VERSION LOCAL LVM BRIDGE MRNOBODY_ROLE MRNOBODY_MASTER_URL

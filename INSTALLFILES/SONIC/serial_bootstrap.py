@@ -2,6 +2,7 @@
 import base64
 from pathlib import Path
 import re
+import shlex
 import socket
 import time
 import uuid
@@ -49,8 +50,8 @@ class Console:
         self.socket.close()
 
 
-def provision(vmid, lan=1):
-    settings = switch_settings(lan)
+def provision(vmid, lan=1, address=None):
+    settings = switch_settings(lan, address)
     print('SONiC: waiting for the serial login prompt...', flush=True)
     console = Console(Path('/run/qemu-server') / f'{vmid}.serial0')
     try:
@@ -77,8 +78,13 @@ def provision(vmid, lan=1):
         for offset in range(0, len(payload), 768):
             console.run("printf '%s' '" + payload[offset:offset+768] + "' >> /var/lib/cyberlab/guest-config.b64", label='configuration script transfer')
         console.run('base64 -d /var/lib/cyberlab/guest-config.b64 > /var/lib/cyberlab/guest-config.py', label='configuration script decoding')
-        print(f'SONiC: applying VLAN {settings["vlan"]} / OOBM, reloading services and checking SSH...', flush=True)
-        output = console.run(f'python3 /var/lib/cyberlab/guest-config.py --lan {lan} > /var/lib/cyberlab/bootstrap.log 2>&1; status=$?; tail -n 1 /var/lib/cyberlab/bootstrap.log; (exit "$status")', 1500, label='VLAN/OOBM configuration and SSH verification')
+        plan = base64.b64encode(Path(__file__).with_name('port-plan.json').read_bytes()).decode()
+        console.run(': > /var/lib/cyberlab/port-plan.b64', label='port plan preparation')
+        for offset in range(0, len(plan), 768):
+            console.run("printf '%s' '" + plan[offset:offset+768] + "' >> /var/lib/cyberlab/port-plan.b64", label='port plan transfer')
+        console.run('base64 -d /var/lib/cyberlab/port-plan.b64 > /var/lib/cyberlab/port-plan.json', label='port plan decoding')
+        print('SONiC: applying VLAN 100/200/300 and OOBM, reloading services and checking SSH...', flush=True)
+        output = console.run(f'python3 /var/lib/cyberlab/guest-config.py --lan {lan} --management-ip {shlex.quote(settings["address"])} > /var/lib/cyberlab/bootstrap.log 2>&1; status=$?; tail -n 1 /var/lib/cyberlab/bootstrap.log; (exit "$status")', 1500, label='VLAN/OOBM configuration and SSH verification')
         if b'CYBERLAB_SONIC_READY' not in output:
             raise RuntimeError('SONiC did not confirm successful configuration')
         console.run(f"ip -4 -o addr show dev eth0 | grep -q '{settings['address']}/24'", label='management IP verification')
