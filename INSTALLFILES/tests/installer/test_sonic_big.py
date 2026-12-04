@@ -28,10 +28,10 @@ class BigNetworkTests(unittest.TestCase):
         self.assertEqual(result,dict(profile='Big',labs=1,components=[],network_mode='sonic'))
         base=menu.totals(profiles['Big']['rows'],base_only=True)
         sonic=view.resource_total(profiles['Big']['rows'],labs=2,base_only=True)
-        self.assertEqual(sonic['cpu'],2*(base['cpu']+6))
-        self.assertEqual(sonic['memory_mib'],2*(base['memory_mib']+12288))
-        self.assertEqual(sonic['disk_gib'],2*(base['disk_gib']+48))
-        self.assertEqual(sonic['vms'],14)
+        self.assertEqual(sonic['cpu'],2*(base['cpu']+2))
+        self.assertEqual(sonic['memory_mib'],2*(base['memory_mib']+4096))
+        self.assertEqual(sonic['disk_gib'],2*(base['disk_gib']+16))
+        self.assertEqual(sonic['vms'],10)
         view.labs=16;view.selected=set(menu.OPTIONS)
         with patch.dict(sys.modules,{'curses':FAKE_CURSES}):
             for stage in ('network','options'):
@@ -42,17 +42,17 @@ class BigNetworkTests(unittest.TestCase):
     def test_fixed_slots_and_lab_names_are_independent_of_optional_selection(self):
         self.assertEqual(network.endpoint_bridges(1,'KALI01'),{'BRIDGE':'SW_LAN1_Eth4'})
         self.assertEqual(network.endpoint_bridges(1,'KALI02'),{'BRIDGE':'SW_LAN1_Eth12'})
-        self.assertEqual(network.endpoint_bridges(1,'MRNOBODY'),{'BRIDGE':'SW_LAN1_Eth24','BRIDGE2':'SW_LAN2_Eth24'})
-        self.assertEqual(network.endpoint_bridges(1,'OPNSENSE'),{'LAN_BRIDGE':'SW_LAN1_Eth0','LAN_BRIDGE1':'SW_LAN2_Eth0','LAN3_BRIDGE':'SW_LAN3_Eth0'})
+        self.assertEqual(network.endpoint_bridges(1,'MRNOBODY'),{'BRIDGE':'SW_LAN1_Eth24','BRIDGE2':'SW_LAN1_Eth44'})
+        self.assertEqual(network.endpoint_bridges(1,'OPNSENSE'),{'LAN_BRIDGE':'SW_LAN1_Eth0','LAN_BRIDGE1':'SW_LAN1_Eth28','LAN3_BRIDGE':'SW_LAN1_Eth48'})
         names=[]
         for lab in range(1,17):
             for lan in (1,2,3):
-                identity=network.identity(lab,lan)
+                identity=network.identity(lab,lan,f'172.20.0.{200+lan}')
                 names.extend(bridge for _,bridge,_,_ in network.ports.wiring(identity['name'],31))
                 self.assertEqual(identity['management_bridge'],f'lab{lab}_oobm')
         self.assertEqual(len(names),len(set(names)))
         self.assertTrue(all(len(name)<=15 for name in names))
-        self.assertEqual(network.endpoint_bridges(16,'WAZUH')['BRIDGE'],'L16_SW2_Eth4')
+        self.assertEqual(network.endpoint_bridges(16,'WAZUH')['BRIDGE'],'L16_SW1_Eth32')
 
     def test_single_environment_explicitly_disables_inherited_big_wiring(self):
         profiles={p:menu.hardware(ROOT,p,{}) for p in ('Big','Mini')}
@@ -111,15 +111,16 @@ class CablePreparationTests(unittest.TestCase):
 
     def test_prepare_creates_cables_and_owned_reservations_without_creating_any_vm(self):
         ids=network.prepare(2)
-        self.assertEqual(ids,[1902,1903,1904,2901,2902,2903])
+        self.assertEqual(ids,[1902,2901])
         self.assertFalse(any(args[0]=='qm' for args in self.calls))
-        for name,owner in [('SW_LAN1',1902),('SW_LAN3',1904),('L2_SW2',2902)]:
+        for name,owner in [('SW_LAN1',1902),('L2_SW1',2901)]:
             state=json.loads((self.p.STATE/(name+'.json')).read_text())
             self.assertEqual(state['switch_vmid'],owner)
             self.assertEqual(state['port_naming'],'sonic')
         text=self.p.INTERFACES.read_text()
         self.assertIn('address 10.0.0.100/24',text)
-        self.assertIn('iface L2_SW3_Eth28 inet manual',text)
+        self.assertIn('iface L2_SW1_Eth76 inet manual',text)
+        self.assertNotIn('L2_SW2', text)
         self.assertEqual(len(list((self.p.STATE/'backups').glob('*/interfaces'))),1)
 
     def test_foreign_bridge_is_rejected_before_writing_interfaces_or_state(self):
@@ -169,7 +170,7 @@ class CablePreparationTests(unittest.TestCase):
     def test_retired_legacy_state_migrates_to_current_empty_cables_with_backup(self):
         state,cfg=self.legacy()
         old=state.read_text()
-        self.assertEqual(network.prepare(1),[1901,1902,1903])
+        self.assertEqual(network.prepare(1),[1901])
         self.assertFalse(cfg.exists())
         self.assertNotIn('SW_LAN1_port1',self.bridges)
         self.assertEqual(self.bridges['SW_LAN1_Eth0'],1901)
@@ -211,7 +212,7 @@ class CablePreparationTests(unittest.TestCase):
         self.fail_bridge='SW_LAN1_Eth4'
         with self.assertRaises(subprocess.CalledProcessError): network.prepare(1)
         self.assertEqual(json.loads(state.read_text())['legacy_port_naming'],'ordinal')
-        self.assertEqual(network.prepare(1),[1901,1902,1903])
+        self.assertEqual(network.prepare(1),[1901])
         self.assertNotIn('SW_LAN1_port1',self.bridges)
         self.assertNotIn('legacy_port_naming',json.loads(state.read_text()))
 
@@ -258,8 +259,8 @@ sys.exit(1)
                 self.assertEqual(args[args.index('--net1')+1],'virtio,bridge=vmbr0')
                 self.assertEqual(args[args.index('--net3')+1],'virtio,bridge=lab1_oobm')
                 self.assertEqual(args[args.index('--net0')+1],'virtio,bridge='+('SW_LAN1_Eth0' if mode=='sonic' else 'lab1_lan1'))
-                self.assertEqual(args[args.index('--net2')+1],'virtio,bridge='+('SW_LAN2_Eth0' if mode=='sonic' else 'lab1_lan2'))
-                if mode=='sonic': self.assertEqual(args[args.index('--net4')+1],'virtio,bridge=SW_LAN3_Eth0')
+                self.assertEqual(args[args.index('--net2')+1],'virtio,bridge='+('SW_LAN1_Eth28' if mode=='sonic' else 'lab1_lan2'))
+                if mode=='sonic': self.assertEqual(args[args.index('--net4')+1],'virtio,bridge=SW_LAN1_Eth48')
                 else: self.assertNotIn('--net4',args)
             self.assertEqual((root/'iso-events').read_text().splitlines(),['iso rebuilt','iso rebuilt'])
 

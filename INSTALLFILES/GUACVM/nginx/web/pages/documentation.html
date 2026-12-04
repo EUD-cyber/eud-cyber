@@ -609,92 +609,70 @@ docker compose logs --tail=100 nginx</code></pre>
 
       <section id="sonic" class="doc-page" hidden>
         <p class="eyebrow">NETWORK LAB</p>
-        <h1>SONiC switches</h1>
-        <p>Install with install.sh: Single VM &rarr; SONiC LAN1, LAN2 or LAN3 &rarr; lab 1-16.
-        The installer chooses the first free switch VMID in the lab interval (1901-1999 for lab1). Switch management
-        addresses are 172.20.0.201, .202 and .203/24, with access VLANs 100, 200 and 300.
-        Each switch gets eight empty data cables by default; attach VM NICs manually.
-        Big &rarr; SONiC installs all three switches in tmux and attaches selected VMs to fixed ports. All switches use SSH port 22.
-        Login: <code>admin</code> / <code>YourPaSsWoRd</code>.</p>
-        <h2>Choose the correct virtual cable</h2>
-        <p>The examples below use lab1/LAN1. Switch 2 or 3 uses SW_LAN2 or SW_LAN3 and VLAN 200 or 300. Other labs use a short unique prefix, for example L2_SW1_Eth4 in lab2.</p>
-        <p>In Proxmox, open the endpoint VM's Hardware, select its LAN network
-        device, and change Bridge. Preserve its MAC address and OOBM device.
-        Stop that endpoint before changing an existing NIC. Switch net0 stays on
-        lab1_oobm; never move it to a data cable.</p>
-        <table class="doc-table"><thead><tr><th>OVS cable</th><th>Switch NIC</th><th>SONiC port</th></tr></thead>
-        <tbody><tr><td>SW_LAN1_Eth0</td><td>net1</td><td>Ethernet0</td></tr>
-        <tr><td>SW_LAN1_Eth4</td><td>net2</td><td>Ethernet4</td></tr>
-        <tr><td>SW_LAN1_Eth8</td><td>net3</td><td>Ethernet8</td></tr></tbody></table>
-        <p>Each cable joins one switch NIC to one endpoint NIC. Put endpoints on
-        different cables so SONiC forwards the traffic. Eight cables are created
-        by default. Names increase by four because this image uses a 40G port profile.</p>
-        <h2>Big network mode</h2>
-        <p>After selecting Big, choose Normal OVS or SONiC. Three switches add
-        6 vCPU, 12 GiB RAM and 48 GiB VM disk per lab at defaults. All three switch
-        installs run in tmux before the remaining VM installs. Follow deploy.log.
-        Single VM only creates one selected switch and cables; attach endpoints manually.</p>
-        <table class="doc-table"><thead><tr><th>Port</th><th>Switch 1 / LAN1</th><th>Switch 2 / LAN2</th><th>Switch 3 / LAN3</th></tr></thead>
-        <tbody><tr><td>Ethernet0</td><td>OPNsense</td><td>OPNsense</td><td>OPNsense new net4</td></tr>
-        <tr><td>Ethernet4</td><td>Kali01</td><td>Wazuh</td><td>Reserved</td></tr>
-        <tr><td>Ethernet8</td><td>VulnSrv01</td><td>VulnSrv02</td><td>Reserved</td></tr>
-        <tr><td>Ethernet12</td><td>Kali02</td><td>AppSrv01</td><td>Reserved</td></tr>
-        <tr><td>Ethernet16</td><td>Client01</td><td>Reserved</td><td>Reserved</td></tr>
-        <tr><td>Ethernet20</td><td>T-Pot</td><td>Reserved</td><td>Reserved</td></tr>
-        <tr><td>Ethernet24</td><td>MrNobody</td><td>MrNobody</td><td>Reserved</td></tr>
-        <tr><td>Ethernet28</td><td>Reserved</td><td>Reserved</td><td>Reserved</td></tr></tbody></table>
-        <p>Omitted optional VMs leave their fixed ports empty. Existing LAN1/LAN2
-        addresses and VM NIC numbers are preserved; OOBM and WAN stay separate.
-        LAN3 gateway/DNS is 192.168.3.1/24 with the lab's allow-to-any policy;
-        initially no endpoint is moved there and no DHCP pool is enabled.
-        Close VM serial/GUI consoles during automatic switch bootstrap.</p>
-        <h2>Default access ports: VLAN 100</h2>
-        <p>All data ports are untagged members of VLAN 100 with no IP address.
-        Connect OPNsense LAN1 to Eth0 and Kali LAN1 to Eth4, leaving Proxmox VLAN
-        Tag empty. Existing VMs are not moved automatically. Management eth0
-        remains separate. Two access ports need a common VLAN to exchange frames.</p>
+        <h1>SONiC: one switch, 20 ports</h1>
+        <p>Big &rarr; SONiC installs one switch per lab in tmux, with VLAN 100 (LAN1),
+        200 (LAN2), and 300 (LAN3). Default extra resources: 2 vCPU, 4 GiB RAM, 16 GiB disk.
+        OOBM is separate on net0/eth0, 172.20.0.201/24. SSH: admin / YourPaSsWoRd, port 22.</p>
+        <h2>Fixed port and VLAN plan</h2>
+        <p>INSTALLFILES/SONIC/port-plan.json drives both automatic VM cabling and switch VLANs.
+        connections.json defines frontend access only. Optional VMs retain their reserved slots.
+        Known VM roles installed later using Single VM detect this switch plan and use their
+        reserved ports; an occupied port or incomplete/changed plan stops installation.</p>
+        <table class="doc-table"><thead><tr><th>Switch NIC</th><th>SONiC interface</th><th>Proxmox cable (lab1)</th><th>Access VLAN</th><th>Endpoint NIC</th></tr></thead><tbody>
+        <tr><td>net1</td><td>Ethernet0</td><td>SW_LAN1_Eth0</td><td>100</td><td>OPNSENSE net0</td></tr>
+        <tr><td>net2</td><td>Ethernet4</td><td>SW_LAN1_Eth4</td><td>100</td><td>KALI01 net0</td></tr>
+        <tr><td>net3</td><td>Ethernet8</td><td>SW_LAN1_Eth8</td><td>100</td><td>VULNSRV01 net0</td></tr>
+        <tr><td>net4</td><td>Ethernet12</td><td>SW_LAN1_Eth12</td><td>100</td><td>KALI02 net0</td></tr>
+        <tr><td>net5</td><td>Ethernet16</td><td>SW_LAN1_Eth16</td><td>100</td><td>CLIENT01 net0</td></tr>
+        <tr><td>net6</td><td>Ethernet20</td><td>SW_LAN1_Eth20</td><td>100</td><td>TPOT net0</td></tr>
+        <tr><td>net7</td><td>Ethernet24</td><td>SW_LAN1_Eth24</td><td>100</td><td>MRNOBODY net0</td></tr>
+        <tr><td>net8</td><td>Ethernet28</td><td>SW_LAN1_Eth28</td><td>200</td><td>OPNSENSE net2</td></tr>
+        <tr><td>net9</td><td>Ethernet32</td><td>SW_LAN1_Eth32</td><td>200</td><td>WAZUH net0</td></tr>
+        <tr><td>net10</td><td>Ethernet36</td><td>SW_LAN1_Eth36</td><td>200</td><td>VULNSRV02 net0</td></tr>
+        <tr><td>net11</td><td>Ethernet40</td><td>SW_LAN1_Eth40</td><td>200</td><td>APPSRV01 net0</td></tr>
+        <tr><td>net12</td><td>Ethernet44</td><td>SW_LAN1_Eth44</td><td>200</td><td>MRNOBODY net2</td></tr>
+        <tr><td>net13</td><td>Ethernet48</td><td>SW_LAN1_Eth48</td><td>300</td><td>OPNSENSE net4</td></tr>
+        <tr><td>net14</td><td>Ethernet52</td><td>SW_LAN1_Eth52</td><td>100</td><td>Student / spare </td></tr>
+        <tr><td>net15</td><td>Ethernet56</td><td>SW_LAN1_Eth56</td><td>100</td><td>Student / spare </td></tr>
+        <tr><td>net16</td><td>Ethernet60</td><td>SW_LAN1_Eth60</td><td>100</td><td>Student / spare </td></tr>
+        <tr><td>net17</td><td>Ethernet64</td><td>SW_LAN1_Eth64</td><td>200</td><td>Student / spare </td></tr>
+        <tr><td>net18</td><td>Ethernet68</td><td>SW_LAN1_Eth68</td><td>200</td><td>Student / spare </td></tr>
+        <tr><td>net19</td><td>Ethernet72</td><td>SW_LAN1_Eth72</td><td>300</td><td>Student / spare </td></tr>
+        <tr><td>net20</td><td>Ethernet76</td><td>SW_LAN1_Eth76</td><td>300</td><td>Student / spare </td></tr>
+        </tbody></table>
+        <h2>Attach a student VM</h2>
+        <p>Choose an unused Student / spare cable for VLAN 100, 200 or 300. In Proxmox,
+        select the VM data NIC under Hardware and set Bridge to that cable. Leave VLAN Tag
+        empty: these are untagged access ports. Configure the guest IP/subnet and gateway
+        192.168.1.1, 192.168.2.1 or 192.168.3.1 respectively. Preserve its OOBM NIC.
+        One endpoint NIC per cable; two VMs on one cable bypass the switch. Port labels
+        increment by four because of the Force10-S6000 VS profile. Lab2 uses L2_SW1_EthN.</p>
+        <p>OPNsense retains WAN net1/vtnet1, LAN1 net0, LAN2 net2, OOBM net3 and LAN3 net4.
+        The switch has no data IPs; OPNsense handles routing between VLANs. Guacamole stays
+        on its external and OOBM networks. Kali02 has only one LAN NIC plus OOBM.</p>
+        <h2>Default or additional switch</h2>
+        <p>Single VM &rarr; SONiC switch asks whether to create the default .201 switch or
+        add a new switch with a free 172.20.0.x OOBM IP. Each gets 20 data ports with this
+        VLAN plan, plus separate OOBM. Existing VMs are not moved. Additional switches get
+        their own names/cables (SW_LAN2, SW_LAN3, etc.); the number now identifies the switch,
+        not its VLAN. Connect/configure inter-switch links manually. Add its SSH connection
+        through Settings using the chosen OOBM IP. The first free x901..x999 VMID is selected.</p>
+        <h2>Inspect or change VLAN membership</h2>
         <pre><code>show interfaces status
 show vlan brief
-show mac
+sudo config vlan member del 100 Ethernet52
+sudo config vlan member add -u 200 Ethernet52
 sudo config save -y</code></pre>
-        <h2>Move one access port to another VLAN</h2>
-        <p>Example: move Ethernet4 from VLAN 100 to a new VLAN 200.
-        It will no longer reach endpoints in VLAN 100 through Layer 2.</p>
-        <pre><code>sudo config vlan add 200
-sudo config vlan member del 100 Ethernet4
-sudo config switchport mode access Ethernet4
-sudo config vlan member add -u 200 Ethernet4
-sudo config save -y</code></pre>
-        <p>If already in access mode, skip the mode command. To undo, remove its
-        VLAN 200 membership and add it untagged to VLAN 100. Delete VLAN 200 only
-        after removing all members and any VLAN interface IP.</p>
-        <h2>Tagged trunk or routed port</h2>
-        <p>For a tagged-only trunk to a VLAN-aware endpoint, first remove the
-        default untagged membership. VLAN 200 must exist. Leave Proxmox VLAN Tag
-        empty to let the guest handle tagging and verify any bridge trunk filters.</p>
-        <pre><code>sudo config vlan member del 100 Ethernet4
-sudo config switchport mode trunk Ethernet4
-sudo config vlan member add 200 Ethernet4
-sudo config save -y</code></pre>
-        <p>For a routed port, remove every VLAN membership first. This example
-        uses a documentation subnet; configure a matching peer before testing.</p>
-        <pre><code>sudo config vlan member del 200 Ethernet4
-sudo config switchport mode routed Ethernet4
-sudo config interface ip add Ethernet4 192.0.2.1/30
-sudo config save -y</code></pre>
-        <p>To restore an access port, remove that routed IP, set access mode and
-        add untagged VLAN 100 membership. These alternative CLI examples require
-        lab testing with the installed build; inspect <code>config --help</code>.</p>
+        <p>This moves a spare port from VLAN 100 to 200. Record manual changes: the port
+        table describes fresh installation defaults. Inspect config --help for trunk/routed
+        commands on this image. Always save changes before rebooting.</p>
         <h2>Troubleshooting</h2>
-        <p>Check both links are up, VLAN membership, endpoint subnet/gateway,
-        firewall and learned MAC addresses. A port in access mode without a VLAN
-        is insufficient. New installation uses VLAN 100; the earlier manual lab
-        used VLAN 101. Save before rebooting. Guest setup logs are under
-        <code>/var/lib/cyberlab/bootstrap.log</code>. Mirroring and a Wireshark
-        capture desktop are planned separately.</p>
-        <p>Big/SONiC includes all three SSH profiles automatically in the fresh Guacamole manifest; Mini keeps Normal OVS. For a
-        switch added after Guacamole already exists, create the SSH connection in
-        Settings. A fresh Guacamole installation can discover the existing switch.</p>
+        <p>Check both links, VLAN membership, guest IP/gateway, firewall and MAC learning.
+        Access mode alone does not provide forwarding without VLAN membership. Do not move
+        switch net0 from labN_oobm. Close GUI/serial consoles during automatic bootstrap.
+        Guest setup logs: /var/lib/cyberlab/bootstrap.log. Mirroring and a Wireshark GUI
+        are planned separately. Existing three-switch labs require a fresh installation;
+        this release does not rewire running VMs automatically.</p>
       </section>
     </main>
   </div>

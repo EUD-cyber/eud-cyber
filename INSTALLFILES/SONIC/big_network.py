@@ -11,23 +11,19 @@ import uuid
 import xml.etree.ElementTree as ET
 
 import switch_ports as ports
-from guest_config import switch_settings
+from guest_config import switch_settings, load_plan
 
 # Shell variable -> (LAN, Ethernet number). Optional selection never shifts slots.
-ENDPOINTS = {
-    'OPNSENSE': {'LAN_BRIDGE': (1,0), 'LAN_BRIDGE1': (2,0), 'LAN3_BRIDGE': (3,0)},
-    'KALI01': {'BRIDGE': (1,4)}, 'VULNSRV01': {'BRIDGE': (1,8)},
-    'KALI02': {'BRIDGE': (1,12)}, 'CLIENT01': {'BRIDGE': (1,16)},
-    'TPOT': {'BRIDGE': (1,20)}, 'MRNOBODY': {'BRIDGE': (1,24), 'BRIDGE2': (2,24)},
-    'WAZUH': {'BRIDGE': (2,4)}, 'VULNSRV02': {'BRIDGE': (2,8)},
-    'APPSRV01': {'BRIDGE': (2,12)},
-}
+ENDPOINTS = {}
+for row in load_plan():
+    if row.get('role'):
+        ENDPOINTS.setdefault(row['role'], {})[row['variable']] = (1, int(row['ethernet'][8:]))
 
 
-def identity(lab, lan):
+def identity(lab, lan=1, address=None):
     if type(lab) is not int or not 1 <= lab <= 16:
         raise ValueError('Lab must be 1..16')
-    result = switch_settings(lan)
+    result = switch_settings(lan, address)
     result.update(name=f'SW_LAN{lan}' if lab == 1 else f'L{lab}_SW{lan}',
                   vm_name=f'lab{lab}-sonicsw{lan:02}', management_bridge=f'lab{lab}_oobm',
                   source_bridge=f'lab{lab}_lan{lan}')
@@ -131,11 +127,11 @@ def retained(settings, lab, count, occupied):
                 legacy_file=legacy_file,legacy_text=legacy_text,persistent=persistent)
 
 
-def prepare(labs, count=8):
+def prepare(labs, count=20):
     """Reconcile only empty owned cables; switch VM creation belongs to tmux."""
     from cleanup import remove_stanzas
-    if type(labs) is not int or not 1<=labs<=16 or not 8<=count<=31:
-        raise ValueError('Use 1..16 labs and 8..31 SONiC data cables per switch')
+    if type(labs) is not int or not 1<=labs<=16 or count != 20:
+        raise ValueError('Use 1..16 labs and exactly 20 SONiC data cables per switch')
     inventory=json.loads(ports.command('pvesh','get','/cluster/resources','--type','vm','--output-format','json').stdout)
     occupied={int(guest['vmid']) for guest in inventory}
     original=ports.INTERFACES.read_text()
@@ -145,7 +141,7 @@ def prepare(labs, count=8):
     # Reserve retained identities first, before allocating IDs for missing roles.
     for lab in range(1,labs+1):
         ports.command('ovs-vsctl','br-exists',f'lab{lab}_oobm')
-        for lan in (1,2,3):
+        for lan in (1,):
             work=retained(identity(lab,lan),lab,count,occupied)
             if work['owner'] is not None:
                 if work['owner'] in reserved:
@@ -215,14 +211,14 @@ def main():
     xml=sub.add_parser('opnsense');xml.add_argument('file',type=Path)
     sub.add_parser('validate')
     host=sub.add_parser('prepare');host.add_argument('--labs',type=int,required=True)
-    host.add_argument('--ports',type=int,default=8)
+    host.add_argument('--ports',type=int,default=20)
     args=parser.parse_args()
     if args.command=='validate':
         cpu=int(os.environ.get('SONIC_CPU','2'));memory=int(os.environ.get('SONIC_MEM','4096'))
-        disk=os.environ.get('SONIC_HDD','16G');count=int(os.environ.get('SONIC_PORTS','8'))
+        disk=os.environ.get('SONIC_HDD','16G');count=int(os.environ.get('SONIC_PORTS','20'))
         if not (1<=cpu<=32 and 2048<=memory<=131072 and re.fullmatch(r'[1-9][0-9]*G',disk)
-                and int(disk[:-1])>=16 and 8<=count<=31):
-            raise ValueError('SONiC requires CPU 1..32, RAM 2048..131072 MiB, disk >=16G, ports 8..31')
+                and int(disk[:-1])>=16 and count==20):
+            raise ValueError('SONiC requires CPU 1..32, RAM 2048..131072 MiB, disk >=16G, exactly 20 ports')
     elif args.command=='bridges':
         for key,value in endpoint_bridges(args.lab,args.role).items(): print(key+'='+value)
     elif args.command=='opnsense': add_lan3(args.file)

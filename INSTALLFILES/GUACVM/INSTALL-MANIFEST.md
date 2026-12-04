@@ -52,11 +52,17 @@ The new VM must still be selectable by the host deployment script, as with
 other installer components. The profile host should be reachable over OOBM.
 
 Single-only VM types use `installer_menu.SINGLE_VMS` and are not added to the
-Big/Mini component picker. SONiC LAN1 already declares its SSH profile at
+Big/Mini component picker. The primary SONiC switch declares its SSH profile at
 `SONIC/connections.json` (172.20.0.201:22). A fresh GUACVM discovers an existing
-same-lab switch and includes it in its manifest. This prepares future Big/Mini
-switch provisioning; adding a switch later does not update an existing running
+same-lab primary switch and includes it in its manifest. Big/SONiC selects this
+one profile automatically. Adding an extra switch later does not update a running
 GUACVM manifest/database automatically. Use Settings for that initial test.
+
+Connection profiles control frontend access only. SONiC cabling and access VLANs
+are defined by `SONIC/port-plan.json`, not `connections.json`. New ZTD VM roles
+also need a reserved port/NIC/bridge variable there and the shared SONiC network
+hook in their installer. Known later Single VM installs detect the saved primary
+20-port topology and connect to their reserved cables.
 
 ## Selection delivery and startup
 

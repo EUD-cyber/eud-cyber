@@ -1,6 +1,8 @@
 """Clean the factory VS routing example, preserving platform/QoS configuration."""
 import copy
+import ipaddress
 import json
+import re
 from pathlib import Path
 import subprocess
 import socket
@@ -15,11 +17,35 @@ RELOAD_NOT_READY = (
 )
 
 
-def switch_settings(lan):
-    if type(lan) is not int or lan not in (1, 2, 3):
-        raise ValueError('Switch LAN must be 1, 2 or 3')
+def load_plan():
+    plan = json.loads(Path(__file__).with_name('port-plan.json').read_text())
+    rows = plan.get('ports', [])
+    if plan.get('version') != 1 or len(rows) != 20:
+        raise ValueError('Expected version 1 port plan with 20 ports')
+    roles = set()
+    for number, row in enumerate(rows, 1):
+        if row.get('port') != number or row.get('ethernet') != f'Ethernet{4*(number-1)}' or row.get('vlan') not in (100,200,300):
+            raise ValueError('Invalid SONiC port plan')
+        if row.get('role'):
+            pair = (row['role'], row.get('nic'))
+            if pair in roles or not re.fullmatch(r'net(?:[0-9]|[12][0-9]|3[01])', str(row.get('nic',''))) or row.get('variable') not in ('BRIDGE','BRIDGE2','LAN_BRIDGE','LAN_BRIDGE1','LAN3_BRIDGE'):
+                raise ValueError('Duplicate role/NIC or invalid bridge variable')
+            roles.add(pair)
+    return rows
+
+
+def switch_settings(lan, address=None):
+    if type(lan) is not int or not 1 <= lan <= 99:
+        raise ValueError('Switch number must be 1..99')
+    address = address or ('172.20.0.201' if lan == 1 else None)
+    try:
+        ip = ipaddress.IPv4Address(address)
+    except (ValueError, TypeError):
+        raise ValueError('Specify a management IPv4 address in 172.20.0.0/24') from None
+    if ip not in ipaddress.IPv4Network('172.20.0.0/24') or int(str(ip).split('.')[-1]) in (0,1,2,255):
+        raise ValueError('Management IP must be a free host in 172.20.0.0/24, excluding .1 and .2')
     return dict(name=f'SW_LAN{lan}', hostname=f'SW-LAN{lan}',
-                address=f'172.20.0.{200 + lan}', vlan=100 * lan)
+                address=str(ip), vlan=100)
 
 
 def reload_config(timeout=300):
@@ -67,8 +93,8 @@ def wait_for_config(timeout=300):
         time.sleep(5)
 
 
-def clean_config(original, lan=1):
-    settings = switch_settings(lan)
+def clean_config(original, lan=1, address=None):
+    settings = switch_settings(lan, address)
     config = copy.deepcopy(original)
     metadata = config.get('DEVICE_METADATA', {}).get('localhost', {})
     if metadata.get('hwsku') != 'Force10-S6000':
@@ -83,25 +109,27 @@ def clean_config(original, lan=1):
             del config[table]
     metadata['hostname'] = settings['hostname']
     metadata.pop('bgp_asn', None)
-    for data in ports.values():
+    plan = load_plan()
+    enabled = {row['ethernet'] for row in plan}
+    for port, data in ports.items():
         data['mode'] = 'access'
-        data['admin_status'] = 'up'
+        data['admin_status'] = 'up' if port in enabled else 'down'
     config['MGMT_PORT'] = {'eth0': {'admin_status': 'up', 'alias': 'Management0'}}
     config['MGMT_INTERFACE'] = {f'eth0|{settings["address"]}/24': {}}
-    config['VLAN'] = {f'Vlan{settings["vlan"]}': {'vlanid': str(settings['vlan'])}}
-    config['VLAN_MEMBER'] = {f'Vlan{settings["vlan"]}|{port}': {'tagging_mode': 'untagged'} for port in ports}
+    config['VLAN'] = {f'Vlan{vlan}': {'vlanid': str(vlan)} for vlan in (100,200,300)}
+    config['VLAN_MEMBER'] = {f'Vlan{row["vlan"]}|{row["ethernet"]}': {'tagging_mode': 'untagged'} for row in plan}
     return config
 
 
-def main(lan=1):
-    settings = switch_settings(lan)
+def main(lan=1, address=None):
+    settings = switch_settings(lan, address)
     # Only called on a newly created VM by the host serial bootstrap.
     version = Path('/etc/sonic/sonic_version.yml').read_text()
     if '202605.1293322-5febf156d' not in version:
         raise RuntimeError('Image differs from the tested Azure VS build 1293322')
     print('Checking first-boot ConfigDB readiness...', flush=True)
     current = wait_for_config()
-    cleaned = clean_config(current, lan)
+    cleaned = clean_config(current, lan, address)
     root = Path('/var/lib/cyberlab')
     root.mkdir(mode=0o700, exist_ok=True)
     backup = root / 'factory-config.json'
@@ -113,7 +141,7 @@ def main(lan=1):
     temp.write_text(json.dumps(cleaned, indent=2) + '\n')
     temp.chmod(0o600)
     temp.replace(target)
-    print(f'Reloading VLAN {settings["vlan"]} / OOBM configuration...', flush=True)
+    print('Reloading VLAN 100/200/300 and OOBM configuration...', flush=True)
     reload_config()
     subprocess.run(['systemctl', 'enable', '--now', 'ssh'], check=True)
     subprocess.run(['config', 'save', '-y'], check=True, timeout=60)
@@ -121,7 +149,7 @@ def main(lan=1):
     if any(actual.get(key) for key in ('INTERFACE', 'BGP_NEIGHBOR', 'LOOPBACK_INTERFACE', 'VLAN_INTERFACE')):
         raise RuntimeError('Factory routing configuration remains')
     if actual.get('VLAN') != cleaned['VLAN'] or actual.get('VLAN_MEMBER') != cleaned['VLAN_MEMBER']:
-        raise RuntimeError(f'VLAN {settings["vlan"]} access membership mismatch')
+        raise RuntimeError('VLAN 100/200/300 access membership mismatch')
     if actual.get('MGMT_INTERFACE') != cleaned['MGMT_INTERFACE']:
         raise RuntimeError('Management configuration mismatch')
     if any(p.get('mode') != 'access' for p in actual['PORT'].values()):
@@ -142,10 +170,11 @@ def main(lan=1):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--lan', type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument('--lan', type=int, default=1)
+    parser.add_argument('--management-ip')
     args = parser.parse_args()
     try:
-        main(args.lan)
+        main(args.lan, args.management_ip)
     except Exception as error:
         traceback.print_exc()
         print(f'CYBERLAB_SONIC_ERROR: {type(error).__name__}: {error}', flush=True)
