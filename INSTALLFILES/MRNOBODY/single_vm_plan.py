@@ -16,7 +16,7 @@ MASTER_URL = re.compile(
 )
 
 
-def lab_network_defaults(lab, source=None):
+def lab_network_defaults(lab, source=None, *, network_mode='ovs'):
     """Read static networking from the shared installer without executing Bash."""
     if type(lab) is not int or lab < 1:
         raise ValueError("Labnummer skal være et positivt heltal.")
@@ -26,30 +26,42 @@ def lab_network_defaults(lab, source=None):
         if len(matches) != 1:
             raise ValueError(f"Kan ikke læse netværksstandard: {name}.")
         return matches[0].replace("${LAB}", str(lab))
-    return dict(bridge=setting("BRIDGE"), bridge1=setting("BRIDGE1"), bridge2=setting("BRIDGE2"),
+    result = dict(bridge=setting("BRIDGE"), bridge1=setting("BRIDGE1"), bridge2=setting("BRIDGE2"),
                 ipv4=setting("IP_ADDR").removeprefix("ip="),
                 ipv4_1=setting("OOBM_IP").removeprefix("ip="),
                 ipv4_2=setting("IP_ADDR2").removeprefix("ip="),
                 gateway=setting("IP_GW").removeprefix("gw="), dns=setting("DNS_SERVER"))
+    if network_mode not in ('ovs','sonic'):
+        raise ValueError('Unknown lab network mode')
+    if network_mode == 'sonic':
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'SONIC'))
+        from big_network import endpoint_bridges
+        cables = endpoint_bridges(lab, 'MRNOBODY')
+        result.update(bridge=cables['BRIDGE'], bridge2=cables['BRIDGE2'])
+    return result
 
 
 def validate_plan(value):
     """Validate explicit Single VM input; never reserve or create anything."""
     required = {"role", "vmid", "name", "bridge", "ipv4", "gateway", "dns",
                 "cpu", "memory_mib", "disk_expansion", "disk_storage", "snippet_storage"}
-    if not isinstance(value, dict) or not required <= value.keys() or value.keys() - required - {"master_url", "lab_http", "lab"}:
+    if not isinstance(value, dict) or not required <= value.keys() or value.keys() - required - {"master_url", "lab_http", "lab", "network_mode"}:
         raise ValueError("Planen mangler felter eller indeholder ukendte felter.")
     lab_fields = {}
     if "lab" in value:
         if value["role"] not in {"agent", "standalone"}:
             raise ValueError("Kun Slave og Standalone bruger lab-netværk.")
-        network = lab_network_defaults(value["lab"])
+        network = lab_network_defaults(value["lab"], network_mode=value.get('network_mode','ovs'))
         if any(not BRIDGE.fullmatch(network[key]) for key in ("bridge", "bridge1", "bridge2")):
             raise ValueError("Ugyldige lab-bridges i MrNobody-installeren.")
         for key in ("ipv4_1", "ipv4_2"):
             ipaddress.IPv4Interface(network[key])
         value = dict(value, **{key: network[key] for key in ("bridge", "ipv4", "gateway", "dns")})
         lab_fields = dict(lab=value["lab"])
+        if value.get('network_mode') == 'sonic': lab_fields['network_mode'] = 'sonic'
+    elif 'network_mode' in value:
+        raise ValueError('Network mode requires a lab role')
     if not all(isinstance(value[key], str) for key in required - {"vmid", "cpu", "memory_mib"}):
         raise ValueError("Rolle, navn og netværksfelter skal være tekst.")
     role = value["role"]

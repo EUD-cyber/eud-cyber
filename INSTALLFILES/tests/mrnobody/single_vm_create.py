@@ -164,6 +164,20 @@ class CreateSingleVM(unittest.TestCase):
             self.create()
         self.assertEqual(self.calls, [])
 
+    def test_sonic_lab_roles_use_fixed_vlan100_and_vlan200_cables_with_oobm_unchanged(self):
+        raw = {key:value for key,value in self.plan.items() if key not in {'kind','deployment_enabled','host_check'}}
+        raw.update(role='agent',lab=3,vmid=3000,network_mode='sonic',lab_http=True,master_url='http://master.test')
+        self.plan = planner.validate_plan(raw)
+        self.inventory['bridges'] = ['L3_SW1_Eth24','lab3_oobm','L3_SW1_Eth44']
+        self.create()
+        command = next(argv for argv in self.calls if argv[:2] == ['qm','create'])
+        for key,value in (('--net0','virtio,bridge=L3_SW1_Eth24'),
+                          ('--net1','virtio,bridge=lab3_oobm'),
+                          ('--net2','virtio,bridge=L3_SW1_Eth44'),
+                          ('--ipconfig0','ip=192.168.1.254/24,gw=192.168.1.1'),
+                          ('--ipconfig2','ip=192.168.2.254/24')):
+            self.assertEqual(command[command.index(key)+1],value)
+
     def test_forged_saved_check_is_ignored_and_existing_vmid_stops_everything(self):
         self.plan["host_check"] = {"status":"checked","vmid_free":True}
         self.inspect.return_value = dict(self.inventory,vmids=[9000])

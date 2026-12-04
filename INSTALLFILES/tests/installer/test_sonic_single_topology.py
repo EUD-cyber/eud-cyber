@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'SONIC'))
 import guest_config
 import big_network
 import single_vm_install as single
+import installer_menu as menu
 import switch_ports
 from test_sonic_install import install
 
@@ -111,6 +112,22 @@ class SingleTopologyTests(unittest.TestCase):
             args.vmid=1902
             with self.assertRaisesRegex(ValueError,'ownership changed'):
                 install.save_topology(args,big_network.identity(1),True)
+
+    def test_mrnobody_special_single_menu_keeps_master_prompt_and_cable_plan(self):
+        from MRNOBODY import single_vm_host
+        inventory=dict(vmids=[1901],bridges=['SW_LAN1_Eth24','SW_LAN1_Eth44','lab1_oobm'],
+                       disk_storages=['local-lvm'],snippet_storages=['local'],checked_at_utc='fixture')
+        prompts=[]
+        def answer(prompt):
+            prompts.append(prompt)
+            return 'master.test:8080'
+        with patch.object(single_vm_host,'inspect_host',return_value=inventory):
+            plan=menu.single_menu_plan('agent',lab=1,read=answer,write=lambda text:None,
+                environ=dict(CYBERLAB_NETWORK_MODE='sonic',LVM='local-lvm',LOCAL='local'))
+        self.assertEqual(plan['network_mode'],'sonic')
+        self.assertEqual(plan['bridge'],'SW_LAN1_Eth24')
+        self.assertEqual(plan['master_url'],'http://master.test:8080')
+        self.assertEqual(len(prompts),1)
 
 
 if __name__=='__main__':unittest.main()

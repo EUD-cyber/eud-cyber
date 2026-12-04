@@ -384,6 +384,7 @@ def single_menu_plan(role, read=input, write=print, *, lab=None, environ=None):
         raise ValueError("Ukendt Single VM-rolle.")
     environ = os.environ if environ is None else environ
     inventory = inspect_host()
+    network_mode = environ.get('CYBERLAB_NETWORK_MODE','ovs') if role != 'master' else 'ovs'
     bridge, disk, snippets = (environ.get(key, "") for key in ("BRIDGE", "LVM", "LOCAL"))
     if (role == "master" and bridge not in inventory["bridges"]) or disk not in inventory["disk_storages"] or snippets not in inventory["snippet_storages"]:
         raise ValueError("De oprindelige bridge/storage-valg er ikke tilgængelige. Kontrollér hovedinstallerens valg og snippets-understøttelse.")
@@ -395,8 +396,8 @@ def single_menu_plan(role, read=input, write=print, *, lab=None, environ=None):
     labs = []
     if role != "master":
         labs = sorted({int(match[1]) for name in inventory["bridges"]
-                       if (match := re.fullmatch(r"lab([1-9][0-9]*)_lan1", name))
-                       and all(lab_network_defaults(int(match[1]))[key] in inventory["bridges"]
+                       if (match := re.fullmatch(r"lab([1-9][0-9]*)_oobm", name))
+                       and all(lab_network_defaults(int(match[1]), network_mode=network_mode)[key] in inventory["bridges"]
                                for key in ("bridge", "bridge1", "bridge2"))})
         if not labs:
             raise ValueError("Ingen komplette lab-netværk med LAN1/LAN2/OOBM. Opret labbet først.")
@@ -428,8 +429,9 @@ def single_menu_plan(role, read=input, write=print, *, lab=None, environ=None):
                 if lab not in labs:
                     raise ValueError("Det valgte lab mangler LAN1/LAN2/OOBM-bridges.")
                 vmid = next((value for value in range(lab * 1000, (lab + 1) * 1000) if value not in used), None)
-                network = lab_network_defaults(lab)
+                network = lab_network_defaults(lab, network_mode=network_mode)
                 lab_fields = dict(lab=lab)
+                if network_mode == 'sonic': lab_fields['network_mode'] = 'sonic'
                 bridge = network["bridge"]
                 answers = [network[key] for key in ("ipv4", "gateway", "dns")]
                 write(f"Lab {lab}: LAN1 {network['ipv4']}, LAN2 {network['ipv4_2']}, OOBM {network['ipv4_1']}")
