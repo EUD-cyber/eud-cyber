@@ -112,6 +112,39 @@ separate runs reuse completed verified images only. Disk/boot operations show
 elapsed heartbeat; it does not guarantee underlying progress. Changes apply to
 new installer processes, not a process already running.
 
+## VS forwarding performance and GRO
+
+A lab download improved from roughly 40-100 KB/s to a sustained approximately
+3 MB/s after disabling generic receive offload on the underlying SONiC data
+interfaces. A similar workaround is reported in the project's
+[SONiC VS performance thread](https://groups.google.com/g/sonicproject/c/d4NZG6LQHUc).
+This is a measured workaround for our VS path, not a throughput guarantee.
+
+Fresh installations disable and verify GRO on **eth1..eth20** (the underlying
+Linux interfaces), not Ethernet0..Ethernet76. Management eth0 is excluded. The
+enabled `cyberlab-sonic-gro.service` reapplies it at every guest boot; its
+`--offloads-only` mode does not rewrite VLANs, IPs or switch configuration.
+Inspect failures with:
+
+```bash
+sudo systemctl status cyberlab-sonic-gro.service
+sudo journalctl -u cyberlab-sonic-gro.service --no-pager -n 50
+sudo ethtool -k eth8 | grep generic-receive-offload
+sudo ethtool -k eth9 | grep generic-receive-offload
+```
+
+The feature must report `off`. To apply persistence to an existing **20-port**
+lab, update `/var/lib/cyberlab/guest-config.py` from this repository and run
+`sudo python3 /var/lib/cyberlab/guest-config.py --install-gro-service`.
+Do not run the full VLAN bootstrap to apply this workaround to a configured lab.
+Existing manual ethtool changes are not automatically persistent.
+
+CPU and NIC-model experiments remain separate: the installer still uses the
+tested E1000 model, 2 vCPU and 4 GiB RAM. When trying VirtIO manually, preserve
+MAC/bridge/options and verify the eth0/ethN-to-Ethernet mapping after boot. A
+changed model can reset offload settings. Reboot persistence still needs real-lab
+acceptance; automated tests check target interfaces, verification and boot unit.
+
 ## Ownership, fresh deployments and acceptance
 
 Fresh Big rejects existing lab VMs; it does not resume a partly installed lab.

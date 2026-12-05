@@ -667,6 +667,14 @@ sudo config save -y</code></pre>
         table describes fresh installation defaults. Inspect config --help for trunk/routed
         commands on this image. Always save changes before rebooting.</p>
         <h2>Troubleshooting</h2>
+        <p>Very slow VS forwarding can result from generic receive offload (GRO).
+        Fresh switch installations disable GRO on the underlying Linux data interfaces
+        eth1..eth20 and reapply it at boot using cyberlab-sonic-gro.service; eth0/OOBM
+        is excluded. These eth names are different from Ethernet0,4,...76.</p>
+        <pre><code>sudo systemctl status cyberlab-sonic-gro.service
+sudo journalctl -u cyberlab-sonic-gro.service --no-pager -n 50
+sudo ethtool -k eth8 | grep generic-receive-offload
+sudo ethtool -k eth9 | grep generic-receive-offload</code></pre>
         <p>Check both links, VLAN membership, guest IP/gateway, firewall and MAC learning.
         Access mode alone does not provide forwarding without VLAN membership. Do not move
         switch net0 from labN_oobm. Close GUI/serial consoles during automatic bootstrap.
