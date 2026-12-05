@@ -113,6 +113,7 @@ def clean_config(original, lan=1, address=None):
     enabled = {row['ethernet'] for row in plan}
     for port, data in ports.items():
         data['mode'] = 'access'
+        data['mtu'] = '9100'
         data['admin_status'] = 'up' if port in enabled else 'down'
     config['MGMT_PORT'] = {'eth0': {'admin_status': 'up', 'alias': 'Management0'}}
     config['MGMT_INTERFACE'] = {f'eth0|{settings["address"]}/24': {}}

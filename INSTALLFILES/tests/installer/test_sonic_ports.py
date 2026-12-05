@@ -85,6 +85,15 @@ class PortTests(unittest.TestCase):
         self.assertFalse(any(call[:2] == ('qm','set') or call[0] == 'ip' for call in self.calls))
         self.assertFalse(ports.STATE.exists()); self.assertFalse(ports.SNIPPETS.exists())
 
+    def test_all_twenty_new_data_nics_use_e1000e_without_altering_existing_endpoint_models(self):
+        self.args.ports = 20
+        work = ports.plan(self.args)
+        created = {nic:value for vmid,nic,value in work['edits'] if vmid == 1901}
+        self.assertEqual(set(created), {f'net{n}' for n in range(1,21)})
+        for n in range(1,21):
+            self.assertEqual(created[f'net{n}'], f'e1000e,bridge=SW_LAN1_Eth{4*(n-1)},firewall=0')
+        self.assertIn((1005,'net0','virtio=02:00:00:00:00:02,bridge=SW_LAN1_Eth4,firewall=1,mtu=1500'), work['edits'])
+
     def test_apply_persistence_backups_and_repeat(self):
         original_mgmt = self.configs[1901]['net0']
         ports.apply(self.args, ports.plan(self.args))

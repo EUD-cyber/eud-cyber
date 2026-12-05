@@ -178,7 +178,7 @@ def plan(args):
         if previous and bridge_of(previous) != bridge:
             raise PortError(f'Switch {nic} is already connected elsewhere; review it before moving it')
         if not previous:
-            value = f'e1000,bridge={bridge},firewall=0'
+            value = f'e1000e,bridge={bridge},firewall=0'
             edits.append((args.switch_vmid, nic, value))
             switch[nic] = value
         if port in peers:

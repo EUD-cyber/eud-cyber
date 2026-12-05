@@ -261,7 +261,7 @@ def install(args):
     command('qm', 'create', vmid, '--name', settings['vm_name'], '--cores', args.cores,
             '--memory', args.memory, '--balloon', 0, '--cpu', 'host', '--ostype', 'l26',
             '--bios', 'seabios', '--machine', 'pc', '--serial0', 'socket', '--vga', 'serial0',
-            '--net0', f'e1000,bridge={settings["management_bridge"]},firewall=0' , '--onboot', 0)
+            '--net0', f'e1000e,bridge={settings["management_bridge"]},firewall=0' , '--onboot', 0)
     with Progress('Importing disk into Proxmox storage', activity=True):
         command('qm', 'disk', 'import', vmid, disk, storage)
     from switch_ports import parse_config

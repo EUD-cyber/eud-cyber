@@ -35,6 +35,7 @@ class SingleTopologyTests(unittest.TestCase):
         self.assertEqual(roles,set(big_network.ENDPOINTS))
         self.assertEqual([sum(row['vlan']==v and not row.get('role') for row in plan) for v in (100,200,300)], [3,2,2])
         self.assertEqual(len(config['VLAN_MEMBER']),20)
+        self.assertTrue(all(port['mtu']=='9100' for port in config['PORT'].values()))
         self.assertFalse(config.get('VLAN_INTERFACE'))
         self.assertEqual(sum(p['admin_status']=='up' for p in config['PORT'].values()),20)
 
