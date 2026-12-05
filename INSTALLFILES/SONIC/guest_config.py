@@ -121,6 +121,48 @@ def clean_config(original, lan=1, address=None):
     return config
 
 
+def disable_data_gro(sysnet=Path('/sys/class/net'), timeout=60):
+    """The tested VS maps data netN to ethN, independently of Ethernet stride."""
+    interfaces = [f'eth{row["port"]}' for row in load_plan()]
+    deadline = time.monotonic() + timeout
+    while missing := [name for name in interfaces if not (sysnet / name).exists()]:
+        if time.monotonic() >= deadline:
+            raise RuntimeError('Data interfaces missing for GRO setup: ' + ', '.join(missing))
+        time.sleep(1)
+    for name in interfaces:
+        subprocess.run(['ethtool', '-K', name, 'gro', 'off'], check=True, timeout=10)
+        features = subprocess.check_output(['ethtool', '-k', name], text=True, timeout=10)
+        if not re.search(r'^generic-receive-offload:\s+off(?:\s|$)', features, re.M):
+            raise RuntimeError('GRO remains enabled on data interface ' + name)
+    print('GRO disabled and verified on eth1..eth20; eth0/OOBM unchanged.', flush=True)
+
+
+def install_gro_service(unit_dir=Path('/etc/systemd/system')):
+    """Apply now and on every guest boot, without reapplying VLAN configuration."""
+    unit = 'cyberlab-sonic-gro.service'
+    target = unit_dir / unit
+    temporary = target.with_suffix('.tmp')
+    temporary.write_text('''[Unit]
+Description=Disable GRO on CyberLab SONiC VS data interfaces
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /var/lib/cyberlab/guest-config.py --offloads-only
+RemainAfterExit=yes
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target
+''')
+    temporary.chmod(0o644)
+    temporary.replace(target)
+    subprocess.run(['systemctl', 'daemon-reload'], check=True, timeout=30)
+    subprocess.run(['systemctl', 'enable', unit], check=True, timeout=30)
+    subprocess.run(['systemctl', 'restart', unit], check=True, timeout=320)
+    subprocess.run(['systemctl', 'is-active', '--quiet', unit], check=True, timeout=10)
+
+
 def main(lan=1, address=None):
     settings = switch_settings(lan, address)
     # Only called on a newly created VM by the host serial bootstrap.
@@ -143,6 +185,7 @@ def main(lan=1, address=None):
     temp.replace(target)
     print('Reloading VLAN 100/200/300 and OOBM configuration...', flush=True)
     reload_config()
+    install_gro_service()
     subprocess.run(['systemctl', 'enable', '--now', 'ssh'], check=True)
     subprocess.run(['config', 'save', '-y'], check=True, timeout=60)
     actual = json.loads(subprocess.check_output(['sonic-cfggen', '-d', '--print-data'], text=True))
@@ -172,9 +215,17 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--lan', type=int, default=1)
     parser.add_argument('--management-ip')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--offloads-only', action='store_true')
+    modes.add_argument('--install-gro-service', action='store_true')
     args = parser.parse_args()
     try:
-        main(args.lan, args.management_ip)
+        if args.offloads_only:
+            disable_data_gro()
+        elif args.install_gro_service:
+            install_gro_service()
+        else:
+            main(args.lan, args.management_ip)
     except Exception as error:
         traceback.print_exc()
         print(f'CYBERLAB_SONIC_ERROR: {type(error).__name__}: {error}', flush=True)
