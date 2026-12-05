@@ -3,8 +3,8 @@
 hostname: kali02
 manage_etc_hosts: true
 
+# Define kali explicitly; the image default user is also named kali.
 users:
-  - default
   - name: kali
     sudo: "ALL=(ALL) NOPASSWD:ALL"
     groups:
@@ -12,7 +12,7 @@ users:
       - wireshark
     shell: /bin/bash
     lock_passwd: false
-    passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
+    hashed_passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
 
   - name: kali1
     sudo: "ALL=(ALL) NOPASSWD:ALL"
@@ -21,7 +21,7 @@ users:
       - wireshark
     shell: /bin/bash
     lock_passwd: false
-    passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
+    hashed_passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
 
   - name: kali2
     sudo: "ALL=(ALL) NOPASSWD:ALL"
@@ -30,7 +30,7 @@ users:
       - wireshark
     shell: /bin/bash
     lock_passwd: false
-    passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
+    hashed_passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
 
   - name: kali3
     sudo: "ALL=(ALL) NOPASSWD:ALL"
@@ -39,7 +39,7 @@ users:
       - wireshark
     shell: /bin/bash
     lock_passwd: false
-    passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
+    hashed_passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
 
   - name: kali4
     sudo: "ALL=(ALL) NOPASSWD:ALL"
@@ -48,7 +48,7 @@ users:
       - wireshark
     shell: /bin/bash
     lock_passwd: false
-    passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
+    hashed_passwd: "$6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0"
 
 ssh_pwauth: true
 #ssh_pwauth: false
