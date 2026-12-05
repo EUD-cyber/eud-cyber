@@ -118,7 +118,18 @@ A lab download improved from roughly 40-100 KB/s to a sustained approximately
 3 MB/s after disabling generic receive offload on the underlying SONiC data
 interfaces. A similar workaround is reported in the project's
 [SONiC VS performance thread](https://groups.google.com/g/sonicproject/c/d4NZG6LQHUc).
-This is a measured workaround for our VS path, not a throughput guarantee.
+Subsequent lab downloads reached approximately 14.5 MB/s with E1000E/GRO off,
+compared with 13-15 MB/s for VMXNET3/GRO off and approximately 88 MB/s when
+bypassing SONiC through the ordinary OVS network. These are troubleshooting
+observations, not a throughput guarantee or a controlled NIC benchmark; the
+VMXNET3 test also changed SONiC MTU to 1500.
+
+New switch VMs use **E1000E for net0 and all 20 data NICs**, with SONiC port MTU
+explicitly set to **9100**. This applies to Big and both default/additional
+Single VM switches. The host OVS cables keep their existing MTU; no VirtIO
+`mtu` or `queues` options are added. Existing switch NICs, MACs and endpoint NIC
+models are not converted by the cable helper. Use a fresh installation for the
+new defaults.
 
 Fresh installations disable and verify GRO on **eth1..eth20** (the underlying
 Linux interfaces), not Ethernet0..Ethernet76. Management eth0 is excluded. The
@@ -139,10 +150,13 @@ lab, update `/var/lib/cyberlab/guest-config.py` from this repository and run
 Do not run the full VLAN bootstrap to apply this workaround to a configured lab.
 Existing manual ethtool changes are not automatically persistent.
 
-CPU and NIC-model experiments remain separate: the installer still uses the
-tested E1000 model, 2 vCPU and 4 GiB RAM. When trying VirtIO manually, preserve
-MAC/bridge/options and verify the eth0/ethN-to-Ethernet mapping after boot. A
-changed model can reset offload settings. Reboot persistence still needs real-lab
+CPU experiments remain separate: defaults remain 2 vCPU and 4 GiB RAM. The
+VirtIO experiment encountered a hard 1500-byte device MTU limit and failed port
+initialization with the 9100-byte SONiC configuration. Raising only the VM NIC
+MTU was rejected by Proxmox while its bridge remained at 1500. VirtIO therefore
+is not an installer option in this PoC. When manually testing NIC models,
+preserve MAC/bridge/options and verify the eth0/ethN-to-Ethernet mapping after
+boot. A changed model can reset offload settings. Reboot persistence needs real-lab
 acceptance; automated tests check target interfaces, verification and boot unit.
 
 ## Ownership, fresh deployments and acceptance

@@ -151,7 +151,7 @@ class SonicTests(unittest.TestCase):
             calls = [c.args for c in run.call_args_list]
             self.assertLess(next(i for i,c in enumerate(calls) if c[:2] == ('qm','create')),
                             next(i for i,c in enumerate(calls) if c[:2] == ('qm','start')))
-            self.assertIn('e1000,bridge=lab1_oobm,firewall=0', calls[1])
+            self.assertIn('e1000e,bridge=lab1_oobm,firewall=0', calls[1])
             self.assertIn('--ports', helper.call_args.args[0])
             bootstrap.assert_called_once_with(1901)
             self.assertEqual(calls[-1], ('qm', 'set', 1901, '--onboot', 1))

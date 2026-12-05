@@ -613,6 +613,9 @@ docker compose logs --tail=100 nginx</code></pre>
         <p>Big &rarr; SONiC installs one switch per lab in tmux, with VLAN 100 (LAN1),
         200 (LAN2), and 300 (LAN3). Default extra resources: 2 vCPU, 4 GiB RAM, 16 GiB disk.
         OOBM is separate on net0/eth0, 172.20.0.201/24. SSH: admin / YourPaSsWoRd, port 22.</p>
+        <p>New switches use E1000E for management and all 20 data NICs, with SONiC
+        port MTU 9100 and GRO disabled on the underlying data interfaces. The host
+        cable bridges retain their existing MTU. Existing VM NICs are not converted.</p>
         <h2>Fixed port and VLAN plan</h2>
         <p>INSTALLFILES/SONIC/port-plan.json drives both automatic VM cabling and switch VLANs.
         connections.json defines frontend access only. Optional VMs retain their reserved slots.
