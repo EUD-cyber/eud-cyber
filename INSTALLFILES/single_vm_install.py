@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 from installer_menu import VMS, SINGLE_VMS, sonic_hardware, assignment, positive_integer, disk_gib, summary
 from MRNOBODY.single_vm_host import inspect_host
@@ -34,6 +35,8 @@ def single_environment(choice, profiles, environ=None):
     vm = next((vm for vm in SINGLE_VMS if vm[0] == choice.get("vm")), None)
     if vm is None:
         raise ValueError("Ukendt VM.")
+    if 'wireshark' in choice and (vm[0] != 'GUACVM' or type(choice['wireshark']) is not bool):
+        raise ValueError('Wireshark-valget gælder kun GuacVM og skal være med/uden.')
     if (vm[0] == "MRNOBODY" and choice.get("role") not in {"master", "agent", "standalone"}) or (vm[0] != "MRNOBODY" and choice.get("role") is not None):
         raise ValueError("Ugyldigt rollevalg.")
     row = sonic_hardware(environ, vm[0]) if vm[0].startswith("SONIC") else next(row for row in profiles[choice["profile"]]["rows"] if row["tag"] == vm[0])
@@ -179,6 +182,13 @@ def install_single_vm(choice, profiles, read=input, write=print):
             if lab is None:
                 return
             detect_single_network(vm, lab, env)
+            if vm[0] == 'GUACVM' and choice.get('wireshark', False):
+                helper = ROOT/'CAPTURE/host.py'
+                if not helper.is_file():
+                    raise ValueError('Mangler CAPTURE/host.py. Opdatér hele Git-checkoutet.')
+                write('Kontrollerer eksisterende SONiC-switch og MIRROR-kabel før GuacVM-oprettelse...')
+                subprocess.run([sys.executable, str(helper), 'check-guac', '--lab', str(lab)], check=True)
+                env['CYBERLAB_NETWORK_MODE'] = 'sonic'
             check_lab_vm(vm, lab, env)
         if vm[0] == "MRNOBODY":
             from installer_menu import install_single_master

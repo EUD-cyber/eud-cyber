@@ -16,6 +16,7 @@ import time
 STATE = Path('/var/lib/cyberlab-capture')
 INTERFACES = Path('/etc/network/interfaces')
 VM_CONFIGS = Path('/etc/pve/qemu-server')
+SWITCH_STATE = Path('/var/lib/cyberlab-switches')
 COOKIE = '0x57495245'
 OWNER = 'net05-v1'
 LIB = Path('/usr/local/lib/cyberlab-capture')
@@ -227,7 +228,13 @@ def prepare_switch(lab, vmid, adopt_guac=None):
 def prepare_guac(lab, vmid):
     state = load(lab)
     if state.get('guac_vmid') not in (None, vmid):
-        raise ValueError('Capture cable already belongs to another GuacVM')
+        previous = state['guac_vmid']
+        guests = json.loads(run('pvesh', 'get', '/cluster/resources', '--type', 'vm', '--output-format', 'json').stdout)
+        if any(g.get('vmid') == previous for g in guests) or (VM_CONFIGS/f'{previous}.conf').exists():
+            raise ValueError('Capture cable already belongs to another GuacVM')
+        check_ports(state)  # No surviving old tap/snapshot may be reassigned.
+        state.pop('capture_mac', None)
+        state.pop('protected_macs', None)
     state['guac_vmid'] = vmid
     data = check_vm(state, guac=True)
     if 'net2' in data and (not state.get('capture_mac') or bridge(data['net2']) != state['bridge']
@@ -246,6 +253,36 @@ def prepare_guac(lab, vmid):
         raise ValueError('Capture NIC must not be WAN/OOBM')
     save(state)
     return state
+
+
+def check_guac(lab):
+    """Read-only preflight for Single GuacVM with explicitly selected capture."""
+    try:
+        state = load(lab)
+    except FileNotFoundError:
+        raise ValueError('MIRROR is not prepared for this lab. Install the primary Single SONiC switch first, or explicitly adopt the manual prototype as documented in CAPTURE/README.md.') from None
+    switch_state = SWITCH_STATE/(state['name']+'.json')
+    topology = json.loads(switch_state.read_text())
+    if (topology.get('ready') is not True or topology.get('topology') != 'single-20-v1'
+            or topology.get('switch_vmid') != state['switch_vmid']):
+        raise ValueError('SONiC is not ready; finish the primary switch installation before selecting Wireshark')
+    data = check_vm(state)
+    if bridge(data.get('net21', '')) != state['bridge'] or mac(data['net21']) != state.get('switch_mac'):
+        raise ValueError('SONiC MIRROR net21/MAC does not match the capture journal')
+    original = INTERFACES.read_text()
+    if network_text(original, state['bridge'], True) != original:
+        raise ValueError('Persistent MIRROR cable is missing; prepare the primary switch first')
+    run('ovs-vsctl', 'br-exists', state['bridge'])
+    owner = run('ovs-vsctl', '--if-exists', 'get', 'Bridge', state['bridge'], 'external_ids:cyberlab_capture').stdout.strip().strip('"')
+    if owner not in (f'lab{lab}', '', '[]'):
+        raise ValueError('MIRROR bridge belongs to another capture installation')
+    check_ports(state)
+    # A previous GuacVM must be deleted, including any moved cluster instance,
+    # before replacement. Never silently transfer a cable from a live VM.
+    guests = json.loads(run('pvesh', 'get', '/cluster/resources', '--type', 'vm', '--output-format', 'json').stdout)
+    if any(g.get('vmid') == state.get('guac_vmid') for g in guests):
+        raise ValueError('The previous capture GuacVM still exists; remove it before a Single VM replacement')
+    print('SONiC MIRROR is ready. GuacVM IP/gateway/DNS will still be selected normally.')
 
 
 def reconcile(state):
@@ -378,7 +415,7 @@ def remove(lab):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('prepare-switch', 'prepare-guac', 'install-guac', 'reconcile', 'remove'))
+    parser.add_argument('command', choices=('prepare-switch', 'prepare-guac', 'install-guac', 'check-guac', 'reconcile', 'remove'))
     parser.add_argument('--lab', type=int)
     parser.add_argument('--vmid', type=int)
     parser.add_argument('--adopt-test-guac', type=int,
@@ -397,6 +434,8 @@ def main():
             prepare_guac(args.lab, args.vmid)
         elif args.command == 'install-guac':
             configure_guac(args.lab)
+        elif args.command == 'check-guac':
+            check_guac(args.lab)
         elif args.command == 'remove':
             remove(args.lab)
         else:
