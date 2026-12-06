@@ -93,7 +93,7 @@ def wait_for_config(timeout=300):
         time.sleep(5)
 
 
-def clean_config(original, lan=1, address=None):
+def clean_config(original, lan=1, address=None, *, capture=False):
     settings = switch_settings(lan, address)
     config = copy.deepcopy(original)
     metadata = config.get('DEVICE_METADATA', {}).get('localhost', {})
@@ -111,10 +111,14 @@ def clean_config(original, lan=1, address=None):
     metadata.pop('bgp_asn', None)
     plan = load_plan()
     enabled = {row['ethernet'] for row in plan}
+    if capture:
+        enabled.add('Ethernet80')
     for port, data in ports.items():
         data['mode'] = 'access'
         data['mtu'] = '9100'
         data['admin_status'] = 'up' if port in enabled else 'down'
+    if capture:
+        ports['Ethernet80']['description'] = 'MIRROR - reserved for packet capture'
     config['MGMT_PORT'] = {'eth0': {'admin_status': 'up', 'alias': 'Management0'}}
     config['MGMT_INTERFACE'] = {f'eth0|{settings["address"]}/24': {}}
     config['VLAN'] = {f'Vlan{vlan}': {'vlanid': str(vlan)} for vlan in (100,200,300)}
@@ -125,6 +129,8 @@ def clean_config(original, lan=1, address=None):
 def disable_data_gro(sysnet=Path('/sys/class/net'), timeout=60):
     """The tested VS maps data netN to ethN, independently of Ethernet stride."""
     interfaces = [f'eth{row["port"]}' for row in load_plan()]
+    if Path('/var/lib/cyberlab/capture-enabled').exists():
+        interfaces.append('eth21')
     deadline = time.monotonic() + timeout
     while missing := [name for name in interfaces if not (sysnet / name).exists()]:
         if time.monotonic() >= deadline:
@@ -135,7 +141,7 @@ def disable_data_gro(sysnet=Path('/sys/class/net'), timeout=60):
         features = subprocess.check_output(['ethtool', '-k', name], text=True, timeout=10)
         if not re.search(r'^generic-receive-offload:\s+off(?:\s|$)', features, re.M):
             raise RuntimeError('GRO remains enabled on data interface ' + name)
-    print('GRO disabled and verified on eth1..eth20; eth0/OOBM unchanged.', flush=True)
+    print(f'GRO disabled and verified on eth1..eth{len(interfaces)}; eth0/OOBM unchanged.', flush=True)
 
 
 def install_gro_service(unit_dir=Path('/etc/systemd/system')):
@@ -172,9 +178,11 @@ def main(lan=1, address=None):
         raise RuntimeError('Image differs from the tested Azure VS build 1293322')
     print('Checking first-boot ConfigDB readiness...', flush=True)
     current = wait_for_config()
-    cleaned = clean_config(current, lan, address)
+    cleaned = clean_config(current, lan, address, capture=(lan == 1))
     root = Path('/var/lib/cyberlab')
     root.mkdir(mode=0o700, exist_ok=True)
+    if lan == 1:
+        (root/'capture-enabled').touch()
     backup = root / 'factory-config.json'
     if not backup.exists():
         backup.write_text(json.dumps(current, indent=2) + '\n')

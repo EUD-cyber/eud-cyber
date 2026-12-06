@@ -1,0 +1,29 @@
+name: NET-05 capture foundation
+on:
+  pull_request:
+    paths:
+      - 'INSTALLFILES/CAPTURE/**'
+      - 'INSTALLFILES/GUACVM/capture/**'
+      - 'INSTALLFILES/GUACVM/GUACVM_installer.sh'
+      - 'INSTALLFILES/GUACVM/nginx/nginx.conf'
+      - 'INSTALLFILES/SONIC/**'
+      - 'INSTALLFILES/tests/installer/test_capture.py'
+      - '.github/workflows/capture-validation.yml'
+permissions:
+  contents: read
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux network test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iproute2 ethtool openvswitch-switch
+          sudo systemctl start openvswitch-switch
+      - name: Python and installer syntax
+        run: |
+          python3 -m compileall -q INSTALLFILES/CAPTURE INSTALLFILES/GUACVM/capture
+          bash -n INSTALLFILES/GUACVM/GUACVM_installer.sh
+      - name: Ownership, forwarding and real network namespace isolation
+        run: sudo env CYBERLAB_CAPTURE_NETNS_TEST=1 python3 -m unittest discover -s INSTALLFILES/tests/installer -p test_capture.py -v

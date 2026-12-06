@@ -9,6 +9,8 @@ on:
       - 'INSTALLFILES/*/*_installer.sh'
       - 'INSTALLFILES/MRNOBODY/**'
       - 'INSTALLFILES/SONIC/**'
+      - 'INSTALLFILES/CAPTURE/**'
+      - 'INSTALLFILES/GUACVM/capture/**'
       - 'INSTALLFILES/tests/installer/**'
       - 'INSTALLFILES/tests/mrnobody/single_vm*.py'
       - 'INSTALLFILES/tests/mrnobody/installer_roles.py'
@@ -30,7 +32,7 @@ jobs:
         run: python -m pip install 'PyYAML>=6,<7' 'Brotli>=1,<2'
       - name: Check installer syntax without running installers
         run: |
-          python -m compileall -q installer_menu.py single_vm_install.py MRNOBODY SONIC tests/installer
+          python -m compileall -q installer_menu.py single_vm_install.py MRNOBODY SONIC CAPTURE GUACVM/capture tests/installer
           for file in ../install.sh deploy.sh */*_installer.sh GUACVM/GUACVM_ip.sh OPNSENSE/generate_config.sh; do bash -n "$file"; done
       - name: Verify menus, hardware profiles, roles and isolated VM creation
         run: |

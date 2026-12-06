@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""GuacVM capture isolation. Called locally by systemd, never from browser input."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path('/opt/cyberlab-capture')
+CONFIG = Path('/etc/cyberlab-capture.json')
+CONTAINER = 'cyberlab-capture-wireshark'
+NETWORK = 'cyberlab-capture-gui'
+OWNER = 'net05-v1'
+
+
+def run(*args, check=True):
+    return subprocess.run([str(x) for x in args], check=check, text=True,
+                          capture_output=True, timeout=120)
+
+
+def read_json(*args):
+    return json.loads(run(*args).stdout)
+
+
+def validate(config):
+    if config.get('version') != 1 or type(config.get('lab')) is not int or not 1 <= config['lab'] <= 16:
+        raise ValueError('Invalid capture lab configuration')
+    mac = config.get('capture_mac', '').lower()
+    protected = {m.lower() for m in config.get('protected_macs', [])}
+    if not re.fullmatch(r'(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', mac) or len(protected) < 2 or mac in protected:
+        raise ValueError('Capture MAC must differ from the recorded WAN/OOBM MACs')
+    return mac
+
+
+def compose(image):
+    if not re.fullmatch(r'ghcr.io/linuxserver/wireshark@sha256:[0-9a-f]{64}', image):
+        raise ValueError('Wireshark must be pinned by digest')
+    return dict(name='cyberlab-capture', services={
+        'wireshark': dict(image=image, container_name=CONTAINER, restart='unless-stopped',
+            labels={'cyberlab.capture': OWNER}, cap_add=['NET_ADMIN'],
+            networks=[NETWORK], shm_size='1gb',
+            sysctls={'net.ipv6.conf.all.disable_ipv6': '1'},
+            environment=dict(PUID='1000', PGID='1000', TZ='Europe/Copenhagen',
+                CUSTOM_USER='ubuntu', FILE__PASSWORD='/run/secrets/gui-password',
+                SUBFOLDER='/wireshark/', DISABLE_IPV6='true'),
+            volumes=[str(ROOT/'config')+':/config',
+                     str(ROOT/'gui-password')+':/run/secrets/gui-password:ro']),
+    }, networks={NETWORK: {'external': True, 'name': NETWORK}})
+
+
+def network():
+    result = run('docker', 'network', 'inspect', NETWORK, check=False)
+    if result.returncode:
+        run('docker', 'network', 'create', '--internal', '--label', 'cyberlab.capture='+OWNER, NETWORK)
+    else:
+        net = json.loads(result.stdout)[0]
+        if not net.get('Internal') or net.get('Driver') != 'bridge' or net.get('Labels', {}).get('cyberlab.capture') != OWNER:
+            raise RuntimeError('Capture GUI network exists without matching ownership/isolation')
+
+
+def container():
+    result = run('docker', 'inspect', CONTAINER, check=False)
+    if result.returncode:
+        return None
+    item = json.loads(result.stdout)[0]
+    if item['Config'].get('Labels', {}).get('cyberlab.capture') != OWNER:
+        raise RuntimeError('Capture container exists without installer ownership')
+    if set(item['NetworkSettings']['Networks']) != {NETWORK} or item['HostConfig'].get('Privileged'):
+        raise RuntimeError('Capture container has unexpected networks or privileges')
+    if item['HostConfig']['NetworkMode'] in ('host', 'none') or item['HostConfig'].get('PidMode') == 'host':
+        raise RuntimeError('Capture container must have its own network/PID namespace')
+    return item
+
+
+def attach(config):
+    """Recover a passed-through NIC by MAC after reboot or container recreation."""
+    mac = validate(config)
+    item = container()
+    if not item or not item['State']['Running']:
+        return False
+    pid = str(item['State']['Pid'])
+    ns = ('nsenter', '-t', pid, '-n', '--')
+    inside = read_json(*ns, 'ip', '-j', 'address')
+    found = [i for i in inside if i.get('address', '').lower() == mac]
+    if not found:
+        host = read_json('ip', '-j', 'address')
+        candidates = [i for i in host if i.get('address', '').lower() == mac]
+        if len(candidates) != 1:
+            raise RuntimeError('Recorded capture NIC not found; WAN/OOBM are never substituted')
+        nic = candidates[0]
+        if nic.get('master') or any(a.get('family') == 'inet' or a.get('scope') == 'global' for a in nic.get('addr_info', [])):
+            raise RuntimeError('Capture NIC has an address or master; refusing to move a live network interface')
+        name = nic['ifname']
+        # Detach link-local IPv6 before moving the dedicated capture interface.
+        run('ip', 'link', 'set', 'dev', name, 'down')
+        run('ip', 'address', 'flush', 'dev', name)
+        run('ip', 'link', 'set', 'dev', name, 'netns', pid)
+        inside = read_json(*ns, 'ip', '-j', 'address')
+        found = [i for i in inside if i.get('address', '').lower() == mac]
+    if len(found) != 1 or any(i['ifname'] == 'mirror0' and i.get('address', '').lower() != mac for i in inside):
+        raise RuntimeError('Ambiguous capture interface or mirror0 name collision')
+    if found[0]['ifname'] != 'mirror0':
+        run(*ns, 'ip', 'link', 'set', 'dev', found[0]['ifname'], 'name', 'mirror0')
+    run(*ns, 'sysctl', '-qw', 'net.ipv6.conf.mirror0.disable_ipv6=1')
+    run(*ns, 'ip', 'address', 'flush', 'dev', 'mirror0')
+    run(*ns, 'ip', 'link', 'set', 'dev', 'mirror0', 'up', 'promisc', 'on')
+    run(*ns, 'ethtool', '-K', 'mirror0', 'gro', 'off', 'lro', 'off')
+    # Nginx can be recreated independently of the capture Compose project.
+    nginx = run('docker', 'inspect', 'cyberlab-nginx', check=False)
+    if nginx.returncode == 0:
+        proxy = json.loads(nginx.stdout)[0]
+        if NETWORK not in proxy['NetworkSettings']['Networks']:
+            run('docker', 'network', 'connect', NETWORK, 'cyberlab-nginx')
+    return True
+
+
+def install(config):
+    validate(config)
+    # Match the dedicated NIC by MAC before netplan's generated DHCP entries.
+    # No host interface rename or global netplan apply can affect WAN/OOBM.
+    net = Path('/etc/systemd/network/05-cyberlab-capture.network')
+    net.parent.mkdir(parents=True, exist_ok=True)
+    net.write_text('[Match]\nMACAddress='+validate(config)+'\n\n[Network]\n'
+                   'DHCP=no\nLinkLocalAddressing=no\nIPv6AcceptRA=no\n')
+    run('networkctl', 'reload')
+    old = run('docker', 'inspect', 'cyberlab-wireshark', check=False)
+    if old.returncode == 0 and json.loads(old.stdout)[0]['State']['Running']:
+        raise RuntimeError('Stop the manual host-network prototype first: docker stop cyberlab-wireshark')
+    network()
+    container()  # Do not let Compose replace an unowned same-name container.
+    ROOT.mkdir(parents=True, exist_ok=True)
+    secret = ROOT/'gui-password'
+    if not secret.exists():
+        secret.write_text('Password1!\n')
+    secret.chmod(0o600)
+    prefs = ROOT/'config/.config/wireshark/preferences'
+    prefs.parent.mkdir(parents=True, exist_ok=True)
+    # Seed once; user display filters and preferences survive upgrades.
+    if not prefs.exists():
+        prefs.write_text('capture.device: mirror0\ncapture.devices_hide: eth0,lo,any\n')
+        os.chown(prefs.parent, 1000, 1000)
+        os.chown(prefs, 1000, 1000)
+    image = json.loads((ROOT/'image.json').read_text())['image']
+    (ROOT/'compose.json').write_text(json.dumps(compose(image), indent=2)+'\n')
+    subprocess.run(['docker', 'compose', '-f', str(ROOT/'compose.json'), 'pull'], check=True, timeout=1800)
+    run('docker', 'compose', '-f', ROOT/'compose.json', 'up', '-d')
+    unit_dir = Path('/etc/systemd/system')
+    (unit_dir/'cyberlab-capture.service').write_text('''[Unit]
+Description=Attach only the registered MIRROR NIC to the isolated Wireshark container
+After=docker.service
+Requires=docker.service
+ConditionPathExists=/etc/cyberlab-capture.json
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/cyberlab-capture/runtime.py reconcile
+TimeoutStartSec=120
+''')
+    (unit_dir/'cyberlab-capture.timer').write_text('''[Unit]
+Description=Recover CyberLab capture after Docker restarts and container recreation
+[Timer]
+OnBootSec=15
+OnUnitInactiveSec=10
+Unit=cyberlab-capture.service
+[Install]
+WantedBy=timers.target
+''')
+    run('systemctl', 'daemon-reload')
+    run('systemctl', 'enable', '--now', 'cyberlab-capture.timer')
+    run('systemctl', 'start', 'cyberlab-capture.service')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=('install', 'reconcile'))
+    args = parser.parse_args()
+    if os.geteuid() != 0:
+        parser.error('Run as root inside GuacVM')
+    import fcntl
+    with open('/run/lock/cyberlab-capture.lock', 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        config = json.loads(CONFIG.read_text())
+        if args.command == 'install':
+            # The service acquires this same lock; do not hold it while waiting.
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            install(config)
+        elif not attach(config):
+            print('Capture container is not running; no interface moved.')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
+        print('Capture setup failed: '+str(error), file=sys.stderr)
+        sys.exit(1)

@@ -1,4 +1,21 @@
-# SONiC SPAN to Wireshark through Guacamole
+# SONiC capture: current NET-05 implementation and earlier research
+
+## Current implementation
+
+NET-05 sprint 1 adds a dedicated **Ethernet80 / net21 / eth21** monitor port,
+fixed OVS monitor transport, and an isolated browser Wireshark on GuacVM.
+See [capture installation and acceptance](../CAPTURE/README.md).
+
+The manual lab test verified Linux `tc` software mirroring inside the SONiC VM
+and packet delivery to browser Wireshark after fixed OVS forwarding was added.
+Native SPAN displayed `active` but did not produce the expected captured ICMP.
+Do not treat that status as verification of native VS packet mirroring.
+Sprint 1 does not start a source mirror or add the planned frontend dropdown.
+
+## Earlier research (superseded topology)
+
+The remaining notes preserve the earlier proposal. Its Ethernet8 destination
+and extra analysis VM are not the current design; all 20 data ports are retained.
 
 Status: documentation research and a future lab test, not enabled by the port
 helper. Normal forwarding between Kali01 and OPNsense has been reported working;
