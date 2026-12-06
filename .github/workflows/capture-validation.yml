@@ -20,7 +20,7 @@ jobs:
       - name: Install Linux network test tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y iproute2 ethtool openvswitch-switch python3-yaml
+          sudo apt-get install -y iproute2 ethtool openvswitch-switch python3-yaml openssh-server
           sudo systemctl start openvswitch-switch
       - name: Python and installer syntax
         run: |
