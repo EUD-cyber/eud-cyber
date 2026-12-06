@@ -53,6 +53,7 @@ def single_environment(choice, profiles, environ=None):
         env[key] = str(value)
     # Clear inherited mode; detect the selected lab's topology after asking its number.
     env["CYBERLAB_NETWORK_MODE"] = "ovs"
+    env["CYBERLAB_OT_ENABLED"] = "0"
     env.pop("SONIC_RESERVED_VMIDS", None)
     env.pop("SONIC_NEW_SWITCH", None)
     env.pop("SONIC_MANAGEMENT_IP", None)
@@ -102,7 +103,14 @@ def detect_single_network(vm, lab, env, *, state_root=None, run=subprocess.run):
     owner = data.get('switch_vmid')
     if not any(g.get('vmid') == owner and g.get('name') == identity(lab)['vm_name'] for g in guests):
         raise ValueError('Switchens ejerskabsfil findes, men standardswitchen mangler. Ingen VM oprettet.')
-    if data.get('topology') != 'single-20-v1' or data.get('ready') is not True or data.get('port_plan') != load_plan():
+    current_plan = load_plan()
+    recorded_plan = data.get('port_plan')
+    # Adding OT-SRV01 assigns a previously reserved VLAN300 cable; no guest
+    # VLAN/port changes are needed. Accept exactly the previous plan too.
+    previous_plan = [dict(row) for row in current_plan]
+    ot_port = next(row for row in previous_plan if row.get('role') == 'OTSRV01')
+    for key in ('role', 'nic', 'variable'): ot_port.pop(key)
+    if data.get('topology') != 'single-20-v1' or data.get('ready') is not True or recorded_plan not in (current_plan, previous_plan):
         raise ValueError('Standardswitchen har ikke den færdige 20-port/VLAN-plan. Ingen VM oprettet.')
     bridges = set(endpoint_bridges(lab, vm[0]).values())
     for config in switch_ports.VM_CONFIGS.glob('*.conf'):
@@ -131,6 +139,9 @@ def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
         bridges.update(endpoint_bridges(lab, vm[0]).values())
     if vm[0] in {"OPNSENSE", "GUACVM"}:
         bridges.add(env.get("BRIDGE", ""))
+    if vm[0] == 'OTSRV01' and env.get('CYBERLAB_NETWORK_MODE') != 'sonic':
+        # The selected OT installer creates only its missing LAN3 bridge.
+        bridges.discard(f'lab{lab}_lan3')
     if not bridges <= set(inventory["bridges"]):
         raise ValueError("Labbet mangler bridges: " + ", ".join(sorted(bridges - set(inventory["bridges"]))))
     for key, available in (("LVM", "disk_storages"), ("LOCAL", "snippet_storages")):

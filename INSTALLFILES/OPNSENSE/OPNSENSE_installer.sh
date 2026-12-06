@@ -36,6 +36,7 @@ WAN_BRIDGE="${BRIDGE:-vmbr0}"
 LAN_BRIDGE="lab${LAB}_lan1"
 LAN_BRIDGE1="lab${LAB}_lan2"
 OOBM="lab${LAB}_oobm"
+if [[ "${CYBERLAB_OT_ENABLED:-0}" == 1 ]]; then LAN3_BRIDGE="lab${LAB}_lan3"; fi
 if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
   source "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/network.sh"
   cyberlab_sonic_network OPNSENSE
@@ -121,7 +122,7 @@ echo "VM name to use: $VM_NAME"
 
 
 EXTRA_NICS=()
-if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic || "${CYBERLAB_OT_ENABLED:-0}" == 1 ]]; then
   EXTRA_NICS=(--net4 "virtio,bridge=$LAN3_BRIDGE")
 fi
 

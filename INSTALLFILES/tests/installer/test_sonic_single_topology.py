@@ -51,7 +51,7 @@ class SingleTopologyTests(unittest.TestCase):
                 self.assertEqual(big_network.endpoint_bridges(1,row['role'])[row['variable']],
                                  'SW_LAN1_Eth'+row['ethernet'][8:])
         self.assertEqual(roles,set(big_network.ENDPOINTS))
-        self.assertEqual([sum(row['vlan']==v and not row.get('role') for row in plan) for v in (100,200,300)], [3,2,2])
+        self.assertEqual([sum(row['vlan']==v and not row.get('role') for row in plan) for v in (100,200,300)], [3,2,1])
         self.assertEqual(len(config['VLAN_MEMBER']),20)
         self.assertTrue(all(port['mtu']=='9100' for port in config['PORT'].values()))
         self.assertFalse(config.get('VLAN_INTERFACE'))

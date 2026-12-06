@@ -84,7 +84,7 @@ prepare_host() (
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     printf 'Usage: bash deploy.sh Big|Mini [1-16] [component ...]\n'
-    printf 'Optional components: VULNSRV02 KALI02 APPSRV01 CLIENT01 WAZUH TPOT MRNOBODY\n'
+    printf 'Optional components: VULNSRV02 KALI02 APPSRV01 CLIENT01 WAZUH TPOT MRNOBODY OTSRV01\n'
     printf 'Example: bash deploy.sh Big 2 WAZUH MRNOBODY\n'
     exit 0
 fi
@@ -129,6 +129,7 @@ for component in "${@:3}"; do
             VM_SCRIPTS+=("${component}/${component}_installer.sh") ;;
         TPOT) VM_SCRIPTS+=("TPOT01/TPOT01_installer.sh") ;;
         MRNOBODY) VM_SCRIPTS+=("MRNOBODY/mrnobody_installer.sh") ;;
+        OTSRV01) VM_SCRIPTS+=("OT-SRV01/ot-srv01_install.sh") ;;
         *) die "Unknown optional component: $component" ;;
     esac
     selected[$component]=1
@@ -139,11 +140,14 @@ components=(OPNSENSE GUACVM KALI01 VULNSRV01)
 if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
     components+=(SONIC)
 fi
-for component in VULNSRV02 KALI02 APPSRV01 CLIENT01 WAZUH TPOT MRNOBODY; do
+for component in VULNSRV02 KALI02 APPSRV01 CLIENT01 WAZUH TPOT MRNOBODY OTSRV01; do
     if [[ -n "${selected[$component]:-}" ]]; then components+=("$component"); fi
 done
 export GUACVM_COMPONENTS
 GUACVM_COMPONENTS="$(IFS=,; printf '%s' "${components[*]}")"
+# Derive this flag from this invocation, never an old tmux environment.
+export CYBERLAB_OT_ENABLED=0
+if [[ -n "${selected[OTSRV01]:-}" ]]; then export CYBERLAB_OT_ENABLED=1; fi
 
 if [[ -n "${selected[MRNOBODY]:-}" ]]; then
     case "$MRNOBODY_ROLE" in
@@ -161,7 +165,7 @@ fi
 # Validate per-VM hardware overrides before any configuration or host setup.
 # HDD retains each VM installer's existing resize semantics (+SIZE).
 RESOURCE_KEYS=(OPNSENSE GUACVM KALI01 KALI02 VULNSRV01 VULNSRV02
-               APPSRV01 CLIENT01 WAZUH TPOT01 MRNOBODY SONIC)
+               APPSRV01 CLIENT01 WAZUH TPOT01 MRNOBODY OTSRV01 SONIC)
 HARDWARE_SETTINGS=()
 for resource_key in "${RESOURCE_KEYS[@]}"; do
     for resource_type in CPU MEM HDD; do
@@ -183,6 +187,11 @@ done
 
 # Validate the complete plan before writing logs/configuration or running setup.
 missing=()
+if [[ "$CYBERLAB_OT_ENABLED" == 1 ]]; then
+    for script in OT-SRV01/lan3.py OT-SRV01/prepare_userdata.py OT-SRV01/register_connection.py OT-SRV01/OT-SRV01_userdata.yaml OT-SRV01/connections.json SONIC/big_network.py SONIC/guest_config.py SONIC/switch_ports.py SONIC/port-plan.json; do
+        [[ -s "$script" ]] || missing+=("$script")
+    done
+fi
 if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
     for script in SONIC/SONIC_installer.sh SONIC/big_network.py SONIC/network.sh SONIC/install.py SONIC/serial_bootstrap.py SONIC/guest_config.py SONIC/port-plan.json SONIC/progress.py SONIC/switch_ports.py SONIC/cleanup.py; do
         [[ -s "$script" ]] || missing+=("$script")
@@ -264,6 +273,9 @@ require_command tmux
 bash open-vswitch-pre.sh
 for ((lab = 1; lab <= LABCOUNT; lab++)); do
     bash open-vswitch.sh "$lab"
+    if [[ "$CYBERLAB_OT_ENABLED" == 1 && "$CYBERLAB_NETWORK_MODE" == ovs ]]; then
+        python3 OT-SRV01/lan3.py --lab "$lab" --apply
+    fi
 done
 bash open-vswitch-last.sh
 if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
@@ -298,6 +310,7 @@ done
 # An existing tmux server may retain old environment values. Pass the settings
 # selected by install.sh explicitly, clearing stale values when they are unset.
 settings=(SPEC LABCOUNT GUACVM_COMPONENTS LINUX_IMG KALI_IMG OPNSENSE_IMG_URL
+          CYBERLAB_OT_ENABLED
           CYBERLAB_NETWORK_MODE SONIC_RESERVED_VMIDS SONIC_IMAGE SONIC_IMAGE_SHA256 SONIC_PORTS SONIC_NEW_SWITCH SONIC_MANAGEMENT_IP
           UBUNTU2604_IMG UBUNTU2604_SHA256 WAZUH_BOOT_TIMEOUT
           WAZUH_ML_ENABLED WAZUH_ML_TARGET_HOST

@@ -77,7 +77,7 @@ a freshly provisioned switch; do not silently apply a changed plan to live labs.
 | 16 | Ethernet60 | SW_LAN1_Eth60 | 100 | Student / spare |
 | 17 | Ethernet64 | SW_LAN1_Eth64 | 200 | Student / spare |
 | 18 | Ethernet68 | SW_LAN1_Eth68 | 200 | Student / spare |
-| 19 | Ethernet72 | SW_LAN1_Eth72 | 300 | Student / spare |
+| 19 | Ethernet72 | SW_LAN1_Eth72 | 300 | OTSRV01 net0 (OT-SRV01) |
 | 20 | Ethernet76 | SW_LAN1_Eth76 | 300 | Student / spare |
 
 OPNsense keeps net0 for LAN1, net2 for LAN2, and net3 for OOBM. New net4 provides
@@ -97,7 +97,7 @@ Creating a switch does not move any existing endpoint VM.
 
 ## Student-created VMs
 
-For a VM created manually in Proxmox, choose one of the seven spare cables in
+For a VM created manually in Proxmox, choose one of the six spare cables in
 the table for the desired VLAN. Leave Proxmox's VLAN Tag empty: the switch adds
 untagged ingress traffic to the access VLAN. One endpoint NIC per cable; never
 attach several endpoints to one cable or move the OOBM NIC. Configure the guest's

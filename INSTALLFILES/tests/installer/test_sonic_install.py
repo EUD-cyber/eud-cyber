@@ -36,7 +36,7 @@ class SonicTests(unittest.TestCase):
             view.vm_cursor = len(menu.VMS)
             screen = Screen(size=(24, 76))
             view.draw(screen)
-            self.assertIn('SONiC switch (20 ports)', screen.lines[16])
+            self.assertIn('SONiC switch (20 ports)', screen.lines[5 + len(menu.VMS)])
             choice = view.handle(10)
         self.assertEqual(choice['vm'], 'SONIC')
         vm, row, env = single.single_environment(choice, profiles, {'SONIC_CPU': '3', 'LVM': 'local-lvm'})

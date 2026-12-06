@@ -435,6 +435,10 @@ configure_vm_resources() {
     export MRNOBODY_CPU="${MRNOBODY_CPU:-2}"
     export MRNOBODY_MEM="${MRNOBODY_MEM:-2048}"
     export MRNOBODY_HDD="${MRNOBODY_HDD:-32G}"
+
+    export OTSRV01_CPU="${OTSRV01_CPU:-2}"
+    export OTSRV01_MEM="${OTSRV01_MEM:-2048}"
+    export OTSRV01_HDD="${OTSRV01_HDD:-32G}"
   fi
 }
 

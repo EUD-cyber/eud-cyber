@@ -9,6 +9,8 @@ on:
       - 'INSTALLFILES/*/*_installer.sh'
       - 'INSTALLFILES/MRNOBODY/**'
       - 'INSTALLFILES/SONIC/**'
+      - 'INSTALLFILES/OT-SRV01/**'
+      - 'INSTALLFILES/OPNSENSE/**'
       - 'INSTALLFILES/CAPTURE/**'
       - 'INSTALLFILES/GUACVM/capture/**'
       - 'INSTALLFILES/tests/installer/**'
@@ -33,7 +35,7 @@ jobs:
       - name: Check installer syntax without running installers
         run: |
           python -m compileall -q installer_menu.py single_vm_install.py MRNOBODY SONIC CAPTURE GUACVM/capture tests/installer
-          for file in ../install.sh deploy.sh */*_installer.sh GUACVM/GUACVM_ip.sh OPNSENSE/generate_config.sh; do bash -n "$file"; done
+          for file in ../install.sh deploy.sh */*_installer.sh OT-SRV01/ot-srv01_install.sh GUACVM/GUACVM_ip.sh OPNSENSE/generate_config.sh; do bash -n "$file"; done
       - name: Verify menus, hardware profiles, roles and isolated VM creation
         run: |
           python -m unittest discover -s tests/installer -v
