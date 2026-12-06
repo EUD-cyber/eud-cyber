@@ -289,7 +289,12 @@ def install(args):
             provision(vmid)
         else:
             provision(vmid, lan, settings['address'])
-    print('[6/6] Enabling automatic VM startup...', flush=True)
+    print('[6/6] Preparing switch capture control and automatic VM startup...', flush=True)
+    if lan == 1:
+        # Switch-owned setup completes before readiness is published. This runs
+        # without GuacVM and never starts source mirroring.
+        subprocess.run([sys.executable, str(ROOT.parent / 'CAPTURE/host.py'),
+                        'install-control', '--lab', str(args.lab)], check=True)
     command('qm', 'set', vmid, '--onboot', 1)
     save_topology(args, settings, True)
     print(f'SONiC ready: VM {vmid}; admin@{settings["address"]}:22. 20 access ports, VLAN 100/200/300; no data IP. No endpoint VMs moved.')

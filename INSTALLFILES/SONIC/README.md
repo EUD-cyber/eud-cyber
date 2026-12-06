@@ -8,6 +8,21 @@ serial bootstrap work runs inside the existing tmux worker before endpoint VMs.
 OPNsense WAN, Guacamole and optional MrNobody Master prompts remain interactive
 before that worker starts. OPNsense still uses the foreground console import.
 
+## Capture setup ownership
+
+The primary SONiC installer prepares its MIRROR NIC/cable through the shared
+Proxmox helper `CAPTURE/host.py`. After the switch boots, it runs the switch-only
+`install-control` step using `SONIC/capture_provision.py`: restricted capture
+helper, forced-command SSH public key and trusted serial host-key pinning.
+Only then is the switch marked ready. This needs no GuacVM and starts no source
+mirroring. Extra Single switches remain outside the primary capture setup.
+
+GuacVM installation only attaches its own capture NIC to the existing cable and
+installs Wireshark/frontend plus existing credentials. It does not configure or
+log into the switch during installation. A Proxmox service maintains the fixed
+monitor transport and VM attachment inventory. See [capture setup](../CAPTURE/README.md)
+for the separate one-time switch upgrade on existing labs.
+
 ## Shared port plan and later VM installations
 
 `port-plan.json` is the authoritative role/NIC/bridge-variable/port/VLAN map.

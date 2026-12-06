@@ -155,11 +155,38 @@ class SonicTests(unittest.TestCase):
             helpers = [call.args[0] for call in helper.call_args_list]
             self.assertIn('--ports', helpers[0])
             self.assertEqual(helpers[1][-5:], ['prepare-switch', '--lab', '1', '--vmid', '1901'])
+            self.assertEqual(helpers[2][-3:], ['install-control', '--lab', '1'])
             bootstrap.assert_called_once_with(1901)
             self.assertEqual(calls[-1], ('qm', 'set', 1901, '--onboot', 1))
         with patch.object(install, 'preflight', return_value='local-lvm'), patch.object(install, 'image', side_effect=OSError('download failed')), patch.object(install, 'command') as run:
             with self.assertRaises(OSError): install.install(self.args())
             run.assert_not_called()
+
+    def test_primary_switch_control_finishes_before_readiness_without_a_guac_vm(self):
+        import subprocess
+        for fail in (False,True):
+            events=[]
+            def command(*args):
+                events.append(('host',args))
+                if args[:2]==('qemu-img','info'):return json.dumps({'virtual-size':16*1024**3})
+                if args[:2]==('qm','config'):return 'unused0: local-lvm:vm-1901-disk-0\n'
+                return ''
+            def helper(argv,**kwargs):
+                if 'install-control' in argv:
+                    events.append(('control',None))
+                    if fail:raise subprocess.CalledProcessError(1,argv)
+            with patch.object(install,'preflight',return_value='local-lvm'),patch.object(install,'image',return_value=Path('image')), \
+                 patch.object(install,'command',side_effect=command),patch.object(install.subprocess,'run',side_effect=helper), \
+                 patch.object(install,'provision',side_effect=lambda *a:events.append(('boot',None))), \
+                 patch.object(install,'save_topology',side_effect=lambda a,s,ready:events.append(('ready',ready))):
+                if fail:
+                    with self.assertRaises(subprocess.CalledProcessError):install.install(self.args())
+                    self.assertNotIn(('ready',True),events)
+                    self.assertNotIn(('host',('qm','set',1901,'--onboot',1)),events)
+                else:
+                    install.install(self.args())
+                    self.assertLess(events.index(('boot',None)),events.index(('control',None)))
+                    self.assertLess(events.index(('control',None)),events.index(('ready',True)))
 
     def test_preflight_refuses_duplicate_vmid_and_other_labs(self):
         with patch.object(install, 'command', return_value='[{"vmid":1901,"name":"lab1-sonicsw01"}]') as run:
@@ -253,6 +280,7 @@ class SonicTests(unittest.TestCase):
                 self.assertEqual(create[2],args.vmid)
                 self.assertIn(f'lab1-sonicsw{lan:02}',create)
                 argv=helper.call_args.args[0]
+                self.assertFalse(any('install-control' in call.args[0] for call in helper.call_args_list))
                 self.assertIn(f'SW_LAN{lan}',argv)
                 self.assertIn(f'lab1_lan{lan}',argv)
                 self.assertNotIn('--connect',argv)

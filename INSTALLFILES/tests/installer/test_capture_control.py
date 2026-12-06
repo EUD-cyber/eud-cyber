@@ -115,6 +115,25 @@ class SwitchControlTests(unittest.TestCase):
 
 
 class BrokerAndBootstrapTests(unittest.TestCase):
+    def test_guac_bootstrap_reads_existing_credentials_and_never_prepares_switch(self):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(host,'STATE',Path(tmp)), \
+             patch.object(host,'run') as command,patch.object(host,'guest_exec') as guest_exec, \
+             patch.object(host,'host_service') as service:
+            record=state()
+            with patch.object(host,'load',return_value=record):
+                with self.assertRaisesRegex(ValueError,'Installér SONiC-switchen'):
+                    host.guac_bootstrap(1)
+                record.update(control_ready=True,switch_address='172.20.0.201')
+                with self.assertRaisesRegex(ValueError,'Installér SONiC-switchen'):host.guac_bootstrap(1)
+                keys=Path(tmp)/'keys';keys.mkdir()
+                (keys/'lab1_ed25519').write_text('fixture-key')
+                (keys/'lab1_known_hosts').write_text('fixture-pinned-host')
+                before={p.name:p.read_bytes() for p in keys.iterdir()}
+                _,code=host.guac_bootstrap(1)
+                compile(code,'guac-bootstrap.py','exec')
+                self.assertEqual(before,{p.name:p.read_bytes() for p in keys.iterdir()})
+            command.assert_not_called();guest_exec.assert_not_called();service.assert_not_called()
+
     def test_broker_never_accepts_a_target_or_disables_host_key_verification(self):
         with tempfile.TemporaryDirectory() as tmp:
             config=Path(tmp)/'config';config.write_text(json.dumps(dict(state(),switch_address='172.20.0.201')))
@@ -131,15 +150,14 @@ class BrokerAndBootstrapTests(unittest.TestCase):
                 command.assert_not_called()
     def test_first_boot_render_includes_control_and_frontend_and_preserves_no_capture_path(self):
         sys.path.insert(0,str(ROOT))
-        import CAPTURE.switch_control as provision
         import yaml
         cloud=(ROOT/'GUACVM/GUACVM_userdata.yaml').read_text(encoding='utf-8')
         config=yaml.safe_load(cloud)
         self.assertEqual(config['runcmd'][0],'set -eu')
         self.assertEqual(config['power_state']['condition'],'test -f /var/lib/cyberlab-guac-ready')
         self.assertFalse(any(f['path'].startswith('/opt/cyberlab-capture') for f in config['write_files']))
-        with tempfile.TemporaryDirectory() as tmp,patch.object(provision,'credentials',return_value=(
-                dict(state(),switch_address='172.20.0.201'),dict(private_key='fixture-private-key',known_hosts='fixture-known-host'))), \
+        with tempfile.TemporaryDirectory() as tmp,patch.object(host,'load',return_value=dict(state(),switch_address='172.20.0.201')), \
+             patch.object(host,'capture_credentials',return_value=dict(private_key='fixture-private-key',known_hosts='fixture-known-host')), \
              patch.object(host,'host_service'):
             target=Path(tmp)/'userdata.yaml';target.write_text(cloud,encoding='utf-8')
             host.render_guac(1,target)

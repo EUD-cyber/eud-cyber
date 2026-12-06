@@ -117,7 +117,7 @@ else:
                     else: out=''
                     return subprocess.CompletedProcess(args,0,out)
                 with patch.object(host,'load',return_value=config),patch.object(host,'SWITCH_STATE',root), \
-                     patch.object(host,'INTERFACES',net),patch.object(host,'check_ports'), \
+                     patch.object(host,'INTERFACES',net),patch.object(host,'check_ports'),patch.object(host,'capture_credentials'), \
                      patch.object(host,'check_vm',return_value={'net21':'e1000e='+nic+',bridge='+config['bridge']}), \
                      patch.object(host,'run',side_effect=command) as commands:
                     if case=='ready': host.check_guac(1)
