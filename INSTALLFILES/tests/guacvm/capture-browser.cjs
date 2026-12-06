@@ -5,10 +5,21 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../../GUACVM/nginx/web');
 const evidence=path.resolve('guacvm-evidence');fs.mkdirSync(evidence,{recursive:true});
 let enabled=true,failPorts=false,desired=null,requests=[];
+let captures=[{id:'w'+'b'.repeat(64),name:'earlier.pcapng',size:28,source:'wireshark',format:'pcapng',available:true,path:'/captures/saved/earlier.pcapng',uploadedAt:'2026-12-06T10:00:00Z'}];
 const session=()=>({state:desired?'configured':'stopped',desired,rulesInstalled:!!desired,counters:desired?{ingress:{basic:{packets:42}}}:{},packetDeliveryVerified:false});
 const server=http.createServer(async(req,res)=>{
   if(req.url.startsWith('/api/capture')){
     res.setHeader('Content-Type','application/json');
+    if(req.url.startsWith('/api/capture/files')){
+      const url=new URL(req.url,'http://localhost');
+      if(req.method==='POST'){
+        const chunks=[];for await(const chunk of req)chunks.push(chunk);
+        const file={id:'a'.repeat(32),name:url.searchParams.get('name'),size:Buffer.concat(chunks).length,source:'upload',format:'pcap',available:true,path:'/captures/'+ 'a'.repeat(32)+'.pcap',uploadedAt:new Date().toISOString()};
+        captures.push(file);res.statusCode=201;res.end(JSON.stringify(file));return;
+      }
+      if(req.method==='DELETE'){captures=captures.filter(f=>f.id!==url.pathname.split('/').at(-1));res.end('{"deleted":true}');return;}
+      res.end(JSON.stringify({files:captures,usedBytes:captures.reduce((n,f)=>n+f.size,0),maxTotalBytes:1073741824,maxFileBytes:104857600,maxFiles:100}));return;
+    }
     let text='';for await(const chunk of req)text+=chunk;
     const body=text?JSON.parse(text):{};
     if(req.url==='/api/capture'){res.end(JSON.stringify({enabled}));return;}
@@ -39,6 +50,18 @@ const server=http.createServer(async(req,res)=>{
     await page.waitForFunction(()=>document.querySelectorAll('#sourcePort option').length===20);
     assert.equal(await page.locator('.tabs a[href="/pages/capture.html"]').count(),1);
     assert.equal(await page.locator('#sourcePort option[value="Ethernet80"]').count(),0);
+    await page.locator('#captureFiles').waitFor({state:'visible'});
+    assert.match(await page.locator('#fileList').innerText(),/earlier.pcapng/);
+    assert.match(await page.locator('#fileList').innerText(),/Gemt i Wireshark/);
+    const body=Buffer.alloc(24);body.writeUInt32LE(0xa1b2c3d4);body.writeUInt16LE(2,4);body.writeUInt16LE(4,6);body.writeUInt32LE(65535,16);body.writeUInt32LE(1,20);
+    await page.setInputFiles('#captureFile',{name:'ping-test.pcap',mimeType:'application/octet-stream',buffer:body});
+    await page.click('#uploadFile');await page.waitForFunction(()=>document.querySelector('#fileList').textContent.includes('ping-test.pcap'));
+    await page.locator('.capture-file').filter({hasText:'ping-test.pcap'}).getByRole('button',{name:'Åbn i Wireshark'}).click();
+    assert.equal(await page.locator('#captureFilePath').inputValue(),'/captures/'+ 'a'.repeat(32)+'.pcap');
+    await page.locator('#wiresharkFrame').waitFor({state:'visible'});
+    page.once('dialog',dialog=>dialog.accept());
+    await page.locator('.capture-file').filter({hasText:'ping-test.pcap'}).getByRole('button',{name:'Slet',exact:true}).click();
+    await page.waitForFunction(()=>!document.querySelector('#fileList').textContent.includes('ping-test.pcap'));
     await page.selectOption('#sourcePort','Ethernet4');
     assert.match(await page.locator('#portConnection').innerText(),/lab1-KALI01/);
     await page.selectOption('#sourcePort','Ethernet76');
@@ -48,7 +71,7 @@ const server=http.createServer(async(req,res)=>{
     assert.deepEqual(requests.at(-1),{url:'/api/capture/start',body:{port:'Ethernet76',direction:'rx'}});
     await page.selectOption('#sourcePort','Ethernet4');await page.selectOption('#direction','both');await page.click('#startCapture');
     await page.waitForFunction(()=>document.querySelector('#activePort').textContent==='Ethernet4');
-    await page.click('#openEmbedded');await page.locator('#wiresharkFrame').waitFor({state:'visible'});
+    await page.locator('#wiresharkFrame').waitFor({state:'visible'});
     await page.screenshot({path:path.join(evidence,'packet-capture-desktop.png'),fullPage:true});
     await page.click('#stopCapture');await page.waitForFunction(()=>document.querySelector('#captureState').textContent==='Stoppet');
     await page.selectOption('#sourcePort','Ethernet8');
@@ -64,6 +87,7 @@ const server=http.createServer(async(req,res)=>{
     assert.equal(await page.locator('.tabs a[href="/pages/capture.html"]').count(),0);
     assert.equal(await page.locator('#captureControls').isVisible(),false);
     assert.equal(await page.locator('#wiresharkPanel').isVisible(),false);
+    assert.equal(await page.locator('#captureFiles').isVisible(),false);
     assert.equal(await page.locator('#wiresharkFrame').getAttribute('src'),null);
     assert.deepEqual(errors,[]);
     console.log('Capture browser: 20 ports, VM labels, empty ports, RX/both, start/switch/stop, iframe, error recovery, mobile and disabled profile passed.');

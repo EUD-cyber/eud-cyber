@@ -44,7 +44,9 @@ def compose(image):
             sysctls={'net.ipv6.conf.all.disable_ipv6': '1'},
             environment=dict(PUID='1000', PGID='1000', TZ='Europe/Copenhagen',
                 SUBFOLDER='/wireshark/', DISABLE_IPV6='true'),
-            volumes=[str(ROOT/'config')+':/config']),
+            volumes=[str(ROOT/'config')+':/config',
+                     '/opt/guacamole/data/capture-files/content:/captures:ro',
+                     '/opt/guacamole/data/capture-files/saved:/captures/saved']),
     }, networks={NETWORK: {'external': True, 'name': NETWORK}})
 
 
@@ -129,6 +131,12 @@ def install(config):
     network()
     container()  # Do not let Compose replace an unowned same-name container.
     ROOT.mkdir(parents=True, exist_ok=True)
+    Path('/opt/guacamole/data/capture-files/content').mkdir(mode=0o755,parents=True,exist_ok=True)
+    saved=Path('/opt/guacamole/data/capture-files/saved')
+    saved.mkdir(mode=0o755,parents=True,exist_ok=True)
+    os.chown(saved,1000,1000)
+    # Create the nested mount point before mounting the upload directory read-only.
+    Path('/opt/guacamole/data/capture-files/content/saved').mkdir(mode=0o755,exist_ok=True)
     prefs = ROOT/'config/.config/wireshark/preferences'
     prefs.parent.mkdir(parents=True, exist_ok=True)
     # Manage only capture selection/hiding. Preserve display filters and all

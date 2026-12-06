@@ -15,4 +15,7 @@
 .capture-view-heading{display:flex;justify-content:space-between;align-items:start;gap:18px}.capture-view-heading h2{margin-bottom:6px}
 #wiresharkFrame{width:100%;height:680px;border:1px solid #29425f;border-radius:8px;background:#080f1c;margin-top:12px}
 .capture-page [hidden]{display:none!important}
+.capture-file-list{display:grid;gap:12px;margin:20px 0}.capture-file{display:flex;justify-content:space-between;align-items:center;gap:18px;border-top:1px solid #29425f;padding-top:16px;min-width:0}.capture-file>div:first-child{min-width:0;overflow-wrap:anywhere}.capture-file p{margin:8px 0}.capture-file .capture-actions{flex-shrink:0}
+#captureFiles{margin:0 0 24px}#captureFiles button{border:1px solid #365372;border-radius:8px;background:#142940;color:#e5f2ff;padding:10px 15px;cursor:pointer}#captureFiles input{max-width:100%;min-width:0}#captureFilePath{flex:1;background:#081626;color:#dcecff;border:1px solid #365372;border-radius:7px;padding:12px}#uploadProgress{width:100%}#filesError{color:#ffd2d8;white-space:pre-wrap}
+@media(max-width:850px){.capture-file{align-items:flex-start;flex-direction:column}.capture-file .capture-actions{flex-shrink:1}}
 @media(max-width:850px){.capture-grid{grid-template-columns:1fr}.capture-fields{grid-template-columns:1fr}.capture-page{padding:20px}.capture-view-heading{flex-direction:column}.capture-card{padding:18px}#wiresharkFrame{height:560px}}
