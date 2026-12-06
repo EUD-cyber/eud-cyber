@@ -159,6 +159,7 @@ if read -r value; then echo 'Worker input should be closed' >&2; exit 99; fi
 [[ "$CYBERLAB_NETWORK_MODE" == sonic && "$SONIC_CPU" == 3 ]]
 printf 'SONIC %s %s\\n' "$1" "$2" >> events
 printf 'manifest %s\\n' "$GUACVM_COMPONENTS" >> events
+printf 'switch-selection %s\\n' "$3" >> events
 ''')
         self.write('bin/tmux', '''#!/bin/bash
 if [[ "$1" == has-session ]]; then exit 1; fi
@@ -181,6 +182,12 @@ exec "$@" </dev/null
             self.assertEqual(switch_indices,sorted(switch_indices))
             self.assertLess(switch_indices[-1],events.index(f'GUACVM/GUACVM_installer.sh {lab}'))
         self.assertEqual(events.count('manifest OPNSENSE,GUACVM,KALI01,VULNSRV01,SONIC'),2)
+        self.assertEqual(events.count('switch-selection OPNSENSE,GUACVM,KALI01,VULNSRV01,SONIC'),2)
+        self.write('WAZUH/WAZUH_installer.sh','#!/bin/bash\ntrue\n')
+        result=subprocess.run(['bash','deploy.sh','Big','1','WAZUH'],cwd=self.root,env=env,input='',text=True,capture_output=True,timeout=20)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertIn('switch-selection OPNSENSE,GUACVM,KALI01,VULNSRV01,SONIC,WAZUH',
+                      (self.root/'events').read_text().splitlines())
         (self.root/'events').unlink()
         result=subprocess.run(['bash','deploy.sh','Mini','1'],cwd=self.root,env=env,input='',text=True,capture_output=True,timeout=20)
         self.assertNotEqual(result.returncode,0)

@@ -16,7 +16,7 @@ import urllib.request
 
 from serial_bootstrap import provision
 from progress import Progress, copy_stream
-from guest_config import switch_settings, load_plan
+from guest_config import switch_settings, load_plan, parse_components
 from big_network import identity
 
 ROOT = Path(__file__).resolve().parent
@@ -246,6 +246,8 @@ def save_topology(args, settings, ready):
 
 def install(args):
     lan = getattr(args, 'lan', 1)
+    components=getattr(args,'components',None)
+    parse_components(components)  # Reject invalid selections before creating a VM.
     settings = identity(args.lab, lan, getattr(args, 'management_ip', None))
     print('[1/6] Checking Proxmox host, VMID and storage...', flush=True)
     storage = preflight(args)
@@ -285,7 +287,9 @@ def install(args):
     command('qm', 'start', vmid)
     print('[5/6] First boot and serial configuration (up to 40 minutes); close other serial/GUI consoles...', flush=True)
     with Progress('SONiC boot / configuration', activity=True):
-        if lan == 1 and not getattr(args, 'management_ip', None):
+        if components:
+            provision(vmid,lan,settings['address'],components=components)
+        elif lan == 1 and not getattr(args, 'management_ip', None):
             provision(vmid)
         else:
             provision(vmid, lan, settings['address'])
@@ -306,6 +310,7 @@ def main():
     parser.add_argument('--lan', type=int, default=1)
     parser.add_argument('--new-switch', action='store_true', default=os.environ.get('SONIC_NEW_SWITCH') == '1')
     parser.add_argument('--management-ip', default=os.environ.get('SONIC_MANAGEMENT_IP') or None)
+    parser.add_argument('--components',help='Explicit full-install selection for initial port descriptions')
     parser.add_argument('--cores', type=int, default=2)
     parser.add_argument('--memory', type=int, default=4096)
     parser.add_argument('--disk', default='16G')

@@ -18,6 +18,24 @@ from test_sonic_install import install
 
 
 class SingleTopologyTests(unittest.TestCase):
+    def test_full_install_describes_only_selected_roles_and_preserves_wiring(self):
+        factory={'DEVICE_METADATA':{'localhost':{'hwsku':'Force10-S6000'}},
+                 'PORT':{p:{'description':'factory description'} for p in guest_config.EXPECTED_PORTS}}
+        baseline=guest_config.clean_config(factory,capture=True)
+        result=guest_config.clean_config(factory,capture=True,components='OPNSENSE,GUACVM,KALI01,VULNSRV01,SONIC,WAZUH,MRNOBODY')
+        self.assertEqual(result['PORT']['Ethernet4']['description'],'KALI01 / net0')
+        self.assertEqual(result['PORT']['Ethernet32']['description'],'WAZUH / net0')
+        self.assertEqual(result['PORT']['Ethernet44']['description'],'MRNOBODY / net2')
+        self.assertEqual(result['PORT']['Ethernet48']['description'],'OPNSENSE / net4')
+        for port in ('Ethernet12','Ethernet20','Ethernet52'):
+            self.assertNotIn('description',result['PORT'][port])
+        self.assertEqual(baseline['VLAN_MEMBER'],result['VLAN_MEMBER'])
+        self.assertEqual(result['PORT']['Ethernet80']['description'],'MIRROR - reserved for packet capture')
+        self.assertNotIn('description',baseline['PORT']['Ethernet4'])
+        self.assertEqual(factory['PORT']['Ethernet4']['description'],'factory description')
+        for invalid in ('KALI01; reboot','WAZUH,UNKNOWN','KALI01,'):
+            with self.assertRaises(ValueError):guest_config.parse_components(invalid)
+
     def test_port_plan_drives_both_endpoint_cables_and_untagged_membership(self):
         plan = guest_config.load_plan()
         factory = {'DEVICE_METADATA':{'localhost':{'hwsku':'Force10-S6000'}},

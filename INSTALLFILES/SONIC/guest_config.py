@@ -93,7 +93,16 @@ def wait_for_config(timeout=300):
         time.sleep(5)
 
 
-def clean_config(original, lan=1, address=None, *, capture=False):
+def parse_components(value):
+    if value in (None,''): return None
+    if not isinstance(value,str): raise ValueError('Expected comma-separated installation components')
+    selected=set(value.split(','))
+    allowed={row['role'] for row in load_plan() if row.get('role')}|{'GUACVM','SONIC'}
+    if selected-allowed: raise ValueError('Unknown component in SONiC port descriptions')
+    return selected
+
+
+def clean_config(original, lan=1, address=None, *, capture=False, components=None):
     settings = switch_settings(lan, address)
     config = copy.deepcopy(original)
     metadata = config.get('DEVICE_METADATA', {}).get('localhost', {})
@@ -110,13 +119,19 @@ def clean_config(original, lan=1, address=None, *, capture=False):
     metadata['hostname'] = settings['hostname']
     metadata.pop('bgp_asn', None)
     plan = load_plan()
+    selected=parse_components(components)
     enabled = {row['ethernet'] for row in plan}
     if capture:
         enabled.add('Ethernet80')
     for port, data in ports.items():
+        data.pop('description',None)
         data['mode'] = 'access'
         data['mtu'] = '9100'
         data['admin_status'] = 'up' if port in enabled else 'down'
+    if selected is not None:
+        for row in plan:
+            if row.get('role') in selected:
+                ports[row['ethernet']]['description']=f'{row["role"]} / {row["nic"]}'
     if capture:
         ports['Ethernet80']['description'] = 'MIRROR - reserved for packet capture'
     config['MGMT_PORT'] = {'eth0': {'admin_status': 'up', 'alias': 'Management0'}}
@@ -170,7 +185,7 @@ WantedBy=multi-user.target
     subprocess.run(['systemctl', 'is-active', '--quiet', unit], check=True, timeout=10)
 
 
-def main(lan=1, address=None):
+def main(lan=1, address=None, components=None):
     settings = switch_settings(lan, address)
     # Only called on a newly created VM by the host serial bootstrap.
     version = Path('/etc/sonic/sonic_version.yml').read_text()
@@ -178,7 +193,7 @@ def main(lan=1, address=None):
         raise RuntimeError('Image differs from the tested Azure VS build 1293322')
     print('Checking first-boot ConfigDB readiness...', flush=True)
     current = wait_for_config()
-    cleaned = clean_config(current, lan, address, capture=(lan == 1))
+    cleaned = clean_config(current, lan, address, capture=(lan == 1), components=components)
     root = Path('/var/lib/cyberlab')
     root.mkdir(mode=0o700, exist_ok=True)
     if lan == 1:
@@ -206,6 +221,8 @@ def main(lan=1, address=None):
         raise RuntimeError('Management configuration mismatch')
     if any(p.get('mode') != 'access' for p in actual['PORT'].values()):
         raise RuntimeError('Not all data ports are in access mode')
+    if any(actual['PORT'][port].get('description','')!=data.get('description','') for port,data in cleaned['PORT'].items()):
+        raise RuntimeError('Port description mismatch after configuration reload')
     subprocess.run(['systemctl', 'is-active', '--quiet', 'ssh'], check=True)
     subprocess.run(['ip', '-4', 'address', 'show', 'dev', 'eth0'], check=True)
     for attempt in range(60):
@@ -224,6 +241,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--lan', type=int, default=1)
     parser.add_argument('--management-ip')
+    parser.add_argument('--components',help='Selected full-install VMs; omitted for Single switch installs')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--offloads-only', action='store_true')
     modes.add_argument('--install-gro-service', action='store_true')
@@ -234,7 +252,7 @@ if __name__ == '__main__':
         elif args.install_gro_service:
             install_gro_service()
         else:
-            main(args.lan, args.management_ip)
+            main(args.lan, args.management_ip, args.components)
     except Exception as error:
         traceback.print_exc()
         print(f'CYBERLAB_SONIC_ERROR: {type(error).__name__}: {error}', flush=True)

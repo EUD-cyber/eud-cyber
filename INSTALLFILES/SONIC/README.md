@@ -25,6 +25,29 @@ for the separate one-time switch upgrade on existing labs.
 
 ## Shared port plan and later VM installations
 
+During a full Big → SONiC installation, the chosen VM list is passed explicitly
+to the switch bootstrap. Assigned ports receive initial descriptions such as
+`KALI01 / net0` or `WAZUH / net0`. OPNsense and MrNobody receive one description
+per planned data NIC. Unselected optional VMs and spare ports keep empty
+descriptions; VLAN membership and fixed cable assignments stay the same.
+Descriptions indicate the intended installation, not proof that a VM has already
+been created. Packet Capture displays the actual Proxmox attachment separately.
+
+A Single SONiC installation does not inherit the full-install selection and
+leaves data descriptions empty. These initial labels are written only during
+new switch provisioning, never continuously reapplied over student edits.
+
+To set a description manually on the switch:
+
+```bash
+sudo sonic-db-cli CONFIG_DB HSET 'PORT|Ethernet4' description 'KALI01'
+sudo config save -y
+show interfaces description Ethernet4
+```
+
+Use **Opdater porte** in Packet Capture to read the new description. To clear it,
+use `sudo sonic-db-cli CONFIG_DB HDEL 'PORT|Ethernet4' description`, then save.
+
 `port-plan.json` is the authoritative role/NIC/bridge-variable/port/VLAN map.
 Host wiring and guest VLAN membership both read it. `connections.json` only
 describes Guacamole SSH/VNC/RDP/web access; it does not select a cable or VLAN.

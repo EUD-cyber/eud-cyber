@@ -162,6 +162,21 @@ class SonicTests(unittest.TestCase):
             with self.assertRaises(OSError): install.install(self.args())
             run.assert_not_called()
 
+    def test_full_selection_reaches_serial_but_single_ignores_inherited_selection(self):
+        def commands(*args):
+            if args[:2]==('qemu-img','info'):return json.dumps({'virtual-size':16*1024**3})
+            if args[:2]==('qm','config'):return 'unused0: local-lvm:vm-1901-disk-0\n'
+            return ''
+        for selected in (None,'OPNSENSE,GUACVM,KALI01,VULNSRV01,WAZUH,SONIC'):
+            args=self.args();args.components=selected
+            with patch.dict('os.environ',{'GUACVM_COMPONENTS':'WAZUH'}), \
+                 patch.object(install,'preflight',return_value='local-lvm'),patch.object(install,'image',return_value=Path('image')), \
+                 patch.object(install,'command',side_effect=commands),patch.object(install.subprocess,'run'), \
+                 patch.object(install,'save_topology'),patch.object(install,'provision') as bootstrap:
+                install.install(args)
+            if selected:bootstrap.assert_called_once_with(1901,1,'172.20.0.201',components=selected)
+            else:bootstrap.assert_called_once_with(1901)
+
     def test_primary_switch_control_finishes_before_readiness_without_a_guac_vm(self):
         import subprocess
         for fail in (False,True):
@@ -338,6 +353,11 @@ class SonicTests(unittest.TestCase):
         self.assertTrue(all(len(line) < 4096 for line in peer.sent))
         self.assertEqual(peer.sent.count(b'YourPaSsWoRd\n'), 2)
         self.assertTrue(any(b'base64 -d' in line for line in peer.sent))
+        self.assertFalse(any(b'--components' in line for line in peer.sent))
+        peer=SerialPeer()
+        with patch.object(serial_bootstrap.socket,'AF_UNIX',1,create=True),patch.object(serial_bootstrap.socket,'socket',return_value=peer):
+            serial_bootstrap.provision(1901,components='OPNSENSE,KALI01,WAZUH')
+        self.assertTrue(any(b'--components OPNSENSE,KALI01,WAZUH' in line for line in peer.sent))
 
     def test_connection_profile_is_ready_for_generic_guacamole_catalog(self):
         sys.path.insert(0, str(ROOT / 'GUACVM/topology-api'))
