@@ -97,7 +97,7 @@ Creating a switch does not move any existing endpoint VM.
 
 ## Student-created VMs
 
-For a VM created manually in Proxmox, choose one of the seven spare cables in
+For a VM created manually in Proxmox, choose one of the six spare cables in
 the table for the desired VLAN. Leave Proxmox's VLAN Tag empty: the switch adds
 untagged ingress traffic to the access VLAN. One endpoint NIC per cable; never
 attach several endpoints to one cable or move the OOBM NIC. Configure the guest's
