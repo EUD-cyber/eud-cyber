@@ -9,6 +9,7 @@ from typing import Any
 
 from flask import Flask, jsonify, request
 from connections import api as connections_api
+from capture_api import api as capture_api
 from connections import database, initialize, lab_id
 import nat_client
 import provisioning
@@ -18,6 +19,7 @@ app = Flask(__name__)
 # Nginx overwrites X-Forwarded-Proto; this container has no published host port.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
 app.register_blueprint(connections_api)
+app.register_blueprint(capture_api)
 nat_client.start(database,initialize,lab_id)
 
 DATA_DIR = Path("/data")

@@ -133,6 +133,7 @@ fi
 # Old switch state must never activate this in an ordinary OVS installation.
 if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
   python3 "$(pwd)/CAPTURE/host.py" prepare-guac --lab "$LAB" --vmid "$VMID"
+  python3 "$(pwd)/CAPTURE/host.py" render-guac --lab "$LAB" --snippet "$DST_PATH"
 fi
 echo "Starting VM $VMID ($VM_NAME)..."
 qm start $VMID
@@ -141,6 +142,9 @@ echo "VM $VMID ($VM_NAME) started successfully!"
 
 echo "Waiting for VM to power off..."
 
+BOOT_TIMEOUT="${GUACVM_BOOT_TIMEOUT:-7200}"
+[[ "$BOOT_TIMEOUT" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid GUACVM_BOOT_TIMEOUT"; exit 1; }
+BOOT_DEADLINE=$((SECONDS + BOOT_TIMEOUT))
 while true; do
   STATUS=$(qm status "$VMID" | awk '{print $2}')
 
@@ -149,15 +153,13 @@ while true; do
     break
   fi
 
+  if (( SECONDS >= BOOT_DEADLINE )); then
+    echo "GuacVM first-boot installation did not finish. VM retained; inspect /var/log/cloud-init-output.log."
+    exit 1
+  fi
+
   sleep 5
 done
-
-if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
-  qm start "$VMID"
-  python3 "$(pwd)/CAPTURE/host.py" install-guac --lab "$LAB"
-  qm shutdown "$VMID" --timeout 120
-  [[ "$(qm status "$VMID")" == "status: stopped" ]]
-fi
 
 echo "Creating snapshot..."
 qm snapshot "$VMID" First_snapshot --description "Clean baseline snapshot for lab reset"

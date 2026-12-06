@@ -376,6 +376,7 @@ write_files:
       WantedBy=multi-user.target
 
 runcmd:
+  - set -eu
   - systemctl enable docker
   - systemctl start docker
   - systemctl enable qemu-guest-agent
@@ -405,6 +406,10 @@ runcmd:
   - wget -O /opt/guacamole/nginx/web/index.html https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/index.html
   - wget -O /opt/guacamole/nginx/web/style.css https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/style.css
   - wget -O /opt/guacamole/nginx/web/app.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/app.js
+  - wget -O /opt/guacamole/nginx/web/capture-nav.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/capture-nav.js
+  - wget -O /opt/guacamole/nginx/web/capture.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/capture.js
+  - wget -O /opt/guacamole/nginx/web/capture.css https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/capture.css
+  - wget -O /opt/guacamole/nginx/web/pages/capture.html https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/pages/capture.html
   - wget -O /opt/guacamole/nginx/web/sessions.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/sessions.js
   - wget -O /opt/guacamole/nginx/web/documentation.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/documentation.js
   - wget -O /opt/guacamole/nginx/nginx.conf https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/nginx.conf
@@ -424,6 +429,7 @@ runcmd:
   - wget -O /opt/guacamole/topology-api/app.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/app.py
   - wget -O /opt/guacamole/topology-api/connections.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/connections.py
   - wget -O /opt/guacamole/topology-api/nat_client.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/nat_client.py
+  - wget -O /opt/guacamole/topology-api/capture_api.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/capture_api.py
   - wget -O /opt/guacamole/topology-api/install_catalog.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/install_catalog.py
   - wget -O /opt/guacamole/topology-api/provisioning.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/provisioning.py
   - wget -O /opt/guacamole/nginx/web/connections.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/connections.js
@@ -471,9 +477,11 @@ runcmd:
   - netfilter-persistent save
   
   - docker compose -f /opt/guacamole/docker-compose.yml ps
+  - if [ -f /opt/cyberlab-capture/bootstrap.py ]; then python3 /opt/cyberlab-capture/bootstrap.py; fi
+  - touch /var/lib/cyberlab-guac-ready
 
 power_state:
   mode: poweroff
   message: "Cyberlab v2 Guacamole installation finished - powering off"
   timeout: 30
-  condition: true
+  condition: test -f /var/lib/cyberlab-guac-ready

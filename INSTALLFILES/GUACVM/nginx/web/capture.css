@@ -1,0 +1,18 @@
+.capture-page{max-width:1640px;margin:0 auto;padding:32px;min-width:0}
+.capture-page h1{font-size:32px;margin:8px 0}.capture-page h2{margin:0 0 20px;font-size:21px}
+.capture-muted{color:var(--muted,#94a8c4);font-size:14px;line-height:1.55}
+.capture-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;margin:26px 0}
+.capture-card{background:linear-gradient(130deg,#0e1c31,#0a1626);border:1px solid var(--line,#243a55);border-radius:14px;padding:24px;min-width:0}
+.capture-fields{display:grid;grid-template-columns:2fr 1fr;gap:18px}.capture-fields label{display:grid;gap:9px;font-size:14px}
+.capture-fields select{width:100%;min-width:0;border:1px solid #38506e;border-radius:8px;background:#0a1729;color:#edf5ff;padding:12px;font:inherit}
+.capture-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.capture-actions button,.capture-link{border:1px solid #365372;border-radius:8px;background:#142940;color:#e5f2ff;padding:10px 15px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.capture-actions #startCapture{background:#1b9de0;color:#061320;border-color:#1b9de0;font-weight:650}
+.capture-actions button:disabled{opacity:.5;cursor:wait}.capture-actions a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #35c2ef;outline-offset:3px}
+.capture-card dl{display:grid;grid-template-columns:140px 1fr;gap:12px;font-size:14px}.capture-card dt{color:#9bb0ca}.capture-card dd{margin:0;overflow-wrap:anywhere}
+.capture-state{display:inline-block;border:1px solid #34516e;border-radius:20px;padding:5px 12px;color:#95caff}.capture-state[data-state=configured]{color:#70edb0;border-color:#27885a}.capture-state[data-state=degraded]{color:#ffd090;border-color:#9c6528}
+#captureError{padding:14px;border:1px solid #a34a55;border-radius:8px;background:#351a27;color:#ffd2d8;white-space:pre-wrap}
+.capture-view-heading{display:flex;justify-content:space-between;align-items:start;gap:18px}.capture-view-heading h2{margin-bottom:6px}
+#wiresharkFrame{width:100%;height:680px;border:1px solid #29425f;border-radius:8px;background:#080f1c;margin-top:12px}
+.capture-page [hidden]{display:none!important}
+@media(max-width:850px){.capture-grid{grid-template-columns:1fr}.capture-fields{grid-template-columns:1fr}.capture-page{padding:20px}.capture-view-heading{flex-direction:column}.capture-card{padding:18px}#wiresharkFrame{height:560px}}

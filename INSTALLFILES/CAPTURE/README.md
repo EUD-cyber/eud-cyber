@@ -1,8 +1,9 @@
-# NET-05: capture foundation (sprint 1)
+# NET-05: Packet Capture and isolated Wireshark
 
-This package installs the dedicated monitor transport and an isolated browser
-Wireshark on GuacVM. It does **not** choose a source port or start mirroring.
-The dropdown, SSH control API and frontend controls belong to subsequent sprints.
+This package installs the dedicated monitor transport, isolated browser Wireshark
+and a Packet Capture tab on GuacVM. Installation does not start source mirroring.
+The tab selects one of the primary SONiC switch's 20 data ports and starts or
+stops owned Linux `tc` software mirror rules through a restricted SSH endpoint.
 
 ## Installation profiles
 
@@ -23,10 +24,18 @@ The dropdown, SSH control API and frontend controls belong to subsequent sprints
 - Extra Single switches retain their existing installation behavior; this first
   capture transport serves the primary switch only.
 
-No web frontend Packet Capture menu is added in sprint 1. After SONiC capture installation,
-the standalone GUI is available at `https://GUACVM/wireshark/`, with the existing
-lab convention `ubuntu` / `Password1!`. The GUI uses its own HTTP basic
-authentication inside portal HTTPS; portal session integration is future work.
+The Packet Capture tab appears only when capture installation is enabled. It
+offers all 20 ports, including empty ports, RX/TX/both, start, stop and refresh.
+Description and VLAN membership come from live SONiC ConfigDB. Attached VM names
+come separately from a Proxmox snapshot refreshed by the host timer; stale
+snapshots are identified. Renaming a VM or port description does not rename cables.
+
+Wireshark can be embedded or opened at `https://GUACVM/wireshark/`. There is no
+separate Wireshark password, matching this trusted lab portal's existing access
+model. It has no published Docker ports; access goes through portal HTTPS.
+Installation happens during GuacVM cloud-init, before its first poweroff and
+snapshot. A readiness marker gates that poweroff; capture failure leaves the VM
+available for inspection. There is no second image-install boot stage.
 
 ## Responsibilities and identities
 
@@ -34,13 +43,17 @@ authentication inside portal HTTPS; portal session integration is future work.
 | --- | --- |
 | `CAPTURE/host.py` | Proxmox ownership journal, dedicated cable, NIC mapping and fixed OpenFlow transport |
 | `SONIC/guest_config.py` | Reserved Ethernet80, no VLAN/IP on it, GRO disabled on eth21 |
+| `SONIC/capture_control.py` | Forced-command JSON endpoint, live ports, owned tc start/stop and counters |
+| `CAPTURE/switch_control.py` | Provision restricted SSH key and pin switch host key over trusted serial |
+| `GUACVM/capture/control.py` | Root broker via existing local NAT Unix helper; fixed target and allowlisted actions |
+| `GUACVM/topology-api/capture_api.py` | Feature-gated portal API, no SSH key or Docker socket in API container |
 | `GUACVM/capture/runtime.py` | Isolated container, capture NIC placement, stable `mirror0`, restart recovery |
 | `GUACVM/capture/image.json` | Official LinuxServer image pinned by registry digest and recorded release |
 | `GUACVM/capture/nginx-location.conf` | Optional HTTPS/WebSocket proxy fragment, no startup dependency on Wireshark |
 
 ```text
 20 normal data ports: Ethernet0,4,...76 (unchanged)
-  chosen source -- software mirror inside SONiC (not started by this package)
+  chosen source -- software mirror inside SONiC (started explicitly from the tab)
                       |
                Ethernet80 / eth21 / net21
                       |
@@ -68,8 +81,7 @@ absent from the namespace. There is no host networking, privileged container,
 Docker socket or host `/proc` mount. NET_ADMIN is scoped to the container.
 
 The internal GUI network is shared only with the portal nginx container.
-Wireshark has no published host ports. The root-owned GUI password file can be
-changed independently; recreate the container to apply a changed password.
+Wireshark has no published host ports and no separate basic-auth prompt.
 
 The capture MAC is matched by a networkd configuration disabling DHCP, link-local
 addressing and router advertisements. A recovery timer moves that NIC into the
@@ -97,7 +109,14 @@ python3 CAPTURE/host.py install-guac --lab 1
 
 Adding a NIC to a running GuacVM requires working NIC hotplug, otherwise shut it
 down for `prepare-guac`, then start it before `install-guac`. The guest agent must
-be installed and reachable. No full-lab reinstallation is required.
+be installed and reachable. Close other switch serial consoles while provisioning
+the restricted control key. No full-lab reinstallation is required. To upgrade an
+already registered GuacVM, update the repository and repeat `install-guac`.
+
+The host pins the switch's Ed25519 host key through its local serial console,
+never unauthenticated `ssh-keyscan`. The root-owned GuacVM key can invoke only
+the installed JSON helper through a forced command, with forwarding/PTY disabled.
+It is not a Wireshark login and is not exposed to the browser or API container.
 
 For the **verified unowned manual prototype**, explicit adoption is available:
 
@@ -114,7 +133,7 @@ are retained. Existing customised nginx locations are not overwritten.
 
 On an old switch, explicitly save Ethernet80 up without a VLAN/IP and keep GRO
 off on eth21 after reboot before relying on capture; adoption does not rewrite
-the switch's VLAN configuration or open a serial/SSH session. Fresh switches do
+the switch's VLAN configuration. Control provisioning later opens serial. Fresh switches do
 this during their existing bootstrap. The source `tc` test rules should be
 removed after testing. Native SPAN displaying `active` is not proof of copies:
 the successful manual PoC used software mirroring plus the fixed OVS transport.
@@ -141,6 +160,26 @@ docker exec cyberlab-capture-wireshark dumpcap -D
 The GUI initially offers `mirror0` as its normal capture choice. Other local/GUI
 interfaces can technically be revealed, but cannot expose GuacVM's host WAN/OOBM.
 
+## Using Packet Capture
+
+1. Select the data port and RX, TX or both. Empty ports are valid choices.
+2. Select **Start spejling**. Starting another source replaces only this helper's
+   previous filters. A modified/unowned reserved filter causes a refusal.
+3. Open Wireshark, choose `mirror0` and start capture. Generate known traffic on
+   the source VM, for example ping; use display filter `icmp || arp`.
+4. Select **Stop spejling** to remove owned filters. Existing capture packets stay
+   visible in Wireshark. VLANs, IP addresses and VM NIC attachments are unchanged.
+
+"Regler aktive" means the expected tc filters exist, not verified packet delivery.
+After a switch reboot, the journal can show "Kræver kontrol" because source rules
+are intentionally not restarted automatically. Start again explicitly. An SSH
+host-key mismatch or unavailable OOBM is an error, never a reason to bypass pinning.
+
+If the tab is missing, inspect `/opt/guacamole/data/capture-installation.json` and
+cloud-init logs. If port refresh fails, inspect the host transport service and
+the restricted SSH deployment. When no packets arrive, check actual source
+traffic, tc counters, Ethernet80/eth21, owned Proxmox transport and `mirror0`.
+
 After deleting both owned VMs (including snapshots), remove only the empty owned
 host cable and capture record:
 
@@ -160,6 +199,9 @@ network namespace, verifies no IP, checks the protected host NIC is unchanged an
 repeats after simulated namespace recreation. Full Docker/Proxmox first install,
 browser GUI, physical NIC return, reboot, multi-lab and throughput acceptance
 remain real-lab checks; mocked commands are not evidence of those passing.
+Additional tests exercise real Linux tc rules in disposable namespaces and the
+frontend against HTTP fixtures (port selection, start/switch/stop, disabled profile
+and errors). These do not replace end-to-end Docker/Proxmox lab acceptance.
 
 Primary references: [LinuxServer Wireshark](https://docs.linuxserver.io/images/docker-wireshark/),
 [Selkies configuration](https://docs.linuxserver.io/selkies/user-guide/configuration/),

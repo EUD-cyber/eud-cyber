@@ -75,8 +75,9 @@ else:
                 capture=[x for x in events if x.startswith('capture ')]
                 if mode=='ovs': self.assertEqual(capture,[])
                 else:
-                    self.assertEqual(capture,['capture prepare-guac','capture install-guac'])
-                    self.assertLess(events.index('capture install-guac'),events.index('qm snapshot'))
+                    self.assertEqual(capture,['capture prepare-guac','capture render-guac'])
+                    self.assertLess(events.index('capture render-guac'),events.index('qm snapshot'))
+                    self.assertEqual(events.count('qm start'),2)  # first boot, then post-snapshot boot
 
     def test_isolated_compose_has_no_host_access_and_uses_verified_digest(self):
         image = json.loads((ROOT/'GUACVM/capture/image.json').read_text())['image']

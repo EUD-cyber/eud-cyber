@@ -20,6 +20,7 @@ import socketserver
 import subprocess
 import sys
 import tempfile
+import importlib.util
 
 STATE = Path(os.environ.get('CYBERLAB_NAT_STATE','/var/lib/cyberlab-nat/rules.json'))
 SOCKET = os.environ.get('CYBERLAB_NAT_SOCKET','/run/cyberlab-nat/manager.sock')
@@ -262,6 +263,16 @@ class Server(socketserver.UnixStreamServer):
     allow_reuse_address=True
 
 
+def capture_request(action,body):
+    # Optional module is installed only with capture. Keep keys on the host;
+    # the existing Unix socket exposes only the fixed capture operations.
+    path=Path('/opt/cyberlab-capture/control.py')
+    if not path.is_file(): raise Invalid('Capture is not installed')
+    spec=importlib.util.spec_from_file_location('capture_control_broker',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module.request(action,body)
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
@@ -270,16 +281,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         status=200
         try:
             size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=65536 or self.path not in ('/validate','/allocate','/apply'):
+            capture=self.path in ('/capture/ports','/capture/status','/capture/start','/capture/stop')
+            if not 0<size<=65536 or (not capture and self.path not in ('/validate','/allocate','/apply')):
                 raise Invalid('Invalid NAT request')
             body=json.loads(self.rfile.read(size))
-            if not isinstance(body,dict) or set(body)!={'rules'}:
-                raise Invalid('Expected rules')
-            with locked():
-                rules=apply(body['rules']) if self.path=='/apply' else validate(body['rules'],allocate=self.path=='/allocate')
-            response=dict(rules=rules)
+            if capture:
+                response=capture_request(self.path.rsplit('/',1)[1],body)
+            else:
+                if not isinstance(body,dict) or set(body)!={'rules'}:
+                    raise Invalid('Expected rules')
+                with locked():
+                    rules=apply(body['rules']) if self.path=='/apply' else validate(body['rules'],allocate=self.path=='/allocate')
+                response=dict(rules=rules)
         except (Invalid,ValueError) as error:
             status=409;response=dict(error=str(error))
+        except RuntimeError as error:
+            status=503;response=dict(error=str(error) if self.path.startswith('/capture/') else 'NAT apply failed; host rules require retry')
         except Exception:
             status=503;response=dict(error='NAT apply failed; host rules require retry')
         data=json.dumps(response).encode()
