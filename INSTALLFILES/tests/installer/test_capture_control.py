@@ -232,6 +232,7 @@ class BrokerAndBootstrapTests(unittest.TestCase):
         sys.path.insert(0,str(ROOT))
         import yaml
         cloud=(ROOT/'GUACVM/GUACVM_userdata.yaml').read_text(encoding='utf-8')
+        from GUACVM import prepare_install
         config=yaml.safe_load(cloud)
         self.assertEqual(config['runcmd'][0],'set -eu')
         self.assertEqual(config['power_state']['condition'],'test -f /var/lib/cyberlab-guac-ready')
@@ -239,8 +240,12 @@ class BrokerAndBootstrapTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp,patch.object(host,'load',return_value=dict(state(),switch_address='172.20.0.201')), \
              patch.object(host,'capture_credentials',return_value=dict(private_key='fixture-private-key',known_hosts='fixture-known-host')), \
              patch.object(host,'host_service'):
-            target=Path(tmp)/'userdata.yaml';target.write_text(cloud,encoding='utf-8')
-            host.render_guac(1,target)
+            target=Path(tmp)/'userdata.yaml';target.write_text(prepare_install.render(cloud,1,['GUACVM']),encoding='utf-8')
+            original_read=Path.read_text
+            def no_mutable_asset_reads(path,*args,**kwargs):
+                if ROOT/'GUACVM' in path.parents:raise AssertionError('Fresh capture bootstrap must use the prepared snapshot')
+                return original_read(path,*args,**kwargs)
+            with patch.object(Path,'read_text',no_mutable_asset_reads):host.render_guac(1,target)
             rendered=yaml.safe_load(target.read_text(encoding='utf-8'))
             item=next(f for f in rendered['write_files'] if f['path']=='/opt/cyberlab-capture/bootstrap.py')
             code=base64.b64decode(item['content']).decode()

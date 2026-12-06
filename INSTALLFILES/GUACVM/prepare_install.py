@@ -12,6 +12,8 @@ import shutil
 import subprocess
 import tempfile
 import sys
+import re
+import hashlib
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -20,6 +22,39 @@ from installer_menu import SINGLE_VMS as VMS, assignment
 from install_catalog import connections as validate_manifest
 TAGS=tuple(vm[0] for vm in VMS)
 BASE=tuple(vm[0] for vm in VMS if vm[4])
+CAPTURE_ASSETS=('runtime.py','image.json','nginx-location.conf','nginx-files.conf','control.py')
+
+
+def bundle_assets(source):
+    """Snapshot local assets, replacing mutable main downloads with write_files."""
+    prefix='https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/'
+    pattern=re.compile(r'^  - wget -O (/opt/guacamole/[A-Za-z0-9_./-]+) '+re.escape(prefix)+r'([A-Za-z0-9_./-]+)[ \t]*$',re.M)
+    files={};entries=[]
+    for match in pattern.finditer(source):
+        destination,name=match.groups()
+        if '..' in Path(name).parts or destination!='/opt/guacamole/'+name:
+            raise ValueError('Unsafe GuacVM asset mapping')
+        asset=ROOT/'GUACVM'/name
+        if not asset.is_file():raise ValueError('Missing local GuacVM asset: '+name)
+        encoded=base64.b64encode(asset.read_bytes()).decode()
+        files[name]=encoded
+        entries.append('  - path: '+destination+'\n    owner: root:root\n    permissions: "0644"\n    encoding: b64\n    content: '+encoded+'\n')
+    if not entries or source.count('\nruncmd:\n')!=1:
+        raise ValueError('Expected fresh GuacVM user-data with local asset mappings')
+    # Ship the complete local API package, including newly added dependencies
+    # that an older template's individual download list did not know about.
+    for asset in sorted((ROOT/'GUACVM/topology-api').glob('*.py')):
+        name='topology-api/'+asset.name
+        if name in files:continue
+        encoded=base64.b64encode(asset.read_bytes()).decode();files[name]=encoded
+        entries.append('  - path: /opt/guacamole/'+name+'\n    owner: root:root\n    permissions: "0644"\n    encoding: b64\n    content: '+encoded+'\n')
+    for name in CAPTURE_ASSETS:
+        files['capture/'+name]=base64.b64encode((ROOT/'GUACVM/capture'/name).read_bytes()).decode()
+    snapshot=dict(version=1,files=files,sha256=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest())
+    marker='# CYBERLAB_GUAC_ASSETS '+base64.b64encode(json.dumps(snapshot,sort_keys=True).encode()).decode()+'\n'
+    result=pattern.sub('',source)
+    if prefix in result:raise ValueError('Unrecognized mutable GuacVM asset download')
+    return result.replace('\nruncmd:\n','\n'+'\n'.join(entries)+'\n'+marker+'runcmd:\n',1)
 
 
 def inventory_components(inventory,lab):
@@ -55,6 +90,7 @@ def manifest(lab,components,role='standalone'):
 def render(source,lab,components,role='standalone'):
     data=manifest(lab,components,role)
     if source.count('__GUACVM_INSTALL_MANIFEST_B64__')!=1: raise ValueError('Missing installation manifest placeholder')
+    source=bundle_assets(source)
     return source.replace('__GUACVM_LAB_ID__',str(lab)).replace('__GUACVM_INSTALL_MANIFEST_B64__',
         base64.b64encode(json.dumps(data,sort_keys=True).encode()).decode())
 
