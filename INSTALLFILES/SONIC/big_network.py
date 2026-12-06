@@ -47,7 +47,7 @@ def add_lan3(path):
     if interfaces.find('opt3') is not None:
         raise ValueError('OPNsense opt3 already exists; no configuration changed')
     interface = ET.SubElement(interfaces, 'opt3')
-    for key, value in [('enable','1'),('if','vtnet4'),('descr','lan3'),('ipaddr','192.168.3.1'),('subnet','24')]:
+    for key, value in [('enable','1'),('if','vtnet4'),('descr','LAN3/OT'),('ipaddr','192.168.3.1'),('subnet','24')]:
         ET.SubElement(interface,key).text=value
     rule=ET.SubElement(rules,'rule')
     for key,value in [('type','pass'),('ipprotocol','inet'),('descr','Default allow LAN3 to any rule'),('interface','opt3')]:

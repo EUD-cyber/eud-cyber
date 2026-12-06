@@ -243,15 +243,25 @@ sys.exit(1)
 ''');qm.chmod(0o755)
             iso=root/'bin/genisoimage'
             iso.write_text('#!/bin/bash\nprintf "iso rebuilt\\n" >> "$ISO_EVENTS"\n');iso.chmod(0o755)
-            for mode in ('sonic','ovs'):
+            for mode,ot in (('sonic','0'),('ovs','0'),('ovs','1')):
                 env=dict(os.environ,PATH=str(root/'bin')+':'+os.environ['PATH'],CYBERLAB_NETWORK_MODE=mode,
+                         CYBERLAB_OT_ENABLED=ot,
                          SONIC_RESERVED_VMIDS='1901,1902,1903',BRIDGE='vmbr0',CAPTURE=str(root/'qm.json'),
                          ISO_EVENTS=str(root/'iso-events'),OPNSENSE_VERSION='25.7',OPNSENSE_IMG_URL='https://example.test/OPNsense-25.7-nano-amd64.img.bz2')
                 generated=subprocess.run(['bash','OPNSENSE/generate_config.sh','1'],cwd=root,env=env,input='1\n',text=True,capture_output=True,timeout=10)
                 self.assertEqual(generated.returncode,0,generated.stdout+generated.stderr)
                 config=ET.parse(root/'OPNSENSE/lab1/iso/conf/config.xml').getroot()
                 self.assertEqual(config.findtext('interfaces/opt2/if'),'vtnet3')
-                self.assertEqual(config.findtext('interfaces/opt3/if'),'vtnet4' if mode=='sonic' else None)
+                has_lan3 = mode=='sonic' or ot=='1'
+                self.assertEqual(config.findtext('interfaces/opt3/if'),'vtnet4' if has_lan3 else None)
+                if has_lan3:
+                    self.assertEqual(config.findtext('interfaces/opt3/descr'),'LAN3/OT')
+                    self.assertEqual(config.findtext('nat/outbound/mode'),'automatic')
+                    for interface in ('lan','opt1','opt3'):
+                        rule=next(r for r in config.findall('filter/rule') if r.findtext('interface')==interface)
+                        self.assertEqual(rule.findtext('type'),'pass')
+                        self.assertEqual(rule.findtext('source/network'),interface)
+                        self.assertIsNotNone(rule.find('destination/any'))
                 result=subprocess.run(['bash','OPNSENSE/OPNSENSE_installer.sh','1'],cwd=root,env=env,input='',text=True,capture_output=True,timeout=10)
                 self.assertEqual(result.returncode,88,result.stdout+result.stderr)
                 args=json.loads((root/'qm.json').read_text())
@@ -261,8 +271,9 @@ sys.exit(1)
                 self.assertEqual(args[args.index('--net0')+1],'virtio,bridge='+('SW_LAN1_Eth0' if mode=='sonic' else 'lab1_lan1'))
                 self.assertEqual(args[args.index('--net2')+1],'virtio,bridge='+('SW_LAN1_Eth28' if mode=='sonic' else 'lab1_lan2'))
                 if mode=='sonic': self.assertEqual(args[args.index('--net4')+1],'virtio,bridge=SW_LAN1_Eth48')
+                elif ot=='1': self.assertEqual(args[args.index('--net4')+1],'virtio,bridge=lab1_lan3')
                 else: self.assertNotIn('--net4',args)
-            self.assertEqual((root/'iso-events').read_text().splitlines(),['iso rebuilt','iso rebuilt'])
+            self.assertEqual((root/'iso-events').read_text().splitlines(),['iso rebuilt']*3)
 
     def test_role_hook_maps_only_data_variables_and_keeps_management(self):
         for role,expected in network.ENDPOINTS.items():

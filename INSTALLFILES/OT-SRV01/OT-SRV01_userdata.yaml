@@ -1,0 +1,57 @@
+#cloud-config
+hostname: ot-srv01
+manage_etc_hosts: true
+users:
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: false
+    hashed_passwd: $6$qTDYvGhBFYXcEuz.$k1DP25NmlgMNIQLbDGCQh8k3zNDLyrdVJ/99ojc3ir5xNjGxvB736GWNHA0LszFPYdIpD4W6Jxhz45ql6LpmM0
+ssh_pwauth: true
+chpasswd:
+  expire: false
+package_update: true
+package_upgrade: false
+packages:
+  - ca-certificates
+  - curl
+  - docker.io
+  - docker-compose-v2
+  - qemu-guest-agent
+  - openssh-server
+write_files:
+  - path: /opt/ot-lab/README.md
+    permissions: '0644'
+    content: |
+      # OT-SRV01 exercise workspace
+
+      This server is the LAN3/OT container host. Docker and Compose are installed.
+      No OT applications, images or exercise containers are installed or started
+      by this foundation release. PLC/process Compose stacks will be added after
+      testing; each function will have its own folder and English README here.
+
+      Use 192.168.3.20 for exercise traffic and 172.20.0.30 for management.
+      The gateway is 192.168.3.1. Do not send process traffic over OOBM.
+      The planned HMI runs on AppSrv01/LAN2, across OPNsense to this server.
+  - path: /usr/local/sbin/ot-srv01-bootstrap
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      set -Eeuo pipefail
+      mkdir -p /var/lib/cyberlab-ot
+      trap 'touch /var/lib/cyberlab-ot/bootstrap.failed' ERR
+      systemctl enable --now docker qemu-guest-agent ssh
+      usermod -aG docker ubuntu
+      chown -R ubuntu:ubuntu /opt/ot-lab
+      docker info >/dev/null
+      docker compose version
+      systemctl is-active --quiet qemu-guest-agent ssh
+      rm -f /var/lib/cyberlab-ot/bootstrap.failed
+      touch /var/lib/cyberlab-ot/bootstrap.ready
+runcmd:
+  - /usr/local/sbin/ot-srv01-bootstrap
+power_state:
+  mode: poweroff
+  message: OT-SRV01 foundation ready - powering off for baseline snapshot
+  timeout: 30
+  condition: [test, -f, /var/lib/cyberlab-ot/bootstrap.ready]

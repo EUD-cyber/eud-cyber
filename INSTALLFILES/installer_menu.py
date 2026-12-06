@@ -21,6 +21,7 @@ VMS = [
     ("WAZUH", "WAZUH", "Wazuh (5.0 RC2)", "WAZUH/WAZUH_installer.sh", False),
     ("TPOT", "TPOT01", "T-Pot", "TPOT01/TPOT01_installer.sh", False),
     ("MRNOBODY", "MRNOBODY", "MrNobody", "MRNOBODY/mrnobody_installer.sh", False),
+    ("OTSRV01", "OTSRV01", "OT-SRV01 (LAN3/OT)", "OT-SRV01/ot-srv01_install.sh", False),
 ]
 OPTIONS = [vm[0] for vm in VMS if not vm[4]]
 # Single-only components are deliberately absent from Big/Mini lab selection.

@@ -278,7 +278,7 @@ cat > "$OUTFILE" <<EOF
 EOF
 
 echo
-if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic || "${CYBERLAB_OT_ENABLED:-0}" == 1 ]]; then
   python3 "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/big_network.py" opnsense "$OUTFILE"
 fi
 

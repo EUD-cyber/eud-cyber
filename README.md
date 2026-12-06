@@ -46,6 +46,8 @@ flowchart TB
         FW --- L2["labN_lan2 — shared OVS bridge<br/>192.168.2.0/24"]
         L1 --- E1["Kali01 · Kali02 · VulnSrv01<br/>Client01 · T-Pot01"]
         L2 --- E2["Wazuh · VulnSrv02 · AppSrv01"]
+        FW --- L3["labN_lan3 — when OT-SRV01 is selected<br/>LAN3/OT — 192.168.3.0/24"]
+        L3 --- OT["OT-SRV01<br/>Docker / Compose foundation"]
         L1 --- MRN["MrNobody<br/>Separate LAN1 / LAN2 NICs"]
         L2 --- MRN
         GUAC -. "SSH / RDP / VNC / HTTP(S)" .-> OOBM["labN_oobm — management OVS bridge<br/>172.20.0.0/24"]
@@ -75,7 +77,8 @@ flowchart TB
         V200 ---|"Individual access ports / OVS cables"| E200["Wazuh · VulnSrv02 · AppSrv01<br/>MrNobody LAN2"]
         V100 --- S100["3 spare access ports"]
         V200 --- S200["2 spare access ports"]
-        V300 --- S300["2 spare access ports"]
+        V300 --- OT["OT-SRV01 — Ethernet72"]
+        V300 --- S300["1 spare access port — Ethernet76"]
         MIRROR -->|"Dedicated OVS monitor cable"| CAP["GUACVM capture namespace<br/>mirror0 — no IP"]
         CAP --> WS["Browser Wireshark"]
         GUAC -. "Management and restricted capture control" .-> OOBM["labN_oobm — separate OVS bridge<br/>172.20.0.0/24"]
@@ -110,6 +113,7 @@ Big and Mini deployments include four core systems, with additional virtual mach
 | **Client01** | Ubuntu desktop for endpoint security training |
 | **T-Pot01 (TPOT01)** | Automated T-Pot honeypot installation on Ubuntu 26.04 |
 | **MrNobody** | Standalone exercises or Slave/Agent connected to a separate Master |
+| **OT-SRV01** | Ubuntu container host on LAN3/OT, Docker/Compose ready; OT exercise stacks follow separately |
 
 Additional standalone tools and deployment scripts are available in the repository.
 
@@ -129,7 +133,7 @@ CyberLab uses **Open vSwitch (OVS)** and OPNsense to provide network isolation, 
 |---|---|---|
 | LAN1 | 192.168.1.0/24 | Workstations and attack systems |
 | LAN2 | 192.168.2.0/24 | Server and security infrastructure |
-| LAN3 (SONiC mode) | 192.168.3.0/24 | Additional segmented exercise network |
+| LAN3/OT (SONiC, or OVS with OT selected) | 192.168.3.0/24 | OT server and additional exercise network |
 | OOBM | 172.20.0.0/24 | Out-of-band management |
 
 Each lab receives dedicated virtual network infrastructure and lab-specific VM names. The same internal subnets are reused on separate lab bridges; external OPNsense/GUACVM access is configured during installation.
@@ -138,7 +142,7 @@ Each lab receives dedicated virtual network infrastructure and lab-specific VM n
 
 **Big → SONiC** provisions one SONiC VS switch per lab: 20 access ports, VLAN **100 for LAN1**, **200 for LAN2**, and **300 for LAN3**, with separate OOBM management (primary switch: `172.20.0.201/24`). OPNsense supplies routing; the switch has no data IP addresses. The switch defaults add **2 vCPU, 4 GiB RAM and a 16 GiB disk** per lab. Normal OVS remains available in Big; Mini uses Normal OVS.
 
-Each data port has its own OVS cable, named after the SONiC interface, for example `SW_LAN1_Eth4` → `Ethernet4` in lab1. SONiC's tested Force10-S6000 profile numbers ports `Ethernet0, Ethernet4, …, Ethernet76`. The fixed plan assigns selected VMs to their original LAN and reserves slots for unselected optional VMs. Full installations set initial port descriptions from the selected roles; students can edit descriptions afterward. Seven spare cables are available for manually added VMs. Leave the Proxmox VLAN Tag empty on these access cables and configure the guest IP/gateway for the selected VLAN.
+Each data port has its own OVS cable, named after the SONiC interface, for example `SW_LAN1_Eth4` → `Ethernet4` in lab1. SONiC's tested Force10-S6000 profile numbers ports `Ethernet0, Ethernet4, …, Ethernet76`. The fixed plan assigns selected VMs to their original LAN and reserves slots for unselected optional VMs. Full installations set initial port descriptions from the selected roles; students can edit descriptions afterward. Six spare cables are available for manually added VMs; Ethernet72 is reserved for OT-SRV01. Leave the Proxmox VLAN Tag empty on these access cables and configure the guest IP/gateway for the selected VLAN.
 
 **Single VM → SONiC switch (20 ports)** creates either the primary switch or an additional switch with a chosen OOBM address. It creates cables without moving existing endpoint VMs. Later Single installations of known endpoint roles use their reserved cables when a ready primary switch is recorded. Extra switches require manual endpoint attachment and any inter-switch configuration.
 
@@ -228,6 +232,8 @@ OPNsense WAN, GUACVM and optional MrNobody Master address prompts remain interac
 ## 🎯 Cybersecurity Training
 
 CyberLab supports hands-on security exercises across multiple disciplines.
+
+See the separate [exercise catalogue](EXERCISES/README.md) for available labs, setup/download instructions, official Juice Shop challenges, Wazuh SSH detection, Kali password exercises and planned OT scenarios. See the [OT-SRV01 installation guide](INSTALLFILES/OT-SRV01/README.md) for the new optional server.
 
 - 🔴 **Red Team** – Reconnaissance, vulnerability scanning, exploitation, and web security.
 - 🔵 **Blue Team** – SIEM monitoring, threat detection, alert investigation, and incident response.
