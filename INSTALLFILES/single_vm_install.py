@@ -53,7 +53,9 @@ def single_environment(choice, profiles, environ=None):
         env[key] = str(value)
     # Clear inherited mode; detect the selected lab's topology after asking its number.
     env["CYBERLAB_NETWORK_MODE"] = "ovs"
-    env["CYBERLAB_OT_ENABLED"] = "0"
+    # Every newly created Single OPNsense includes the LAN3/OT gateway, even
+    # when OT-SRV01 will be installed afterwards in a separate menu action.
+    env["CYBERLAB_OT_ENABLED"] = "1" if vm[0] == "OPNSENSE" else "0"
     env.pop("SONIC_RESERVED_VMIDS", None)
     env.pop("SONIC_NEW_SWITCH", None)
     env.pop("SONIC_MANAGEMENT_IP", None)
@@ -139,8 +141,8 @@ def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
         bridges.update(endpoint_bridges(lab, vm[0]).values())
     if vm[0] in {"OPNSENSE", "GUACVM"}:
         bridges.add(env.get("BRIDGE", ""))
-    if vm[0] == 'OTSRV01' and env.get('CYBERLAB_NETWORK_MODE') != 'sonic':
-        # The selected OT installer creates only its missing LAN3 bridge.
+    if (vm[0] == 'OTSRV01' or (vm[0] == 'OPNSENSE' and env.get('CYBERLAB_OT_ENABLED') == '1')) and env.get('CYBERLAB_NETWORK_MODE') != 'sonic':
+        # These selected installers can prepare their missing LAN3 bridge.
         bridges.discard(f'lab{lab}_lan3')
     if not bridges <= set(inventory["bridges"]):
         raise ValueError("Labbet mangler bridges: " + ", ".join(sorted(bridges - set(inventory["bridges"]))))
@@ -168,12 +170,22 @@ def execute_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
     elif vm[0] == "GUACVM":
         scripts.append("GUACVM/GUACVM_ip.sh")
     scripts.append(vm[3])
+    prepare_lan3 = (vm[0] == 'OPNSENSE' and env.get('CYBERLAB_OT_ENABLED') == '1'
+                    and env.get('CYBERLAB_NETWORK_MODE', 'ovs') == 'ovs')
+    lan3_helper = root / 'OT-SRV01/lan3.py'
     # Validate the complete per-VM plan before starting configuration.
     for script in scripts:
         if not (root / script).is_file():
             raise ValueError("Mangler installationsfil: " + script)
+    if prepare_lan3 and not lan3_helper.is_file():
+        raise ValueError('Mangler installationsfil: OT-SRV01/lan3.py')
     (root / "LOGS").mkdir(exist_ok=True)
     for script in scripts:
+        if prepare_lan3 and script == vm[3]:
+            # Collect the WAN configuration first; then prepare only the
+            # isolated bridge, before the installer creates net4 on it.
+            run([sys.executable, str(lan3_helper), '--lab', str(lab), '--apply'],
+                cwd=root, env=env, check=True)
         run(["bash", str(root / script), str(lab)], cwd=root, env=env, check=True)
 
 

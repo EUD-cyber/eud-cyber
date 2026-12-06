@@ -57,7 +57,16 @@ SSH themselves run normally. See the [exercise catalogue](../../EXERCISES/README
   firewall. The existing lab must already have working LAN3 gateway/DNS access
   before guest package installation can complete.
 
-For an older OVS lab, shut down OPNsense, add a VirtIO NIC as **net4** on
+**Single VM → OPNsense (Big or Mini)** now always prepares LAN3/OT for a new
+firewall, so it can be installed before Single OT-SRV01. Normal OVS creates/reuses
+`labN_lan3`; an existing ready SONiC lab uses Ethernet48/VLAN300 instead. Both
+create OPNsense net4/vtnet4 with `192.168.3.1/24`, DNS listening on all interfaces,
+automatic outbound NAT and the lab allow rules for LAN1/LAN2/LAN3 in both routed
+directions. WAN address selection remains interactive. Existing firewall VMs
+are still rejected rather than overwritten; this creates a replacement only
+after the previous VM has been removed by the operator.
+
+For an older OVS firewall you want to keep, shut down OPNsense, add a VirtIO NIC as **net4** on
 `labN_lan3`, start it, then assign **vtnet4** in OPNsense as LAN3/OT with static
 `192.168.3.1/24`. Configure DNS access, outbound NAT and exercise firewall rules
 as needed. Verify connectivity before installing the OT guest. The selected
