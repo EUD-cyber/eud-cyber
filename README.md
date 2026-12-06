@@ -200,6 +200,8 @@ The installer supports **1–16 labs** and displays estimated total vCPU, RAM, a
 
 **Single VM** deploys one selected component to a chosen lab, with Big/Mini resource defaults and checks for required bridges and existing VMs. MrNobody Master is a Single VM role; Big/Mini offers Standalone or Slave/Agent and prompts for the Slave's reachable Master address.
 
+Single OPNsense includes LAN3/OT (`192.168.3.1/24`) in both Big and Mini: a separate OVS bridge, or Ethernet48/VLAN300 when the lab has a ready primary SONiC switch. It prepares the gateway before a later Single OT-SRV01 installation, using the existing WAN prompts and lab firewall/NAT policy. See the [LAN3/OT installation guide](INSTALLFILES/OT-SRV01/README.md).
+
 ```text
 CyberLab Installer
 │

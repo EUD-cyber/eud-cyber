@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import types
@@ -143,6 +144,45 @@ class SingleInstallTests(unittest.TestCase):
         _, row, env = single.single_environment(self.choice(), profiles, self.env)
         self.assertEqual((row["cpu"], row["disk_gib"]), (3, 0.5))
         self.assertEqual((env["CLIENT01_CPU"], env["CLIENT01_HDD"]), ("3", "512M"))
+
+    def test_single_opnsense_always_enables_lan3_for_both_profiles_only(self):
+        for profile in ('Big', 'Mini'):
+            vm, _, env = single.single_environment(self.choice('OPNSENSE', profile), self.profiles,
+                dict(self.env, CYBERLAB_OT_ENABLED='0', CYBERLAB_NETWORK_MODE='sonic'))
+            self.assertEqual(env['CYBERLAB_OT_ENABLED'], '1')
+            self.assertEqual(env['CYBERLAB_NETWORK_MODE'], 'ovs')  # Lab detection happens next.
+            with patch.object(single, 'inspect_host', return_value=self.inventory):
+                run = Mock(return_value=types.SimpleNamespace(stdout='[]'))
+                single.check_lab_vm(vm, 1, env, run=run)  # No LAN3 bridge required yet.
+        _, _, other = single.single_environment(self.choice('KALI01'), self.profiles,
+            dict(self.env, CYBERLAB_OT_ENABLED='1'))
+        self.assertEqual(other['CYBERLAB_OT_ENABLED'], '0')
+
+    def test_single_opnsense_prepares_only_ovs_lan3_after_wan_config_before_creation(self):
+        vm = next(vm for vm in menu.VMS if vm[0] == 'OPNSENSE')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('OPNSENSE/generate_config.sh', vm[3], 'OT-SRV01/lan3.py'):
+                path = root/name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text('fixture')
+            for mode in ('ovs', 'sonic'):
+                env = dict(self.env, CYBERLAB_OT_ENABLED='1', CYBERLAB_NETWORK_MODE=mode)
+                run = Mock()
+                single.execute_lab_vm(vm, 2, env, root=root, run=run)
+                calls = [call.args[0] for call in run.call_args_list]
+                expected = [['bash', str(root/'OPNSENSE/generate_config.sh'), '2']]
+                if mode == 'ovs': expected.append([sys.executable, str(root/'OT-SRV01/lan3.py'), '--lab', '2', '--apply'])
+                expected.append(['bash', str(root/vm[3]), '2'])
+                self.assertEqual(calls, expected)
+            env = dict(self.env, CYBERLAB_OT_ENABLED='1', CYBERLAB_NETWORK_MODE='ovs')
+            run = Mock(side_effect=subprocess.CalledProcessError(1, ['WAN configuration']))
+            with self.assertRaises(subprocess.CalledProcessError):
+                single.execute_lab_vm(vm, 2, env, root=root, run=run)
+            self.assertEqual(run.call_count, 1)  # No bridge or VM after cancelled/failed WAN setup.
+            (root/'OT-SRV01/lan3.py').unlink()
+            run = Mock()
+            with self.assertRaisesRegex(ValueError, 'OT-SRV01/lan3.py'):
+                single.execute_lab_vm(vm, 2, env, root=root, run=run)
+            run.assert_not_called()
 
     def test_check_all_vm_bridges_and_only_same_vm_blocks_install(self):
         for vm in menu.VMS:
