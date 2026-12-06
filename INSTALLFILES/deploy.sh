@@ -285,8 +285,8 @@ worker+=$'trap \'result=$?; if (( result == 0 )); then echo "[+] CyberLab deploy
 for ((lab = 1; lab <= LABCOUNT; lab++)); do
     if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
         for lan in 1; do
-            printf -v worker '%sprintf %q\nbash %q %q %q\n' "$worker" \
-                "[+] lab${lab}: SONiC 20-port switch / VLAN 100,200,300\\n" "$SCRIPT_DIR/SONIC/SONIC_installer.sh" "$lab" "$lan"
+            printf -v worker '%sprintf %q\nbash %q %q %q %q\n' "$worker" \
+                "[+] lab${lab}: SONiC 20-port switch / VLAN 100,200,300\\n" "$SCRIPT_DIR/SONIC/SONIC_installer.sh" "$lab" "$lan" "$GUACVM_COMPONENTS"
         done
     fi
     for script in "${VM_SCRIPTS[@]}"; do
