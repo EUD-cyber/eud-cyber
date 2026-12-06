@@ -46,6 +46,13 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'Missing local GuacVM asset: topology-api/capture_files.py'):
                 renderer.bundle_assets(source)
 
+    def test_older_template_still_gets_complete_local_api_package(self):
+        source=(ROOT/'GUACVM/GUACVM_userdata.yaml').read_text(encoding='utf-8')
+        source='\n'.join(line for line in source.split('\n') if 'wget -O' not in line or '/capture_files.py' not in line)
+        cloud=yaml.safe_load(renderer.render(source,1,list(renderer.BASE)))
+        dependency=next(f for f in cloud['write_files'] if f['path']=='/opt/guacamole/topology-api/capture_files.py')
+        self.assertEqual(base64.b64decode(dependency['content']),(ROOT/'GUACVM/topology-api/capture_files.py').read_bytes())
+
     def test_each_vm_declares_its_own_connections(self):
         plan=renderer.manifest(16,list(renderer.TAGS),'agent')
         self.assertEqual({p['component'] for p in plan['profiles']},set(renderer.TAGS))

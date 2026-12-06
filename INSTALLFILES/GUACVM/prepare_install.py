@@ -41,6 +41,13 @@ def bundle_assets(source):
         entries.append('  - path: '+destination+'\n    owner: root:root\n    permissions: "0644"\n    encoding: b64\n    content: '+encoded+'\n')
     if not entries or source.count('\nruncmd:\n')!=1:
         raise ValueError('Expected fresh GuacVM user-data with local asset mappings')
+    # Ship the complete local API package, including newly added dependencies
+    # that an older template's individual download list did not know about.
+    for asset in sorted((ROOT/'GUACVM/topology-api').glob('*.py')):
+        name='topology-api/'+asset.name
+        if name in files:continue
+        encoded=base64.b64encode(asset.read_bytes()).decode();files[name]=encoded
+        entries.append('  - path: /opt/guacamole/'+name+'\n    owner: root:root\n    permissions: "0644"\n    encoding: b64\n    content: '+encoded+'\n')
     for name in CAPTURE_ASSETS:
         files['capture/'+name]=base64.b64encode((ROOT/'GUACVM/capture'/name).read_bytes()).decode()
     snapshot=dict(version=1,files=files,sha256=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest())
