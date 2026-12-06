@@ -129,6 +129,11 @@ else
 fi
 
 # ===== Start VM =====
+# Only install capture for the explicitly selected SONiC network profile.
+# Old switch state must never activate this in an ordinary OVS installation.
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+  python3 "$(pwd)/CAPTURE/host.py" prepare-guac --lab "$LAB" --vmid "$VMID"
+fi
 echo "Starting VM $VMID ($VM_NAME)..."
 qm start $VMID
 
@@ -147,6 +152,13 @@ while true; do
   sleep 5
 done
 
+if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
+  qm start "$VMID"
+  python3 "$(pwd)/CAPTURE/host.py" install-guac --lab "$LAB"
+  qm shutdown "$VMID" --timeout 120
+  [[ "$(qm status "$VMID")" == "status: stopped" ]]
+fi
+
 echo "Creating snapshot..."
 qm snapshot "$VMID" First_snapshot --description "Clean baseline snapshot for lab reset"
 
@@ -154,5 +166,6 @@ echo "Snapshot created successfully."
 
 echo "Starting VM again..."
 qm start "$VMID"
+
 
 echo "VM started."

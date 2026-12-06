@@ -152,7 +152,9 @@ class SonicTests(unittest.TestCase):
             self.assertLess(next(i for i,c in enumerate(calls) if c[:2] == ('qm','create')),
                             next(i for i,c in enumerate(calls) if c[:2] == ('qm','start')))
             self.assertIn('e1000e,bridge=lab1_oobm,firewall=0', calls[1])
-            self.assertIn('--ports', helper.call_args.args[0])
+            helpers = [call.args[0] for call in helper.call_args_list]
+            self.assertIn('--ports', helpers[0])
+            self.assertEqual(helpers[1][-5:], ['prepare-switch', '--lab', '1', '--vmid', '1901'])
             bootstrap.assert_called_once_with(1901)
             self.assertEqual(calls[-1], ('qm', 'set', 1901, '--onboot', 1))
         with patch.object(install, 'preflight', return_value='local-lvm'), patch.object(install, 'image', side_effect=OSError('download failed')), patch.object(install, 'command') as run:

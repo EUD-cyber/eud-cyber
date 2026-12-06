@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""Installer-owned MIRROR cable and transport on Proxmox. No source-port mirroring."""
+import argparse
+import base64
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+STATE = Path('/var/lib/cyberlab-capture')
+INTERFACES = Path('/etc/network/interfaces')
+VM_CONFIGS = Path('/etc/pve/qemu-server')
+COOKIE = '0x57495245'
+OWNER = 'net05-v1'
+LIB = Path('/usr/local/lib/cyberlab-capture')
+
+
+def run(*args, check=True, timeout=120):
+    return subprocess.run([str(x) for x in args], check=check, capture_output=True,
+                          text=True, timeout=timeout)
+
+
+def atomic(path, content, mode=0o600):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp = tempfile.mkstemp(dir=path.parent, prefix='.capture-')
+    try:
+        with os.fdopen(fd, 'w') as stream:
+            stream.write(content)
+        os.chmod(temp, mode)
+        os.replace(temp, path)
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
+
+
+def config(vmid):
+    result = {}
+    for line in run('qm', 'config', vmid).stdout.splitlines():
+        if line.startswith('['):
+            break
+        if ': ' in line:
+            key, value = line.split(': ', 1)
+            result[key] = value
+    return result
+
+
+def bridge(nic):
+    return next((part[7:] for part in nic.split(',') if part.startswith('bridge=')), '')
+
+
+def mac(nic):
+    value = nic.split(',')[0].split('=', 1)[-1].lower()
+    if not re.fullmatch(r'(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', value):
+        raise ValueError('NIC has no valid MAC address')
+    return value
+
+
+def new_mac():
+    return '02:'+':'.join(f'{n:02x}' for n in os.urandom(5))
+
+
+def identity(lab):
+    if type(lab) is not int or not 1 <= lab <= 16:
+        raise ValueError('Lab must be 1..16')
+    name = 'SW_LAN1' if lab == 1 else f'L{lab}_SW1'
+    return name, name+'_MIRROR'
+
+
+def validate(state):
+    name, cable = identity(state.get('lab'))
+    lab = state['lab']
+    if (state.get('version') != 1 or state.get('name') != name or state.get('bridge') != cable
+            or type(state.get('switch_vmid')) is not int
+            or not lab*1000+901 <= state['switch_vmid'] < (lab+1)*1000):
+        raise ValueError('Invalid capture ownership state')
+    if state.get('guac_vmid') is not None and (type(state['guac_vmid']) is not int
+            or not lab*1000 <= state['guac_vmid'] < lab*1000+901):
+        raise ValueError('Invalid GuacVM capture ownership')
+    return state
+
+
+def stanza(cable):
+    return f'auto {cable}\niface {cable} inet manual\n    ovs_type OVSBridge\n'
+
+
+def network_text(text, cable, owned):
+    if re.search(r'^iface\s+'+re.escape(cable)+r'\s', text, re.M):
+        if not owned:
+            raise ValueError('Unowned persistent MIRROR interface; review it before installation')
+        match = re.search(r'^iface '+re.escape(cable)+r' inet manual\s*\n((?:[ \t]+[^\n]*\n|\n|#[^\n]*\n)*)', text, re.M)
+        if not match or [x.strip() for x in match[1].splitlines() if x.strip() and not x.lstrip().startswith('#')] != ['ovs_type OVSBridge']:
+            raise ValueError('MIRROR interface contains unexpected configuration')
+        if not re.search(r'^auto\s+.*\b'+re.escape(cable)+r'\b', text, re.M):
+            raise ValueError('MIRROR interface is not automatic')
+        return text
+    return text.rstrip()+'\n\n# CyberLab dedicated capture cable\n'+stanza(cable)
+
+
+def check_vm(state, guac=False):
+    lab = state['lab']
+    vmid = state['guac_vmid' if guac else 'switch_vmid']
+    data = config(vmid)
+    expected = f'lab{lab}-guacvm' if guac else f'lab{lab}-sonicsw01'
+    mgmt = 'net1' if guac else 'net0'
+    if data.get('name') != expected or bridge(data.get(mgmt, '')) != f'lab{lab}_oobm':
+        raise ValueError('VM name/OOBM does not match the capture lab: '+str(vmid))
+    return data
+
+
+def check_ports(state):
+    expected = {f'tap{state["switch_vmid"]}i21'}
+    if state.get('guac_vmid'):
+        expected.add(f'tap{state["guac_vmid"]}i2')
+    live = set(run('ovs-vsctl', 'list-ports', state['bridge']).stdout.split())
+    if live - expected:
+        raise ValueError('Unexpected live interface on dedicated MIRROR cable: '+', '.join(live-expected))
+    # Include snapshots and inactive VM configurations; capture cables are exclusive.
+    for file in VM_CONFIGS.glob('*.conf'):
+        for line in file.read_text().splitlines():
+            match = re.match(r'(net[0-9]+): (.*)', line)
+            if match and bridge(match[2]) == state['bridge']:
+                allowed = (file.stem == str(state['switch_vmid']) and match[1] == 'net21') or (
+                    file.stem == str(state.get('guac_vmid')) and match[1] == 'net2')
+                if not allowed:
+                    raise ValueError('Another VM/NIC references the MIRROR cable: '+file.name)
+
+
+def load(lab):
+    return validate(json.loads((STATE/f'lab{lab}.json').read_text()))
+
+
+def save(state):
+    validate(state)
+    atomic(STATE/f'lab{state["lab"]}.json', json.dumps(state, indent=2)+'\n')
+
+
+def host_service():
+    LIB.mkdir(parents=True, exist_ok=True)
+    source = Path(__file__).resolve()
+    if source != LIB/'host.py':
+        atomic(LIB/'host.py', source.read_text(), 0o755)
+    units = Path('/etc/systemd/system')
+    atomic(units/'cyberlab-capture-transport.service', '''[Unit]
+Description=Restore installer-owned CyberLab MIRROR cable forwarding
+After=openvswitch-switch.service
+Requires=openvswitch-switch.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/cyberlab-capture/host.py reconcile
+TimeoutStartSec=120
+''', 0o644)
+    atomic(units/'cyberlab-capture-transport.timer', '''[Unit]
+Description=Recover capture transport after VM and OVS restarts
+[Timer]
+OnBootSec=15
+OnUnitInactiveSec=10
+Unit=cyberlab-capture-transport.service
+[Install]
+WantedBy=timers.target
+''', 0o644)
+    run('systemctl', 'daemon-reload')
+    run('systemctl', 'enable', '--now', 'cyberlab-capture-transport.timer')
+
+
+def prepare_switch(lab, vmid, adopt_guac=None):
+    name, cable = identity(lab)
+    path = STATE/f'lab{lab}.json'
+    old = load(lab) if path.exists() else None
+    state = old or dict(version=1, lab=lab, name=name, bridge=cable, switch_vmid=vmid)
+    if state['switch_vmid'] != vmid:
+        raise ValueError('Capture cable belongs to another switch VMID')
+    data = check_vm(state)
+    if adopt_guac is not None:
+        if old:
+            raise ValueError('Adoption is only for the unowned manual prototype, not an existing installation')
+        state['guac_vmid'] = adopt_guac
+        guac = check_vm(state, guac=True)
+        if bridge(guac.get('net2', '')) != cable or bridge(data.get('net21', '')) != cable:
+            raise ValueError('Prototype adoption requires exactly switch net21 and GuacVM net2 on MIRROR')
+        state.update(switch_mac=mac(data['net21']), capture_mac=mac(guac['net2']),
+                     protected_macs=[mac(guac['net0']), mac(guac['net1'])])
+        if state['capture_mac'] in state['protected_macs']:
+            raise ValueError('Prototype capture NIC is WAN/OOBM')
+        validate(state)
+    if 'net21' in data and (not (old or adopt_guac) or bridge(data['net21']) != cable):
+        raise ValueError('Switch net21 is occupied; no existing NIC replaced')
+    if INTERFACES.with_name('interfaces.new').exists():
+        raise ValueError('Apply/revert pending Proxmox network changes first')
+    original = INTERFACES.read_text()
+    updated = network_text(original, cable, bool(old or adopt_guac))
+    for file in INTERFACES.parent.joinpath('interfaces.d').glob('*'):
+        if file.is_file() and re.search(r'^(?:auto|iface)\s+.*\b'+re.escape(cable)+r'\b', file.read_text(), re.M):
+            raise ValueError('MIRROR cable is also configured in '+str(file))
+    exists = run('ovs-vsctl', 'br-exists', cable, check=False)
+    if exists.returncode == 0:
+        owner = run('ovs-vsctl', '--if-exists', 'get', 'Bridge', cable, 'external_ids:cyberlab_capture').stdout.strip().strip('"')
+        if not (old or adopt_guac) or owner not in (f'lab{lab}', '', '[]'):
+            raise ValueError('Unowned MIRROR bridge; manual prototype must be removed before installation')
+        check_ports(state)
+    elif exists.returncode != 2:
+        raise RuntimeError('Cannot inspect MIRROR bridge')
+    backup = STATE/'backups'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    atomic(backup/'interfaces', original)
+    atomic(backup/'switch.conf', run('qm', 'config', vmid).stdout)
+    if 'net21' not in data:
+        state['switch_mac'] = new_mac()
+    save(state)  # Journal ownership before any cable/NIC mutation; safe to retry.
+    atomic(INTERFACES, updated, INTERFACES.stat().st_mode & 0o777)
+    run('ovs-vsctl', '--may-exist', 'add-br', cable, '--', 'set', 'Bridge', cable,
+        f'external_ids:cyberlab_capture=lab{lab}')
+    run('ip', 'link', 'set', cable, 'up')
+    if 'net21' not in data:
+        run('qm', 'set', vmid, '--net21', f'e1000e={state["switch_mac"]},bridge={cable},firewall=0')
+    if mac(config(vmid)['net21']) != state['switch_mac']:
+        raise ValueError('Switch capture MAC differs from the installation journal')
+    save(state)
+    host_service()
+    return state
+
+
+def prepare_guac(lab, vmid):
+    state = load(lab)
+    if state.get('guac_vmid') not in (None, vmid):
+        raise ValueError('Capture cable already belongs to another GuacVM')
+    state['guac_vmid'] = vmid
+    data = check_vm(state, guac=True)
+    if 'net2' in data and (not state.get('capture_mac') or bridge(data['net2']) != state['bridge']
+                           or mac(data['net2']) != state['capture_mac']):
+        raise ValueError('GuacVM net2 is occupied; no existing NIC replaced')
+    check_ports(state)
+    state['protected_macs'] = [mac(data['net0']), mac(data['net1'])]
+    if 'net2' not in data:
+        state['capture_mac'] = new_mac()
+    save(state)
+    if 'net2' not in data:
+        run('qm', 'set', vmid, '--net2', f'virtio={state["capture_mac"]},bridge={state["bridge"]},firewall=0')
+    if mac(config(vmid)['net2']) != state['capture_mac']:
+        raise ValueError('GuacVM capture MAC differs from the installation journal')
+    if state['capture_mac'] in state['protected_macs']:
+        raise ValueError('Capture NIC must not be WAN/OOBM')
+    save(state)
+    return state
+
+
+def reconcile(state):
+    validate(state)
+    if not state.get('capture_mac'):
+        return
+    sw = check_vm(state)
+    guac = check_vm(state, guac=True)
+    for data, nic, expected in ((sw, 'net21', state['switch_mac']), (guac, 'net2', state['capture_mac'])):
+        if bridge(data.get(nic, '')) != state['bridge'] or mac(data[nic]) != expected:
+            raise ValueError('Capture NIC changed; transport not applied')
+    network_text(INTERFACES.read_text(), state['bridge'], True)
+    # ifreload can recreate the bridge and lose OVS metadata; the unchanged
+    # persistent stanza, VM mapping and MACs prove ownership before restoring it.
+    owner = run('ovs-vsctl', '--if-exists', 'get', 'Bridge', state['bridge'], 'external_ids:cyberlab_capture').stdout.strip().strip('"')
+    if owner not in (f'lab{state["lab"]}', '', '[]'):
+        raise ValueError('Foreign capture bridge ownership')
+    check_ports(state)
+    cable = state['bridge']
+    run('ovs-vsctl', 'set', 'Bridge', cable, f'external_ids:cyberlab_capture=lab{state["lab"]}')
+    # A default drop makes stopped/missing peers fail closed, even if OVS also
+    # has its initial NORMAL flow. No learning is used on the monitor cable.
+    source = run('ovs-vsctl', '--if-exists', 'get', 'Interface', f'tap{state["switch_vmid"]}i21', 'ofport').stdout.strip()
+    target = run('ovs-vsctl', '--if-exists', 'get', 'Interface', f'tap{state["guac_vmid"]}i2', 'ofport').stdout.strip()
+    rules = [f'flow delete cookie={COOKIE}/-1',
+             f'flow add cookie={COOKIE},priority=20000,actions=drop']
+    if source.isdigit() and target.isdigit() and int(source) > 0 and int(target) > 0:
+        rules += [f'flow add cookie={COOKIE},priority=30000,in_port={target},actions=drop',
+                  f'flow add cookie={COOKIE},priority=30000,in_port={source},actions=output:{target}']
+    # Atomically replace only our cookie, including when a VM gets a new ofport.
+    run('ovs-vsctl', 'set', 'Bridge', cable, 'protocols=OpenFlow10,OpenFlow13,OpenFlow14')
+    with tempfile.TemporaryDirectory(prefix='cyberlab-capture-') as directory:
+        file = Path(directory)/'transport.flows'
+        file.write_text('\n'.join(rules)+'\n')
+        run('ovs-ofctl', '-O', 'OpenFlow14', 'bundle', cable, file)
+
+
+def guest_exec(vmid, code, timeout=120):
+    result = json.loads(run('qm', 'guest', 'exec', vmid, '--timeout', timeout, '--',
+        '/usr/bin/python3', '-c', code, timeout=timeout+30).stdout)
+    if not result.get('exited') or result.get('exitcode'):
+        raise RuntimeError('GuacVM capture bootstrap failed: '+result.get('err-data', '')[-2000:])
+    return result.get('out-data', '')
+
+
+def configure_guac(lab):
+    state = load(lab)
+    vmid = state['guac_vmid']
+    deadline = time.monotonic()+180
+    while True:
+        try:
+            guest_exec(vmid, 'print("ready")', timeout=10)
+            break
+        except (RuntimeError, ValueError, subprocess.SubprocessError):
+            if time.monotonic() > deadline:
+                raise RuntimeError('GuacVM guest agent unavailable; retry CAPTURE/host.py install-guac --lab '+str(lab))
+            time.sleep(5)
+    assets = Path(__file__).resolve().parents[1]/'GUACVM/capture'
+    payload = {'config': state, 'runtime': (assets/'runtime.py').read_text(),
+               'image': (assets/'image.json').read_text(),
+               'nginx': (assets/'nginx-location.conf').read_text()}
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    code = '''import base64,json,os,subprocess
+from pathlib import Path
+p=json.loads(base64.b64decode('%s'))
+root=Path('/opt/cyberlab-capture');root.mkdir(parents=True,exist_ok=True)
+nginx=Path('/opt/guacamole/nginx/nginx.conf')
+text=nginx.read_text()
+if p['nginx'] not in text:
+    if 'location ^~ /wireshark/' in text or '# Cyberlab static frontend' not in text:
+        raise RuntimeError('Existing nginx configuration needs review before adding capture')
+    backup=nginx.with_suffix('.conf.before-capture')
+    if not backup.exists(): backup.write_text(text)
+    nginx.write_text(text.replace('    # Cyberlab static frontend',p['nginx']+'\\n    # Cyberlab static frontend',1))
+for name,key in [('runtime.py','runtime'),('image.json','image')]:
+    target=root/name;target.write_text(p[key]);target.chmod(0o600)
+target=Path('/etc/cyberlab-capture.json');target.write_text(json.dumps(p['config']));target.chmod(0o600)
+if subprocess.run(['which','ethtool'],stdout=subprocess.DEVNULL).returncode:
+    subprocess.run(['apt-get','update'],check=True,timeout=600)
+    subprocess.run(['apt-get','install','-y','ethtool'],check=True,timeout=600)
+subprocess.run(['/usr/bin/python3',str(root/'runtime.py'),'install'],check=True,timeout=2000)
+subprocess.run(['docker','exec','cyberlab-nginx','nginx','-t'],check=True)
+subprocess.run(['docker','exec','cyberlab-nginx','nginx','-s','reload'],check=True)
+data=Path('/opt/guacamole/data/capture-installation.json')
+data.write_text(json.dumps({'version':1,'enabled':True,'lab':p['config']['lab'],'interface':'mirror0','gui':'/wireshark/'}))
+''' % encoded
+    print('Installing isolated Wireshark on GuacVM (first image pull may take several minutes)...', flush=True)
+    # Existing Progress helper keeps the long guest image pull visible.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'SONIC'))
+    from progress import Progress
+    with Progress('GuacVM Wireshark image / capture namespace', activity=True):
+        guest_exec(vmid, code, timeout=2100)
+    reconcile(state)
+    print('Capture foundation ready; GUI: https://GUACVM/wireshark/ (ubuntu / lab password). Source mirroring remains OFF.')
+
+
+def remove(lab):
+    """Remove an empty owned cable only after both VMs and their snapshots are gone."""
+    state = load(lab)
+    inventory = json.loads(run('pvesh', 'get', '/cluster/resources', '--type', 'vm', '--output-format', 'json').stdout)
+    ids = {int(g['vmid']) for g in inventory}
+    if state['switch_vmid'] in ids or state.get('guac_vmid') in ids:
+        raise ValueError('Capture cleanup requires both owned VMs to be deleted first; no VM or disk is deleted here')
+    original = INTERFACES.read_text()
+    network_text(original, state['bridge'], True)
+    if INTERFACES.with_name('interfaces.new').exists():
+        raise ValueError('Apply/revert pending Proxmox network changes first')
+    exists = run('ovs-vsctl', 'br-exists', state['bridge'], check=False)
+    if exists.returncode == 0:
+        owner = run('ovs-vsctl', '--if-exists', 'get', 'Bridge', state['bridge'], 'external_ids:cyberlab_capture').stdout.strip().strip('"')
+        if owner != f'lab{lab}' or run('ovs-vsctl', 'list-ports', state['bridge']).stdout.strip():
+            raise ValueError('MIRROR bridge is foreign or still has live ports')
+    elif exists.returncode != 2:
+        raise RuntimeError('Cannot inspect MIRROR bridge')
+    for file in VM_CONFIGS.glob('*.conf'):
+        if any(bridge(line.split(': ', 1)[1]) == state['bridge'] for line in file.read_text().splitlines()
+               if re.match(r'net\d+: ', line)):
+            raise ValueError('A VM or snapshot still references the MIRROR cable: '+file.name)
+    cable = re.escape(state['bridge'])
+    cleaned = re.sub(r'^auto '+cable+r'\niface '+cable+r' inet manual\n    ovs_type OVSBridge\n', '', original, flags=re.M)
+    if cleaned == original:
+        raise ValueError('MIRROR stanza was reformatted; review it before cleanup')
+    atomic(STATE/'backups'/f'cleanup-lab{lab}-interfaces', original)
+    if exists.returncode == 0:
+        run('ovs-vsctl', 'del-br', state['bridge'])
+    atomic(INTERFACES, cleaned, INTERFACES.stat().st_mode & 0o777)
+    (STATE/f'lab{lab}.json').unlink()
+    print('Removed only the empty owned MIRROR cable and its capture ownership record.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=('prepare-switch', 'prepare-guac', 'install-guac', 'reconcile', 'remove'))
+    parser.add_argument('--lab', type=int)
+    parser.add_argument('--vmid', type=int)
+    parser.add_argument('--adopt-test-guac', type=int,
+                        help='Explicitly adopt the verified manual prototype; supply its GuacVM ID')
+    args = parser.parse_args()
+    if os.geteuid() != 0:
+        parser.error('Run as root on the Proxmox node hosting both VMs')
+    import fcntl
+    # Service can read the journal while installation is in progress, but never
+    # races a NIC/ownership update. Each command is safe to retry after failure.
+    with open('/run/lock/cyberlab-capture-host.lock', 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.command == 'prepare-switch':
+            prepare_switch(args.lab, args.vmid, args.adopt_test_guac)
+        elif args.command == 'prepare-guac':
+            prepare_guac(args.lab, args.vmid)
+        elif args.command == 'install-guac':
+            configure_guac(args.lab)
+        elif args.command == 'remove':
+            remove(args.lab)
+        else:
+            errors = []
+            for path in STATE.glob('lab*.json'):
+                try:
+                    reconcile(json.loads(path.read_text()))
+                except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
+                    errors.append(path.name+': '+str(error))
+            if errors:
+                raise RuntimeError('; '.join(errors))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, KeyError, subprocess.SubprocessError) as error:
+        print('Capture setup stopped: '+str(error), file=sys.stderr)
+        sys.exit(1)

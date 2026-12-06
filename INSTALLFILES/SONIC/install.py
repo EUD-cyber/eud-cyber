@@ -277,6 +277,11 @@ def install(args):
                     '--name', settings['name'], '--ports', str(args.ports),
                     '--source-bridge', settings['source_bridge'], '--management-bridge', settings['management_bridge'], '--apply'], check=True)
     save_topology(args, settings, False)
+    if lan == 1:
+        # A separate 21st NIC is reserved for capture; the 20 data cables and
+        # their fixed VLAN/endpoint assignments remain unchanged.
+        subprocess.run([sys.executable, str(ROOT.parent / 'CAPTURE/host.py'),
+                        'prepare-switch', '--lab', str(args.lab), '--vmid', str(vmid)], check=True)
     command('qm', 'start', vmid)
     print('[5/6] First boot and serial configuration (up to 40 minutes); close other serial/GUI consoles...', flush=True)
     with Progress('SONiC boot / configuration', activity=True):

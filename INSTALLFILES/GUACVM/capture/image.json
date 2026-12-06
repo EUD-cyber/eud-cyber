@@ -1,0 +1,4 @@
+{
+  "image": "ghcr.io/linuxserver/wireshark@sha256:9a9e2cce5e5dc29fd9cfd6eaf4c135363ef24ff25b4fbb455fb5329abc6fe0f0",
+  "release": "4.6.9-r0-ls337"
+}
