@@ -102,8 +102,9 @@ the table for the desired VLAN. Leave Proxmox's VLAN Tag empty: the switch adds
 untagged ingress traffic to the access VLAN. One endpoint NIC per cable; never
 attach several endpoints to one cable or move the OOBM NIC. Configure the guest's
 IP/subnet and matching OPNsense gateway (192.168.1.1, 192.168.2.1 or 192.168.3.1).
-A spare port is not a preconfigured mirror destination. Wireshark/mirroring is
-still a separate feature and requires acceptance testing on this VS build.
+A spare port is not a preconfigured mirror destination. The primary switch has
+a separate reserved Ethernet80/MIRROR cable for the optional GuacVM Packet
+Capture feature; see the [capture guide](../CAPTURE/README.md).
 
 ## Single VM: default or additional switch
 
@@ -239,3 +240,13 @@ installation default; record manual changes for students. For VLAN/trunk/routed
 commands inspect `config --help` on the installed build before applying changes.
 The Guacamole Documentation -> SONiC page includes the full port table, spare
 cables, management instructions and CLI help.
+
+## Upstream attribution and licenses
+
+SONiC is open-source software from the SONiC community. Upstream sonic-buildimage
+uses Apache License 2.0; the downloaded VS image also includes components with
+their own licenses. Educational use is permitted subject to the applicable
+terms. Preserve license/copyright notices and meet the component-specific
+obligations when redistributing images or modified copies. See the repository's
+[third-party notices](../../THIRD-PARTY-NOTICES.md) for upstream links, attribution
+and redistribution guidance. CyberLab is an independent integration.

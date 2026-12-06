@@ -24,6 +24,8 @@ Built for 🔴 **Red Team**, 🔵 **Blue Team**, and 🟣 **Purple Team** traini
 - 🗺️ **Interactive Topology** – Visualize, edit, and save custom network diagrams.
 - 📦 **CyberRepo Integration** – Download VM images from a local image server or the internet.
 - 🔧 **Modular Architecture** – Add specialized security systems when needed.
+- 🔀 **Optional SONiC Switch** – Big deployments can use a managed virtual switch with 20 data ports, fixed VM cables, and VLAN 100/200/300 instead of the normal shared OVS LAN bridges.
+- 🔬 **Packet Capture** – Capture-enabled GUACVM provides port selection, software mirroring, browser Wireshark, and a shared library for uploaded and saved PCAP files.
 
 ---
 
@@ -103,6 +105,8 @@ Additional standalone tools and deployment scripts are available in the reposito
 
 WAZUH currently pins a **5.x prerelease (5.0 RC2)**. Wazuh and T-Pot are selectable in Big/Mini and Single VM. See the [installation and fresh Single VM test guide](INSTALLFILES/docs/wazuh5x-ubuntu2604.md) for requirements, credentials, health checks, and live acceptance steps.
 
+Wazuh's ML integration prepares OpenSearch Anomaly Detection and the SSH authentication-volume template. The detector is created once source data exists and is left **stopped** for the instructor to start after agent enrollment and event checks. Each reusable detector has its own English guide in [WAZUH-DETECTION](INSTALLFILES/TESTFILES/WAZUH-DETECTION/README.md). See [ML deployment and agent download handling](INSTALLFILES/docs/wazuh-ml-ztd.md) for setup and testing.
+
 ---
 
 ## 🌐 Network Infrastructure
@@ -113,9 +117,20 @@ CyberLab uses **Open vSwitch (OVS)** and OPNsense to provide network isolation, 
 |---|---|---|
 | LAN1 | 192.168.1.0/24 | Workstations and attack systems |
 | LAN2 | 192.168.2.0/24 | Server and security infrastructure |
+| LAN3 (SONiC mode) | 192.168.3.0/24 | Additional segmented exercise network |
 | OOBM | 172.20.0.0/24 | Out-of-band management |
 
 Each lab receives dedicated virtual network infrastructure and lab-specific VM names. The same internal subnets are reused on separate lab bridges; external OPNsense/GUACVM access is configured during installation.
+
+### Optional SONiC network
+
+**Big → SONiC** provisions one SONiC VS switch per lab: 20 access ports, VLAN **100 for LAN1**, **200 for LAN2**, and **300 for LAN3**, with separate OOBM management (primary switch: `172.20.0.201/24`). OPNsense supplies routing; the switch has no data IP addresses. The switch defaults add **2 vCPU, 4 GiB RAM and a 16 GiB disk** per lab. Normal OVS remains available in Big; Mini uses Normal OVS.
+
+Each data port has its own OVS cable, named after the SONiC interface, for example `SW_LAN1_Eth4` → `Ethernet4` in lab1. SONiC's tested Force10-S6000 profile numbers ports `Ethernet0, Ethernet4, …, Ethernet76`. The fixed plan assigns selected VMs to their original LAN and reserves slots for unselected optional VMs. Full installations set initial port descriptions from the selected roles; students can edit descriptions afterward. Seven spare cables are available for manually added VMs. Leave the Proxmox VLAN Tag empty on these access cables and configure the guest IP/gateway for the selected VLAN.
+
+**Single VM → SONiC switch (20 ports)** creates either the primary switch or an additional switch with a chosen OOBM address. It creates cables without moving existing endpoint VMs. Later Single installations of known endpoint roles use their reserved cables when a ready primary switch is recorded. Extra switches require manual endpoint attachment and any inter-switch configuration.
+
+The installer pins an Azure SONiC VS build and reuses a verified image cache. Serial bootstrap configures VLANs, OOBM and restricted capture control; native ZTP is unavailable in this image. VS forwarding is a software PoC and can be substantially slower than ordinary OVS. See the [complete port plan, installation and CLI guide](INSTALLFILES/SONIC/README.md) and [third-party licensing](THIRD-PARTY-NOTICES.md).
 
 ---
 
@@ -128,6 +143,7 @@ The integrated HTTPS portal provides a central interface for accessing and worki
 - **Topology** – Interactive network diagram editor with persistent storage.
 - **Documentation** – Built-in configuration and usage guides.
 - **Settings → VM Connections** – Add, edit, hide/show, or remove connections, including manual SSH/RDP/VNC credentials and HTTP/HTTPS destinations.
+- **Packet Capture** (capture-enabled installations) – Select any of the primary switch's 20 data ports, including empty ports, view live descriptions/VLANs and VM attachments, and start or stop RX/TX/both software mirroring. Open Wireshark inside the portal or in a separate window.
 
 All accessible through a standard web browser, without requiring separate remote desktop clients.
 
@@ -136,6 +152,10 @@ Fresh GUACVM starts with an empty connection database and provisions only the se
 For HTTP/HTTPS, select the destination protocol, host, and actual service port. GUACVM automatically allocates an external port and applies persistent NAT, with pending/active status in Settings. Web forwarding uses TCP NAT rather than a Guacamole session; it preserves the destination protocol and certificate.
 
 Connection administration is intentionally login-free: every visitor with portal access can change connections. Use within the controlled lab network. See [Settings and API connection management](INSTALLFILES/GUACVM/VM-CONNECTIONS.md), [HTTP/HTTPS NAT](INSTALLFILES/GUACVM/HTTP-HTTPS-NAT.md), and [installer-driven profiles](INSTALLFILES/GUACVM/INSTALL-MANIFEST.md).
+
+Wireshark receives mirrored packets through a dedicated, unaddressed `mirror0` interface; its isolated container has no access to GUACVM's physical WAN/OOBM interfaces. There is no separate Wireshark login. Mirroring starts only when requested. This VS integration uses Linux `tc` software mirroring, rather than relying on native SPAN reporting an active session.
+
+The file library accepts `.pcap` and `.pcapng` uploads. To open a listed file, select **Åbn i Wireshark**, then paste its displayed path into Wireshark's **File → Open**. Save live captures with **File → Save As** under `/captures/saved/`, then refresh the library. Both uploaded and saved files can be downloaded or deleted with confirmation. Files survive reboot/container recreation; back them up before deleting or reinstalling GUACVM. Uploads are limited to 100 MiB per file, 100 files and a 1 GiB library threshold; these are upload limits, not a disk quota on live captures. See [capture installation, operation and storage](INSTALLFILES/CAPTURE/README.md).
 
 ---
 
@@ -157,6 +177,8 @@ bash install.sh
 - **Mini** – Reduced hardware allocation for smaller servers.
 
 Both profiles use the same core systems and offer the same optional components.
+
+Big additionally offers **Normal OVS** or **SONiC network**. SONiC and its capture infrastructure are installed before GUACVM in the background deployment worker. Normal OVS Big/Mini does not install Wireshark or show the Packet Capture tab. Single VM → GUACVM offers **Without Wireshark** (default) or **With Wireshark**, which requires the primary SONiC switch and MIRROR infrastructure to be installed first.
 
 The installer supports **1–16 labs** and displays estimated total vCPU, RAM, and disk requirements before deployment.
 
@@ -186,6 +208,8 @@ CyberLab Installer
 Each VM receives a unique lab-based name, such as `lab1-kali01` or `lab2-opnsense`.
 
 Deployment starts with OPNsense, followed by the remaining systems. Existing lab-name conflicts are checked before installation to protect previously deployed environments.
+
+OPNsense WAN, GUACVM and optional MrNobody Master address prompts remain interactive. The background deployment runs in tmux; reconnect on Proxmox with `tmux attach -t deploy-all` and detach with **Ctrl+B**, then **D**. GUACVM preparation embeds one consistent local snapshot of CyberLab frontend/API assets into cloud-init, preventing mixed application versions if GitHub changes during boot. OS packages and Docker images still require downloads.
 
 ---
 
@@ -233,6 +257,12 @@ Open **Help** (`/help`) on the installed frontend for separate English [Master](
 ## 🧰 Technology Stack
 
 `Proxmox VE` · `KVM/QEMU` · `Open vSwitch` · `OPNsense` · `Kali Linux` · `Wazuh` · `Docker` · `Portainer` · `Apache Guacamole` · `Ubuntu` · `OWASP Juice Shop` · `MrNobody` · `Python` · `Flask` · `Bash`
+
+Optional network analysis: **SONiC VS**, **Wireshark** and the **LinuxServer.io Wireshark container**.
+
+## Third-party software and acknowledgements
+
+CyberLab integrates SONiC, an open-source network operating system maintained by the SONiC community. The upstream [sonic-buildimage project](https://github.com/sonic-net/sonic-buildimage) is licensed under [Apache License 2.0](https://github.com/sonic-net/sonic-buildimage/blob/master/LICENSE), which permits use in this training environment subject to its terms. The downloaded SONiC image includes additional components with their own licenses. Preserve applicable license, copyright and NOTICE files; redistribution can also require source code or source offers for included copyleft components. See [third-party notices and redistribution guidance](THIRD-PARTY-NOTICES.md). CyberLab is an independent integration and does not imply endorsement by SONiC, Microsoft, or other upstream projects.
 
 ---
 

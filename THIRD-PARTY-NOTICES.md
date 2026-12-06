@@ -1,0 +1,67 @@
+# Third-party software used by the switch and capture integration
+
+This document records upstream attribution and license references. It does not
+replace upstream licenses or assign one license to the complete CyberLab project
+or to every component of a SONiC VM image.
+
+## SONiC
+
+CyberLab integrates **SONiC VS**, the virtual-switch platform of the open-source
+SONiC network operating system. Credit belongs to the SONiC community and the
+respective upstream contributors and copyright holders.
+
+- Project: https://sonic-net.github.io/SONiC/
+- Build source: https://github.com/sonic-net/sonic-buildimage
+- Upstream buildimage license: https://github.com/sonic-net/sonic-buildimage/blob/master/LICENSE
+- Apache License 2.0 terms: https://www.apache.org/licenses/LICENSE-2.0
+
+The upstream buildimage LICENSE identifies Apache License 2.0 and carries a
+Microsoft copyright notice. Apache 2.0 permits use, modification and distribution
+subject to its terms, including use in an educational lab. It provides no
+warranty and does not grant general trademark rights.
+
+The installer currently selects Azure VS build **1293322**, branch **202605**,
+revision **5febf156d1251b717ffe5add13f9fd37ed045151**. This identifies the installed
+build; the upstream license link above refers to the current source repository,
+not an audit of every package in that binary image. The installer downloads the
+image separately; the image itself is not included in this Git repository.
+
+The SONiC image also contains Linux, Debian packages, containers and other
+components governed by their own licenses. The buildimage Apache license must
+not be treated as the license of the whole image. Retain the notices and license
+information supplied with the exact image and its components, including package
+copyright information such as `/usr/share/doc/<package>/copyright` where present.
+
+When redistributing an image, a modified image, a VM export or a derivative:
+
+- Include the applicable license texts and retain required copyright and
+  attribution notices.
+- For Apache-licensed material, identify modified files and carry forward
+  applicable upstream NOTICE attributions when supplied.
+- Meet the separate obligations of included copyleft software, including
+  corresponding source or a valid source offer where required by that license.
+  A README attribution or link alone does not satisfy those obligations.
+- Preserve the notices for the exact versions being redistributed; do not assume
+  that distributing only the CyberLab installer and distributing a VM image
+  impose identical requirements.
+
+CyberLab's serial bootstrap, VLAN configuration, fixed virtual cabling and
+capture controls are its integration layer. SONiC project names and product
+names identify the upstream software; they do not imply sponsorship or
+endorsement by SONiC, Microsoft or other contributors.
+
+## Wireshark and its container
+
+- Wireshark: https://www.wireshark.org/
+- Wireshark license information: https://github.com/wireshark/wireshark/blob/master/README.md#license
+- LinuxServer.io container source: https://github.com/linuxserver/docker-wireshark
+- Container documentation: https://docs.linuxserver.io/images/docker-wireshark/
+
+Wireshark is distributed under the GNU GPL version 2 or later. The LinuxServer.io
+packaging and other software in its image have their own applicable notices and
+license terms. CyberLab downloads the container image separately and pins its
+identity in `INSTALLFILES/GUACVM/capture/image.json`. Preserve component notices
+and meet their license obligations if redistributing the container or VM image.
+
+For deployment and operation, see the [SONiC guide](INSTALLFILES/SONIC/README.md)
+and [Packet Capture guide](INSTALLFILES/CAPTURE/README.md).
