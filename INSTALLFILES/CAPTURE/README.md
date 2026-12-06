@@ -128,8 +128,12 @@ python3 CAPTURE/host.py install-control --lab 1
 Close switch serial consoles first. This provisions only the switch helper/key
 and host-side credentials; it does not install GuacVM or start mirroring.
 
-The host pins the switch's Ed25519 host key through its local serial console,
-never unauthenticated `ssh-keyscan`. The root-owned GuacVM key can invoke only
+The host pins existing public host keys from the switch's effective `sshd -T`
+configuration through its local serial console, never unauthenticated `ssh-keyscan`.
+RSA-only SONiC images are supported. Public keys are derived using `ssh-keygen -y`
+when `.pub` files are absent; host private keys stay on the switch. No host keys
+are generated or replaced, and strict host-key verification remains enabled.
+The root-owned GuacVM client key remains Ed25519 and can invoke only
 the installed JSON helper through a forced command, with forwarding/PTY disabled.
 It is not a Wireshark login and is not exposed to the browser or API container.
 
@@ -163,6 +167,10 @@ systemctl status cyberlab-capture-transport.timer
 journalctl -u cyberlab-capture-transport.service -n 40 --no-pager
 python3 CAPTURE/host.py reconcile
 ```
+
+Switch-only provisioning failures are recorded inside SONiC in
+`/var/lib/cyberlab/capture-deploy.log`, separately from the VLAN bootstrap log.
+The host error identifies the capture step and includes a bounded error detail.
 
 GuacVM:
 

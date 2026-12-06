@@ -14,6 +14,8 @@ from unittest.mock import patch
 from test_capture import module,ROOT,state,host
 switch=module('switch_capture','SONIC/capture_control.py')
 broker=module('capture_broker','GUACVM/capture/control.py')
+sys.path.insert(0,str(ROOT))
+provision=module('capture_provision','SONIC/capture_provision.py')
 
 
 def manifest():
@@ -112,6 +114,84 @@ class SwitchControlTests(unittest.TestCase):
                      dict(action='start',port='Ethernet4',direction=[]),dict(action='stop',lab=2)]:
             with self.assertRaises(ValueError): switch.operate(body)
         self.assertEqual(self.kernel.calls,[])
+
+
+class HostKeyTests(unittest.TestCase):
+    def test_serial_provisioning_pins_rsa_and_transfers_executable_discovery_script(self):
+        import re
+        sys.path.insert(0,str(ROOT/'SONIC'))
+        import serial_bootstrap
+        class Console:
+            encoded=''
+            def __init__(self,*args):pass
+            def send(self,*args):pass
+            def expect(self,pattern,*args):
+                value=b'bash-5.2# '
+                return value,re.search(pattern,value)
+            def run(self,command,*args,**kwargs):
+                chunk=re.search(r"printf '%s' '([A-Za-z0-9+/=]+)'",command)
+                if chunk:self.encoded+=chunk[1]
+                return b'CYBERLAB_CAPTURE_HOSTKEY:ssh-rsa AAAATEST\r\n'
+            def close(self):pass
+        console=Console()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'keys').mkdir();(root/'keys/lab1_ed25519').write_text('client-key')
+            (root/'SW_LAN1.json').write_text(json.dumps({'management_address':'172.20.0.201'}))
+            record=state()
+            config={f'net{n}':'e1000e='+manifest()['ports'][p]['mac'] for n,p in enumerate(switch.PORTS,1)}
+            config['net21']='e1000e='+record['switch_mac']
+            with patch.object(provision.host,'STATE',root),patch.object(provision.host,'SWITCH_STATE',root), \
+                 patch.object(provision.host,'load',return_value=record),patch.object(provision.host,'check_vm',return_value=config), \
+                 patch.object(provision.host,'run',return_value=subprocess.CompletedProcess([],0,'ssh-ed25519 AAAACLIENT')), \
+                 patch.object(provision.host,'save') as save,patch.object(serial_bootstrap,'Console',return_value=console):
+                provision.install(1)
+                self.assertTrue(save.call_args.args[0]['control_ready'])
+            self.assertEqual((root/'keys/lab1_known_hosts').read_text(),'172.20.0.201 ssh-rsa AAAATEST\n')
+            code=base64.b64decode(console.encoded).decode()
+            compile(code,'capture-deploy.py','exec')
+            self.assertIn('known_keys=host_keys()',code)
+            self.assertNotIn('ssh_host_ed25519_key.pub',code)
+
+    def test_rsa_only_configured_key_without_pub_file_is_derived_not_generated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            key=Path(tmp)/'custom_host_rsa';key.write_text('fixture-private-key')
+            def execute(argv,**kwargs):
+                if argv==['/usr/sbin/sshd','-T']:
+                    return subprocess.CompletedProcess(argv,0,'hostkey '+str(key)+'\nhostkey '+str(Path(tmp)/'missing_ed25519')+'\n')
+                self.assertEqual(argv,['ssh-keygen','-y','-P','','-f',str(key)])
+                return subprocess.CompletedProcess(argv,0,'ssh-rsa AAAATEST comment\n')
+            with patch.object(provision.subprocess,'run',side_effect=execute) as command:
+                self.assertEqual(provision.host_keys(),['ssh-rsa AAAATEST'])
+                self.assertEqual(command.call_count,2)
+            self.assertFalse(Path(str(key)+'.pub').exists())
+            self.assertEqual(key.read_text(),'fixture-private-key')
+
+    def test_no_configured_key_stops_without_exporting_unrelated_keys(self):
+        with patch.object(provision.subprocess,'run',return_value=subprocess.CompletedProcess([],0,'port 22\n')) as command:
+            with self.assertRaisesRegex(RuntimeError,'No supported SSH host key'):provision.host_keys()
+            command.assert_called_once()
+        output=b'echo CYBERLAB_CAPTURE_HOSTKEY:ssh-rsa AAAATEST\r\nCYBERLAB_CAPTURE_HOSTKEY:ssh-rsa AAAATEST\r\nCYBERLAB_CAPTURE_HOSTKEY:ssh-ed25519 AAAAOTHER\r\n'
+        self.assertEqual(provision.verified_host_keys(output),['ssh-rsa AAAATEST','ssh-ed25519 AAAAOTHER'])
+        with self.assertRaises(RuntimeError):provision.verified_host_keys(b'echo CYBERLAB_CAPTURE_HOSTKEY:ssh-rsa AAAATEST\r\n')
+
+    @unittest.skipUnless(sys.platform=='linux' and os.environ.get('CYBERLAB_CAPTURE_NETNS_TEST')=='1','Real Linux sshd/ssh-keygen fixture')
+    def test_real_sshd_rsa_only_key_with_missing_pub_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);key=root/'rsa_host_key';config=root/'sshd_config'
+            real_run=subprocess.run
+            real_run(['ssh-keygen','-q','-t','rsa','-b','2048','-N','','-f',str(key)],check=True)
+            expected=Path(str(key)+'.pub').read_text().split()[:2]
+            Path(str(key)+'.pub').unlink()
+            config.write_text('HostKey '+str(key)+'\n')
+            Path('/run/sshd').mkdir(exist_ok=True)
+            def execute(argv,**kwargs):
+                if argv==['/usr/sbin/sshd','-T']:argv=argv+['-f',str(config)]
+                return real_run(argv,**kwargs)
+            with patch.object(provision.subprocess,'run',side_effect=execute):
+                keys=provision.host_keys()
+            self.assertEqual(keys,[' '.join(expected)])
+            self.assertEqual(provision.verified_host_keys(('CYBERLAB_CAPTURE_HOSTKEY:'+keys[0]+'\n').encode()),keys)
+            self.assertFalse(Path(str(key)+'.pub').exists())
 
 
 class BrokerAndBootstrapTests(unittest.TestCase):
