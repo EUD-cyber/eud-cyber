@@ -361,10 +361,11 @@ def guac_bootstrap(lab):
     payload = {'config': state, 'runtime': (assets/'runtime.py').read_text(encoding='utf-8'),
                'image': (assets/'image.json').read_text(),
                'nginx': (assets/'nginx-location.conf').read_text(),
+               'nginx_files':(assets/'nginx-files.conf').read_text(),
                'control': (assets/'control.py').read_text(), 'ssh':ssh,
                'nat_manager': (assets.parent/'scripts/nat_manager.py').read_text(),
-               'api': {name:(assets.parent/'topology-api'/name).read_text(encoding='utf-8') for name in ('app.py','capture_api.py')},
-               'web':{name:(assets.parent/'nginx/web'/name).read_text(encoding='utf-8') for name in ('capture-nav.js','capture.js','capture.css','pages/capture.html')}}
+               'api': {name:(assets.parent/'topology-api'/name).read_text(encoding='utf-8') for name in ('app.py','capture_api.py','capture_files.py')},
+               'web':{name:(assets.parent/'nginx/web'/name).read_text(encoding='utf-8') for name in ('capture-nav.js','capture.js','capture-files.js','capture.css','pages/capture.html')}}
     encoded = base64.b64encode(json.dumps(payload).encode()).decode()
     code = '''import base64,json,os,subprocess
 from pathlib import Path
@@ -383,6 +384,11 @@ if p['nginx'] not in text:
     nginx.write_text(text.replace('    # Cyberlab static frontend',p['nginx']+'\\n    # Cyberlab static frontend',1))
 for name,key in [('runtime.py','runtime'),('image.json','image')]:
     target=root/name;target.write_text(p[key]);target.chmod(0o600)
+text=nginx.read_text()
+if p['nginx_files'] not in text:
+    if 'location ^~ /api/capture/files' in text or '# Cyberlab static frontend' not in text:
+        raise RuntimeError('Existing nginx upload configuration needs review')
+    nginx.write_text(text.replace('    # Cyberlab static frontend',p['nginx_files']+'\\n    # Cyberlab static frontend',1))
 target=Path('/etc/cyberlab-capture.json');target.write_text(json.dumps(p['config']));target.chmod(0o600)
 for name,text in [('control.py',p['control']),('id_ed25519',p['ssh']['private_key']),('known_hosts',p['ssh']['known_hosts'])]:
     target=root/name;target.write_text(text);target.chmod(0o600)

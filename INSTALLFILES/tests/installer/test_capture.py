@@ -88,6 +88,8 @@ else:
         self.assertNotIn('privileged', service)
         self.assertEqual(service['networks'], [guest.NETWORK])
         self.assertFalse(any('docker.sock' in x or '/proc:' in x for x in service['volumes']))
+        self.assertIn('/opt/guacamole/data/capture-files/content:/captures:ro',service['volumes'])
+        self.assertIn('/opt/guacamole/data/capture-files/saved:/captures/saved',service['volumes'])
         self.assertEqual(service['environment']['SUBFOLDER'], '/wireshark/')
         self.assertIn('@sha256:', service['image'])
         with self.assertRaises(ValueError):

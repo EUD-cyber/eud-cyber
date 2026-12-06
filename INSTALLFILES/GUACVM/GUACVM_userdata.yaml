@@ -408,6 +408,7 @@ runcmd:
   - wget -O /opt/guacamole/nginx/web/app.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/app.js
   - wget -O /opt/guacamole/nginx/web/capture-nav.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/capture-nav.js
   - wget -O /opt/guacamole/nginx/web/capture.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/capture.js
+  - wget -O /opt/guacamole/nginx/web/capture-files.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/capture-files.js
   - wget -O /opt/guacamole/nginx/web/capture.css https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/capture.css
   - wget -O /opt/guacamole/nginx/web/pages/capture.html https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/pages/capture.html
   - wget -O /opt/guacamole/nginx/web/sessions.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/sessions.js
@@ -430,6 +431,7 @@ runcmd:
   - wget -O /opt/guacamole/topology-api/connections.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/connections.py
   - wget -O /opt/guacamole/topology-api/nat_client.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/nat_client.py
   - wget -O /opt/guacamole/topology-api/capture_api.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/capture_api.py
+  - wget -O /opt/guacamole/topology-api/capture_files.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/capture_files.py
   - wget -O /opt/guacamole/topology-api/install_catalog.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/install_catalog.py
   - wget -O /opt/guacamole/topology-api/provisioning.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/provisioning.py
   - wget -O /opt/guacamole/nginx/web/connections.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/connections.js

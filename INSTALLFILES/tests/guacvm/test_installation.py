@@ -16,7 +16,7 @@ class InstallationTests(unittest.TestCase):
         self.assertNotIn('ports',api)
         self.assertIn('./postgres-password:/run/secrets/postgres_password:ro',api['volumes'])
         self.assertEqual(next(f['permissions'] for f in cloud['write_files'] if f['path'].endswith('postgres-password')),'0600')
-        for name in ['connections.py','nat_client.py','nat_manager.py','install_catalog.py','provisioning.py','connections.js','connections.css']:
+        for name in ['connections.py','nat_client.py','nat_manager.py','install_catalog.py','provisioning.py','connections.js','connections.css','capture_files.py','capture-files.js']:
             self.assertIn('wget -O /opt/guacamole/',source)
             self.assertIn('/'+name+' https://raw.githubusercontent.com/',source)
         self.assertIn('prepare_install.py',(ROOT/'GUACVM_installer.sh').read_text(encoding='utf-8'))

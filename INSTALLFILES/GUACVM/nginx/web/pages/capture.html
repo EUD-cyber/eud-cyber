@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/capture.css">
   <script src="/capture-nav.js" defer></script>
   <script src="/capture.js" defer></script>
+  <script src="/capture-files.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -48,6 +49,24 @@
         <p id="captureCounters" class="capture-muted"></p>
         <p class="capture-muted">Ethernet80 er reserveret. Bekræft pakkelevering i Wireshark.</p>
       </article>
+    </section>
+    <section id="captureFiles" class="capture-card" hidden>
+      <div class="capture-view-heading"><div><h2>Capture-filer</h2><p class="capture-muted">Upload en gemt PCAP eller PCAPNG, og undersøg den i Wireshark.</p></div><button id="refreshFiles" type="button">Opdater filer</button></div>
+      <form id="uploadCapture" class="capture-actions">
+        <label for="captureFile">Vælg capture-fil</label><input id="captureFile" type="file" accept=".pcap,.pcapng" required>
+        <button id="uploadFile" type="submit">Upload</button>
+      </form>
+      <p id="fileUsage" class="capture-muted">Uploadgrænse: 100 MiB pr. fil · 1 GiB bibliotek · 100 filer.</p>
+      <p class="capture-muted">Gem en livecapture via File → Save As i <strong>/captures/saved</strong>, fx demo.pcapng, og tryk Opdater filer. Gemte filer bevares efter genstart. Direkte gemning i Wireshark bruger GuacVM's ledige diskplads; uploadgrænsen stopper ikke en igangværende optagelse.</p>
+      <progress id="uploadProgress" max="100" value="0" hidden aria-label="Uploadstatus"></progress>
+      <p id="filesError" role="alert" hidden></p>
+      <p id="filesMessage" class="capture-muted" role="status"></p>
+      <div id="fileList" class="capture-file-list"></div>
+      <div id="openFileHelp" hidden>
+        <p>Vælg <strong>File → Open</strong> i Wireshark, og indsæt denne sti:</p>
+        <div class="capture-actions"><input id="captureFilePath" readonly aria-label="Filsti i Wireshark"><button id="copyFilePath" type="button">Kopiér sti</button></div>
+        <p class="capture-muted">Uploadede filer ligger i /captures. Åbning af en fil ændrer ikke switchens spejling.</p>
+      </div>
     </section>
     <section id="wiresharkPanel" class="capture-card" hidden>
       <div class="capture-view-heading"><div><h2>Wireshark</h2><p class="capture-muted">Vælg mirror0, og start capture. Vis fx <code>icmp || arp</code>.</p></div><div class="capture-actions"><button id="openEmbedded" type="button">Vis Wireshark her</button><a class="capture-link" href="/wireshark/" target="_blank" rel="noopener">Åbn i nyt vindue ↗</a></div></div>

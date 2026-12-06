@@ -158,6 +158,57 @@ this during their existing bootstrap. The source `tc` test rules should be
 removed after testing. Native SPAN displaying `active` is not proof of copies:
 the successful manual PoC used software mirroring plus the fixed OVS transport.
 
+## Uploaded files and saved captures
+
+The Packet Capture page includes a shared lab file library. Upload a `.pcap` or
+`.pcapng`; the API validates PCAP record framing or PCAPNG block framing and stores
+it under an opaque generated filename. It does not dissect packets or run an
+uploaded file as a command. The original name is retained for display/download.
+Names containing paths are rejected; duplicate names get different stored IDs.
+
+Select **Åbn i Wireshark** to reveal the exact path and show Wireshark. In Wireshark,
+choose **File → Open** and paste that path. This first version provides the file
+path rather than remotely launching another GUI process. Uploaded files are
+read-only inside Wireshark under `/captures`.
+
+To keep a live capture, stop recording in Wireshark, choose **File → Save As** and
+save as `/captures/saved/lesson.pcapng`. Select **Opdater filer** in the portal.
+Saved and uploaded files appear in the same list, with their origin, size and
+timestamp. Both support download and **Slet** with confirmation. Deleting a file
+does not close a Wireshark window that already has it open, stop source mirroring
+or change VLAN/VM configuration. Save completed files directly in this folder,
+not in subdirectories; the library ignores symlinks and unknown extensions.
+
+Upload admission limits are 100 MiB per file, 1 GiB of files in the library and
+100 files, with 256 MiB of guest free space reserved during upload. A SQLite write
+transaction serializes upload/delete operations; rejected uploads remove their
+partial files. These limits apply to API uploads. Wireshark writes its save
+directory directly, so they are not a filesystem quota on live captures. A long
+recording or direct save can exceed the library threshold; monitor guest disk
+space and use Wireshark capture ring buffers when appropriate. Further uploads
+are refused once the library exceeds the threshold; files are never automatically
+deleted to make room.
+
+Library data is stored on GuacVM under `/opt/guacamole/data/capture-files`.
+`content` is mounted read-only into Wireshark; `saved` is a separate writable
+mount owned by UID/GID 1000. The API uses the existing `/data` bind mount and gets
+no Docker socket or new privilege. Both directories persist across reboot and
+container recreation. Deleting/reinstalling the GuacVM disk loses its files;
+download them or back up this directory while no uploads/saves are in progress.
+
+New capture-enabled installs include the library automatically. For an existing
+registered capture GuacVM, update the repository and run on Proxmox:
+
+```bash
+cd /root/eud-cyber/INSTALLFILES
+python3 CAPTURE/host.py install-guac --lab 1
+```
+
+This refreshes the API, frontend, bounded upload proxy and container mounts.
+Container recreation can interrupt an unsaved recording, so save captures before
+upgrading. It does not reconfigure the switch. Ordinary OVS/GuacVM without
+capture keeps the file panel hidden and rejects file operations.
+
 ## Inspection and cleanup
 
 Proxmox:

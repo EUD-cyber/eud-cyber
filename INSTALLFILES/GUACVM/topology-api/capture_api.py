@@ -2,8 +2,10 @@
 import json
 import http.client
 from pathlib import Path
-from flask import Blueprint,jsonify,request
+from flask import Blueprint,jsonify,request,send_file
 import nat_client
+import capture_files
+from werkzeug.exceptions import RequestEntityTooLarge
 
 api=Blueprint('packet_capture',__name__)
 MANIFEST=Path('/data/capture-installation.json')
@@ -32,11 +34,15 @@ def call(action,body):
 
 @api.before_request
 def same_origin():
-    if request.method=='POST':
+    if request.method in ('POST','DELETE'):
         origin=request.headers.get('Origin')
         if origin and origin!=request.host_url.rstrip('/'):
             return jsonify(error='Cross-origin changes are forbidden'),403
-        if not request.is_json: return jsonify(error='Expected application/json'),415
+        if request.endpoint=='packet_capture.upload_file':
+            if request.mimetype!='application/octet-stream':return jsonify(error='Expected application/octet-stream'),415
+        elif not request.is_json: return jsonify(error='Expected application/json'),415
+    if request.path.startswith('/api/capture/files') and not enabled():
+        return jsonify(error='Capture is not installed',enabled=False),404
 
 
 @api.get('/api/capture/ports')
@@ -53,3 +59,40 @@ def start(): return call('start',request.get_json())
 
 @api.post('/api/capture/stop')
 def stop(): return call('stop',request.get_json())
+
+
+@api.errorhandler(capture_files.FileError)
+def file_error(error):return jsonify(error=error.message),error.status
+
+
+@api.errorhandler(RequestEntityTooLarge)
+def too_large(error):return jsonify(error='Filen må højst være 100 MiB.'),413
+
+
+@api.errorhandler(OSError)
+def storage_error(error):return jsonify(error='Kunne ikke læse eller skrive fillageret. Prøv at opdatere listen.'),503
+
+
+@api.get('/api/capture/files')
+def files():return jsonify(capture_files.listing())
+
+
+@api.post('/api/capture/files')
+def upload_file():
+    request.max_content_length=capture_files.MAX_FILE
+    return jsonify(capture_files.upload(request.args.get('name',''),request.stream,request.content_length)),201
+
+
+@api.get('/api/capture/files/<identifier>')
+def download_file(identifier):
+    path,name=capture_files.download(identifier)
+    response=send_file(path,as_attachment=True,download_name=name,mimetype='application/octet-stream',max_age=0)
+    response.headers['X-Content-Type-Options']='nosniff'
+    response.headers['Cache-Control']='no-store'
+    return response
+
+
+@api.delete('/api/capture/files/<identifier>')
+def delete_file(identifier):
+    capture_files.delete(identifier)
+    return jsonify(deleted=True)
