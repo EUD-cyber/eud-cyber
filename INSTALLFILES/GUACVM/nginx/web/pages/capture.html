@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07101f">
+  <title>Packet Capture · Cyberlab</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/capture.css">
+  <script src="/capture-nav.js" defer></script>
+  <script src="/capture.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">C</span><span>Cyberlab</span></a>
+    <nav class="tabs" aria-label="Hovedmenu">
+      <a href="/">Connections</a><a href="/pages/labs.html">Labs</a>
+      <a href="/pages/documentation.html">Documentation</a>
+      <a href="/pages/topology.html">Topology</a><a href="/pages/settings.html">Settings</a>
+    </nav>
+  </header>
+  <main class="capture-page">
+    <p class="eyebrow">CYBERLAB · PACKET CAPTURE</p>
+    <h1>Packet Capture</h1>
+    <p id="switchIdentity" class="capture-muted">Kontrollerer capture-installation…</p>
+    <p id="captureError" role="alert" hidden></p>
+    <section id="captureControls" class="capture-grid" hidden>
+      <article class="capture-card">
+        <h2>Spejlingskontrol</h2>
+        <form id="captureForm">
+          <div class="capture-fields">
+            <label>Kildeport<select id="sourcePort" required aria-describedby="portConnection"></select></label>
+            <label>Retning<select id="direction"><option value="both">Begge retninger</option><option value="rx">Indgående (RX)</option><option value="tx">Udgående (TX)</option></select></label>
+          </div>
+          <p id="portConnection" class="capture-muted"></p>
+          <p class="capture-muted">Alle 20 dataporte kan vælges — også porte uden VM.</p>
+          <div class="capture-actions">
+            <button type="submit" id="startCapture" disabled>Start spejling</button>
+            <button type="button" id="stopCapture">Stop spejling</button>
+            <button type="button" id="refreshPorts">Opdater porte</button>
+          </div>
+        </form>
+      </article>
+      <article class="capture-card" aria-live="polite">
+        <h2>Aktuel spejling</h2>
+        <p id="captureState" class="capture-state">Henter status…</p>
+        <dl><dt>Kilde</dt><dd id="activePort">—</dd><dt>Retning</dt><dd id="activeDirection">—</dd><dt>Destination</dt><dd>Ethernet80 · MIRROR</dd><dt>Capture-interface</dt><dd>mirror0</dd></dl>
+        <p id="captureCounters" class="capture-muted"></p>
+        <p class="capture-muted">Ethernet80 er reserveret. Bekræft pakkelevering i Wireshark.</p>
+      </article>
+    </section>
+    <section id="wiresharkPanel" class="capture-card" hidden>
+      <div class="capture-view-heading"><div><h2>Wireshark</h2><p class="capture-muted">Vælg mirror0, og start capture. Vis fx <code>icmp || arp</code>.</p></div><div class="capture-actions"><button id="openEmbedded" type="button">Vis Wireshark her</button><a class="capture-link" href="/wireshark/" target="_blank" rel="noopener">Åbn i nyt vindue ↗</a></div></div>
+      <p id="viewerHint" class="capture-muted">Åbn visningen herunder eller i et separat vindue. Intet ekstra Wireshark-login.</p>
+      <iframe id="wiresharkFrame" title="Wireshark packet capture" allow="clipboard-read; clipboard-write; fullscreen" hidden></iframe>
+    </section>
+  </main>
+</body>
+</html>

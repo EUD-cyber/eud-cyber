@@ -10,7 +10,11 @@ The manual lab test verified Linux `tc` software mirroring inside the SONiC VM
 and packet delivery to browser Wireshark after fixed OVS forwarding was added.
 Native SPAN displayed `active` but did not produce the expected captured ICMP.
 Do not treat that status as verification of native VS packet mirroring.
-Sprint 1 does not start a source mirror or add the planned frontend dropdown.
+Installation does not start a source mirror. NET-05 now includes a Packet Capture
+tab with all 20 data ports, live descriptions/VLANs, VM attachment labels and
+RX/TX/both controls. Its restricted SSH endpoint manages only owned software
+mirror filters; Proxmox provides fixed monitor transport. See the capture README
+for installation, upgrade and lab acceptance steps.
 
 ## Earlier research (superseded topology)
 

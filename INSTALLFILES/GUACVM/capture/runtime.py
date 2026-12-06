@@ -43,10 +43,8 @@ def compose(image):
             networks=[NETWORK], shm_size='1gb',
             sysctls={'net.ipv6.conf.all.disable_ipv6': '1'},
             environment=dict(PUID='1000', PGID='1000', TZ='Europe/Copenhagen',
-                CUSTOM_USER='ubuntu', FILE__PASSWORD='/run/secrets/gui-password',
                 SUBFOLDER='/wireshark/', DISABLE_IPV6='true'),
-            volumes=[str(ROOT/'config')+':/config',
-                     str(ROOT/'gui-password')+':/run/secrets/gui-password:ro']),
+            volumes=[str(ROOT/'config')+':/config']),
     }, networks={NETWORK: {'external': True, 'name': NETWORK}})
 
 
@@ -131,17 +129,17 @@ def install(config):
     network()
     container()  # Do not let Compose replace an unowned same-name container.
     ROOT.mkdir(parents=True, exist_ok=True)
-    secret = ROOT/'gui-password'
-    if not secret.exists():
-        secret.write_text('Password1!\n')
-    secret.chmod(0o600)
     prefs = ROOT/'config/.config/wireshark/preferences'
     prefs.parent.mkdir(parents=True, exist_ok=True)
-    # Seed once; user display filters and preferences survive upgrades.
-    if not prefs.exists():
-        prefs.write_text('capture.device: mirror0\ncapture.devices_hide: eth0,lo,any\n')
-        os.chown(prefs.parent, 1000, 1000)
-        os.chown(prefs, 1000, 1000)
+    # Manage only capture selection/hiding. Preserve display filters and all
+    # other user preferences while hiding optional remote/extcap sources too.
+    lines=prefs.read_text().splitlines() if prefs.exists() else []
+    lines=[line for line in lines if not line.startswith(('capture.device:','capture.devices_hide:'))]
+    lines += ['capture.device: mirror0',
+              'capture.devices_hide: eth0,lo,any,nflog,nfqueue,ciscodump,dpauxmon,randpkt,sshdump,udpdump,wifidump']
+    prefs.write_text('\n'.join(lines)+'\n')
+    os.chown(prefs.parent, 1000, 1000)
+    os.chown(prefs, 1000, 1000)
     image = json.loads((ROOT/'image.json').read_text())['image']
     (ROOT/'compose.json').write_text(json.dumps(compose(image), indent=2)+'\n')
     subprocess.run(['docker', 'compose', '-f', str(ROOT/'compose.json'), 'pull'], check=True, timeout=1800)

@@ -31,7 +31,7 @@ def atomic(path, content, mode=0o600):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp = tempfile.mkstemp(dir=path.parent, prefix='.capture-')
     try:
-        with os.fdopen(fd, 'w') as stream:
+        with os.fdopen(fd, 'w',encoding='utf-8',newline='\n') as stream:
             stream.write(content)
         os.chmod(temp, mode)
         os.replace(temp, path)
@@ -328,22 +328,18 @@ def guest_exec(vmid, code, timeout=120):
     return result.get('out-data', '')
 
 
-def configure_guac(lab):
-    state = load(lab)
-    vmid = state['guac_vmid']
-    deadline = time.monotonic()+180
-    while True:
-        try:
-            guest_exec(vmid, 'print("ready")', timeout=10)
-            break
-        except (RuntimeError, ValueError, subprocess.SubprocessError):
-            if time.monotonic() > deadline:
-                raise RuntimeError('GuacVM guest agent unavailable; retry CAPTURE/host.py install-guac --lab '+str(lab))
-            time.sleep(5)
+def guac_bootstrap(lab):
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    from CAPTURE.switch_control import credentials
+    state,ssh=credentials(lab)
     assets = Path(__file__).resolve().parents[1]/'GUACVM/capture'
-    payload = {'config': state, 'runtime': (assets/'runtime.py').read_text(),
+    payload = {'config': state, 'runtime': (assets/'runtime.py').read_text(encoding='utf-8'),
                'image': (assets/'image.json').read_text(),
-               'nginx': (assets/'nginx-location.conf').read_text()}
+               'nginx': (assets/'nginx-location.conf').read_text(),
+               'control': (assets/'control.py').read_text(), 'ssh':ssh,
+               'nat_manager': (assets.parent/'scripts/nat_manager.py').read_text(),
+               'api': {name:(assets.parent/'topology-api'/name).read_text(encoding='utf-8') for name in ('app.py','capture_api.py')},
+               'web':{name:(assets.parent/'nginx/web'/name).read_text(encoding='utf-8') for name in ('capture-nav.js','capture.js','capture.css','pages/capture.html')}}
     encoded = base64.b64encode(json.dumps(payload).encode()).decode()
     code = '''import base64,json,os,subprocess
 from pathlib import Path
@@ -351,6 +347,9 @@ p=json.loads(base64.b64decode('%s'))
 root=Path('/opt/cyberlab-capture');root.mkdir(parents=True,exist_ok=True)
 nginx=Path('/opt/guacamole/nginx/nginx.conf')
 text=nginx.read_text()
+old_fragment=p['nginx'].replace('# NET-05 optional GUI; browser access follows the trusted lab portal.','# NET-05 optional GUI; the upstream supplies its own lab basic authentication.')
+if old_fragment in text and p['nginx'] not in text:
+    nginx.write_text(text.replace(old_fragment,p['nginx'],1));text=nginx.read_text()
 if p['nginx'] not in text:
     if 'location ^~ /wireshark/' in text or '# Cyberlab static frontend' not in text:
         raise RuntimeError('Existing nginx configuration needs review before adding capture')
@@ -360,23 +359,93 @@ if p['nginx'] not in text:
 for name,key in [('runtime.py','runtime'),('image.json','image')]:
     target=root/name;target.write_text(p[key]);target.chmod(0o600)
 target=Path('/etc/cyberlab-capture.json');target.write_text(json.dumps(p['config']));target.chmod(0o600)
+for name,text in [('control.py',p['control']),('id_ed25519',p['ssh']['private_key']),('known_hosts',p['ssh']['known_hosts'])]:
+    target=root/name;target.write_text(text);target.chmod(0o600)
+target=Path('/opt/guacamole/scripts/nat_manager.py')
+backup=target.with_suffix('.py.before-capture')
+if target.exists() and not backup.exists(): backup.write_text(target.read_text())
+target.write_text(p['nat_manager']);target.chmod(0o755)
+for name,text in p['api'].items():
+    target=Path('/opt/guacamole/topology-api')/name
+    backup=target.with_suffix('.py.before-capture')
+    if target.exists() and not backup.exists(): backup.write_text(target.read_text())
+    target.write_text(text)
+web=Path('/opt/guacamole/nginx/web')
+for name,text in p['web'].items():
+    target=web/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
+for target in [web/'index.html',*list((web/'pages').glob('*.html'))]:
+    text=target.read_text()
+    if '/capture-nav.js' not in text:
+        target.write_text(text.replace('</body>','<script src="/capture-nav.js" defer></script></body>'))
 if subprocess.run(['which','ethtool'],stdout=subprocess.DEVNULL).returncode:
     subprocess.run(['apt-get','update'],check=True,timeout=600)
     subprocess.run(['apt-get','install','-y','ethtool'],check=True,timeout=600)
 subprocess.run(['/usr/bin/python3',str(root/'runtime.py'),'install'],check=True,timeout=2000)
+subprocess.run(['systemctl','restart','guac-nat-api'],check=True)
+subprocess.run(['docker','restart','cyberlab-topology-api'],check=True,timeout=120)
 subprocess.run(['docker','exec','cyberlab-nginx','nginx','-t'],check=True)
 subprocess.run(['docker','exec','cyberlab-nginx','nginx','-s','reload'],check=True)
 data=Path('/opt/guacamole/data/capture-installation.json')
 data.write_text(json.dumps({'version':1,'enabled':True,'lab':p['config']['lab'],'interface':'mirror0','gui':'/wireshark/'}))
+import ssl,time,urllib.request
+context=ssl._create_unverified_context()
+for attempt in range(180):
+    try:
+        with urllib.request.urlopen('https://127.0.0.1/api/capture',context=context,timeout=3) as r:
+            if not json.load(r).get('enabled'): raise RuntimeError('Capture API is not enabled')
+        with urllib.request.urlopen('https://127.0.0.1/wireshark/',context=context,timeout=3) as r:
+            if r.status!=200: raise RuntimeError('Wireshark GUI is not ready')
+        break
+    except Exception:
+        if attempt==179: raise RuntimeError('Capture API or Wireshark GUI failed readiness checks; inspect cloud-init-output.log')
+        time.sleep(1)
 ''' % encoded
-    print('Installing isolated Wireshark on GuacVM (first image pull may take several minutes)...', flush=True)
-    # Existing Progress helper keeps the long guest image pull visible.
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'SONIC'))
-    from progress import Progress
-    with Progress('GuacVM Wireshark image / capture namespace', activity=True):
-        guest_exec(vmid, code, timeout=2100)
+    return state,code
+
+
+def configure_guac(lab):
+    state,code=guac_bootstrap(lab)
+    guest_exec(state['guac_vmid'],code,timeout=3000)
+    host_service()
     reconcile(state)
-    print('Capture foundation ready; GUI: https://GUACVM/wireshark/ (ubuntu / lab password). Source mirroring remains OFF.')
+    print('Capture ready; GUI: https://GUACVM/wireshark/. No source mirroring rules were created.')
+
+
+def render_guac(lab,snippet):
+    state,code=guac_bootstrap(lab)
+    source=snippet.read_text(encoding='utf-8')
+    if source.count('\nruncmd:\n')!=1 or 'path: /opt/cyberlab-capture/bootstrap.py' in source:
+        raise ValueError('Expected a freshly rendered GuacVM cloud-init snippet')
+    entry='\n  - path: /opt/cyberlab-capture/bootstrap.py\n    owner: root:root\n    permissions: "0600"\n    encoding: b64\n    content: '+base64.b64encode(code.encode()).decode()+'\n'
+    atomic(snippet,source.replace('\nruncmd:\n',entry+'\nruncmd:\n',1))
+    host_service()
+    print('Wireshark and capture control included in GuacVM first-boot installation.')
+
+
+def inventory(state):
+    """Current Proxmox VM names/NIC attachments, scoped to this lab's data cables."""
+    prefix=state['name']+'_Eth'
+    cables={prefix+str(n):f'Ethernet{n}' for n in range(0,80,4)}
+    result={port:[] for port in cables.values()}
+    for path in VM_CONFIGS.glob('*.conf'):
+        vmid=int(path.stem)
+        if vmid==state['switch_vmid'] or not state['lab']*1000<=vmid<(state['lab']+1)*1000: continue
+        values={}
+        for line in path.read_text().splitlines():
+            if line.startswith('['): break
+            if ': ' in line:
+                key,value=line.split(': ',1);values[key]=value
+        for key,value in values.items():
+            if re.fullmatch(r'net[0-9]+',key) and bridge(value) in cables:
+                result[cables[bridge(value)]].append(dict(vmid=vmid,name=values.get('name',str(vmid)),nic=key))
+    return dict(version=1,lab=state['lab'],observed_at=datetime.now(timezone.utc).isoformat(),ports=result)
+
+
+def publish_inventory(state):
+    if not state.get('control_ready') or not state.get('guac_vmid'): return
+    payload=base64.b64encode(json.dumps(inventory(state)).encode()).decode()
+    code="import base64,os;from pathlib import Path;p=Path('/var/lib/cyberlab-capture');p.mkdir(mode=0o700,parents=True,exist_ok=True);t=p/'inventory.tmp';t.write_bytes(base64.b64decode('"+payload+"'));t.chmod(0o600);os.replace(t,p/'port-inventory.json')"
+    guest_exec(state['guac_vmid'],code,timeout=10)
 
 
 def remove(lab):
@@ -415,9 +484,10 @@ def remove(lab):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('prepare-switch', 'prepare-guac', 'install-guac', 'check-guac', 'reconcile', 'remove'))
+    parser.add_argument('command', choices=('prepare-switch', 'prepare-guac', 'install-guac', 'render-guac', 'install-control', 'check-guac', 'reconcile', 'remove'))
     parser.add_argument('--lab', type=int)
     parser.add_argument('--vmid', type=int)
+    parser.add_argument('--snippet',type=Path)
     parser.add_argument('--adopt-test-guac', type=int,
                         help='Explicitly adopt the verified manual prototype; supply its GuacVM ID')
     args = parser.parse_args()
@@ -434,6 +504,12 @@ def main():
             prepare_guac(args.lab, args.vmid)
         elif args.command == 'install-guac':
             configure_guac(args.lab)
+        elif args.command == 'render-guac':
+            render_guac(args.lab,args.snippet)
+        elif args.command == 'install-control':
+            sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+            from CAPTURE.switch_control import install
+            install(args.lab)
         elif args.command == 'check-guac':
             check_guac(args.lab)
         elif args.command == 'remove':
@@ -442,7 +518,9 @@ def main():
             errors = []
             for path in STATE.glob('lab*.json'):
                 try:
-                    reconcile(json.loads(path.read_text()))
+                    state=json.loads(path.read_text())
+                    reconcile(state)
+                    publish_inventory(state)
                 except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
                     errors.append(path.name+': '+str(error))
             if errors:
