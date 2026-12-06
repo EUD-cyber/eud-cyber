@@ -26,7 +26,9 @@ class SingleInstallTests(unittest.TestCase):
                               disk_storages=["local-lvm"], snippet_storages=["local"])
 
     def choice(self, vm="CLIENT01", profile="Big", role=None):
-        return dict(kind="single-install", vm=vm, profile=profile, role=role)
+        choice = dict(kind="single-install", vm=vm, profile=profile, role=role)
+        if vm == 'GUACVM': choice['wireshark'] = False
+        return choice
 
     def test_every_vm_has_both_sizes_then_only_mrnobody_has_roles(self):
         with patch.dict(sys.modules, {"curses": FAKE_CURSES}):
@@ -38,6 +40,9 @@ class SingleInstallTests(unittest.TestCase):
                         for _ in range(index):
                             view.handle(FAKE_CURSES.KEY_DOWN)
                         view.handle(10)
+                        if vm[0] == 'GUACVM':
+                            self.assertEqual(view.stage, 'single-guac-capture')
+                            view.handle(10)
                         self.assertEqual(view.stage, "single-size")
                         screen = Screen(size=(24, 76))
                         view.draw(screen)
@@ -61,9 +66,55 @@ class SingleInstallTests(unittest.TestCase):
         with patch.dict(sys.modules, {"curses": FAKE_CURSES}):
             for index in range(len(menu.VMS)):
                 view.vm_cursor = index
-                for stage in ("single", "single-size", "single-role"):
+                for stage in ("single", "single-guac-capture", "single-size", "single-role"):
                     view.stage = stage
                     self.assertTrue(view.draw(Screen(size=(24, 76))))
+
+    def test_guac_capture_choice_precedes_size_and_back_navigation_preserves_choice(self):
+        with patch.dict(sys.modules, {'curses': FAKE_CURSES}):
+            view = menu.Menu(self.profiles)
+            view.stage = 'single'
+            view.vm_cursor = next(i for i,vm in enumerate(menu.SINGLE_VMS) if vm[0]=='GUACVM')
+            view.handle(10)
+            self.assertEqual(view.stage,'single-guac-capture')
+            self.assertFalse(view.guac_wireshark)
+            view.handle(FAKE_CURSES.KEY_DOWN)
+            view.handle(10)
+            self.assertEqual(view.stage,'single-size')
+            view.handle(ord('b'))
+            self.assertEqual(view.stage,'single-guac-capture')
+            self.assertTrue(view.guac_wireshark)
+            view.handle(10)
+            view.handle(FAKE_CURSES.KEY_DOWN)
+            choice=view.handle(10)
+            self.assertEqual(choice,dict(self.choice('GUACVM','Mini'),wireshark=True))
+            view.stage='single-guac-capture'
+            self.assertEqual(view.handle(ord('q')),'cancel')
+
+    def test_guac_capture_opt_in_checks_existing_switch_before_any_installer(self):
+        for enabled in (False,True):
+            choice=dict(self.choice('GUACVM'),wireshark=enabled)
+            with patch.dict(os.environ,dict(self.env,CYBERLAB_NETWORK_MODE='sonic')), \
+                 patch.object(single.os,'geteuid',return_value=0,create=True), \
+                 patch.object(single.subprocess,'run') as command, \
+                 patch.object(single,'check_lab_vm'), patch.object(single,'execute_lab_vm') as install:
+                single.install_single_vm(choice,self.profiles,read=Mock(return_value=''),write=lambda _:None)
+            self.assertEqual(command.call_count,int(enabled))
+            if enabled:
+                self.assertEqual(command.call_args.args[0][-3:],['check-guac','--lab','1'])
+            self.assertEqual(install.call_args.args[2]['CYBERLAB_NETWORK_MODE'],'sonic' if enabled else 'ovs')
+        with self.assertRaises(ValueError):
+            single.single_environment(dict(self.choice('KALI01'),wireshark=True),self.profiles,self.env)
+
+    def test_guac_missing_capture_prerequisite_stops_before_ip_setup_or_vm_creation(self):
+        import subprocess
+        with patch.dict(os.environ,self.env),patch.object(single.os,'geteuid',return_value=0,create=True), \
+             patch.object(single.subprocess,'run',side_effect=subprocess.CalledProcessError(1,['preflight'])), \
+             patch.object(single,'check_lab_vm') as check,patch.object(single,'execute_lab_vm') as install:
+            single.install_single_vm(dict(self.choice('GUACVM'),wireshark=True),self.profiles,
+                                     read=Mock(return_value=''),write=lambda _:None)
+        check.assert_not_called()
+        install.assert_not_called()
 
     def test_enter_defaults_to_lab1_and_invalid_numbers_retry(self):
         reader = Mock(return_value="")

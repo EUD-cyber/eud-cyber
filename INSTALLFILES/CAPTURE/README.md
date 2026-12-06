@@ -13,11 +13,17 @@ The dropdown, SSH control API and frontend controls belong to subsequent sprints
   Old switch state cannot enable it. Mini currently has no SONiC network option.
 - Single SONiC installs the reserved monitor cable/port on the primary switch.
   Creating a standalone switch does not modify existing endpoint/GuacVM NICs.
-  An existing GuacVM can be extended explicitly using the commands below.
+- Single VM → GuacVM immediately offers **Without Wireshark** (default) or
+  **With Wireshark — requires SONiC**, before the Big/Mini and lab selections.
+  The opt-in validates the ready primary switch and its owned MIRROR cable
+  before asking for WAN IP/gateway/DNS or creating a VM. A deleted previous
+  GuacVM can be replaced without reinstalling the switch. No option is added
+  for other endpoint VMs. An existing GuacVM can also be extended explicitly
+  using the commands below.
 - Extra Single switches retain their existing installation behavior; this first
   capture transport serves the primary switch only.
 
-No Packet Capture menu is added in sprint 1. After SONiC capture installation,
+No web frontend Packet Capture menu is added in sprint 1. After SONiC capture installation,
 the standalone GUI is available at `https://GUACVM/wireshark/`, with the existing
 lab convention `ubuntu` / `Password1!`. The GUI uses its own HTTP basic
 authentication inside portal HTTPS; portal session integration is future work.

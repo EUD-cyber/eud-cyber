@@ -100,6 +100,51 @@ else:
             with self.assertRaises(ValueError):
                 guest.validate(config)
 
+    def test_single_guac_capture_preflight_is_read_only_and_refuses_unready_or_foreign_switch(self):
+        config=state()
+        for case in ('ready','not-ready','foreign-mac','foreign-bridge','live-guac'):
+            with tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                topology=dict(ready=case!='not-ready',topology='single-20-v1',switch_vmid=1901)
+                (root/'SW_LAN1.json').write_text(json.dumps(topology))
+                net=root/'interfaces';net.write_text(host.stanza(config['bridge']))
+                before=net.read_bytes()
+                nic='02:00:00:00:ff:ff' if case=='foreign-mac' else config['switch_mac']
+                def command(*args,**kwargs):
+                    if args[0]=='pvesh': out=json.dumps([{'vmid':1001}] if case=='live-guac' else [{'vmid':1901}])
+                    elif 'external_ids:cyberlab_capture' in args: out='lab2' if case=='foreign-bridge' else 'lab1'
+                    else: out=''
+                    return subprocess.CompletedProcess(args,0,out)
+                with patch.object(host,'load',return_value=config),patch.object(host,'SWITCH_STATE',root), \
+                     patch.object(host,'INTERFACES',net),patch.object(host,'check_ports'), \
+                     patch.object(host,'check_vm',return_value={'net21':'e1000e='+nic+',bridge='+config['bridge']}), \
+                     patch.object(host,'run',side_effect=command) as commands:
+                    if case=='ready': host.check_guac(1)
+                    else:
+                        with self.assertRaises(ValueError): host.check_guac(1)
+                    self.assertFalse(any('set' in c.args or 'add-br' in c.args for c in commands.call_args_list))
+                self.assertEqual(net.read_bytes(),before)
+
+    def test_replacement_guac_can_get_a_new_vmid_only_after_old_owner_is_gone(self):
+        config=state()
+        nic='virtio=02:00:00:00:ff:01,bridge=SW_LAN1_MIRROR'
+        data={'net0':'virtio='+config['protected_macs'][0], 'net1':'virtio='+config['protected_macs'][1]}
+        for previous_exists in (False,True):
+            record=copy.deepcopy(config)
+            def command(*args,**kwargs):
+                if args[0]=='pvesh': return subprocess.CompletedProcess(args,0,json.dumps([{'vmid':1001}] if previous_exists else []))
+                return subprocess.CompletedProcess(args,0,'')
+            with tempfile.TemporaryDirectory() as tmp,patch.object(host,'VM_CONFIGS',Path(tmp)), \
+                 patch.object(host,'load',return_value=record),patch.object(host,'check_vm',return_value=data), \
+                 patch.object(host,'check_ports'),patch.object(host,'save'),patch.object(host,'run',side_effect=command), \
+                 patch.object(host,'new_mac',return_value='02:00:00:00:ff:01'),patch.object(host,'config',return_value={'net2':nic}):
+                if previous_exists:
+                    with self.assertRaisesRegex(ValueError,'another GuacVM'): host.prepare_guac(1,1015)
+                else:
+                    result=host.prepare_guac(1,1015)
+                    self.assertEqual(result['guac_vmid'],1015)
+                    self.assertEqual(result['capture_mac'],'02:00:00:00:ff:01')
+
     def test_foreign_or_host_network_container_is_rejected(self):
         for change in ('host', 'foreign', 'privileged', 'extra-network'):
             item = docker_item()

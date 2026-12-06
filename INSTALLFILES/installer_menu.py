@@ -165,6 +165,7 @@ class Menu:
         self.single_cursor = 0
         self.vm_cursor = 0
         self.single_profile = "Big"
+        self.guac_wireshark = False
         self.mrnobody_role = "standalone"
         self.network_mode = 'ovs'
 
@@ -174,8 +175,11 @@ class Menu:
                       switch_hardware=self.profiles['Big'].get('switch_hardware'))
 
     def single_choice(self, role=None):
-        return dict(kind="single-install", vm=SINGLE_VMS[self.vm_cursor][0],
-                    profile=self.single_profile, role=role)
+        choice = dict(kind="single-install", vm=SINGLE_VMS[self.vm_cursor][0],
+                      profile=self.single_profile, role=role)
+        if choice['vm'] == 'GUACVM':
+            choice['wireshark'] = self.guac_wireshark
+        return choice
 
     def text(self, screen, y, text, highlighted=False):
         import curses
@@ -235,6 +239,14 @@ class Menu:
                 self.text(screen, 5 + index, vm[2], index == self.vm_cursor)
             self.text(screen, 19, "Tilføj én VM til et eksisterende lab. Labnummer [1].")
             self.text(screen, 21, "Op/ned: vælg VM | Enter: Big/Mini | B: tilbage | Q: stop")
+        elif self.stage == "single-guac-capture":
+            self.text(screen, 3, "Single VM - GuacVM")
+            self.text(screen, 5, "Uden Wireshark", not self.guac_wireshark)
+            self.text(screen, 6, "Med Wireshark - kræver SONiC", self.guac_wireshark)
+            self.text(screen, 9, "Med: genbrug labbets klargjorte SONiC MIRROR-kabel.")
+            self.text(screen, 10, "Uden: ingen capture-NIC, Wireshark eller capture-services.")
+            self.text(screen, 12, "Næste: Big/Mini, labnummer og GuacVM IP/gateway/DNS.")
+            self.text(screen, 21, "Op/ned: vælg | Enter: fortsæt | B: VM-liste | Q: stop")
         elif self.stage == "single-size":
             vm = SINGLE_VMS[self.vm_cursor]
             self.text(screen, 3, "Single VM - " + vm[2])
@@ -244,6 +256,8 @@ class Menu:
             self.text(screen, 9, "Samme CPU, RAM og diskvariabler som Big/Mini-labbet.")
             self.text(screen, 10, "Disk er udvidelse af image-disken (+GiB).")
             self.text(screen, 12, "Næste: " + ("Master / Slave / Standalone" if vm[0] == "MRNOBODY" else "labnummer [1]"))
+            if vm[0] == 'GUACVM':
+                self.text(screen, 14, "GuacVM: " + ("med Wireshark / eksisterende SONiC" if self.guac_wireshark else "uden Wireshark"))
             self.text(screen, 21, "Op/ned: Big/Mini | Enter: fortsæt | B: VM-liste | Q: stop")
         elif self.stage == "single-role":
             self.text(screen, 3, "Single VM - MrNobody / " + self.single_profile)
@@ -317,12 +331,23 @@ class Menu:
                 if SINGLE_VMS[self.vm_cursor][0].startswith("SONIC"):
                     self.single_profile = "Big"
                     return self.single_choice()
-                self.stage = "single-size"
+                if SINGLE_VMS[self.vm_cursor][0] == 'GUACVM':
+                    self.guac_wireshark = False
+                    self.stage = 'single-guac-capture'
+                else:
+                    self.stage = "single-size"
+        elif self.stage == 'single-guac-capture':
+            if key in (curses.KEY_UP, curses.KEY_DOWN, ord(' ')):
+                self.guac_wireshark = not self.guac_wireshark
+            elif key in (ord('b'), ord('B'), curses.KEY_LEFT):
+                self.stage = 'single'
+            elif key in (10, 13, curses.KEY_ENTER):
+                self.stage = 'single-size'
         elif self.stage == "single-size":
             if key in (curses.KEY_UP, curses.KEY_DOWN, ord(" ")):
                 self.single_profile = "Mini" if self.single_profile == "Big" else "Big"
             elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
-                self.stage = "single"
+                self.stage = 'single-guac-capture' if SINGLE_VMS[self.vm_cursor][0] == 'GUACVM' else 'single'
             elif key in (10, 13, curses.KEY_ENTER):
                 if SINGLE_VMS[self.vm_cursor][0] == "MRNOBODY":
                     self.stage = "single-role"
