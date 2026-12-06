@@ -70,11 +70,3 @@ print('CYBERLAB_CAPTURE_HOSTKEY:'+Path('/etc/ssh/ssh_host_ed25519_key.pub').read
         host.save(state)
     finally: console.close()
 
-
-def credentials(lab):
-    state=host.load(lab)
-    if state.get('control_ready') is not True:
-        install(lab);state=host.load(lab)
-    keys=host.STATE/'keys'
-    return state,dict(private_key=(keys/f'lab{lab}_ed25519').read_text(),
-                      known_hosts=(keys/f'lab{lab}_known_hosts').read_text())

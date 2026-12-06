@@ -20,6 +20,7 @@ SWITCH_STATE = Path('/var/lib/cyberlab-switches')
 COOKIE = '0x57495245'
 OWNER = 'net05-v1'
 LIB = Path('/usr/local/lib/cyberlab-capture')
+SWITCH_REQUIRED = 'Installér SONiC-switchen, før du installerer GuacVM med Wireshark.'
 
 
 def run(*args, check=True, timeout=120):
@@ -255,24 +256,49 @@ def prepare_guac(lab, vmid):
     return state
 
 
+def capture_credentials(state):
+    """Read existing host credentials without configuring or contacting SONiC."""
+    lab=state['lab']
+    if state.get('control_ready') is not True:
+        raise ValueError(SWITCH_REQUIRED)
+    keys=STATE/'keys'
+    try:
+        ssh=dict(private_key=(keys/f'lab{lab}_ed25519').read_text(),
+                 known_hosts=(keys/f'lab{lab}_known_hosts').read_text())
+    except FileNotFoundError:
+        raise ValueError(SWITCH_REQUIRED) from None
+    if not ssh['private_key'].strip() or not ssh['known_hosts'].strip() or not state.get('switch_address'):
+        raise ValueError(SWITCH_REQUIRED)
+    return ssh
+
+
 def check_guac(lab):
     """Read-only preflight for Single GuacVM with explicitly selected capture."""
     try:
         state = load(lab)
     except FileNotFoundError:
-        raise ValueError('MIRROR is not prepared for this lab. Install the primary Single SONiC switch first, or explicitly adopt the manual prototype as documented in CAPTURE/README.md.') from None
+        raise ValueError(SWITCH_REQUIRED) from None
     switch_state = SWITCH_STATE/(state['name']+'.json')
-    topology = json.loads(switch_state.read_text())
+    try:
+        topology = json.loads(switch_state.read_text())
+    except FileNotFoundError:
+        raise ValueError(SWITCH_REQUIRED) from None
     if (topology.get('ready') is not True or topology.get('topology') != 'single-20-v1'
             or topology.get('switch_vmid') != state['switch_vmid']):
-        raise ValueError('SONiC is not ready; finish the primary switch installation before selecting Wireshark')
+        raise ValueError(SWITCH_REQUIRED)
+    # This preflight must not finish switch setup on behalf of GuacVM.
+    capture_credentials(state)
     data = check_vm(state)
     if bridge(data.get('net21', '')) != state['bridge'] or mac(data['net21']) != state.get('switch_mac'):
-        raise ValueError('SONiC MIRROR net21/MAC does not match the capture journal')
+        raise ValueError(SWITCH_REQUIRED)
     original = INTERFACES.read_text()
     if network_text(original, state['bridge'], True) != original:
-        raise ValueError('Persistent MIRROR cable is missing; prepare the primary switch first')
-    run('ovs-vsctl', 'br-exists', state['bridge'])
+        raise ValueError(SWITCH_REQUIRED)
+    exists=run('ovs-vsctl', 'br-exists', state['bridge'],check=False)
+    if exists.returncode==2:
+        raise ValueError(SWITCH_REQUIRED)
+    if exists.returncode:
+        raise RuntimeError('Cannot inspect MIRROR bridge')
     owner = run('ovs-vsctl', '--if-exists', 'get', 'Bridge', state['bridge'], 'external_ids:cyberlab_capture').stdout.strip().strip('"')
     if owner not in (f'lab{lab}', '', '[]'):
         raise ValueError('MIRROR bridge belongs to another capture installation')
@@ -329,9 +355,8 @@ def guest_exec(vmid, code, timeout=120):
 
 
 def guac_bootstrap(lab):
-    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-    from CAPTURE.switch_control import credentials
-    state,ssh=credentials(lab)
+    state=load(lab)
+    ssh=capture_credentials(state)
     assets = Path(__file__).resolve().parents[1]/'GUACVM/capture'
     payload = {'config': state, 'runtime': (assets/'runtime.py').read_text(encoding='utf-8'),
                'image': (assets/'image.json').read_text(),
@@ -419,7 +444,7 @@ def render_guac(lab,snippet):
     entry='\n  - path: /opt/cyberlab-capture/bootstrap.py\n    owner: root:root\n    permissions: "0600"\n    encoding: b64\n    content: '+base64.b64encode(code.encode()).decode()+'\n'
     atomic(snippet,source.replace('\nruncmd:\n',entry+'\nruncmd:\n',1))
     host_service()
-    print('Wireshark and capture control included in GuacVM first-boot installation.')
+    print('Wireshark and GuacVM capture components included in first-boot installation.')
 
 
 def inventory(state):
@@ -508,7 +533,7 @@ def main():
             render_guac(args.lab,args.snippet)
         elif args.command == 'install-control':
             sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-            from CAPTURE.switch_control import install
+            from SONIC.capture_provision import install
             install(args.lab)
         elif args.command == 'check-guac':
             check_guac(args.lab)

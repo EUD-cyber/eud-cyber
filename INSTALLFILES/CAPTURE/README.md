@@ -13,6 +13,9 @@ stops owned Linux `tc` software mirror rules through a restricted SSH endpoint.
   pull a Wireshark image, install capture services or add frontend navigation.
   Old switch state cannot enable it. Mini currently has no SONiC network option.
 - Single SONiC installs the reserved monitor cable/port on the primary switch.
+  Its serial bootstrap also installs the restricted capture helper and SSH key,
+  and pins the switch host key, before marking the switch ready. No GuacVM is
+  needed for this step, and no source mirror is started.
   Creating a standalone switch does not modify existing endpoint/GuacVM NICs.
 - Single VM → GuacVM immediately offers **Without Wireshark** (default) or
   **With Wireshark — requires SONiC**, before the Big/Mini and lab selections.
@@ -44,7 +47,7 @@ available for inspection. There is no second image-install boot stage.
 | `CAPTURE/host.py` | Proxmox ownership journal, dedicated cable, NIC mapping and fixed OpenFlow transport |
 | `SONIC/guest_config.py` | Reserved Ethernet80, no VLAN/IP on it, GRO disabled on eth21 |
 | `SONIC/capture_control.py` | Forced-command JSON endpoint, live ports, owned tc start/stop and counters |
-| `CAPTURE/switch_control.py` | Provision restricted SSH key and pin switch host key over trusted serial |
+| `SONIC/capture_provision.py` | Switch installer provisions restricted SSH key and pins host key over trusted serial |
 | `GUACVM/capture/control.py` | Root broker via existing local NAT Unix helper; fixed target and allowlisted actions |
 | `GUACVM/topology-api/capture_api.py` | Feature-gated portal API, no SSH key or Docker socket in API container |
 | `GUACVM/capture/runtime.py` | Isolated container, capture NIC placement, stable `mirror0`, restart recovery |
@@ -110,8 +113,20 @@ python3 CAPTURE/host.py install-guac --lab 1
 Adding a NIC to a running GuacVM requires working NIC hotplug, otherwise shut it
 down for `prepare-guac`, then start it before `install-guac`. The guest agent must
 be installed and reachable. Close other switch serial consoles while provisioning
-the restricted control key. No full-lab reinstallation is required. To upgrade an
-already registered GuacVM, update the repository and repeat `install-guac`.
+the switch's restricted control key. GuacVM installation only reads the existing
+host-side credentials; it never opens serial or configures the switch. No full-lab
+reinstallation is required. To upgrade an already registered GuacVM, update the
+repository and repeat `install-guac`.
+
+For a primary switch installed before control provisioning was moved into the
+SONiC installer, run this **switch-only** upgrade once before installing GuacVM:
+
+```bash
+python3 CAPTURE/host.py install-control --lab 1
+```
+
+Close switch serial consoles first. This provisions only the switch helper/key
+and host-side credentials; it does not install GuacVM or start mirroring.
 
 The host pins the switch's Ed25519 host key through its local serial console,
 never unauthenticated `ssh-keyscan`. The root-owned GuacVM key can invoke only
@@ -122,6 +137,7 @@ For the **verified unowned manual prototype**, explicit adoption is available:
 
 ```bash
 python3 CAPTURE/host.py prepare-switch --lab 1 --vmid 1901 --adopt-test-guac 1001
+python3 CAPTURE/host.py install-control --lab 1
 python3 CAPTURE/host.py install-guac --lab 1
 ```
 
@@ -133,7 +149,7 @@ are retained. Existing customised nginx locations are not overwritten.
 
 On an old switch, explicitly save Ethernet80 up without a VLAN/IP and keep GRO
 off on eth21 after reboot before relying on capture; adoption does not rewrite
-the switch's VLAN configuration. Control provisioning later opens serial. Fresh switches do
+the switch's VLAN configuration. The explicit `install-control` opens serial; GuacVM does not. Fresh switches do
 this during their existing bootstrap. The source `tc` test rules should be
 removed after testing. Native SPAN displaying `active` is not proof of copies:
 the successful manual PoC used software mirroring plus the fixed OVS transport.
