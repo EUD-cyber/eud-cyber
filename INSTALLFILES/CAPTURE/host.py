@@ -2,6 +2,7 @@
 """Installer-owned MIRROR cable and transport on Proxmox. No source-port mirroring."""
 import argparse
 import base64
+import hashlib
 from datetime import datetime, timezone
 import json
 import os
@@ -354,18 +355,22 @@ def guest_exec(vmid, code, timeout=120):
     return result.get('out-data', '')
 
 
-def guac_bootstrap(lab):
+def guac_bootstrap(lab, snapshot=None):
     state=load(lab)
     ssh=capture_credentials(state)
     assets = Path(__file__).resolve().parents[1]/'GUACVM/capture'
-    payload = {'config': state, 'runtime': (assets/'runtime.py').read_text(encoding='utf-8'),
-               'image': (assets/'image.json').read_text(),
-               'nginx': (assets/'nginx-location.conf').read_text(),
-               'nginx_files':(assets/'nginx-files.conf').read_text(),
-               'control': (assets/'control.py').read_text(), 'ssh':ssh,
-               'nat_manager': (assets.parent/'scripts/nat_manager.py').read_text(),
-               'api': {name:(assets.parent/'topology-api'/name).read_text(encoding='utf-8') for name in ('app.py','capture_api.py','capture_files.py')},
-               'web':{name:(assets.parent/'nginx/web'/name).read_text(encoding='utf-8') for name in ('capture-nav.js','capture.js','capture-files.js','capture.css','pages/capture.html')}}
+    def content(name):
+        if snapshot is None:return (assets.parent/name).read_text(encoding='utf-8')
+        if name not in snapshot['files']:raise ValueError('Missing capture asset in prepared GuacVM snapshot: '+name)
+        return base64.b64decode(snapshot['files'][name],validate=True).decode('utf-8')
+    payload = {'config': state, 'runtime': content('capture/runtime.py'),
+               'image': content('capture/image.json'),
+               'nginx': content('capture/nginx-location.conf'),
+               'nginx_files':content('capture/nginx-files.conf'),
+               'control': content('capture/control.py'), 'ssh':ssh,
+               'nat_manager': content('scripts/nat_manager.py'),
+               'api': {name:content('topology-api/'+name) for name in ('app.py','capture_api.py','capture_files.py')},
+               'web':{name:content('nginx/web/'+name) for name in ('capture-nav.js','capture.js','capture-files.js','capture.css','pages/capture.html')}}
     encoded = base64.b64encode(json.dumps(payload).encode()).decode()
     code = '''import base64,json,os,subprocess
 from pathlib import Path
@@ -443,10 +448,15 @@ def configure_guac(lab):
 
 
 def render_guac(lab,snippet):
-    state,code=guac_bootstrap(lab)
     source=snippet.read_text(encoding='utf-8')
     if source.count('\nruncmd:\n')!=1 or 'path: /opt/cyberlab-capture/bootstrap.py' in source:
         raise ValueError('Expected a freshly rendered GuacVM cloud-init snippet')
+    match=re.search(r'^# CYBERLAB_GUAC_ASSETS ([A-Za-z0-9+/=]+)$',source,re.M)
+    if not match:raise ValueError('Prepare GuacVM user-data before adding capture components')
+    snapshot=json.loads(base64.b64decode(match[1],validate=True))
+    if snapshot.get('version')!=1 or snapshot.get('sha256')!=hashlib.sha256(json.dumps(snapshot['files'],sort_keys=True).encode()).hexdigest():
+        raise ValueError('Prepared GuacVM asset snapshot is invalid')
+    state,code=guac_bootstrap(lab,snapshot)
     entry='\n  - path: /opt/cyberlab-capture/bootstrap.py\n    owner: root:root\n    permissions: "0600"\n    encoding: b64\n    content: '+base64.b64encode(code.encode()).decode()+'\n'
     atomic(snippet,source.replace('\nruncmd:\n',entry+'\nruncmd:\n',1))
     host_service()
