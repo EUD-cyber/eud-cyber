@@ -33,48 +33,60 @@ Built for 🔴 **Red Team**, 🔵 **Blue Team**, and 🟣 **Purple Team** traini
 
 CyberLab runs on **Proxmox VE**, using Open vSwitch and OPNsense to create segmented virtual networks.
 
-Each lab has its own OPNsense firewall, LAN1/LAN2/OOBM bridges, and GUACVM access portal. Proxmox hosts the VMs; GUACVM provides browser sessions and web forwarding to their services. MrNobody can run locally or use a separate Master to coordinate the supported jobs on registered Slaves.
+Each lab has its own OPNsense firewall, OOBM management network and GUACVM access portal. Choose Normal OVS or, in Big, the SONiC topology below. Optional VMs appear only when selected. Both diagrams show one lab; internal subnets are reused on isolated infrastructure for labs 1–16.
+
+### Normal OVS topology — Big / Mini
 
 ```mermaid
 flowchart TB
-    USER["Student / Instructor<br/>Web browser"]
-
-    subgraph PVE["Proxmox VE — one lab, repeated for labs 1–16"]
-        subgraph GUACVM["GUACVM — CyberLab access portal"]
-            PORTAL["CyberLab V2 Portal<br/>Settings: VM Connections"]
-            GUAC["Apache Guacamole<br/>SSH · RDP · VNC"]
-            WEB["HTTP / HTTPS forwarding<br/>Automatic external ports + NAT"]
-            TOOLS["Portainer · Topology · Documentation"]
-
-            PORTAL --> GUAC
-            PORTAL --> WEB
-            PORTAL --> TOOLS
-        end
-
-        ACCESS["Lab VM services<br/>Access over the OOBM network"]
-
-        GUAC --> ACCESS
-        WEB --> ACCESS
-
-        ACCESS --> KALI["Kali01 / Kali02"]
-        ACCESS --> TARGETS["VulnSrv01 / VulnSrv02<br/>AppSrv01 / Client01"]
-        ACCESS --> WAZUH["Wazuh<br/>Dashboard + SSH"]
-        ACCESS --> TPOT["T-Pot01<br/>Web interface + SSH"]
-        ACCESS --> MRN["MrNobody<br/>Web interface + SSH"]
-        ACCESS --> FW["OPNsense<br/>Web interface + SSH"]
-
-        FW -. "Firewall and routing" .-> LAN["Isolated lab networks<br/>LAN1 · LAN2"]
-        LAN -. "Exercise traffic" .-> KALI
-        LAN -. "Exercise traffic" .-> TARGETS
-        LAN -. "Monitoring / exercises" .-> WAZUH
-        LAN -. "Honeypot traffic" .-> TPOT
-        LAN -. "Exercise traffic" .-> MRN
+    USER["Student / Instructor browser"] --> GUAC["GUACVM portal<br/>Guacamole · Web forwarding"]
+    WAN["External Proxmox bridge / WAN"] --- FW["OPNsense<br/>Firewall and inter-LAN routing"]
+    subgraph PVE["Proxmox VE — Normal OVS, one lab"]
+        FW --- L1["labN_lan1 — shared OVS bridge<br/>192.168.1.0/24"]
+        FW --- L2["labN_lan2 — shared OVS bridge<br/>192.168.2.0/24"]
+        L1 --- E1["Kali01 · Kali02 · VulnSrv01<br/>Client01 · T-Pot01"]
+        L2 --- E2["Wazuh · VulnSrv02 · AppSrv01"]
+        L1 --- MRN["MrNobody<br/>Separate LAN1 / LAN2 NICs"]
+        L2 --- MRN
+        GUAC -. "SSH / RDP / VNC / HTTP(S)" .-> OOBM["labN_oobm — management OVS bridge<br/>172.20.0.0/24"]
+        OOBM -.-> MGMT["Management NICs<br/>OPNsense and lab VMs"]
     end
-
-    USER -->|"HTTPS"| PORTAL
 ```
 
-Solid arrows show browser access to VM services. Dashed arrows show lab network connectivity and exercise traffic; sensor enrollment and detection integration remain exercise configuration tasks.
+Endpoints on the same LAN share its OVS bridge. OPNsense routes between LANs. Normal OVS has no SONiC VM, dedicated mirror cable or Packet Capture installation.
+
+### SONiC topology — Big with SONiC selected
+
+```mermaid
+flowchart TB
+    USER["Student / Instructor browser"] --> GUAC["GUACVM portal<br/>Guacamole · Packet Capture · Wireshark"]
+    WAN["External Proxmox bridge / WAN"] --- FW["OPNsense<br/>Firewall and inter-VLAN routing"]
+    subgraph PVE["Proxmox VE — SONiC, one lab"]
+        subgraph SW["One SONiC VS switch — 20 data ports"]
+            V100["VLAN 100 — LAN1<br/>192.168.1.0/24"]
+            V200["VLAN 200 — LAN2<br/>192.168.2.0/24"]
+            V300["VLAN 300 — LAN3<br/>192.168.3.0/24"]
+            MIRROR["Reserved MIRROR — Ethernet80<br/>Outside all data VLANs"]
+        end
+        FW ---|"net0 / Ethernet0 — access VLAN 100"| V100
+        FW ---|"net2 / Ethernet28 — access VLAN 200"| V200
+        FW ---|"net4 / Ethernet48 — access VLAN 300"| V300
+        V100 ---|"Individual access ports / OVS cables"| E100["Kali01 · Kali02 · VulnSrv01<br/>Client01 · T-Pot01 · MrNobody LAN1"]
+        V200 ---|"Individual access ports / OVS cables"| E200["Wazuh · VulnSrv02 · AppSrv01<br/>MrNobody LAN2"]
+        V100 --- S100["3 spare access ports"]
+        V200 --- S200["2 spare access ports"]
+        V300 --- S300["2 spare access ports"]
+        MIRROR -->|"Dedicated OVS monitor cable"| CAP["GUACVM capture namespace<br/>mirror0 — no IP"]
+        CAP --> WS["Browser Wireshark"]
+        GUAC -. "Management and restricted capture control" .-> OOBM["labN_oobm — separate OVS bridge<br/>172.20.0.0/24"]
+        OOBM -.-> SWMGMT["SONiC net0 / eth0<br/>172.20.0.201/24"]
+        OOBM -.-> MGMT["OPNsense and lab VM management NICs"]
+    end
+```
+
+The VLAN boxes are forwarding domains inside the same switch. Each endpoint NIC connects through its own OVS cable to one access port; OPNsense uses three separate untagged access links. The switch has no data IP and does not route between VLANs. Its net0 is management; OPNsense net0 is LAN1. VLAN membership and fixed assignments come from the [shared port plan](INSTALLFILES/SONIC/port-plan.json).
+
+Packet Capture selects one source data port and mirrors RX/TX/both to Ethernet80 only when started. The dedicated OVS transport delivers copies to Wireshark's `mirror0`; it is separate from the endpoint data cables. Dashed links in both diagrams show management access. Sensor enrollment and detection integration remain exercise configuration tasks.
 
 ### 🖥️ Core Systems
 
