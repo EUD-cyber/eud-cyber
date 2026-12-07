@@ -33,6 +33,12 @@ class RestartSandboxTests(unittest.TestCase):
         unit_path=Path('/run/systemd/system')/target
         with tempfile.TemporaryDirectory(prefix='capture-restart-',dir='/run') as directory:
             root=Path(directory);allowed=root/'allowed';allowed.mkdir()
+            # ProtectHome hides the runner checkout under /home. Production
+            # helpers live in /opt; stage identical bytes in readable /run.
+            runtime_source=root/'runtime.py'
+            runtime_source.write_bytes((ROOT/'capture/runtime.py').read_bytes())
+            broker_source=root/'control.py'
+            broker_source.write_bytes((ROOT/'capture/control.py').read_bytes())
             config=root/'config.json';config.write_text(json.dumps(dict(version=1,lab=1,
                 capture_mac='02:00:00:00:00:01',protected_macs=['02:00:00:00:00:02','02:00:00:00:00:03'])))
             marker=root/'restarted.json';lock=root/'capture.lock'
@@ -52,7 +58,7 @@ r.attach=lambda config: True
 sys.argv=['runtime','restart-viewer']
 r.main()
 ''')
-            command=[sys.executable,str(wrapper),str(ROOT/'capture/runtime.py'),str(config),str(lock),str(marker)]
+            command=[sys.executable,str(wrapper),str(runtime_source),str(config),str(lock),str(marker)]
             # Use production unit settings with only its executable/config path
             # replaced by a disposable fixture. No real container is restarted.
             import shlex
@@ -81,7 +87,7 @@ print(json.dumps(b.request('restart-viewer',{})))
                 self.assertFalse(marker.exists())
                 unit_path.write_text(service)
                 subprocess.run(['systemctl','daemon-reload'],check=True,timeout=20)
-                fixed=sandbox('fixed',[sys.executable,str(broker),str(ROOT/'capture/control.py'),str(config),target])
+                fixed=sandbox('fixed',[sys.executable,str(broker),str(broker_source),str(config),target])
                 self.assertEqual(fixed.returncode,0,fixed.stdout+fixed.stderr)
                 self.assertIn('"restarted": true',fixed.stdout)
                 self.assertTrue(lock.is_file())
