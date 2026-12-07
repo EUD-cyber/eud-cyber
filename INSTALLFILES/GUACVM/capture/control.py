@@ -9,6 +9,7 @@ ROOT=Path('/opt/cyberlab-capture')
 CONFIG=Path('/etc/cyberlab-capture.json')
 INVENTORY=Path('/var/lib/cyberlab-capture/port-inventory.json')
 PORTS=[f'Ethernet{n}' for n in range(0,80,4)]
+RESTART_UNIT='cyberlab-capture-viewer-restart.service'
 
 
 def request(action,body):
@@ -20,13 +21,12 @@ def request(action,body):
     if not CONFIG.exists(): raise ValueError('Capture is not installed for this lab')
     config=json.loads(CONFIG.read_text())
     if action=='restart-viewer':
-        # A fixed local operation; no Docker socket or arbitrary target in the API.
+        # Ask PID 1 to run the fixed operation in its own service. A direct
+        # child would inherit this broker's read-only NAT mount namespace.
         try:
-            response=subprocess.run(['/usr/bin/python3',str(ROOT/'runtime.py'),'restart-viewer'],
+            subprocess.run(['systemctl','start',RESTART_UNIT],
                 capture_output=True,text=True,timeout=40,check=True)
-            result=json.loads(response.stdout)
-            if result.get('restarted') is not True: raise ValueError('Unexpected restart result')
-            return result
+            return dict(restarted=True,interface='mirror0')
         except (OSError,ValueError,subprocess.SubprocessError):
             raise RuntimeError('Wireshark could not restart; check the GuacVM capture service') from None
     address=str(ipaddress.IPv4Address(config['switch_address']))

@@ -14,6 +14,21 @@ CONFIG = Path('/etc/cyberlab-capture.json')
 CONTAINER = 'cyberlab-capture-wireshark'
 NETWORK = 'cyberlab-capture-gui'
 OWNER = 'net05-v1'
+LOCK = Path('/run/lock/cyberlab-capture.lock')
+RESTART_UNIT = 'cyberlab-capture-viewer-restart.service'
+
+
+def restart_service():
+    return '''[Unit]
+Description=Restart only the owned CyberLab Wireshark viewer and restore mirror0
+After=docker.service
+Requires=docker.service
+ConditionPathExists=/etc/cyberlab-capture.json
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/cyberlab-capture/runtime.py restart-viewer
+TimeoutStartSec=30
+'''
 
 
 def run(*args, check=True):
@@ -167,6 +182,9 @@ def install(config):
     subprocess.run(['docker', 'compose', '-f', str(ROOT/'compose.json'), 'pull'], check=True, timeout=1800)
     run('docker', 'compose', '-f', ROOT/'compose.json', 'up', '-d')
     unit_dir = Path('/etc/systemd/system')
+    # Run outside the NAT helper's read-only mount namespace. Never relax the
+    # NAT sandbox or run its Docker/nsenter child inside that sandbox.
+    (unit_dir/RESTART_UNIT).write_text(restart_service())
     (unit_dir/'cyberlab-capture.service').write_text('''[Unit]
 Description=Attach only the registered MIRROR NIC to the isolated Wireshark container
 After=docker.service
@@ -198,7 +216,7 @@ def main():
     if os.geteuid() != 0:
         parser.error('Run as root inside GuacVM')
     import fcntl
-    with open('/run/lock/cyberlab-capture.lock', 'a') as lock:
+    with LOCK.open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         config = json.loads(CONFIG.read_text())
         if args.command == 'install':
