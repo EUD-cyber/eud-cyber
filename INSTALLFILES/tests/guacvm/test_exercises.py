@@ -20,6 +20,7 @@ import prepare_install
 class Upstream:
     def __init__(self):
         self.revision='a'*40;self.clock=1000;self.offline=False;self.calls=[];self.removed=False
+        self.metadata={'EXERCISES/TANK/README.md':dict(title='Water tank',category='OT',objectives=[])}
     def __call__(self,url):
         self.calls.append(url)
         if self.offline:raise OSError('network unavailable')
@@ -31,7 +32,7 @@ class Upstream:
             if self.revision=='b'*40:paths.append('TANK/ADVANCED/README.md')
             return json.dumps(dict(tree=[dict(path=p,type='blob',mode='120000' if p.startswith('evil') else '100644',size=50) for p in paths])).encode()
         if url.endswith('/metadata.json'):
-            return json.dumps(dict(version=1,pages={'EXERCISES/TANK/README.md':dict(title='Water tank',category='OT',objectives=[])})).encode()
+            return json.dumps(dict(version=1,pages=self.metadata)).encode()
         if url.startswith(service.RAW+self.revision+'/EXERCISES/'):
             return ('# '+url.split('/EXERCISES/')[1]+' '+self.revision[0]).encode()
         raise AssertionError('Unexpected URL: '+url)
@@ -78,6 +79,43 @@ class ExerciseTests(unittest.TestCase):
             self.assertEqual(self.client.get('/api/exercises/page',query_string={'path':path}).status_code,404)
         self.assertEqual(len(self.up.calls),before)
 
+    def test_curriculum_pairs_are_delivered_cached_and_optional(self):
+        tags=[dict(stage='H3',subject='Network Security 1'),dict(stage='H5',subject='Information and Cybersecurity 5')]
+        self.up.metadata['EXERCISES/TANK/README.md']['curriculum']=tags
+        first=self.client.get('/api/exercises').json
+        self.assertEqual(next(p for p in first['pages'] if p['title']=='Water tank')['curriculum'],tags)
+        self.assertEqual(next(p for p in first['pages'] if p['title']=='Overview')['curriculum'],[])
+        self.up.clock+=301;self.up.offline=True
+        cached=service.Library(self.path,self.up,lambda:self.up.clock).catalogue()
+        self.assertTrue(cached['stale'])
+        self.assertEqual(next(p for p in cached['pages'] if p['title']=='Water tank')['curriculum'],tags)
+
+    def test_invalid_curriculum_metadata_cannot_replace_cached_catalogue(self):
+        self.library.catalogue()
+        for invalid in ['H3',[None],[dict(stage=3,subject='Network')],
+                        [dict(stage='H3',subject=['Network'])],
+                        [dict(stage='H0',subject='Network')],[dict(stage='H3',subject='')],
+                        [dict(stage='H3',subject='x'*101)],
+                        [dict(stage='H3',subject='Network')]*31]:
+            with self.subTest(invalid=invalid):
+                self.up.revision='b'*40;self.up.clock+=301
+                self.up.metadata['EXERCISES/TANK/README.md']['curriculum']=invalid
+                cached=self.library.catalogue()
+                self.assertTrue(cached['stale'])
+                self.assertEqual(cached['revision'],'a'*40)
+
+    def test_existing_cache_learns_tags_without_a_new_git_commit(self):
+        self.library.catalogue()
+        state=json.loads(self.path.read_text())
+        for page in state['pages']:page.pop('curriculum')
+        self.path.write_text(json.dumps(state))
+        tag=dict(stage='H5',subject='Information and Cybersecurity 5')
+        self.up.metadata['EXERCISES/TANK/README.md']['curriculum']=[tag]
+        self.up.clock+=301
+        upgraded=service.Library(self.path,self.up,lambda:self.up.clock).catalogue()
+        self.assertEqual(upgraded['revision'],'a'*40)
+        self.assertEqual(next(p for p in upgraded['pages'] if p['title']=='Water tank')['curriculum'],[tag])
+
     def test_throttled_shared_refresh_uses_one_ref_check_for_unchanged_commit(self):
         self.library.catalogue();before=len(self.up.calls)
         second=service.Library(self.path,self.up,lambda:self.up.clock)
@@ -116,6 +154,15 @@ class ExerciseTests(unittest.TestCase):
         metadata=json.loads((ROOT.parent/'EXERCISES/metadata.json').read_text(encoding='utf-8'))
         discovered={p.relative_to(ROOT.parent).as_posix() for p in (ROOT.parent/'EXERCISES').rglob('README.md')}
         self.assertTrue(set(metadata['pages'])<=discovered)
+        self.assertEqual(set(metadata['pages']),discovered)
+        for name,item in metadata['pages'].items():
+            self.assertEqual(item['objectives'],[])  # Individual goal mapping is deliberately deferred.
+            if name=='EXERCISES/README.md':continue
+            self.assertTrue(item['curriculum'],name)
+            self.assertEqual(len({(t['stage'],t['subject']) for t in item['curriculum']}),len(item['curriculum']))
+            for tag in item['curriculum']:
+                self.assertIn(tag['stage'],('H3','H4','H5'))
+                self.assertNotRegex(tag['subject'],r'[æøåÆØÅ]')
         import re
         from urllib.parse import unquote
         for name in discovered:

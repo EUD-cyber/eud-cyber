@@ -60,6 +60,12 @@ OT files are prepared on OT-SRV01 (LAN3) and AppSrv01 (LAN2), but exercise conta
 
 ## Evidence and curriculum
 
+Use the **Main course (Hx)** and **Subject** filters in GuacVM for suggested
+H3/H4/H5 placement. Exercises can have several English subject tags. These are
+broad topic associations; individual curriculum objectives remain unassigned.
+See the [course tagging guide](../INSTALLFILES/docs/exercise-course-tags.md) for
+the source and editing format.
+
 Save configuration, timestamps, observations, captures and cleanup results. A supplied stack or successful deployment does not prove a running sensor or a detection. Difficulty labels and verified cyber curriculum objectives can be added in metadata after instructor review; no unverified mapping is claimed.
 
 ## Maintain this library

@@ -6,6 +6,21 @@
   let catalogue=null, selected='', anchor='', pending=0, syncing=false, needsPage=true;
   const slug=text=>text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').trim().replace(/\s/g,'-');
   function chosen() { return new URLSearchParams(location.hash.slice(1)).get('page')||HOME; }
+  // A stage and subject form one pair: independent arrays would create false matches.
+  const tags=page=>Array.isArray(page.curriculum)?page.curriculum:[];
+  const tagText=page=>tags(page).map(tag=>`${tag.stage} · ${tag.subject}`);
+  function options(id,label,values) {
+    const select=$(id),previous=select.value;
+    select.replaceChildren(new Option(label,''));
+    for(const value of [...new Set(values)].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})))select.append(new Option(value,value));
+    if([...select.options].some(option=>option.value===previous))select.value=previous;
+  }
+  function subjects() {
+    if(!catalogue)return;
+    const stage=$('exerciseStage').value;
+    options('exerciseSubject','All subjects',catalogue.pages.flatMap(page=>tags(page))
+      .filter(tag=>!stage||tag.stage===stage).map(tag=>tag.subject));
+  }
   async function json(url) {
     const response=await fetch(url,{cache:'no-store'}),data=await response.json();
     if(!response.ok)throw new Error(data.error||'Exercises could not be loaded.');
@@ -14,8 +29,10 @@
   function list() {
     if(!catalogue)return;
     const search=$('exerciseSearch').value.toLowerCase(),category=$('exerciseCategory').value;
+    const stage=$('exerciseStage').value,subject=$('exerciseSubject').value;
     const pages=catalogue.pages.filter(p=>(!category||p.category===category)&&
-      [p.title,p.summary,p.category,p.path,p.difficulty,...p.objectives].join(' ').toLowerCase().includes(search));
+      ((!stage&&!subject)||tags(p).some(tag=>(!stage||tag.stage===stage)&&(!subject||tag.subject===subject)))&&
+      [p.title,p.summary,p.category,p.path,p.difficulty,...p.objectives,...tagText(p)].join(' ').toLowerCase().includes(search));
     $('exerciseList').replaceChildren();
     for(const page of pages) {
       const link=document.createElement('a');link.className='exercise-link';
@@ -23,6 +40,9 @@
       link.setAttribute('aria-current',page.path===selected?'page':'false');
       link.append(document.createTextNode(page.title));
       const detail=document.createElement('small');detail.textContent=page.summary||page.category;link.append(detail);
+      if(tags(page).length) {
+        const courses=document.createElement('small');courses.textContent=tagText(page).join(' / ');link.append(courses);
+      }
       $('exerciseList').append(link);
     }
     $('exerciseCount').textContent=`${pages.length} of ${catalogue.pages.length} pages`;
@@ -82,7 +102,7 @@
     }
     const meta=catalogue.pages.find(p=>p.path===path);
     $('exerciseSource').href=REPO+catalogue.revision+'/'+path;
-    $('exerciseMeta').textContent=[meta.category,meta.difficulty,...meta.objectives].filter(Boolean).join(' · ');
+    $('exerciseMeta').textContent=[meta.category,meta.difficulty,...meta.objectives,...tagText(meta)].filter(Boolean).join(' · ');
     try {const data=await json('/api/exercises/page?'+new URLSearchParams({path}));if(token===pending)render(data);}
     catch(error) {if(token!==pending)return;needsPage=true;$('exerciseContent').textContent='The page could not be loaded.';$('exerciseContent').setAttribute('aria-busy','false');$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
   }
@@ -91,15 +111,17 @@
     try {
       const next=await json('/api/exercises'+(force?'?refresh=1':''));
       const changed=!catalogue||next.revision!==catalogue.revision||next.stale!==catalogue.stale;catalogue=next;
-      const category=$('exerciseCategory').value;$('exerciseCategory').replaceChildren(new Option('All categories',''));
-      for(const value of [...new Set(next.pages.map(p=>p.category))].sort())$('exerciseCategory').append(new Option(value,value));
-      if([...$('exerciseCategory').options].some(o=>o.value===category))$('exerciseCategory').value=category;
+      options('exerciseCategory','All categories',next.pages.map(p=>p.category));
+      options('exerciseStage','All main courses',next.pages.flatMap(p=>tags(p).map(tag=>tag.stage)));
+      subjects();
       $('exerciseSync').textContent=(next.stale?'Cached overview · Git is unavailable. Last checked ':'Updated from Git ')+new Date(next.checkedAt*1000).toLocaleString('en-GB')+' · '+next.revision.slice(0,7);
       list();if(changed||force||needsPage)await show();
     } catch(error) {needsPage=true;$('exerciseSync').textContent='Could not contact Git.';$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
     finally {syncing=false;$('exerciseRefresh').disabled=false;}
   }
   $('exerciseSearch').addEventListener('input',list);$('exerciseCategory').addEventListener('change',list);
+  $('exerciseStage').addEventListener('change',()=>{subjects();list();});
+  $('exerciseSubject').addEventListener('change',list);
   $('exerciseRefresh').addEventListener('click',()=>sync(true));
   window.addEventListener('hashchange',show);
   sync();setInterval(()=>{if(!document.hidden)sync();},60000);

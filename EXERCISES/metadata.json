@@ -6,280 +6,1019 @@
       "category": "Web security",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Application Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5"
+        }
+      ]
     },
     "EXERCISES/WEB-WAF-DVWA/README.md": {
       "title": "WAF and DVWA",
       "category": "Web security",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Application Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3"
+        }
+      ]
     },
     "EXERCISES/KALI-PASSWORD/README.md": {
       "title": "Kali password recovery",
       "category": "Investigation",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        }
+      ]
     },
     "EXERCISES/WIRESHARK/README.md": {
       "title": "Wireshark: offline and live",
       "category": "Networks",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        }
+      ]
     },
     "EXERCISES/WAZUH-SSH/README.md": {
       "title": "Wazuh SSH anomaly detection",
       "category": "Detection",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5"
+        },
+        {
+          "stage": "H5",
+          "subject": "Data Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2"
+        }
+      ]
     },
     "EXERCISES/NETWORK/README.md": {
       "title": "Network segmentation",
       "category": "Networks",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        }
+      ]
     },
     "EXERCISES/SURICATA/README.md": {
       "title": "Suricata IDS",
       "category": "Detection",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2"
+        }
+      ]
     },
     "EXERCISES/RADIUS/README.md": {
       "title": "RADIUS and LDAP",
       "category": "Networks",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/IPS/README.md": {
       "title": "IPS helper",
       "category": "Detection",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/MRNOBODY/README.md": {
       "title": "MrNobody scenarios",
       "category": "Detection",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2"
+        }
+      ]
     },
     "EXERCISES/TPOT/README.md": {
       "title": "T-Pot telemetry",
       "category": "Detection",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5"
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2"
+        }
+      ]
     },
     "EXERCISES/OPENVAS/README.md": {
       "title": "Optional GVM / OpenVAS",
       "category": "Detection",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5"
+        }
+      ]
     },
     "EXERCISES/ASR/README.md": {
       "title": "Optional Windows ASR / WMI",
       "category": "Detection",
       "summary": "",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        }
+      ]
     },
     "EXERCISES/OT-WATER-TANK/README.md": {
       "title": "OT: water tank",
       "category": "OT / ICS",
       "summary": "Modbus control and process response",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/OT-COOLING/README.md": {
       "title": "OT: cooling loop",
       "category": "OT / ICS",
       "summary": "Manual/automatic control and alarms",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/OT-HMI/README.md": {
       "title": "OT: visual HMI",
       "category": "OT / ICS",
       "summary": "Build a cross-zone FUXA HMI",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5"
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3"
+        }
+      ]
     },
     "EXERCISES/OT-MQTT/README.md": {
       "title": "OT: MQTT telemetry",
       "category": "OT / ICS",
       "summary": "Publish/subscribe across LAN2 and LAN3",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/OT-NODERED/README.md": {
       "title": "OT: Node-RED flow",
       "category": "OT / ICS",
       "summary": "Parse telemetry and route alarm messages",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        }
+      ]
     },
     "EXERCISES/OT-OPENPLC/README.md": {
       "title": "OT: OpenPLC extension",
       "category": "OT / ICS",
       "summary": "Supply and validate an Editor project",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        }
+      ]
     },
     "EXERCISES/README.md": {
       "title": "Overview",
       "category": "Overview",
       "summary": "Available exercises, preparation and evidence",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": []
     },
     "EXERCISES/WAZUH-LOG-CHAIN/README.md": {
       "title": "Wazuh: trace the log chain",
       "category": "Detection",
       "summary": "Prove local events arrive before interpreting alerts",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/WEB-PROXY/README.md": {
       "title": "Juice Shop: DevTools and web proxy",
       "category": "Web security",
       "summary": "Inspect requests, sessions and scanner findings",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Application Security 3"
+        }
+      ]
     },
     "EXERCISES/SBOM/README.md": {
       "title": "Container SBOM and vulnerability triage",
       "category": "Supply chain",
       "summary": "Compare inventories and assess actual applicability",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Application Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5"
+        }
+      ]
     },
     "EXERCISES/LINUX-PRIVILEGES/README.md": {
       "title": "Linux least privilege",
       "category": "Host security",
       "summary": "Validate narrow permissions and rejected actions",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        }
+      ]
     },
     "EXERCISES/OT-VISUAL-PROCESS/README.md": {
       "title": "OT: visual process and student-built detection",
       "category": "OT / ICS",
       "summary": "Observe operation, interruptions and build your own Wazuh detection",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5"
+        },
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2"
+        }
+      ]
     },
     "EXERCISES/WIRESHARK/PLAINTEXT/README.md": {
       "title": "PCAP: Plaintext authentication",
       "category": "Packet investigation",
       "summary": "Offline evidence and investigation limits",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        }
+      ]
     },
     "EXERCISES/WIRESHARK/INJECTION/README.md": {
       "title": "PCAP: Injection attempts",
       "category": "Packet investigation",
       "summary": "Offline evidence and investigation limits",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/WIRESHARK/ACCESS-CONTROL/README.md": {
       "title": "PCAP: Access control",
       "category": "Packet investigation",
       "summary": "Offline evidence and investigation limits",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Application Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Data Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2"
+        }
+      ]
     },
     "EXERCISES/WIRESHARK/MISCONFIGURATION/README.md": {
       "title": "PCAP: Misconfiguration and probing",
       "category": "Packet investigation",
       "summary": "Offline evidence and investigation limits",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        }
+      ]
     },
     "EXERCISES/WIRESHARK/SCANNING/README.md": {
       "title": "PCAP: Network scanning",
       "category": "Packet investigation",
       "summary": "Offline evidence and investigation limits",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/WAZUH-FIM/README.md": {
       "title": "Wazuh file integrity monitoring",
       "category": "Detection",
       "summary": "Trace file changes and build a narrowly scoped detection",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2"
+        }
+      ]
     },
     "EXERCISES/INCIDENT-TIMELINE/README.md": {
       "title": "Correlate a lab incident timeline",
       "category": "Investigation",
       "summary": "Connect scanning, web, SSH and sudo evidence across sensors",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2"
+        }
+      ]
     },
     "EXERCISES/DNS-FILTERING/README.md": {
       "title": "DNS filtering and firewall policy",
       "category": "Networks",
       "summary": "Compare name resolution with connection enforcement",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        }
+      ]
     },
     "EXERCISES/NETWORK/ARP/README.md": {
       "title": "ARP observation and controlled manipulation",
       "category": "Networks",
       "summary": "Observe neighbor changes and validate a limited mitigation",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        }
+      ]
     },
     "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md": {
       "title": "Publish a service with a zone policy",
       "category": "Networks",
       "summary": "Validate NAT and a least-access traffic matrix",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        }
+      ]
     },
     "EXERCISES/RADIUS/USER-LIFECYCLE/README.md": {
       "title": "LDAP user lifecycle through RADIUS",
       "category": "Networks",
       "summary": "Create, test and disable an exercise identity",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1"
+        }
+      ]
     },
     "EXERCISES/RADIUS/AUTHORIZATION/README.md": {
       "title": "Authentication versus authorization",
       "category": "Networks",
       "summary": "Prove which operations an authenticated identity may perform",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Data Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3"
+        }
+      ]
     },
     "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md": {
       "title": "Juice Shop business logic and role enforcement",
       "category": "Web security",
       "summary": "Investigate payment, quantity and registration decisions",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Application Security 3"
+        }
+      ]
     },
     "EXERCISES/JAVA-DEPENDENCIES/README.md": {
       "title": "Java dependency vulnerability triage",
       "category": "Supply chain",
       "summary": "Assess a saved report and compare a fresh dependency scan",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1"
+        },
+        {
+          "stage": "H5",
+          "subject": "Application Security 3"
+        },
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5"
+        }
+      ]
     },
     "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md": {
       "title": "TLS analysis with session keys",
       "category": "Networks",
       "summary": "Compare encrypted metadata and authorized decrypted content",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1"
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1"
+        }
+      ]
     }
   }
 }

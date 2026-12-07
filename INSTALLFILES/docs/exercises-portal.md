@@ -27,16 +27,24 @@ without controlling discovery:
       "category": "Networks",
       "summary": "A short description",
       "difficulty": "",
-      "objectives": []
+      "objectives": [],
+      "curriculum": [
+        {"stage": "H3", "subject": "Network Security 1"},
+        {"stage": "H5", "subject": "Network Security 3"}
+      ]
     }
   }
 }
 ```
 
 Missing metadata uses a title derived from the folder and category Exercises.
-Search covers title, summary, category, path, difficulty and objectives. Add
+Search covers title, summary, category, path, course/subject tags, difficulty and objectives. Add
 difficulty/cyber curriculum objectives only after instructor review; objectives
 can contain verified identifiers/text. No curriculum mapping is generated.
+Broad course/subject tags are separate from individual objectives. See the
+[course tagging guide](exercise-course-tags.md) for the supplied H3/H4/H5 source,
+English subject names and combined filter behavior. Individual objectives remain
+deferred. All current exercises have topic tags; the overview is unassigned.
 Deleted/renamed pages disappear at the next successful refresh; update related
 links and metadata in the same commit.
 
