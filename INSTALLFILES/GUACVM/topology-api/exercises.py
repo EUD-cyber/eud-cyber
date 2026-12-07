@@ -92,7 +92,7 @@ class Library:
                 if row.get('size',0)>LIMIT:raise ValueError('Exercise page exceeds limit')
                 folder=path[len('EXERCISES/'):-len('/README.md')]
                 pages.append(dict(path=path,title='Overview' if path=='EXERCISES/README.md' else folder.replace('/',' / ').replace('-',' '),
-                                  category='Overview' if path=='EXERCISES/README.md' else 'Exercises',summary='',difficulty='',objectives=[]))
+                                  category='Overview' if path=='EXERCISES/README.md' else 'Exercises',summary='',difficulty='',objectives=[],curriculum=[]))
         if not 1<=len(pages)<=MAX_PAGES or not any(p['path']=='EXERCISES/README.md' for p in pages):
             raise ValueError('Expected exercise index and at most 100 pages')
         if any(row['path']=='metadata.json' and row['type']=='blob' and row.get('mode')=='100644' for row in tree['tree']):
@@ -108,6 +108,16 @@ class Library:
                 if not isinstance(goals,list) or len(goals)>30 or any(not isinstance(g,str) or len(g)>200 for g in goals):
                     raise ValueError('Invalid exercise objectives')
                 page['objectives']=goals
+                curriculum=item.get('curriculum',[])
+                if (not isinstance(curriculum,list) or len(curriculum)>30
+                        or any(not isinstance(tag,dict)
+                               or not isinstance(tag.get('stage'),str)
+                               or not re.fullmatch(r'H[1-9][0-9]?',tag['stage'])
+                               or not isinstance(tag.get('subject'),str)
+                               or not tag['subject'].strip() or len(tag['subject'])>100
+                               for tag in curriculum)):
+                    raise ValueError('Invalid exercise curriculum tags')
+                page['curriculum']=[dict(stage=tag['stage'],subject=tag['subject']) for tag in curriculum]
         return revision,sorted(pages,key=lambda p:(p['path']!='EXERCISES/README.md',p['category'],p['title'],p['path']))
 
     def state(self,force=False):
