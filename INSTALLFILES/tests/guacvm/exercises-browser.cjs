@@ -31,6 +31,16 @@ const server=http.createServer(async(req,res)=>{
     await page.goto(base+'/pages/exercises.html');await page.locator('#exerciseContent h1').waitFor();
     assert.match(await page.locator('#exerciseContent').innerText(),/CyberLab exercises/);
     assert.equal(await page.locator('nav.tabs a.active').innerText(),'Exercises');
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    assert.equal(await page.locator('.exercise-sidebar h1').innerText(),'Exercises');
+    assert.equal(await page.getByLabel('Search exercises').getAttribute('placeholder'),'Title, topic or learning objective…');
+    assert.equal(await page.locator('#exerciseCategory option').first().innerText(),'All categories');
+    assert.match(await page.locator('#exerciseCount').innerText(),/^\d+ of \d+ pages$/);
+    assert.match(await page.locator('#exerciseSync').innerText(),/^Updated from Git /);
+    assert.equal(await page.locator('#exerciseRefresh').innerText(),'Refresh from Git');
+    assert.equal(await page.locator('#exerciseSource').innerText(),'View on Git ↗');
+    await page.locator('#exerciseSearch').fill('no-matching-exercise-123');
+    assert.equal(await page.locator('#exerciseList').innerText(),'No exercises match your search.');
     await page.locator('#exerciseSearch').fill('water tank');await page.locator('#exerciseList a').filter({hasText:'OT: water tank'}).click();
     await page.locator('#exerciseContent h1').filter({hasText:'Observe and control'}).waitFor();
     assert.ok(await page.locator('#exerciseContent pre').count()>0);
@@ -51,7 +61,8 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseList a').filter({hasText:'New Git exercise'}).click();
     await page.locator('#exerciseContent h1').filter({hasText:'Newly published'}).waitFor();
     stale=true;await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
-    await page.locator('#exercisePageStatus').filter({hasText:'Gemt kopi'}).waitFor();
+    await page.locator('#exercisePageStatus').filter({hasText:'Cached copy'}).waitFor();
+    assert.match(await page.locator('#exerciseSync').innerText(),/^Cached overview · Git is unavailable\. Last checked /);
     stale=false;await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
     await page.waitForFunction(()=>document.getElementById('exercisePageStatus').textContent==='');
     await page.locator('#exerciseList a').filter({hasText:'Unsafe content fixture'}).click();
@@ -62,6 +73,7 @@ const server=http.createServer(async(req,res)=>{
     assert.equal(await page.locator('#exerciseSearch').count(),1);
     fail=true;await page.locator('#exerciseRefresh').click();
     await page.locator('#exerciseError').filter({hasText:'Git unavailable'}).waitFor();
+    assert.equal(await page.locator('#exerciseSync').innerText(),'Could not contact Git.');
     fail=false;stale=false;delay=true;
     await page.locator('#exerciseList a').filter({hasText:'OT: water tank'}).click();
     await page.locator('#exerciseList a').filter({hasText:'OT: cooling loop'}).click();
