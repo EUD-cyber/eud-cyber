@@ -2,6 +2,15 @@
   "version": 1,
   "files": [
     {
+      "source": "INSTALLFILES/DOCKERFILES/OT-COOLING/README.md",
+      "target": "OT-COOLING/README.md",
+      "size": 1369,
+      "sha256": "a1738209f45b535acf6e703c7ee9fc05fc05bbe6e3d171d88189ce824f501fda",
+      "roles": [
+        "ot"
+      ]
+    },
+    {
       "source": "INSTALLFILES/DOCKERFILES/OT-COOLING/compose.yaml",
       "target": "OT-COOLING/compose.yaml",
       "size": 484,
@@ -11,12 +20,12 @@
       ]
     },
     {
-      "source": "INSTALLFILES/DOCKERFILES/OT-COOLING/README.md",
-      "target": "OT-COOLING/README.md",
-      "size": 1369,
-      "sha256": "a1738209f45b535acf6e703c7ee9fc05fc05bbe6e3d171d88189ce824f501fda",
+      "source": "INSTALLFILES/DOCKERFILES/OT-FUXA/README.md",
+      "target": "OT-FUXA/README.md",
+      "size": 1462,
+      "sha256": "6b3d7221771a38ca7fc5b0904037423dc3e841f035ce6fcf985013885e15148d",
       "roles": [
-        "ot"
+        "app"
       ]
     },
     {
@@ -29,10 +38,10 @@
       ]
     },
     {
-      "source": "INSTALLFILES/DOCKERFILES/OT-FUXA/README.md",
-      "target": "OT-FUXA/README.md",
-      "size": 1462,
-      "sha256": "6b3d7221771a38ca7fc5b0904037423dc3e841f035ce6fcf985013885e15148d",
+      "source": "INSTALLFILES/DOCKERFILES/OT-MQTT/README.md",
+      "target": "OT-MQTT/README.md",
+      "size": 1191,
+      "sha256": "b86a175df6b52a2c6896bc7213810a41e47dfb82543c2cdfbd9127e5f96d7955",
       "roles": [
         "app"
       ]
@@ -56,10 +65,10 @@
       ]
     },
     {
-      "source": "INSTALLFILES/DOCKERFILES/OT-MQTT/README.md",
-      "target": "OT-MQTT/README.md",
-      "size": 1191,
-      "sha256": "b86a175df6b52a2c6896bc7213810a41e47dfb82543c2cdfbd9127e5f96d7955",
+      "source": "INSTALLFILES/DOCKERFILES/OT-NODERED/README.md",
+      "target": "OT-NODERED/README.md",
+      "size": 1276,
+      "sha256": "6040bb07691d672cc33c90dff334155af658ccc2252d142a2ca2147f1b083306",
       "roles": [
         "app"
       ]
@@ -74,24 +83,6 @@
       ]
     },
     {
-      "source": "INSTALLFILES/DOCKERFILES/OT-NODERED/README.md",
-      "target": "OT-NODERED/README.md",
-      "size": 1276,
-      "sha256": "6040bb07691d672cc33c90dff334155af658ccc2252d142a2ca2147f1b083306",
-      "roles": [
-        "app"
-      ]
-    },
-    {
-      "source": "INSTALLFILES/DOCKERFILES/OT-OPENPLC/compose.yaml",
-      "target": "OT-OPENPLC/compose.yaml",
-      "size": 543,
-      "sha256": "9ce892d90c8c1451fce0cc540959a7ece0a4a9b01a8879e5ab61973ba385d1b8",
-      "roles": [
-        "ot"
-      ]
-    },
-    {
       "source": "INSTALLFILES/DOCKERFILES/OT-OPENPLC/README.md",
       "target": "OT-OPENPLC/README.md",
       "size": 1495,
@@ -101,13 +92,12 @@
       ]
     },
     {
-      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/client.py",
-      "target": "OT-PROCESS/client.py",
-      "size": 1718,
-      "sha256": "c594d5c574835f7de38a7c00265d413a16befb5db1b35f6e4117c92c5d3683a0",
+      "source": "INSTALLFILES/DOCKERFILES/OT-OPENPLC/compose.yaml",
+      "target": "OT-OPENPLC/compose.yaml",
+      "size": 543,
+      "sha256": "9ce892d90c8c1451fce0cc540959a7ece0a4a9b01a8879e5ab61973ba385d1b8",
       "roles": [
-        "ot",
-        "app"
+        "ot"
       ]
     },
     {
@@ -125,6 +115,16 @@
       "target": "OT-PROCESS/README.md",
       "size": 1974,
       "sha256": "45fa3cf9107b42fe87e0fe2f3047aa0dec7b8373f0d8161df2e351e98b23945c",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/client.py",
+      "target": "OT-PROCESS/client.py",
+      "size": 1718,
+      "sha256": "c594d5c574835f7de38a7c00265d413a16befb5db1b35f6e4117c92c5d3683a0",
       "roles": [
         "ot",
         "app"
@@ -151,19 +151,19 @@
       ]
     },
     {
-      "source": "INSTALLFILES/DOCKERFILES/OT-WATER-TANK/compose.yaml",
-      "target": "OT-WATER-TANK/compose.yaml",
-      "size": 490,
-      "sha256": "a8052c5b8aff1575e1d8e79154eab63ce8513d86846ca1c0ec7a3906d5784ce8",
+      "source": "INSTALLFILES/DOCKERFILES/OT-WATER-TANK/README.md",
+      "target": "OT-WATER-TANK/README.md",
+      "size": 1253,
+      "sha256": "3c0ff60b31fd4d2b163a16089d44cfab613592e1d630e6ef7b4a16d6dc0c581f",
       "roles": [
         "ot"
       ]
     },
     {
-      "source": "INSTALLFILES/DOCKERFILES/OT-WATER-TANK/README.md",
-      "target": "OT-WATER-TANK/README.md",
-      "size": 1253,
-      "sha256": "3c0ff60b31fd4d2b163a16089d44cfab613592e1d630e6ef7b4a16d6dc0c581f",
+      "source": "INSTALLFILES/DOCKERFILES/OT-WATER-TANK/compose.yaml",
+      "target": "OT-WATER-TANK/compose.yaml",
+      "size": 490,
+      "sha256": "a8052c5b8aff1575e1d8e79154eab63ce8513d86846ca1c0ec7a3906d5784ce8",
       "roles": [
         "ot"
       ]

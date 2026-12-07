@@ -51,7 +51,7 @@ def generate_catalog():
     base=Path(__file__).resolve().parent.parent
     rows=[]
     for folder in sorted(set(sum(FOLDERS.values(),()))):
-        for file in sorted((base/folder).rglob('*')):
+        for file in sorted((base/folder).rglob('*'),key=lambda p:p.as_posix()):
             if not file.is_file() or file.suffix=='.pyc' or '__pycache__' in file.parts:continue
             if file.is_symlink():raise ValueError('Symlink in asset source')
             data=file.read_bytes();name=file.relative_to(base).as_posix()
