@@ -210,6 +210,76 @@
       "summary": "Offline evidence and investigation limits",
       "difficulty": "",
       "objectives": []
+    },
+    "EXERCISES/WAZUH-FIM/README.md": {
+      "title": "Wazuh file integrity monitoring",
+      "category": "Detection",
+      "summary": "Trace file changes and build a narrowly scoped detection",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/INCIDENT-TIMELINE/README.md": {
+      "title": "Correlate a lab incident timeline",
+      "category": "Investigation",
+      "summary": "Connect scanning, web, SSH and sudo evidence across sensors",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/DNS-FILTERING/README.md": {
+      "title": "DNS filtering and firewall policy",
+      "category": "Networks",
+      "summary": "Compare name resolution with connection enforcement",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/NETWORK/ARP/README.md": {
+      "title": "ARP observation and controlled manipulation",
+      "category": "Networks",
+      "summary": "Observe neighbor changes and validate a limited mitigation",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md": {
+      "title": "Publish a service with a zone policy",
+      "category": "Networks",
+      "summary": "Validate NAT and a least-access traffic matrix",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/RADIUS/USER-LIFECYCLE/README.md": {
+      "title": "LDAP user lifecycle through RADIUS",
+      "category": "Networks",
+      "summary": "Create, test and disable an exercise identity",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/RADIUS/AUTHORIZATION/README.md": {
+      "title": "Authentication versus authorization",
+      "category": "Networks",
+      "summary": "Prove which operations an authenticated identity may perform",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md": {
+      "title": "Juice Shop business logic and role enforcement",
+      "category": "Web security",
+      "summary": "Investigate payment, quantity and registration decisions",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/JAVA-DEPENDENCIES/README.md": {
+      "title": "Java dependency vulnerability triage",
+      "category": "Supply chain",
+      "summary": "Assess a saved report and compare a fresh dependency scan",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md": {
+      "title": "TLS analysis with session keys",
+      "category": "Networks",
+      "summary": "Compare encrypted metadata and authorized decrypted content",
+      "difficulty": "",
+      "objectives": []
     }
   }
 }

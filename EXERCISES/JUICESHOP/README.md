@@ -37,3 +37,7 @@ Stop with `sudo docker compose down` from that same directory. This retains the
 named data volume; deleting volumes is a separate destructive reset. Existing
 stacks use restart policies, so stop/remove containers when the exercise ends
 if they must stay off after reboot.
+
+## Further exercises
+
+[Business logic and role enforcement](BUSINESS-LOGIC/README.md) covers Deluxe Fraud, Payback Time and Admin Registration with version-aware evidence tasks.
