@@ -35,3 +35,7 @@ select a source port, start mirroring, capture on `mirror0`, generate known
 traffic, then stop. Compare Kali01/Ethernet4 with Wazuh/Ethernet32; OT-SRV01 uses
 Ethernet72. Uploaded/saved capture files have their own acceptance test. Document
 source, direction, time window and packet counts before drawing conclusions.
+
+## Further exercises
+
+[TLS session-key analysis](TLS-SESSION-KEYS/README.md) compares encrypted metadata with authorized decryption of a disposable lab session.

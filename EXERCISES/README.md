@@ -12,35 +12,45 @@ Each exercise has its own folder and README. Open it for requirements, setup/dow
 
 | Exercise | Focus |
 |---|---|
+| [Juice Shop](JUICESHOP/README.md) | Web security |
+| [WAF and DVWA](WEB-WAF-DVWA/README.md) | Web security |
+| [Kali password recovery](KALI-PASSWORD/README.md) | Investigation |
+| [Wireshark: offline and live](WIRESHARK/README.md) | Networks |
+| [Wazuh SSH anomaly detection](WAZUH-SSH/README.md) | Detection |
+| [Network segmentation](NETWORK/README.md) | Networks |
+| [Suricata IDS](SURICATA/README.md) | Detection |
+| [RADIUS and LDAP](RADIUS/README.md) | Networks |
 | [IPS helper](IPS/README.md) | Detection |
 | [MrNobody scenarios](MRNOBODY/README.md) | Detection |
+| [T-Pot telemetry](TPOT/README.md) | Detection |
 | [Optional GVM / OpenVAS](OPENVAS/README.md) | Detection |
 | [Optional Windows ASR / WMI](ASR/README.md) | Detection |
-| [Suricata IDS](SURICATA/README.md) | Detection |
-| [T-Pot telemetry](TPOT/README.md) | Detection |
-| [Wazuh SSH anomaly detection](WAZUH-SSH/README.md) | Detection |
-| [Wazuh: trace the log chain](WAZUH-LOG-CHAIN/README.md) | Prove local events arrive before interpreting alerts |
-| [Linux least privilege](LINUX-PRIVILEGES/README.md) | Validate narrow permissions and rejected actions |
-| [Kali password recovery](KALI-PASSWORD/README.md) | Investigation |
-| [Network segmentation](NETWORK/README.md) | Networks |
-| [RADIUS and LDAP](RADIUS/README.md) | Networks |
-| [Wireshark: offline and live](WIRESHARK/README.md) | Networks |
+| [OT: water tank](OT-WATER-TANK/README.md) | Modbus control and process response |
+| [OT: cooling loop](OT-COOLING/README.md) | Manual/automatic control and alarms |
+| [OT: visual HMI](OT-HMI/README.md) | Build a cross-zone FUXA HMI |
 | [OT: MQTT telemetry](OT-MQTT/README.md) | Publish/subscribe across LAN2 and LAN3 |
 | [OT: Node-RED flow](OT-NODERED/README.md) | Parse telemetry and route alarm messages |
 | [OT: OpenPLC extension](OT-OPENPLC/README.md) | Supply and validate an Editor project |
-| [OT: cooling loop](OT-COOLING/README.md) | Manual/automatic control and alarms |
-| [OT: visual HMI](OT-HMI/README.md) | Build a cross-zone FUXA HMI |
+| [Wazuh: trace the log chain](WAZUH-LOG-CHAIN/README.md) | Prove local events arrive before interpreting alerts |
+| [Juice Shop: DevTools and web proxy](WEB-PROXY/README.md) | Inspect requests, sessions and scanner findings |
+| [Container SBOM and vulnerability triage](SBOM/README.md) | Compare inventories and assess actual applicability |
+| [Linux least privilege](LINUX-PRIVILEGES/README.md) | Validate narrow permissions and rejected actions |
 | [OT: visual process and student-built detection](OT-VISUAL-PROCESS/README.md) | Observe operation, interruptions and build your own Wazuh detection |
-| [OT: water tank](OT-WATER-TANK/README.md) | Modbus control and process response |
-| [PCAP: Access control](WIRESHARK/ACCESS-CONTROL/README.md) | Offline evidence and investigation limits |
+| [PCAP: Plaintext authentication](WIRESHARK/PLAINTEXT/README.md) | Offline evidence and investigation limits |
 | [PCAP: Injection attempts](WIRESHARK/INJECTION/README.md) | Offline evidence and investigation limits |
+| [PCAP: Access control](WIRESHARK/ACCESS-CONTROL/README.md) | Offline evidence and investigation limits |
 | [PCAP: Misconfiguration and probing](WIRESHARK/MISCONFIGURATION/README.md) | Offline evidence and investigation limits |
 | [PCAP: Network scanning](WIRESHARK/SCANNING/README.md) | Offline evidence and investigation limits |
-| [PCAP: Plaintext authentication](WIRESHARK/PLAINTEXT/README.md) | Offline evidence and investigation limits |
-| [Container SBOM and vulnerability triage](SBOM/README.md) | Compare inventories and assess actual applicability |
-| [Juice Shop](JUICESHOP/README.md) | Web security |
-| [Juice Shop: DevTools and web proxy](WEB-PROXY/README.md) | Inspect requests, sessions and scanner findings |
-| [WAF and DVWA](WEB-WAF-DVWA/README.md) | Web security |
+| [Wazuh file integrity monitoring](WAZUH-FIM/README.md) | Trace file changes and build a narrowly scoped detection |
+| [Correlate a lab incident timeline](INCIDENT-TIMELINE/README.md) | Connect scanning, web, SSH and sudo evidence across sensors |
+| [DNS filtering and firewall policy](DNS-FILTERING/README.md) | Compare name resolution with connection enforcement |
+| [ARP observation and controlled manipulation](NETWORK/ARP/README.md) | Observe neighbor changes and validate a limited mitigation |
+| [Publish a service with a zone policy](NETWORK/SERVICE-PUBLISHING/README.md) | Validate NAT and a least-access traffic matrix |
+| [LDAP user lifecycle through RADIUS](RADIUS/USER-LIFECYCLE/README.md) | Create, test and disable an exercise identity |
+| [Authentication versus authorization](RADIUS/AUTHORIZATION/README.md) | Prove which operations an authenticated identity may perform |
+| [Juice Shop business logic and role enforcement](JUICESHOP/BUSINESS-LOGIC/README.md) | Investigate payment, quantity and registration decisions |
+| [Java dependency vulnerability triage](JAVA-DEPENDENCIES/README.md) | Assess a saved report and compare a fresh dependency scan |
+| [TLS analysis with session keys](WIRESHARK/TLS-SESSION-KEYS/README.md) | Compare encrypted metadata and authorized decrypted content |
 
 ## Preparation
 
@@ -57,5 +67,10 @@ Save configuration, timestamps, observations, captures and cleanup results. A su
 Add `EXERCISES/<topic>/README.md` (nested subtopics are supported). The portal discovers it without a frontend change. Metadata is optional; read the [authoring and sync guide](../INSTALLFILES/docs/exercises-portal.md) for titles, categories and update/offline behavior.
 
 ## Sources and further development
+
+The [IU coverage roadmap](../INSTALLFILES/docs/iu-exercise-coverage.md) tracks the
+remaining source areas and the work needed to bring all course tasks into this
+library over time. Publication of a guide and successful lab validation are
+tracked separately.
 
 Several concrete tasks are independently written adaptations inspired by [Alexandra Instituttet / IU-kursus](https://github.com/alexandrainst/IU-kursus); individual pages link to the relevant source. Older course UI paths, addresses and Wazuh4.x assumptions are not installation guarantees for this lab. Use the actual installed versions and prove collection/detection. Further IU tasks and links from future Notion H3/H4/H5 courses are roadmap work; no validated curriculum mapping is claimed.

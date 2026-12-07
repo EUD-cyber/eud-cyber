@@ -40,3 +40,8 @@ sudo cp -a ~/cyberlab-exercises-repo/INSTALLFILES/DOCKERFILES/RADIUS/. /opt/radi
 Inspect before starting; do not overwrite a working customized stack. Install
 `git` first if absent. For repeatability, check out a reviewed commit instead of
 using the changing branch tip.
+
+## Further exercises
+
+- [LDAP user lifecycle](USER-LIFECYCLE/README.md)
+- [Authentication versus authorization](AUTHORIZATION/README.md)

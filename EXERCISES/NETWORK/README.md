@@ -29,3 +29,9 @@ lab policy and stop scans/captures. Source inspiration:
   VLAN changes and descriptions are documented in the [switch guide](../../INSTALLFILES/SONIC/README.md).
   LAN3/OT uses VLAN300 in SONiC or its own OVS bridge. The initial lab rules allow
   cross-LAN communication and internet egress; tighten them as an exercise.
+
+## Further exercises
+
+- [ARP observation and controlled manipulation](ARP/README.md)
+- [Service publication and zone policy](SERVICE-PUBLISHING/README.md)
+- [DNS filtering and firewall policy](../DNS-FILTERING/README.md)
