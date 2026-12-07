@@ -1,3 +1,4 @@
 # Asset hashes describe the exact bytes fetched from raw.githubusercontent.com.
 INSTALLFILES/DOCKERFILES/OT-*/** text eol=lf
 INSTALLFILES/GUACVM/nginx/web/vendor/** text eol=lf
+INSTALLFILES/GUACVM/topology-api/requirements.txt text eol=lf
