@@ -54,7 +54,7 @@ are disabled. Relative repository images can be rendered from the pinned commit.
 
 An open tab checks the local API once a minute and when it becomes visible. The
 API checks Git every five minutes; normal visible-tab updates appear within
-about six minutes. **Opdater fra Git** requests an earlier check, with a shared
+about six minutes. **Refresh from Git** requests an earlier check, with a shared
 two-minute minimum between manual checks. This protects the unauthenticated
 GitHub API allowance. A first fetch uses three Git API calls; an unchanged
 revision needs one reference check. Content files use raw.githubusercontent.com.
@@ -69,7 +69,7 @@ require a VM reinstall, portal restart or frontend rebuild.
 through the existing `/data` mount. A shared file lock prevents all API workers
 from independently polling Git. The index is cached during discovery; other
 pages are cached when opened. During an upstream outage, the last catalogue and
-previously opened pages remain readable, with a **Gemt kopi** warning. A page
+previously opened pages remain readable, with a **Cached copy** warning. A page
 that was never cached has a clear retry error. A failed new-page download may
 show an older cached revision; its source link points to that older revision.
 Retries after upstream failure are limited to once a minute.
