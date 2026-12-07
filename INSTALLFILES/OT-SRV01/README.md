@@ -32,7 +32,8 @@ Failed attempts retain the VM/logs and do not create a success snapshot.
 The guest downloads the tank, cooling and separate OpenPLC runtime Compose
 folders from the installer's Git commit, checking each file against a SHA256
 catalog. Every function has an English README. Files live under `/opt/ot-lab/`;
-its `EXERCISES.md` is the operations index. AppSrv01 prepares FUXA HMI, MQTT and
+its `EXERCISES.md` is the operations index. AppSrv01 prepares a ready-made OT-HMI
+visual demo plus FUXA, MQTT and
 Node-RED files for traffic across LAN2/LAN3. No OT images are pulled/built and no
 exercise containers start automatically. Explicit Compose start is required;
 all stacks use `restart: "no"`. Docker and SSH themselves run normally.

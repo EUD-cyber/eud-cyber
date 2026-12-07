@@ -1,0 +1,20 @@
+name: cyberlab-ot-hmi
+services:
+  hmi:
+    build: ../OT-PROCESS
+    image: cyberlab/ot-process:1
+    command: [python, -u, hmi.py]
+    restart: "no"
+    ports:
+      - "${IT_BIND_IP:-192.168.2.25}:${HMI_PORT:-1882}:8080"
+    environment:
+      OT_HOST: "${OT_HOST:-192.168.3.20}"
+      WATER_PORT: "${WATER_PORT:-502}"
+      COOLING_PORT: "${COOLING_PORT:-1502}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+    logging:
+      options: {max-size: 10m, max-file: "3"}

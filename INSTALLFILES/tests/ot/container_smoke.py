@@ -38,7 +38,7 @@ def http(url):
 
 
 def main():
-    folders=['OT-WATER-TANK','OT-COOLING','OT-MQTT','OT-FUXA','OT-NODERED','OT-OPENPLC']
+    folders=['OT-WATER-TANK','OT-COOLING','OT-HMI','OT-MQTT','OT-FUXA','OT-NODERED','OT-OPENPLC']
     for folder in folders:
         data=json.loads(compose(folder,'config','--format','json'))
         for service in data['services'].values():
@@ -58,7 +58,7 @@ def main():
             compose(folder,'up','-d','--build')
             service=next(iter(json.loads(compose(folder,'config','--format','json'))['services']))
             container=compose(folder,'ps','-q',service)
-            run('docker','network','connect','cyberlab-ot-smoke',container)
+            run('docker','network','connect','--alias','process','cyberlab-ot-smoke',container)
             value=eventually(lambda:client.exchange('127.0.0.1',port))
             assert value['model']==(1 if folder=='OT-WATER-TANK' else 2)
             client.exchange('127.0.0.1',port,(2,350))
@@ -66,6 +66,24 @@ def main():
             data=run('docker','exec',broker,'mosquitto_sub','-h','127.0.0.1','-t','cyberlab/ot/#','-C','1','-W','45')
             assert json.loads(data)['model'] in ('water-tank','cooling')
             assert json.loads(run('docker','inspect',container))[0]['HostConfig']['RestartPolicy']['Name']=='no'
+            if folder=='OT-WATER-TANK':
+                # The observer reads the actual process through a separate container.
+                ENV.update(OT_HOST='process',WATER_PORT='1502',COOLING_PORT='1503')
+                compose('OT-HMI','up','-d','--build')
+                observer=compose('OT-HMI','ps','-q','hmi')
+                run('docker','network','connect','cyberlab-ot-smoke',observer)
+                def state(expected):
+                    with urllib.request.urlopen('http://127.0.0.1:1882/api/state',timeout=3) as response:
+                        snapshot=json.load(response)['water-tank']
+                    assert snapshot['status']==expected,snapshot
+                    return snapshot
+                eventually(lambda:state('running'))
+                client.exchange('127.0.0.1',port,(4,0));eventually(lambda:state('stopped'))
+                compose(folder,'stop');eventually(lambda:state('offline'))
+                compose(folder,'start');eventually(lambda:state('running'))
+                assert 'process_status' in compose('OT-HMI','logs')
+                compose('OT-HMI','down')
+                ENV.update(WATER_PORT='15020',COOLING_PORT='15021')
             compose(folder,'down')
         for folder,url in [('OT-FUXA','http://127.0.0.1:1881'),('OT-NODERED','http://127.0.0.1:1880'),
                            ('OT-OPENPLC','https://127.0.0.1:8443/api/version')]:

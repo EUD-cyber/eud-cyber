@@ -14,7 +14,7 @@ import urllib.request
 REPOSITORY='EUD-cyber/eud-cyber'
 RAW='https://raw.githubusercontent.com/'+REPOSITORY+'/'
 FOLDERS={'ot':('OT-PROCESS','OT-WATER-TANK','OT-COOLING','OT-OPENPLC'),
-         'app':('OT-PROCESS','OT-FUXA','OT-MQTT','OT-NODERED')}
+         'app':('OT-PROCESS','OT-HMI','OT-FUXA','OT-MQTT','OT-NODERED')}
 CATALOG='INSTALLFILES/DOCKERFILES/OT-LAB/catalog.json'
 LIMIT=1024*1024
 

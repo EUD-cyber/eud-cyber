@@ -12,6 +12,7 @@ has `restart: "no"`; a VM restart leaves the exercises stopped.
 | OT-COOLING | OT-SRV01 | Synthetic cooling loop; Modbus TCP 1502 |
 | OT-OPENPLC | OT-SRV01 | Separate OpenPLC v4 runtime; Editor API 8443, optional project Modbus 5020 |
 | OT-FUXA | AppSrv01, 192.168.2.25 | Browser HMI on 1881; configure its devices/tags manually |
+| OT-HMI | AppSrv01 | Ready-made read-only tank/cooling display on 1882; availability/change logs |
 | OT-MQTT | AppSrv01 | Anonymous training broker on 1883 |
 | OT-NODERED | AppSrv01 | Browser flow editor on 1880; flows are initially empty |
 | OT-PROCESS | Both | Shared simulator source and command-line Modbus client |
@@ -47,6 +48,11 @@ Stop the tank afterwards with `sudo docker compose down` in its folder.
 For a visual HMI start FUXA on AppSrv01, open `http://192.168.2.25:1881`, add a
 Modbus TCP device for `192.168.3.20:502`, unit 1, and map holding registers using
 the tank README. This HMI setup is manual; no dashboard is imported automatically.
+For an immediately usable visual demo instead, start OT-HMI on AppSrv01 with
+`sudo docker compose up -d --build` in `/opt/ot-lab/OT-HMI` and open
+`http://192.168.2.25:1882`. It reads the running simulators, displays process
+changes/offline states, and emits logs. Wazuh alert construction remains a student
+exercise; no rules are supplied or activated. See [OT-HMI setup](../OT-HMI/README.md).
 For telemetry, start MQTT on AppSrv01 and start a simulator with
 `MQTT_HOST=192.168.2.25 sudo -E docker compose up -d --build` (or use
 `sudo env MQTT_HOST=192.168.2.25 docker compose up -d --build`). Node-RED can

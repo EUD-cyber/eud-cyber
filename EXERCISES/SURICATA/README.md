@@ -1,5 +1,25 @@
 # Suricata IDS
 
+## Visibility before detection
+
+1. On AppSrv01 compare `ip -br link` with the recipe's configured interface.
+   Correct the exercise copy before starting it; do not assume `ens18` exists.
+2. Capture known traffic at the proposed sensor interface and prove it arrives.
+   A sensor sharing a VLAN does not automatically see other VMs' unicast flows.
+3. Generate one bounded lab request matching an enabled test rule. Find the
+   corresponding actual Suricata event and record signature, flow and time.
+4. Compare routed LAN1→LAN2 traffic with same-VLAN traffic between two endpoints.
+   Explain which paths pass OPNsense and which require another observation point.
+5. Compare passive IDS with an explicitly configured inline IPS exercise. An IDS
+   alert or mirrored packet does not prove a block; verify the request outcome
+   and relevant firewall/IPS evidence. Validate installed NIC/engine support.
+6. Optional: collect the real sensor output into Wazuh and develop/test your own
+   correlation. Do not assume a running agent supplies network-sensor coverage.
+
+Deliver a sensor-placement diagram, traffic proof and detection/blocking test
+matrix. Restore rules/interfaces and stop the exercise container.
+Source inspiration: [IU IDS/IPS](https://github.com/alexandrainst/IU-kursus/blob/main/Kursus-3/dag-1-session-3/ids-ips.md).
+
 - **Suricata:** AppSrv01 includes `/opt/suricata/docker-compose.yml`, configuration
   and rule files. Inspect the configured interface (`ens18` in the supplied
   recipe) against the actual guest before starting. Confirm the sensor really
