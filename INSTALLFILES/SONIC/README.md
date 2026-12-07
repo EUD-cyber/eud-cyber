@@ -3,7 +3,7 @@
 Big -> SONiC installs **one switch per lab**, with 20 data NICs, access VLANs
 100 (LAN1), 200 (LAN2) and 300 (LAN3), plus separate OOBM management on net0/eth0.
 Normal OVS remains available. Mini keeps Normal OVS. At defaults this adds
-2 vCPU, 4 GiB RAM and a 16 GiB total switch disk per lab. All switch image/VM/
+A fixed 4 vCPU, default 4 GiB RAM and a 16 GiB total switch disk per lab. All switch image/VM/
 serial bootstrap work runs inside the existing tmux worker before endpoint VMs.
 OPNsense WAN, Guacamole and optional MrNobody Master prompts remain interactive
 before that worker starts. OPNsense still uses the foreground console import.
@@ -189,7 +189,7 @@ lab, update `/var/lib/cyberlab/guest-config.py` from this repository and run
 Do not run the full VLAN bootstrap to apply this workaround to a configured lab.
 Existing manual ethtool changes are not automatically persistent.
 
-CPU experiments remain separate: defaults remain 2 vCPU and 4 GiB RAM. The
+SONiC CPU allocation is fixed at 4 vCPU for new Single and Big installations; SONIC_CPU does not override it. The default RAM remains 4 GiB. The
 VirtIO experiment encountered a hard 1500-byte device MTU limit and failed port
 initialization with the 9100-byte SONiC configuration. Raising only the VM NIC
 MTU was rejected by Proxmox while its bridge remained at 1500. VirtIO therefore

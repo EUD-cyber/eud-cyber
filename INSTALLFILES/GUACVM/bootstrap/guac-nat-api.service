@@ -1,0 +1,21 @@
+[Unit]
+Description=Cyberlab local NAT management socket
+After=guac-nat.service systemd-tmpfiles-setup.service
+Requires=guac-nat.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/guacamole/scripts/nat_manager.py serve
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=cyberlab-nat
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/run/cyberlab-nat /var/lib/cyberlab-nat /run/xtables.lock
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

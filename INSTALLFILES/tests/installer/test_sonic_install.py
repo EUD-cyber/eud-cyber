@@ -26,7 +26,7 @@ from test_installer_menu import FAKE_CURSES, Screen
 
 class SonicTests(unittest.TestCase):
     def args(self):
-        return types.SimpleNamespace(lab=1, lan=1, vmid=1901, cores=2, memory=4096, disk='16G', ports=20)
+        return types.SimpleNamespace(lab=1, lan=1, vmid=1901, cores=4, memory=4096, disk='16G', ports=20)
 
     def test_single_menu_dispatches_sonic_without_adding_big_mini_component(self):
         profiles = {p: menu.hardware(ROOT, p, {}) for p in ('Big', 'Mini')}
@@ -40,7 +40,7 @@ class SonicTests(unittest.TestCase):
             choice = view.handle(10)
         self.assertEqual(choice['vm'], 'SONIC')
         vm, row, env = single.single_environment(choice, profiles, {'SONIC_CPU': '3', 'LVM': 'local-lvm'})
-        self.assertEqual((vm[3], row['cpu'], env['SONIC_CPU']), ('SONIC/SONIC_installer.sh', 3, '3'))
+        self.assertEqual((vm[3], row['cpu'], env['SONIC_CPU']), ('SONIC/SONIC_installer.sh', 4, '4'))
         self.assertNotIn('SONIC', menu.OPTIONS)
         self.assertFalse(any(r['tag'] == 'SONIC' for r in profiles['Big']['rows']))
         with self.assertRaises(ValueError):
@@ -226,7 +226,7 @@ class SonicTests(unittest.TestCase):
             self.assertEqual(choice['vm'], tag)
             vm, row, env = single.single_environment(choice, profiles, {'SONIC_CPU':'3'})
             self.assertEqual(row['tag'], tag)
-            self.assertEqual(row['cpu'], 3)
+            self.assertEqual(row['cpu'], 4)
             self.assertEqual(vm[1], 'SONIC')
             self.assertNotIn(tag, menu.OPTIONS)
 

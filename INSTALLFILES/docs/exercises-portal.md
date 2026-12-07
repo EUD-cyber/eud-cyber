@@ -82,8 +82,10 @@ used until checks succeed again; no GitHub credentials are exposed to clients.
 
 ## Installation and verification
 
-Fresh Single/Big/Mini GuacVM installation bundles the local Exercises backend,
-frontend and pinned Markdown/sanitizer libraries with licenses. There are no
+Fresh Single/Big/Mini GuacVM installation downloads the Exercises backend,
+frontend and pinned Markdown/sanitizer libraries with licenses from one reviewed
+Git commit, verifying file hashes before service startup. The small cloud-init
+snippet contains a downloader and file plan; see [asset delivery](../GUACVM/ASSET-DELIVERY.md). There are no
 changes to switch installation, NAT rules or capture selection. Existing GuacVMs
 need a code update or reinstall once to receive the new tab; later exercise
 content updates are automatic.

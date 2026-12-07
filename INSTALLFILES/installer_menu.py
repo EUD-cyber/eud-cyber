@@ -32,7 +32,7 @@ SINGLE_VMS = VMS + [
 
 def sonic_hardware(environ=None, tag="SONIC"):
     env = os.environ if environ is None else environ
-    cpu = positive_integer(env.get("SONIC_CPU", "2"), "SONIC_CPU")
+    cpu = 4  # Fixed SONiC allocation; keep menu totals and installer identical.
     memory = positive_integer(env.get("SONIC_MEM", "4096"), "SONIC_MEM")
     disk = env.get("SONIC_HDD", "16G")
     return dict(tag=tag, name="SONiC switch (20 ports)", base=False, cpu=cpu,

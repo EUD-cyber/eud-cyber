@@ -23,20 +23,34 @@ if os.environ.get('GUACVM_TEST_SCHEMA_FILE'):
 
 
 class ManifestTests(unittest.TestCase):
-    def test_api_and_dependencies_ship_together_without_mutable_downloads(self):
+    def setUp(self):
+        patcher=patch.object(renderer,'git_revision',return_value='a'*40)
+        patcher.start();self.addCleanup(patcher.stop)
+
+    def test_api_and_dependencies_download_together_from_one_revision(self):
+        import download_assets
         source=(ROOT/'GUACVM/GUACVM_userdata.yaml').read_text(encoding='utf-8')
-        rendered=renderer.render(source,1,list(renderer.BASE))
+        rendered=renderer.render(source,16,list(renderer.TAGS))
+        self.assertLess(len(rendered.encode()),renderer.MAX_USERDATA)
         cloud=yaml.safe_load(rendered)
-        files={f['path']:base64.b64decode(f['content']) for f in cloud['write_files'] if f.get('encoding')=='b64'}
-        for name in ('app.py','capture_api.py','capture_files.py','nat_client.py','connections.py'):
-            self.assertEqual(files['/opt/guacamole/topology-api/'+name],(ROOT/'GUACVM/topology-api'/name).read_bytes())
-        self.assertIn(b'import capture_files',files['/opt/guacamole/topology-api/capture_api.py'])
-        self.assertFalse(any('raw.githubusercontent.com' in str(command) for command in cloud['runcmd']))
-        # All captured bytes remain in the rendered snippet, not in future main.
-        with patch.object(Path,'read_bytes',side_effect=AssertionError('Should not read the repository again')):
-            parsed=yaml.safe_load(rendered)
-            dependency=next(f for f in parsed['write_files'] if f['path'].endswith('/capture_files.py'))
-            compile(base64.b64decode(dependency['content']),'capture_files.py','exec')
+        entry=next(f for f in cloud['write_files'] if f['path'].endswith('/assets.json'))
+        plan=json.loads(base64.b64decode(entry['content']))
+        self.assertEqual(plan['lab'],16)
+        self.assertFalse(any(f['path'].startswith('/opt/guacamole/topology-api/') for f in cloud['write_files']))
+        def fetch(url):
+            self.assertTrue(url.startswith(download_assets.RAW+plan['revision']+'/INSTALLFILES/GUACVM/'))
+            name=url.split('/INSTALLFILES/GUACVM/')[1]
+            return (ROOT/'GUACVM'/name).read_bytes().replace(b'\r\n',b'\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch('builtins.print'):download_assets.install(plan,Path(tmp),fetch)
+            api=Path(tmp)/'opt/guacamole/topology-api'
+            for name in ('app.py','capture_api.py','capture_files.py','nat_client.py','connections.py','exercises.py'):
+                self.assertEqual((api/name).read_bytes(),(ROOT/'GUACVM/topology-api'/name).read_bytes().replace(b'\r\n',b'\n'))
+                compile((api/name).read_text(),name,'exec')
+            compose=yaml.safe_load((Path(tmp)/'opt/guacamole/docker-compose.yml').read_text())
+            self.assertEqual(compose['services']['topology-api']['environment']['GUACVM_LAB_ID'],'16')
+            self.assertTrue((Path(tmp)/'etc/systemd/system/guac-nat-api.service').is_file())
+        self.assertIn('download_assets.py',cloud['runcmd'][1])
 
     def test_missing_local_dependency_stops_before_rendering_a_partial_install(self):
         source=(ROOT/'GUACVM/GUACVM_userdata.yaml').read_text(encoding='utf-8')
@@ -46,12 +60,11 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'Missing local GuacVM asset: topology-api/capture_files.py'):
                 renderer.bundle_assets(source)
 
-    def test_older_template_still_gets_complete_local_api_package(self):
+    def test_older_template_still_gets_complete_api_plan(self):
         source=(ROOT/'GUACVM/GUACVM_userdata.yaml').read_text(encoding='utf-8')
         source='\n'.join(line for line in source.split('\n') if 'wget -O' not in line or '/capture_files.py' not in line)
-        cloud=yaml.safe_load(renderer.render(source,1,list(renderer.BASE)))
-        dependency=next(f for f in cloud['write_files'] if f['path']=='/opt/guacamole/topology-api/capture_files.py')
-        self.assertEqual(base64.b64decode(dependency['content']),(ROOT/'GUACVM/topology-api/capture_files.py').read_bytes())
+        plan,_=renderer.asset_plan(source)
+        self.assertIn('topology-api/capture_files.py',plan['files'])
 
     def test_each_vm_declares_its_own_connections(self):
         plan=renderer.manifest(16,list(renderer.TAGS),'agent')
@@ -102,7 +115,7 @@ class ManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             output=Path(tmp)/'guest.yaml';output.write_text('original cached snippet',encoding='utf-8')
             argv=['prepare_install.py','--lab','1','--source',str(ROOT/'GUACVM/GUACVM_userdata.yaml'),'--output',str(output)]
-            with patch.object(sys,'argv',argv),patch.object(renderer.subprocess,'run',return_value=SimpleNamespace(stdout='[]')),patch.dict(os.environ,
+            with patch.object(sys,'argv',argv),patch.object(renderer,'git_revision',return_value='a'*40),patch.object(renderer.subprocess,'run',return_value=SimpleNamespace(stdout='[]')),patch.dict(os.environ,
                     GUACVM_COMPONENTS=','.join(renderer.BASE),MRNOBODY_ROLE='master'),patch('sys.stdout',new_callable=io.StringIO) as log:
                 renderer.main()
                 first=output.read_text(encoding='utf-8')

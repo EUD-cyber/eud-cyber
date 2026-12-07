@@ -214,11 +214,11 @@ def main():
     host.add_argument('--ports',type=int,default=20)
     args=parser.parse_args()
     if args.command=='validate':
-        cpu=int(os.environ.get('SONIC_CPU','2'));memory=int(os.environ.get('SONIC_MEM','4096'))
+        cpu=4;memory=int(os.environ.get('SONIC_MEM','4096'))
         disk=os.environ.get('SONIC_HDD','16G');count=int(os.environ.get('SONIC_PORTS','20'))
         if not (1<=cpu<=32 and 2048<=memory<=131072 and re.fullmatch(r'[1-9][0-9]*G',disk)
                 and int(disk[:-1])>=16 and count==20):
-            raise ValueError('SONiC requires CPU 1..32, RAM 2048..131072 MiB, disk >=16G, exactly 20 ports')
+            raise ValueError('SONiC uses fixed 4 vCPU; requires RAM 2048..131072 MiB, disk >=16G, exactly 20 ports')
     elif args.command=='bridges':
         for key,value in endpoint_bridges(args.lab,args.role).items(): print(key+'='+value)
     elif args.command=='opnsense': add_lan3(args.file)

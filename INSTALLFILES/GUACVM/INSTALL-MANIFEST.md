@@ -124,3 +124,9 @@ idempotency, manual ownership, deselection/reselection, retrieved IDs, RDP
 parameters and helper-outage recovery. Existing legacy DB, NAT/systemd,
 browser and host installer regressions are retained. Actual Proxmox/cloud-init
 boot and target RDP/SSH/VNC handshakes still require lab acceptance.
+
+## Application asset delivery
+
+Per-lab connection manifests remain embedded and root-only. Public application
+files are downloaded from the installer checkout commit with verified checksums,
+keeping userdata small. See [asset delivery and size-failure recovery](ASSET-DELIVERY.md).

@@ -156,7 +156,7 @@ if sys.argv[1] == 'prepare':
         self.write('SONIC/SONIC_installer.sh', '''#!/bin/bash
 set -e
 if read -r value; then echo 'Worker input should be closed' >&2; exit 99; fi
-[[ "$CYBERLAB_NETWORK_MODE" == sonic && "$SONIC_CPU" == 3 ]]
+[[ "$CYBERLAB_NETWORK_MODE" == sonic && "$SONIC_CPU" == 4 ]]
 printf 'SONIC %s %s\\n' "$1" "$2" >> events
 printf 'manifest %s\\n' "$GUACVM_COMPONENTS" >> events
 printf 'switch-selection %s\\n' "$3" >> events
