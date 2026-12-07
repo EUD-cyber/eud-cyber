@@ -8,7 +8,7 @@
   function chosen() { return new URLSearchParams(location.hash.slice(1)).get('page')||HOME; }
   async function json(url) {
     const response=await fetch(url,{cache:'no-store'}),data=await response.json();
-    if(!response.ok)throw new Error(data.error||'Øvelser kunne ikke hentes.');
+    if(!response.ok)throw new Error(data.error||'Exercises could not be loaded.');
     return data;
   }
   function list() {
@@ -25,8 +25,8 @@
       const detail=document.createElement('small');detail.textContent=page.summary||page.category;link.append(detail);
       $('exerciseList').append(link);
     }
-    $('exerciseCount').textContent=`${pages.length} af ${catalogue.pages.length} sider`;
-    if(!pages.length) { const empty=document.createElement('p');empty.textContent='Ingen øvelser matcher søgningen.';$('exerciseList').append(empty); }
+    $('exerciseCount').textContent=`${pages.length} of ${catalogue.pages.length} pages`;
+    if(!pages.length) { const empty=document.createElement('p');empty.textContent='No exercises match your search.';$('exerciseList').append(empty); }
   }
   function render(data) {
     needsPage=Boolean(data.stale);
@@ -65,7 +65,7 @@
       image.loading='lazy';
     }
     $('exerciseSource').href=data.source;
-    $('exercisePageStatus').textContent=data.stale?'Gemt kopi ('+data.revision.slice(0,7)+'): Git kunne ikke levere den nyeste udgave af denne side.':'';
+    $('exercisePageStatus').textContent=data.stale?'Cached copy ('+data.revision.slice(0,7)+'): Git could not provide the latest version of this page.':'';
     content.setAttribute('aria-busy','false');
     if(anchor)content.querySelector('#'+CSS.escape(anchor))?.scrollIntoView();
   }
@@ -77,26 +77,26 @@
     if(!catalogue.pages.some(p=>p.path===path)) {
       needsPage=false;
       $('exerciseMeta').textContent='';$('exercisePageStatus').textContent='';$('exerciseSource').href=catalogue.source||REPO+catalogue.revision+'/'+HOME;
-      $('exerciseContent').textContent='Siden findes ikke længere i Git. Vælg en øvelse i menuen.';
+      $('exerciseContent').textContent='This page is no longer available on Git. Choose an exercise from the menu.';
       $('exerciseContent').setAttribute('aria-busy','false');return;
     }
     const meta=catalogue.pages.find(p=>p.path===path);
     $('exerciseSource').href=REPO+catalogue.revision+'/'+path;
     $('exerciseMeta').textContent=[meta.category,meta.difficulty,...meta.objectives].filter(Boolean).join(' · ');
     try {const data=await json('/api/exercises/page?'+new URLSearchParams({path}));if(token===pending)render(data);}
-    catch(error) {if(token!==pending)return;needsPage=true;$('exerciseContent').textContent='Siden kunne ikke indlæses.';$('exerciseContent').setAttribute('aria-busy','false');$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
+    catch(error) {if(token!==pending)return;needsPage=true;$('exerciseContent').textContent='The page could not be loaded.';$('exerciseContent').setAttribute('aria-busy','false');$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
   }
   async function sync(force=false) {
     if(syncing)return;syncing=true;$('exerciseRefresh').disabled=true;
     try {
       const next=await json('/api/exercises'+(force?'?refresh=1':''));
       const changed=!catalogue||next.revision!==catalogue.revision||next.stale!==catalogue.stale;catalogue=next;
-      const category=$('exerciseCategory').value;$('exerciseCategory').replaceChildren(new Option('Alle kategorier',''));
+      const category=$('exerciseCategory').value;$('exerciseCategory').replaceChildren(new Option('All categories',''));
       for(const value of [...new Set(next.pages.map(p=>p.category))].sort())$('exerciseCategory').append(new Option(value,value));
       if([...$('exerciseCategory').options].some(o=>o.value===category))$('exerciseCategory').value=category;
-      $('exerciseSync').textContent=(next.stale?'Gemt oversigt · Git er utilgængelig. Sidst hentet ':'Opdateret fra Git ')+new Date(next.checkedAt*1000).toLocaleString('da-DK')+' · '+next.revision.slice(0,7);
+      $('exerciseSync').textContent=(next.stale?'Cached overview · Git is unavailable. Last checked ':'Updated from Git ')+new Date(next.checkedAt*1000).toLocaleString('en-GB')+' · '+next.revision.slice(0,7);
       list();if(changed||force||needsPage)await show();
-    } catch(error) {needsPage=true;$('exerciseSync').textContent='Git kunne ikke kontaktes.';$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
+    } catch(error) {needsPage=true;$('exerciseSync').textContent='Could not contact Git.';$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
     finally {syncing=false;$('exerciseRefresh').disabled=false;}
   }
   $('exerciseSearch').addEventListener('input',list);$('exerciseCategory').addEventListener('change',list);

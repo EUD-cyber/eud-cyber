@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="da">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,7 +15,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/"><span class="brand-mark">C</span><span>Cyberlab</span></a>
-    <nav class="tabs" aria-label="Hovedmenu">
+    <nav class="tabs" aria-label="Main navigation">
       <a href="/">Connections</a><a href="/pages/labs.html">Labs</a>
       <a href="/pages/documentation.html">Documentation</a>
       <a class="active" href="/pages/exercises.html">Exercises</a>
@@ -25,24 +25,24 @@
   <main class="exercise-shell">
     <aside class="exercise-sidebar">
       <p class="eyebrow">CYBERLAB · EXERCISES</p>
-      <h1>Øvelser</h1>
-      <label for="exerciseSearch">Søg i øvelser</label>
-      <input id="exerciseSearch" type="search" placeholder="Titel, emne eller målpind…">
-      <label for="exerciseCategory">Kategori</label>
-      <select id="exerciseCategory"><option value="">Alle kategorier</option></select>
+      <h1>Exercises</h1>
+      <label for="exerciseSearch">Search exercises</label>
+      <input id="exerciseSearch" type="search" placeholder="Title, topic or learning objective…">
+      <label for="exerciseCategory">Category</label>
+      <select id="exerciseCategory"><option value="">All categories</option></select>
       <p id="exerciseCount" class="exercise-muted"></p>
-      <nav id="exerciseList" aria-label="Øvelser og undersider"></nav>
+      <nav id="exerciseList" aria-label="Exercises and subpages"></nav>
     </aside>
-    <section class="exercise-main" aria-label="Øvelsens indhold">
+    <section class="exercise-main" aria-label="Exercise content">
       <div class="exercise-toolbar">
-        <p id="exerciseSync" role="status">Henter øvelser fra Git…</p>
-        <button id="exerciseRefresh" type="button">Opdater fra Git</button>
-        <a id="exerciseSource" href="https://github.com/EUD-cyber/eud-cyber/tree/main/EXERCISES" target="_blank" rel="noopener noreferrer">Se på Git ↗</a>
+        <p id="exerciseSync" role="status">Loading exercises from Git…</p>
+        <button id="exerciseRefresh" type="button">Refresh from Git</button>
+        <a id="exerciseSource" href="https://github.com/EUD-cyber/eud-cyber/tree/main/EXERCISES" target="_blank" rel="noopener noreferrer">View on Git ↗</a>
       </div>
       <p id="exerciseError" role="alert" hidden></p>
       <p id="exercisePageStatus" role="status"></p>
       <div id="exerciseMeta" class="exercise-meta"></div>
-      <article id="exerciseContent" class="exercise-document" aria-busy="true"><p>Indlæser oversigten…</p></article>
+      <article id="exerciseContent" class="exercise-document" aria-busy="true"><p>Loading overview…</p></article>
     </section>
   </main>
 </body>
