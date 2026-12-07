@@ -358,84 +358,24 @@ def guest_exec(vmid, code, timeout=120):
 def guac_bootstrap(lab, snapshot=None):
     state=load(lab)
     ssh=capture_credentials(state)
-    assets = Path(__file__).resolve().parents[1]/'GUACVM/capture'
-    def content(name):
-        if snapshot is None:return (assets.parent/name).read_text(encoding='utf-8')
-        if name not in snapshot['files']:raise ValueError('Missing capture asset in prepared GuacVM snapshot: '+name)
-        return base64.b64decode(snapshot['files'][name],validate=True).decode('utf-8')
-    payload = {'config': state, 'runtime': content('capture/runtime.py'),
-               'image': content('capture/image.json'),
-               'nginx': content('capture/nginx-location.conf'),
-               'nginx_files':content('capture/nginx-files.conf'),
-               'control': content('capture/control.py'), 'ssh':ssh,
-               'nat_manager': content('scripts/nat_manager.py'),
-               'api': {name:content('topology-api/'+name) for name in ('app.py','capture_api.py','capture_files.py')},
-               'web':{name:content('nginx/web/'+name) for name in ('capture-nav.js','capture.js','capture-files.js','capture.css','pages/capture.html')}}
-    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
-    code = '''import base64,json,os,subprocess
-from pathlib import Path
-p=json.loads(base64.b64decode('%s'))
-root=Path('/opt/cyberlab-capture');root.mkdir(parents=True,exist_ok=True)
-nginx=Path('/opt/guacamole/nginx/nginx.conf')
-text=nginx.read_text()
-old_fragment=p['nginx'].replace('# NET-05 optional GUI; browser access follows the trusted lab portal.','# NET-05 optional GUI; the upstream supplies its own lab basic authentication.')
-if old_fragment in text and p['nginx'] not in text:
-    nginx.write_text(text.replace(old_fragment,p['nginx'],1));text=nginx.read_text()
-if p['nginx'] not in text:
-    if 'location ^~ /wireshark/' in text or '# Cyberlab static frontend' not in text:
-        raise RuntimeError('Existing nginx configuration needs review before adding capture')
-    backup=nginx.with_suffix('.conf.before-capture')
-    if not backup.exists(): backup.write_text(text)
-    nginx.write_text(text.replace('    # Cyberlab static frontend',p['nginx']+'\\n    # Cyberlab static frontend',1))
-for name,key in [('runtime.py','runtime'),('image.json','image')]:
-    target=root/name;target.write_text(p[key]);target.chmod(0o600)
-text=nginx.read_text()
-if p['nginx_files'] not in text:
-    if 'location ^~ /api/capture/files' in text or '# Cyberlab static frontend' not in text:
-        raise RuntimeError('Existing nginx upload configuration needs review')
-    nginx.write_text(text.replace('    # Cyberlab static frontend',p['nginx_files']+'\\n    # Cyberlab static frontend',1))
-target=Path('/etc/cyberlab-capture.json');target.write_text(json.dumps(p['config']));target.chmod(0o600)
-for name,text in [('control.py',p['control']),('id_ed25519',p['ssh']['private_key']),('known_hosts',p['ssh']['known_hosts'])]:
-    target=root/name;target.write_text(text);target.chmod(0o600)
-target=Path('/opt/guacamole/scripts/nat_manager.py')
-backup=target.with_suffix('.py.before-capture')
-if target.exists() and not backup.exists(): backup.write_text(target.read_text())
-target.write_text(p['nat_manager']);target.chmod(0o755)
-for name,text in p['api'].items():
-    target=Path('/opt/guacamole/topology-api')/name
-    backup=target.with_suffix('.py.before-capture')
-    if target.exists() and not backup.exists(): backup.write_text(target.read_text())
-    target.write_text(text)
-web=Path('/opt/guacamole/nginx/web')
-for name,text in p['web'].items():
-    target=web/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
-for target in [web/'index.html',*list((web/'pages').glob('*.html'))]:
-    text=target.read_text()
-    if '/capture-nav.js' not in text:
-        target.write_text(text.replace('</body>','<script src="/capture-nav.js" defer></script></body>'))
-if subprocess.run(['which','ethtool'],stdout=subprocess.DEVNULL).returncode:
-    subprocess.run(['apt-get','update'],check=True,timeout=600)
-    subprocess.run(['apt-get','install','-y','ethtool'],check=True,timeout=600)
-subprocess.run(['/usr/bin/python3',str(root/'runtime.py'),'install'],check=True,timeout=2000)
-subprocess.run(['systemctl','restart','guac-nat-api'],check=True)
-subprocess.run(['docker','restart','cyberlab-topology-api'],check=True,timeout=120)
-subprocess.run(['docker','exec','cyberlab-nginx','nginx','-t'],check=True)
-subprocess.run(['docker','exec','cyberlab-nginx','nginx','-s','reload'],check=True)
-data=Path('/opt/guacamole/data/capture-installation.json')
-data.write_text(json.dumps({'version':1,'enabled':True,'lab':p['config']['lab'],'interface':'mirror0','gui':'/wireshark/'}))
-import ssl,time,urllib.request
-context=ssl._create_unverified_context()
-for attempt in range(180):
-    try:
-        with urllib.request.urlopen('https://127.0.0.1/api/capture',context=context,timeout=3) as r:
-            if not json.load(r).get('enabled'): raise RuntimeError('Capture API is not enabled')
-        with urllib.request.urlopen('https://127.0.0.1/wireshark/',context=context,timeout=3) as r:
-            if r.status!=200: raise RuntimeError('Wireshark GUI is not ready')
-        break
-    except Exception:
-        if attempt==179: raise RuntimeError('Capture API or Wireshark GUI failed readiness checks; inspect cloud-init-output.log')
-        time.sleep(1)
-''' % encoded
+    assets=Path(__file__).resolve().parents[1]/'GUACVM'
+    payload=dict(config=state,ssh=ssh)
+    if snapshot is not None:
+        if snapshot.get('version')!=2 or snapshot.get('lab')!=lab:raise ValueError('Expected matching downloaded GuacVM asset plan')
+        required=['capture/'+name for name in ('runtime.py','image.json','nginx-location.conf','nginx-files.conf','control.py','first_boot.py')]
+        if any(name not in snapshot['files'] for name in required):raise ValueError('Missing capture asset in prepared GuacVM plan')
+        encoded=base64.b64encode(json.dumps(payload).encode()).decode()
+        code="import base64,json,runpy\np=json.loads(base64.b64decode("+repr(encoded)+"))\nrunpy.run_path('/opt/guacamole/capture/first_boot.py')['install'](p['config'],p['ssh'])\n"
+    else:
+        # Explicit repair of an existing guest still transfers the local package by QGA.
+        names=['capture/'+name for name in ('runtime.py','image.json','nginx-location.conf','nginx-files.conf','control.py')]
+        names+=['scripts/nat_manager.py']
+        names+=['topology-api/'+p.name for p in (assets/'topology-api').glob('*.py')]
+        names+=['nginx/web/'+name for name in ('capture-nav.js','capture.js','capture-files.js','capture.css','pages/capture.html')]
+        payload['files']={name:(assets/name).read_text(encoding='utf-8') for name in names}
+        encoded=base64.b64encode(json.dumps(payload).encode()).decode()
+        module=(assets/'capture/first_boot.py').read_text(encoding='utf-8')
+        code="import base64,json\np=json.loads(base64.b64decode("+repr(encoded)+"))\nexec("+repr(module)+")\ninstall(p['config'],p['ssh'],p['files'])\n"
     return state,code
 
 
@@ -454,11 +394,13 @@ def render_guac(lab,snippet):
     match=re.search(r'^# CYBERLAB_GUAC_ASSETS ([A-Za-z0-9+/=]+)$',source,re.M)
     if not match:raise ValueError('Prepare GuacVM user-data before adding capture components')
     snapshot=json.loads(base64.b64decode(match[1],validate=True))
-    if snapshot.get('version')!=1 or snapshot.get('sha256')!=hashlib.sha256(json.dumps(snapshot['files'],sort_keys=True).encode()).hexdigest():
+    if snapshot.get('version')!=2 or snapshot.get('sha256')!=hashlib.sha256(json.dumps(snapshot['files'],sort_keys=True).encode()).hexdigest():
         raise ValueError('Prepared GuacVM asset snapshot is invalid')
     state,code=guac_bootstrap(lab,snapshot)
     entry='\n  - path: /opt/cyberlab-capture/bootstrap.py\n    owner: root:root\n    permissions: "0600"\n    encoding: b64\n    content: '+base64.b64encode(code.encode()).decode()+'\n'
-    atomic(snippet,source.replace('\nruncmd:\n',entry+'\nruncmd:\n',1))
+    rendered=source.replace('\nruncmd:\n',entry+'\nruncmd:\n',1)
+    if len(rendered.encode())>128*1024:raise ValueError('GuacVM capture userdata exceeds 128 KiB budget')
+    atomic(snippet,rendered)
     host_service()
     print('Wireshark and GuacVM capture components included in first-boot installation.')
 

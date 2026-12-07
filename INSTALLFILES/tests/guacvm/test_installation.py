@@ -10,7 +10,7 @@ class InstallationTests(unittest.TestCase):
     def test_compose_scope_secret_and_delivery(self):
         source = (ROOT/'GUACVM_userdata.yaml').read_text(encoding='utf-8')
         cloud = yaml.safe_load(source.replace('__GUACVM_LAB_ID__','16'))
-        compose = yaml.safe_load(next(f['content'] for f in cloud['write_files'] if f['path'].endswith('docker-compose.yml')))
+        compose = yaml.safe_load((ROOT/'bootstrap/docker-compose.yml').read_text().replace('__GUACVM_LAB_ID__','16'))
         api = compose['services']['topology-api']
         self.assertEqual(api['environment']['GUACVM_LAB_ID'],'16')
         self.assertNotIn('ports',api)
@@ -31,10 +31,10 @@ class InstallationTests(unittest.TestCase):
         self.assertIn('/run/cyberlab-nat:/run/cyberlab-nat:ro',api['volumes'])
         self.assertNotIn('/var/run/docker.sock',str(api))
         self.assertNotIn('privileged',api)
-        self.assertTrue(any(f['path'].endswith('guac-nat-api.service') for f in cloud['write_files']))
-        tmpfiles = next(f for f in cloud['write_files'] if f['path']=='/etc/tmpfiles.d/cyberlab-nat.conf')
+        self.assertTrue((ROOT/'bootstrap/guac-nat-api.service').is_file())
+        tmpfiles = dict(content=(ROOT/'bootstrap/cyberlab-nat.conf').read_text())
         self.assertIn('f /run/xtables.lock 0600 root root -',tmpfiles['content'])
-        unit = next(f['content'] for f in cloud['write_files'] if f['path'].endswith('guac-nat-api.service'))
+        unit = (ROOT/'bootstrap/guac-nat-api.service').read_text()
         self.assertIn('After=guac-nat.service systemd-tmpfiles-setup.service',unit)
         self.assertIn('systemd-tmpfiles --create /etc/tmpfiles.d/cyberlab-nat.conf',cloud['runcmd'])
 

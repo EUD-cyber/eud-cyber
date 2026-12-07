@@ -167,6 +167,7 @@ fi
 RESOURCE_KEYS=(OPNSENSE GUACVM KALI01 KALI02 VULNSRV01 VULNSRV02
                APPSRV01 CLIENT01 WAZUH TPOT01 MRNOBODY OTSRV01 SONIC)
 HARDWARE_SETTINGS=()
+export SONIC_CPU=4
 for resource_key in "${RESOURCE_KEYS[@]}"; do
     for resource_type in CPU MEM HDD; do
         setting="${resource_key}_${resource_type}"

@@ -1,0 +1,22 @@
+{
+  "bootstrap/generate-https-certificate.sh": {
+    "target": "/opt/guacamole/scripts/generate-https-certificate.sh",
+    "mode": "0755"
+  },
+  "bootstrap/docker-compose.yml": {
+    "target": "/opt/guacamole/docker-compose.yml",
+    "mode": "0644"
+  },
+  "bootstrap/cyberlab-nat.conf": {
+    "target": "/etc/tmpfiles.d/cyberlab-nat.conf",
+    "mode": "0644"
+  },
+  "bootstrap/guac-nat-api.service": {
+    "target": "/etc/systemd/system/guac-nat-api.service",
+    "mode": "0644"
+  },
+  "bootstrap/guac-nat.service": {
+    "target": "/etc/systemd/system/guac-nat.service",
+    "mode": "0644"
+  }
+}

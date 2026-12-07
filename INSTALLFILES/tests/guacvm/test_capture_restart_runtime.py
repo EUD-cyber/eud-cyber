@@ -24,7 +24,7 @@ class RestartSandboxTests(unittest.TestCase):
         self.assertEqual(os.geteuid(),0,'Run on a disposable systemd CI VM with sudo')
         runtime=load('capture_restart_runtime',ROOT/'capture/runtime.py')
         cloud=yaml.safe_load((ROOT/'GUACVM_userdata.yaml').read_text())
-        unit=next(f['content'] for f in cloud['write_files'] if f['path']=='/etc/systemd/system/guac-nat-api.service')
+        unit=(ROOT/'bootstrap/guac-nat-api.service').read_text()
         properties=[line for line in unit.splitlines() if line.startswith(
             ('NoNewPrivileges=','ProtectHome=','ProtectSystem=','RestrictAddressFamilies='))]
         self.assertIn('ProtectSystem=strict',properties)

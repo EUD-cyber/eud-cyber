@@ -177,7 +177,7 @@ def preflight(args):
             if address: reserved.add(address)
         if settings['address'] in reserved:
             raise ValueError('Management IP is reserved for a standard VM/switch')
-    if not 1 <= args.cores <= 32 or not 2048 <= args.memory <= 131072 or not re.fullmatch(r'[1-9][0-9]*G', args.disk):
+    if args.cores != 4 or not 2048 <= args.memory <= 131072 or not re.fullmatch(r'[1-9][0-9]*G', args.disk):
         raise ValueError('Invalid SONiC hardware settings')
     if int(args.disk[:-1]) < 16:
         raise ValueError('SONiC disk must be at least 16G (total size)')
@@ -311,7 +311,7 @@ def main():
     parser.add_argument('--new-switch', action='store_true', default=os.environ.get('SONIC_NEW_SWITCH') == '1')
     parser.add_argument('--management-ip', default=os.environ.get('SONIC_MANAGEMENT_IP') or None)
     parser.add_argument('--components',help='Explicit full-install selection for initial port descriptions')
-    parser.add_argument('--cores', type=int, default=2)
+    parser.add_argument('--cores', type=int, choices=(4,), default=4)
     parser.add_argument('--memory', type=int, default=4096)
     parser.add_argument('--disk', default='16G')
     parser.add_argument('--ports', type=int, default=int(os.environ.get('SONIC_PORTS', '20')))

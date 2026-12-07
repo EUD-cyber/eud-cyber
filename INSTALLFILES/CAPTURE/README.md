@@ -58,13 +58,14 @@ Installation happens during GuacVM cloud-init, before its first poweroff and
 snapshot. A readiness marker gates that poweroff; capture failure leaves the VM
 available for inspection. There is no second image-install boot stage.
 
-GuacVM preparation bundles frontend/API assets from the local checkout into
-cloud-init before the VM is created. The guest does not fetch those files from a
-moving GitHub `main` branch. Capture setup reads the same prepared asset snapshot,
-so a later repository update cannot replace its API with another version during
-boot. Missing local dependencies stop preparation before VM creation. Docker
-images and distribution packages still require their normal downloads; this
-snapshot covers CyberLab application assets, not an offline OS installation.
+GuacVM preparation pins frontend/API/capture files from the local checkout by
+Git commit and SHA256. A small cloud-init downloader fetches and verifies all
+files before application startup; source bodies are not duplicated in userdata.
+Capture uses the same verified local files, with private per-lab state in a small
+root-only loader. Missing local files stop preparation; download/checksum errors
+stop guest installation without a success marker. See [asset delivery and
+pre-boot size recovery](../GUACVM/ASSET-DELIVERY.md). Docker images and distribution
+packages still use their normal download paths.
 
 ## Responsibilities and identities
 

@@ -28,7 +28,7 @@ class BigNetworkTests(unittest.TestCase):
         self.assertEqual(result,dict(profile='Big',labs=1,components=[],network_mode='sonic'))
         base=menu.totals(profiles['Big']['rows'],base_only=True)
         sonic=view.resource_total(profiles['Big']['rows'],labs=2,base_only=True)
-        self.assertEqual(sonic['cpu'],2*(base['cpu']+2))
+        self.assertEqual(sonic['cpu'],2*(base['cpu']+4))
         self.assertEqual(sonic['memory_mib'],2*(base['memory_mib']+4096))
         self.assertEqual(sonic['disk_gib'],2*(base['disk_gib']+16))
         self.assertEqual(sonic['vms'],10)

@@ -1,0 +1,15 @@
+[Unit]
+Description=Cyberlab v2 Guacamole NAT
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/guacamole/nat.sh apply
+ExecReload=/opt/guacamole/nat.sh apply
+ExecStop=/opt/guacamole/nat.sh remove
+RemainAfterExit=true
+
+[Install]
+WantedBy=multi-user.target

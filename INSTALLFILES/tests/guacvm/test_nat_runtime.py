@@ -17,7 +17,7 @@ class RuntimeTests(unittest.TestCase):
     def test_volatile_lock_recreated_before_sandbox_and_existing_inode_preserved(self):
         self.assertEqual(os.geteuid(),0,'Run with sudo on a disposable CI VM')
         cloud=yaml.safe_load((ROOT/'GUACVM_userdata.yaml').read_text())
-        spec=next(f['content'] for f in cloud['write_files'] if f['path']=='/etc/tmpfiles.d/cyberlab-nat.conf')
+        spec=(ROOT/'bootstrap/cyberlab-nat.conf').read_text()
         with tempfile.TemporaryDirectory(prefix='guac-nat-runtime-',dir='/run') as tmp:
             lock=Path(tmp)/'xtables.lock'
             conf=Path(tmp)/'tmpfiles.conf'

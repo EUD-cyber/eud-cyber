@@ -140,7 +140,7 @@ Each lab receives dedicated virtual network infrastructure and lab-specific VM n
 
 ### Optional SONiC network
 
-**Big → SONiC** provisions one SONiC VS switch per lab: 20 access ports, VLAN **100 for LAN1**, **200 for LAN2**, and **300 for LAN3**, with separate OOBM management (primary switch: `172.20.0.201/24`). OPNsense supplies routing; the switch has no data IP addresses. The switch defaults add **2 vCPU, 4 GiB RAM and a 16 GiB disk** per lab. Normal OVS remains available in Big; Mini uses Normal OVS.
+**Big → SONiC** provisions one SONiC VS switch per lab: 20 access ports, VLAN **100 for LAN1**, **200 for LAN2**, and **300 for LAN3**, with separate OOBM management (primary switch: `172.20.0.201/24`). OPNsense supplies routing; the switch has no data IP addresses. Each switch adds a fixed **4 vCPU**, default **4 GiB RAM and a 16 GiB disk** per lab; the installation menu includes these resources. Normal OVS remains available in Big; Mini uses Normal OVS.
 
 Each data port has its own OVS cable, named after the SONiC interface, for example `SW_LAN1_Eth4` → `Ethernet4` in lab1. SONiC's tested Force10-S6000 profile numbers ports `Ethernet0, Ethernet4, …, Ethernet76`. The fixed plan assigns selected VMs to their original LAN and reserves slots for unselected optional VMs. Full installations set initial port descriptions from the selected roles; students can edit descriptions afterward. Six spare cables are available for manually added VMs; Ethernet72 is reserved for OT-SRV01. Leave the Proxmox VLAN Tag empty on these access cables and configure the guest IP/gateway for the selected VLAN.
 
