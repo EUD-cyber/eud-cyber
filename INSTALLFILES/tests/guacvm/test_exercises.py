@@ -1,0 +1,139 @@
+"""Exercise discovery, revision consistency and shared/offline cache contracts."""
+import base64
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+from flask import Flask
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'GUACVM/topology-api'))
+sys.path.insert(0,str(ROOT/'GUACVM'))
+import exercises as service
+import prepare_install
+
+
+class Upstream:
+    def __init__(self):
+        self.revision='a'*40;self.clock=1000;self.offline=False;self.calls=[];self.removed=False
+    def __call__(self,url):
+        self.calls.append(url)
+        if self.offline:raise OSError('network unavailable')
+        if url.endswith('/git/ref/heads/main'):return json.dumps(dict(object=dict(sha=self.revision))).encode()
+        if url.endswith('/git/trees/'+self.revision):return json.dumps(dict(tree=[dict(path='EXERCISES',type='tree',sha='c'*40)])).encode()
+        if url.endswith('?recursive=1'):
+            paths=['README.md','metadata.json','evil/README.md','BAD/../README.md']
+            if not self.removed:paths.append('TANK/README.md')
+            if self.revision=='b'*40:paths.append('TANK/ADVANCED/README.md')
+            return json.dumps(dict(tree=[dict(path=p,type='blob',mode='120000' if p.startswith('evil') else '100644',size=50) for p in paths])).encode()
+        if url.endswith('/metadata.json'):
+            return json.dumps(dict(version=1,pages={'EXERCISES/TANK/README.md':dict(title='Water tank',category='OT',objectives=[])})).encode()
+        if url.startswith(service.RAW+self.revision+'/EXERCISES/'):
+            return ('# '+url.split('/EXERCISES/')[1]+' '+self.revision[0]).encode()
+        raise AssertionError('Unexpected URL: '+url)
+
+
+class ExerciseTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.up=Upstream();self.path=Path(self.temp.name)/'cache.json'
+        self.library=service.Library(self.path,self.up,lambda:self.up.clock)
+        self.app=Flask(__name__);self.app.register_blueprint(service.api)
+        self.patcher=patch.object(service,'library',self.library);self.patcher.start();self.addCleanup(self.patcher.stop)
+        self.client=self.app.test_client()
+
+    def test_discovers_nested_pages_updates_content_and_removes_deleted_pages(self):
+        first=self.client.get('/api/exercises').json
+        self.assertEqual(len(first['pages']),2)
+        self.assertEqual(next(p for p in first['pages'] if p['path'].endswith('TANK/README.md'))['title'],'Water tank')
+        self.assertEqual(self.client.get('/api/exercises/page?path=EXERCISES/TANK/README.md').json['revision'],'a'*40)
+        self.up.revision='b'*40;self.up.clock+=301
+        second=self.client.get('/api/exercises').json
+        self.assertTrue(any('/ADVANCED/' in p['path'] for p in second['pages']))
+        page=self.client.get('/api/exercises/page?path=EXERCISES/TANK/README.md').json
+        self.assertEqual(page['revision'],'b'*40);self.assertTrue(page['markdown'].endswith('b'))
+        self.up.removed=True;self.up.revision='d'*40;self.up.clock+=301
+        self.assertFalse(any(p['path']=='EXERCISES/TANK/README.md' for p in self.client.get('/api/exercises').json['pages']))
+        self.assertEqual(self.client.get('/api/exercises/page?path=EXERCISES/TANK/README.md').status_code,404)
+
+    def test_cache_survives_restart_and_reports_offline(self):
+        self.library.catalogue();self.library.document('EXERCISES/TANK/README.md')
+        self.up.clock+=301;self.up.offline=True
+        second=service.Library(self.path,self.up,lambda:self.up.clock)
+        self.assertTrue(second.catalogue()['stale'])
+        result=second.document('EXERCISES/TANK/README.md')
+        self.assertTrue(result['stale']);self.assertIn('a'*40,result['source'])
+        before=len(self.up.calls);second.catalogue();self.assertEqual(len(self.up.calls),before)
+
+    def test_missing_cache_is_clear_503_and_unknown_paths_never_fetch(self):
+        self.up.offline=True
+        self.assertEqual(self.client.get('/api/exercises').status_code,503)
+        self.assertEqual(self.client.get('/api/exercises/page').status_code,503)
+        before=len(self.up.calls)
+        for path in ['../passwd','https://evil.test/a','EXERCISES/../../etc/README.md']:
+            self.assertEqual(self.client.get('/api/exercises/page',query_string={'path':path}).status_code,404)
+        self.assertEqual(len(self.up.calls),before)
+
+    def test_throttled_shared_refresh_uses_one_ref_check_for_unchanged_commit(self):
+        self.library.catalogue();before=len(self.up.calls)
+        second=service.Library(self.path,self.up,lambda:self.up.clock)
+        second.catalogue(True);self.assertEqual(len(self.up.calls),before)
+        self.up.clock+=121;second.catalogue(True)
+        self.assertEqual(len(self.up.calls),before+1)
+        self.assertTrue(self.up.calls[-1].endswith('/git/ref/heads/main'))
+
+    @unittest.skipIf(sys.platform=='win32','Production Linux file lock')
+    def test_independent_workers_share_one_upstream_refresh(self):
+        from concurrent.futures import ThreadPoolExecutor
+        def slow(url):time.sleep(.02);return self.up(url)
+        workers=[service.Library(self.path,slow,lambda:self.up.clock) for _ in range(2)]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda worker:worker.catalogue(),workers))
+        self.assertEqual(len(self.up.calls),5)
+        self.assertEqual(results[0]['revision'],results[1]['revision'])
+
+    def test_failed_new_page_returns_old_revision_with_warning(self):
+        self.library.catalogue();self.library.document('EXERCISES/TANK/README.md')
+        self.up.revision='b'*40;self.up.clock+=301;self.library.catalogue();self.up.offline=True
+        result=self.library.document('EXERCISES/TANK/README.md')
+        self.assertTrue(result['stale']);self.assertEqual(result['revision'],'a'*40)
+        with self.assertRaisesRegex(RuntimeError,'not cached'):self.library.document('EXERCISES/TANK/ADVANCED/README.md')
+
+    def test_truncated_or_oversize_tree_does_not_replace_good_catalogue(self):
+        self.library.catalogue();self.up.clock+=301
+        original=self.up.__call__
+        def malformed(url):
+            if '?recursive=1' in url:return b'{"truncated":true,"tree":[]}'
+            return original(url)
+        self.up.revision='b'*40;self.library.get=malformed
+        result=self.library.catalogue();self.assertTrue(result['stale']);self.assertEqual(result['revision'],'a'*40)
+
+    def test_all_content_metadata_links_and_bundled_assets_are_delivered(self):
+        metadata=json.loads((ROOT.parent/'EXERCISES/metadata.json').read_text(encoding='utf-8'))
+        discovered={p.relative_to(ROOT.parent).as_posix() for p in (ROOT.parent/'EXERCISES').rglob('README.md')}
+        self.assertTrue(set(metadata['pages'])<=discovered)
+        import re
+        from urllib.parse import unquote
+        for name in discovered:
+            page=ROOT.parent/name
+            for link in re.findall(r'\]\(([^)]+)\)',page.read_text(encoding='utf-8')):
+                if '://' in link or link.startswith('#'):continue
+                target=unquote(link.split('#',1)[0])
+                self.assertTrue((page.parent/target).exists(),name+': '+link)
+        cloud=prepare_install.bundle_assets((ROOT/'GUACVM/GUACVM_userdata.yaml').read_text(encoding='utf-8'))
+        marker=next(line for line in cloud.splitlines() if line.startswith('# CYBERLAB_GUAC_ASSETS '))
+        files=json.loads(base64.b64decode(marker.split(' ',2)[2]))['files']
+        for name in ['topology-api/exercises.py','nginx/web/exercises.js','nginx/web/exercises.css','nginx/web/pages/exercises.html','nginx/web/vendor/marked.umd.js','nginx/web/vendor/purify.min.js']:
+            self.assertIn(name,files)
+        web=ROOT/'GUACVM/nginx/web'
+        for page in [web/'index.html',*(web/'pages').glob('*.html')]:
+            self.assertIn('/pages/exercises.html',page.read_text(encoding='utf-8'))
+        for filename,digest in [('marked.umd.js','ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc'),('purify.min.js','a13be6d8a4a810f42894a3112b219d642e403146100afee22d923a0ae9476d64')]:
+            self.assertEqual(hashlib.sha256((web/'vendor'/filename).read_bytes()).hexdigest(),digest)
+
+
+if __name__=='__main__':unittest.main(verbosity=2)

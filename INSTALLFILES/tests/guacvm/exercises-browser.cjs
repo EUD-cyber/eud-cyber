@@ -1,0 +1,74 @@
+/* Real portal rendering with deterministic Git API fixtures; no production writes. */
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../../../'),web=path.join(root,'INSTALLFILES/GUACVM/nginx/web');
+const metadata=JSON.parse(fs.readFileSync(path.join(root,'EXERCISES/metadata.json'))).pages;
+let revision='a'.repeat(40),stale=false,fail=false,delay=false;
+const pages=()=>[...Object.entries(metadata).map(([p,v])=>({path:p,...v})),...(revision[0]==='b'?[{path:'EXERCISES/NEW/README.md',title:'New Git exercise',category:'New',summary:'Appears without reinstall',difficulty:'',objectives:[]}]:[]),{path:'EXERCISES/UNSAFE/README.md',title:'Unsafe content fixture',category:'Testing',summary:'',difficulty:'',objectives:[]}];
+const server=http.createServer(async(req,res)=>{
+  const url=new URL(req.url,'http://localhost');
+  if(url.pathname==='/api/capture'){res.setHeader('Content-Type','application/json');res.end('{"enabled":false}');return;}
+  if(url.pathname.startsWith('/api/exercises')) {
+    res.setHeader('Content-Type','application/json');
+    if(fail){res.statusCode=503;res.end('{"error":"Git unavailable; no cached page"}');return;}
+    if(url.pathname==='/api/exercises') {res.end(JSON.stringify({pages:pages(),revision,checkedAt:1796650000,stale}));return;}
+    const p=url.searchParams.get('path');let markdown;
+    if(p==='EXERCISES/NEW/README.md')markdown='# Newly published exercise\n\nUpdated automatically.';
+    else if(p==='EXERCISES/UNSAFE/README.md')markdown='# Untrusted\n\n<script>window.pwned=1</script><img src="https://tracker.invalid/image" onerror="window.pwned=1"><iframe srcdoc="x"></iframe><form><input name="exerciseSearch"></form>\n\n[Bad](javascript:alert(1))\n\n[Malformed](http://[)\n\n```html\n<script>example only</script>\n```';
+    else markdown=fs.readFileSync(path.join(root,p),'utf8');
+    if(delay&&p==='EXERCISES/OT-WATER-TANK/README.md')await new Promise(r=>setTimeout(r,350));
+    res.end(JSON.stringify({path:p,revision,markdown,fetchedAt:1796650000,stale,source:'https://github.com/EUD-cyber/eud-cyber/blob/'+revision+'/'+p}));return;
+  }
+  const file=path.join(web,url.pathname==='/'?'index.html':url.pathname);
+  if(!file.startsWith(web+path.sep)||!fs.existsSync(file)){res.statusCode=404;res.end();return;}
+  res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(file));
+});
+(async()=>{
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+  const browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try {
+    await page.goto(base+'/pages/exercises.html');await page.locator('#exerciseContent h1').waitFor();
+    assert.match(await page.locator('#exerciseContent').innerText(),/CyberLab exercises/);
+    assert.equal(await page.locator('nav.tabs a.active').innerText(),'Exercises');
+    await page.locator('#exerciseSearch').fill('water tank');await page.locator('#exerciseList a').filter({hasText:'OT: water tank'}).click();
+    await page.locator('#exerciseContent h1').filter({hasText:'Observe and control'}).waitFor();
+    assert.ok(await page.locator('#exerciseContent pre').count()>0);
+    await page.locator('#exerciseSearch').fill('');
+    const link=page.locator('#exerciseContent a').filter({hasText:'visual HMI'});await link.click();
+    await page.locator('#exerciseContent h1').filter({hasText:'Build a visual HMI'}).waitFor();
+    assert.match(page.url(),/OT-HMI/);
+    await page.goBack();await page.locator('#exerciseContent h1').filter({hasText:'Observe and control'}).waitFor();
+    await page.locator('#exerciseCategory').selectOption('OT / ICS');
+    assert.equal(await page.locator('#exerciseList a').count(),6);
+    fs.mkdirSync('guacvm-evidence',{recursive:true});
+    await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);
+    await page.screenshot({path:'guacvm-evidence/exercises-desktop.png',fullPage:true});
+    // New content is discovered by sync, without reloading/installing the portal.
+    revision='b'.repeat(40);await page.locator('#exerciseRefresh').click();
+    await page.waitForFunction(()=>!document.getElementById('exerciseRefresh').disabled);
+    await page.locator('#exerciseCategory').selectOption('');
+    await page.locator('#exerciseList a').filter({hasText:'New Git exercise'}).click();
+    await page.locator('#exerciseContent h1').filter({hasText:'Newly published'}).waitFor();
+    stale=true;await page.locator('#exerciseRefresh').click();
+    await page.locator('#exercisePageStatus').filter({hasText:'Gemt kopi'}).waitFor();
+    await page.locator('#exerciseList a').filter({hasText:'Unsafe content fixture'}).click();
+    await page.locator('#exerciseContent h1').filter({hasText:'Untrusted'}).waitFor();
+    assert.equal(await page.evaluate(()=>window.pwned),undefined);
+    assert.equal(await page.locator('#exerciseContent script,#exerciseContent iframe,#exerciseContent img,#exerciseContent form,#exerciseContent input,#exerciseContent a[href^="javascript:"]').count(),0);
+    assert.match(await page.locator('#exerciseContent pre').innerText(),/<script>example only/);
+    assert.equal(await page.locator('#exerciseSearch').count(),1);
+    fail=true;await page.locator('#exerciseRefresh').click();
+    await page.locator('#exerciseError').filter({hasText:'Git unavailable'}).waitFor();
+    fail=false;stale=false;delay=true;
+    await page.locator('#exerciseList a').filter({hasText:'OT: water tank'}).click();
+    await page.locator('#exerciseList a').filter({hasText:'OT: cooling loop'}).click();
+    await page.locator('#exerciseContent h1').filter({hasText:'Cooling loop:'}).waitFor();
+    await page.waitForTimeout(500);assert.match(await page.locator('#exerciseContent h1').innerText(),/Cooling loop:/);
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);
+    await page.screenshot({path:'guacvm-evidence/exercises-mobile.png',fullPage:true});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.deepEqual(errors,[]);console.log('Exercises browser: navigation, live update, cached mode, XSS, race and mobile passed.');
+  } finally {await browser.close();await new Promise(r=>server.close(r));}
+})().catch(error=>{console.error(error);process.exitCode=1;server.close();});

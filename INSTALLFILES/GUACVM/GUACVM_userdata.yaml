@@ -387,6 +387,7 @@ runcmd:
   - mkdir -p /opt/guacamole/record
   - mkdir -p /opt/guacamole/backups
   - mkdir -p /opt/guacamole/scripts
+  - mkdir -p /opt/guacamole/nginx/web/vendor
   - mkdir -p /opt/guacamole/nginx/web/pages
   - mkdir -p /opt/guacamole/nginx/certs
   - mkdir -p /opt/guacamole/topology-api
@@ -412,6 +413,14 @@ runcmd:
   - wget -O /opt/guacamole/nginx/web/capture.css https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/capture.css
   - wget -O /opt/guacamole/nginx/web/pages/capture.html https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/pages/capture.html
   - wget -O /opt/guacamole/nginx/web/sessions.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/sessions.js
+  - wget -O /opt/guacamole/nginx/web/exercises.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/exercises.js
+  - wget -O /opt/guacamole/nginx/web/exercises.css https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/exercises.css
+  - wget -O /opt/guacamole/nginx/web/pages/exercises.html https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/pages/exercises.html
+  - wget -O /opt/guacamole/nginx/web/vendor/marked.umd.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/vendor/marked.umd.js
+  - wget -O /opt/guacamole/nginx/web/vendor/purify.min.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/vendor/purify.min.js
+  - wget -O /opt/guacamole/nginx/web/vendor/MARKED-LICENSE https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/vendor/MARKED-LICENSE
+  - wget -O /opt/guacamole/nginx/web/vendor/DOMPURIFY-LICENSE https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/vendor/DOMPURIFY-LICENSE
+  - wget -O /opt/guacamole/topology-api/exercises.py https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/topology-api/exercises.py
   - wget -O /opt/guacamole/nginx/web/documentation.js https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/web/documentation.js
   - wget -O /opt/guacamole/nginx/nginx.conf https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/nginx/nginx.conf
   # Pages

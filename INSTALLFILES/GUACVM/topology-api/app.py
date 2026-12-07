@@ -10,6 +10,7 @@ from typing import Any
 from flask import Flask, jsonify, request
 from connections import api as connections_api
 from capture_api import api as capture_api
+from exercises import api as exercises_api
 from connections import database, initialize, lab_id
 import nat_client
 import provisioning
@@ -20,6 +21,7 @@ app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
 app.register_blueprint(connections_api)
 app.register_blueprint(capture_api)
+app.register_blueprint(exercises_api)
 nat_client.start(database,initialize,lab_id)
 
 DATA_DIR = Path("/data")

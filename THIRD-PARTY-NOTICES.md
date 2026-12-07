@@ -65,6 +65,13 @@ and meet their license obligations if redistributing the container or VM image.
 
 For deployment and operation, see the [SONiC guide](INSTALLFILES/SONIC/README.md)
 and [Packet Capture guide](INSTALLFILES/CAPTURE/README.md).
+## Exercises portal libraries
+
+The portal locally serves Marked 18.4.0 and DOMPurify 3.5.1. Exact download URLs,
+checksums and upstream license files are in
+[the vendored library folder](INSTALLFILES/GUACVM/nginx/web/vendor/README.md).
+Retain library headers and accompanying license texts when distributing GuacVM.
+
 ## OT exercise applications
 
 The OT Compose files reference upstream container images by digest. They do not

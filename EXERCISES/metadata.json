@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "pages": {
+    "EXERCISES/JUICESHOP/README.md": {
+      "title": "Juice Shop",
+      "category": "Web security",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WEB-WAF-DVWA/README.md": {
+      "title": "WAF and DVWA",
+      "category": "Web security",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/KALI-PASSWORD/README.md": {
+      "title": "Kali password recovery",
+      "category": "Investigation",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WIRESHARK/README.md": {
+      "title": "Wireshark: offline and live",
+      "category": "Networks",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WAZUH-SSH/README.md": {
+      "title": "Wazuh SSH anomaly detection",
+      "category": "Detection",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/NETWORK/README.md": {
+      "title": "Network segmentation",
+      "category": "Networks",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/SURICATA/README.md": {
+      "title": "Suricata IDS",
+      "category": "Detection",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/RADIUS/README.md": {
+      "title": "RADIUS and LDAP",
+      "category": "Networks",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/IPS/README.md": {
+      "title": "IPS helper",
+      "category": "Detection",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/MRNOBODY/README.md": {
+      "title": "MrNobody scenarios",
+      "category": "Detection",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/TPOT/README.md": {
+      "title": "T-Pot telemetry",
+      "category": "Detection",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/OPENVAS/README.md": {
+      "title": "Optional GVM / OpenVAS",
+      "category": "Detection",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/ASR/README.md": {
+      "title": "Optional Windows ASR / WMI",
+      "category": "Detection",
+      "summary": "",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/OT-WATER-TANK/README.md": {
+      "title": "OT: water tank",
+      "category": "OT / ICS",
+      "summary": "Modbus control and process response",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/OT-COOLING/README.md": {
+      "title": "OT: cooling loop",
+      "category": "OT / ICS",
+      "summary": "Manual/automatic control and alarms",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/OT-HMI/README.md": {
+      "title": "OT: visual HMI",
+      "category": "OT / ICS",
+      "summary": "Build a cross-zone FUXA HMI",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/OT-MQTT/README.md": {
+      "title": "OT: MQTT telemetry",
+      "category": "OT / ICS",
+      "summary": "Publish/subscribe across LAN2 and LAN3",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/OT-NODERED/README.md": {
+      "title": "OT: Node-RED flow",
+      "category": "OT / ICS",
+      "summary": "Parse telemetry and route alarm messages",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/OT-OPENPLC/README.md": {
+      "title": "OT: OpenPLC extension",
+      "category": "OT / ICS",
+      "summary": "Supply and validate an Editor project",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/README.md": {
+      "title": "Overview",
+      "category": "Overview",
+      "summary": "Available exercises, preparation and evidence",
+      "difficulty": "",
+      "objectives": []
+    }
+  }
+}
