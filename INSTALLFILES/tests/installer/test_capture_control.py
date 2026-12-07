@@ -11,7 +11,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from test_capture import module,ROOT,state,host
+from test_capture import module,ROOT,state,host,guest,docker_item
 switch=module('switch_capture','SONIC/capture_control.py')
 broker=module('capture_broker','GUACVM/capture/control.py')
 sys.path.insert(0,str(ROOT))
@@ -228,6 +228,33 @@ class BrokerAndBootstrapTests(unittest.TestCase):
                 command.reset_mock()
                 with self.assertRaises(ValueError): broker.request('start',dict(port='Ethernet4',direction='both',host='other'))
                 command.assert_not_called()
+
+    def test_viewer_restart_uses_only_fixed_local_runtime_and_rejects_targets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config=Path(tmp)/'config';config.write_text(json.dumps(state()))
+            with patch.object(broker,'CONFIG',config),patch.object(broker.subprocess,'run',return_value=
+                    subprocess.CompletedProcess([],0,'{"restarted":true,"interface":"mirror0"}')) as command:
+                self.assertEqual(broker.request('restart-viewer',{}),{'restarted':True,'interface':'mirror0'})
+                self.assertEqual(command.call_args.args[0],['/usr/bin/python3',str(broker.ROOT/'runtime.py'),'restart-viewer'])
+                self.assertNotIn('shell',command.call_args.kwargs)
+                command.reset_mock()
+                for body in ({'container':'other'},{'host':'other'},{'port':'Ethernet4'}):
+                    with self.assertRaises(ValueError):broker.request('restart-viewer',body)
+                command.assert_not_called()
+
+    def test_viewer_restart_validates_owned_container_and_reattaches_capture(self):
+        with patch.object(guest,'container',return_value=docker_item()),patch.object(guest,'run') as command, \
+             patch.object(guest,'attach',return_value=True) as attach:
+            self.assertEqual(guest.restart_viewer(state()),dict(restarted=True,interface='mirror0'))
+            command.assert_called_once_with('docker','restart','--time','5',guest.CONTAINER)
+            attach.assert_called_once_with(state())
+        for result in (None,):
+            with patch.object(guest,'container',return_value=result),patch.object(guest,'run') as command:
+                with self.assertRaises(RuntimeError):guest.restart_viewer(state())
+                command.assert_not_called()
+        with patch.object(guest,'container',side_effect=RuntimeError('Foreign container')),patch.object(guest,'run') as command:
+            with self.assertRaises(RuntimeError):guest.restart_viewer(state())
+            command.assert_not_called()
     def test_first_boot_render_includes_control_and_frontend_and_preserves_no_capture_path(self):
         sys.path.insert(0,str(ROOT))
         import yaml

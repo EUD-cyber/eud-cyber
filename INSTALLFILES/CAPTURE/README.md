@@ -36,6 +36,16 @@ snapshots are identified. Renaming a VM or port description does not rename cabl
 Wireshark can be embedded or opened at `https://GUACVM/wireshark/`. There is no
 separate Wireshark password, matching this trusted lab portal's existing access
 model. It has no published Docker ports; access goes through portal HTTPS.
+
+If the Wireshark window is closed inside the desktop, use **Genstart Wireshark**
+on the Packet Capture page. After confirmation it restarts only the owned
+Wireshark container, restores `mirror0`, waits for the GUI endpoint and reloads
+the embedded view. This affects the shared lab desktop: unsaved recordings are
+lost, while saved/uploaded files and the switch's source-mirroring rules remain.
+Start a new recording explicitly after restart. A browser refresh or opening a
+new tab alone does not relaunch a closed application. The API has no Docker
+socket or arbitrary container/command parameter; the fixed root helper performs
+this optional capture-only operation. A missing/unowned container is refused.
 Installation happens during GuacVM cloud-init, before its first poweroff and
 snapshot. A readiness marker gates that poweroff; capture failure leaves the VM
 available for inspection. There is no second image-install boot stage.

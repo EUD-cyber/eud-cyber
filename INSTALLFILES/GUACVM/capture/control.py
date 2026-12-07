@@ -12,13 +12,23 @@ PORTS=[f'Ethernet{n}' for n in range(0,80,4)]
 
 
 def request(action,body):
-    if not isinstance(body,dict) or action not in ('ports','status','start','stop'):
+    if not isinstance(body,dict) or action not in ('ports','status','start','stop','restart-viewer'):
         raise ValueError('Invalid capture operation')
     expected={'port','direction'} if action=='start' else set()
     if set(body)!=expected or (action=='start' and (body['port'] not in PORTS or body['direction'] not in ('rx','tx','both'))):
         raise ValueError('Select one allowlisted port and direction')
     if not CONFIG.exists(): raise ValueError('Capture is not installed for this lab')
     config=json.loads(CONFIG.read_text())
+    if action=='restart-viewer':
+        # A fixed local operation; no Docker socket or arbitrary target in the API.
+        try:
+            response=subprocess.run(['/usr/bin/python3',str(ROOT/'runtime.py'),'restart-viewer'],
+                capture_output=True,text=True,timeout=40,check=True)
+            result=json.loads(response.stdout)
+            if result.get('restarted') is not True: raise ValueError('Unexpected restart result')
+            return result
+        except (OSError,ValueError,subprocess.SubprocessError):
+            raise RuntimeError('Wireshark could not restart; check the GuacVM capture service') from None
     address=str(ipaddress.IPv4Address(config['switch_address']))
     if not address.startswith('172.20.0.') or config.get('version')!=1:
         raise ValueError('Invalid installed switch address')

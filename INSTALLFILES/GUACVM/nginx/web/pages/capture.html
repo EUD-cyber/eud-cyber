@@ -69,7 +69,9 @@
       </div>
     </section>
     <section id="wiresharkPanel" class="capture-card" hidden>
-      <div class="capture-view-heading"><div><h2>Wireshark</h2><p class="capture-muted">Vælg mirror0, og start capture. Vis fx <code>icmp || arp</code>.</p></div><div class="capture-actions"><button id="openEmbedded" type="button">Vis Wireshark her</button><a class="capture-link" href="/wireshark/" target="_blank" rel="noopener">Åbn i nyt vindue ↗</a></div></div>
+      <div class="capture-view-heading"><div><h2>Wireshark</h2><p class="capture-muted">Vælg mirror0, og start capture. Vis fx <code>icmp || arp</code>.</p></div><div class="capture-actions"><button id="openEmbedded" type="button">Vis Wireshark her</button><button id="restartWireshark" type="button">Genstart Wireshark</button><a class="capture-link" href="/wireshark/" target="_blank" rel="noopener">Åbn i nyt vindue ↗</a></div></div>
+      <p class="capture-muted">Lukket programvinduet? Genstart Wireshark åbner det igen for labbets brugere. Gem optagelser først; switchens spejling fortsætter.</p>
+      <p id="viewerStatus" class="capture-muted" role="status" aria-live="polite"></p>
       <p id="viewerHint" class="capture-muted">Åbn visningen herunder eller i et separat vindue. Intet ekstra Wireshark-login.</p>
       <iframe id="wiresharkFrame" title="Wireshark packet capture" allow="clipboard-read; clipboard-write; fullscreen" hidden></iframe>
     </section>

@@ -23,7 +23,7 @@ def feature():
 
 def call(action,body):
     if not enabled(): return jsonify(error='Capture is not installed',enabled=False),404
-    client=nat_client.UnixConnection('localhost',timeout=25)
+    client=nat_client.UnixConnection('localhost',timeout=50 if action=='restart-viewer' else 25)
     try:
         client.request('POST','/capture/'+action,json.dumps(body),{'Content-Type':'application/json'})
         response=client.getresponse();data=json.loads(response.read(65537))
@@ -59,6 +59,10 @@ def start(): return call('start',request.get_json())
 
 @api.post('/api/capture/stop')
 def stop(): return call('stop',request.get_json())
+
+
+@api.post('/api/capture/restart-viewer')
+def restart_viewer(): return call('restart-viewer',request.get_json())
 
 
 @api.errorhandler(capture_files.FileError)

@@ -1,5 +1,6 @@
 """Host logic tests; no root or firewall mutation. Linux standard library only."""
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -10,6 +11,20 @@ manager=importlib.util.module_from_spec(spec);spec.loader.exec_module(manager)
 
 
 class NatHostTests(unittest.TestCase):
+    def test_viewer_restart_route_forwards_only_to_capture_broker(self):
+        import io
+        from types import SimpleNamespace
+        body=b'{}';output=io.BytesIO()
+        handler=SimpleNamespace(path='/capture/restart-viewer',headers={'Content-Length':str(len(body))},
+            rfile=io.BytesIO(body),wfile=output,send_response=lambda _:None,
+            send_header=lambda *args:None,end_headers=lambda:None)
+        with patch.object(manager,'capture_request',return_value={'restarted':True}) as request, \
+             patch.object(manager,'apply') as apply:
+            manager.Handler.do_POST(handler)
+            request.assert_called_once_with('restart-viewer',{})
+            apply.assert_not_called()
+        self.assertEqual(json.loads(output.getvalue()),{'restarted':True})
+
     def test_auto_port_avoids_listeners_live_rules_ranges_and_proposed_reservations(self):
         saved='-A DOCKER -p tcp --dport 3001:3002 -j DNAT --to-destination 1.2.3.4:80\n-A CYBERLAB_DNAT -p tcp --dport 3003 -j DNAT --to-destination 172.20.0.99:80'
         rules=[dict(key='reserved-in-db',externalPort=3004,host='172.20.0.99',port=80),dict(key='new-web',externalPort=None,host='172.20.0.99',port=8123)]
