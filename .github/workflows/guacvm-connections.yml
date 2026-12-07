@@ -46,6 +46,8 @@ jobs:
         run: sudo -E $(which python) INSTALLFILES/tests/guacvm/test_nat_network.py
       - name: Missing volatile lock and systemd sandbox regression
         run: sudo -E $(which python) INSTALLFILES/tests/guacvm/test_nat_runtime.py
+      - name: Wireshark restart through the real NAT systemd sandbox
+        run: sudo -E $(which python) INSTALLFILES/tests/guacvm/test_capture_restart_runtime.py
       - run: |
           bash -n INSTALLFILES/GUACVM/GUACVM_installer.sh INSTALLFILES/GUACVM/scripts/*.sh
           node --check INSTALLFILES/GUACVM/nginx/web/connections.js

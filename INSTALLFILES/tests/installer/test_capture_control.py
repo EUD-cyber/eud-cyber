@@ -229,18 +229,22 @@ class BrokerAndBootstrapTests(unittest.TestCase):
                 with self.assertRaises(ValueError): broker.request('start',dict(port='Ethernet4',direction='both',host='other'))
                 command.assert_not_called()
 
-    def test_viewer_restart_uses_only_fixed_local_runtime_and_rejects_targets(self):
+    def test_viewer_restart_uses_only_fixed_service_outside_nat_sandbox_and_rejects_targets(self):
         with tempfile.TemporaryDirectory() as tmp:
             config=Path(tmp)/'config';config.write_text(json.dumps(state()))
             with patch.object(broker,'CONFIG',config),patch.object(broker.subprocess,'run',return_value=
                     subprocess.CompletedProcess([],0,'{"restarted":true,"interface":"mirror0"}')) as command:
                 self.assertEqual(broker.request('restart-viewer',{}),{'restarted':True,'interface':'mirror0'})
-                self.assertEqual(command.call_args.args[0],['/usr/bin/python3',str(broker.ROOT/'runtime.py'),'restart-viewer'])
+                self.assertEqual(command.call_args.args[0],['systemctl','start','cyberlab-capture-viewer-restart.service'])
                 self.assertNotIn('shell',command.call_args.kwargs)
                 command.reset_mock()
                 for body in ({'container':'other'},{'host':'other'},{'port':'Ethernet4'}):
                     with self.assertRaises(ValueError):broker.request('restart-viewer',body)
                 command.assert_not_called()
+        unit=guest.restart_service()
+        self.assertIn('ExecStart=/usr/bin/python3 /opt/cyberlab-capture/runtime.py restart-viewer',unit)
+        self.assertIn('Type=oneshot',unit)
+        self.assertNotIn('WantedBy=',unit)  # On demand only, not at every boot.
 
     def test_viewer_restart_validates_owned_container_and_reattaches_capture(self):
         with patch.object(guest,'container',return_value=docker_item()),patch.object(guest,'run') as command, \

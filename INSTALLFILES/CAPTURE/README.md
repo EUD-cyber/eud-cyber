@@ -46,6 +46,14 @@ Start a new recording explicitly after restart. A browser refresh or opening a
 new tab alone does not relaunch a closed application. The API has no Docker
 socket or arbitrary container/command parameter; the fixed root helper performs
 this optional capture-only operation. A missing/unowned container is refused.
+
+The root broker requests the fixed on-demand systemd unit
+`cyberlab-capture-viewer-restart.service`. It cannot directly run the runtime
+inside `guac-nat-api`'s `ProtectSystem=strict` sandbox: that inherited read-only
+namespace prevents creating the capture lock. The NAT sandbox stays unchanged;
+the separate service performs the same ownership checks and uses the existing
+capture lock. Detailed restart errors are available on GuacVM with
+`journalctl -u cyberlab-capture-viewer-restart.service -n 40 --no-pager`.
 Installation happens during GuacVM cloud-init, before its first poweroff and
 snapshot. A readiness marker gates that poweroff; capture failure leaves the VM
 available for inspection. There is no second image-install boot stage.
