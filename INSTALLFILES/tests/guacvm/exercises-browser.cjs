@@ -16,6 +16,7 @@ const server=http.createServer(async(req,res)=>{
     if(p==='EXERCISES/NEW/README.md')markdown='# Newly published exercise\n\nUpdated automatically.';
     else if(p==='EXERCISES/UNSAFE/README.md')markdown='# Untrusted\n\n<script>window.pwned=1</script><img src="https://tracker.invalid/image" onerror="window.pwned=1"><iframe srcdoc="x"></iframe><form><input name="exerciseSearch"></form>\n\n[Bad](javascript:alert(1))\n\n[Malformed](http://[)\n\n```html\n<script>example only</script>\n```';
     else markdown=fs.readFileSync(path.join(root,p),'utf8');
+    if(p==='EXERCISES/SBOM/README.md')await new Promise(r=>setTimeout(r,80));
     if(delay&&p==='EXERCISES/OT-WATER-TANK/README.md')await new Promise(r=>setTimeout(r,350));
     res.end(JSON.stringify({path:p,revision,markdown,fetchedAt:1796650000,stale,source:'https://github.com/EUD-cyber/eud-cyber/blob/'+revision+'/'+p}));return;
   }
@@ -49,6 +50,7 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseCategory').selectOption('Supply chain');
     assert.equal(await page.locator('#exerciseList a').count(),2);
     await page.locator('#exerciseList a').filter({hasText:'Container SBOM'}).click();
+    await page.locator('#exerciseMeta').filter({hasText:'H5 · Application Security 3'}).waitFor();
     assert.match(await page.locator('#exerciseMeta').innerText(),/H5 · Application Security 3/);
     // Both filters survive a Git refresh, including a cached response.
     stale=true;await page.locator('#exerciseRefresh').click();
