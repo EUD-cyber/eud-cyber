@@ -104,6 +104,18 @@ class ExerciseTests(unittest.TestCase):
                 self.assertTrue(cached['stale'])
                 self.assertEqual(cached['revision'],'a'*40)
 
+    def test_existing_cache_learns_tags_without_a_new_git_commit(self):
+        self.library.catalogue()
+        state=json.loads(self.path.read_text())
+        for page in state['pages']:page.pop('curriculum')
+        self.path.write_text(json.dumps(state))
+        tag=dict(stage='H5',subject='Information and Cybersecurity 5')
+        self.up.metadata['EXERCISES/TANK/README.md']['curriculum']=[tag]
+        self.up.clock+=301
+        upgraded=service.Library(self.path,self.up,lambda:self.up.clock).catalogue()
+        self.assertEqual(upgraded['revision'],'a'*40)
+        self.assertEqual(next(p for p in upgraded['pages'] if p['title']=='Water tank')['curriculum'],[tag])
+
     def test_throttled_shared_refresh_uses_one_ref_check_for_unchanged_commit(self):
         self.library.catalogue();before=len(self.up.calls)
         second=service.Library(self.path,self.up,lambda:self.up.clock)

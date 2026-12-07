@@ -78,7 +78,8 @@ class Library:
 
     def discover(self,previous=None):
         revision=commit(self.json(API+'/git/ref/heads/main')['object']['sha'])
-        if previous and previous.get('revision')==revision and previous.get('pages'):
+        if (previous and previous.get('revision')==revision and previous.get('pages')
+                and all('curriculum' in page for page in previous['pages'])):
             return revision,previous['pages']
         root=self.json(API+'/git/trees/'+revision)
         folder=next(row for row in root['tree'] if row['path']=='EXERCISES' and row['type']=='tree')
