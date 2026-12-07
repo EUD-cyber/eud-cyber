@@ -9,6 +9,11 @@ import socketserver
 import struct
 import threading
 import time
+from datetime import datetime, timezone
+
+
+def emit(event,**fields):
+    print(json.dumps(dict(timestamp=datetime.now(timezone.utc).isoformat(),event=event,**fields)),flush=True)
 
 
 class Process:
@@ -39,7 +44,7 @@ class Process:
             r[1] = round(self.value)
             return dict(model=self.model, tick=r[0], value=r[1], target=r[2], actuator=r[3], alarm=r[7])
 
-    def pdu(self, payload):
+    def pdu(self, payload, peer=None):
         if not payload: return b'\x80\x03'
         function = payload[0]
         try:
@@ -68,8 +73,9 @@ class Process:
                     if address+offset not in limits: raise ValueError(2)
                     low, high=limits[address+offset]
                     if not low<=value<=high: raise ValueError(3)
+                previous=r[address:address+len(values)]
                 r[address:address+len(values)] = values
-                print(json.dumps(dict(event='modbus_write', model=self.model, address=address, values=values)), flush=True)
+                emit('modbus_write',model=self.model,address=address,previous=previous,values=values,source=peer)
                 return payload if function==6 else bytes([16])+struct.pack('>HH',address,len(values))
         except ValueError as error:
             return bytes([function|128, int(error.args[0])])
@@ -95,7 +101,7 @@ class Handler(socketserver.BaseRequestHandler):
                 if protocol!=0 or not 2<=length<=254: return
                 payload=receive(self.request,length-1)
                 if payload is None: return
-                reply=self.server.process.pdu(payload) if unit==1 else bytes([payload[0]|128,11])
+                reply=self.server.process.pdu(payload,peer=self.client_address[0]) if unit==1 else bytes([payload[0]|128,11])
                 self.request.sendall(struct.pack('>HHHB',transaction,0,len(reply)+1,unit)+reply)
         except (OSError, TimeoutError):
             return
@@ -124,7 +130,7 @@ def main():
     threading.Thread(target=clock,daemon=True).start()
     with Server(('0.0.0.0',1502),Handler) as server:
         server.process=process
-        print(json.dumps(dict(event='ready',model=process.model,port=1502)),flush=True)
+        emit('ready',model=process.model,port=1502)
         server.serve_forever()
 
 

@@ -35,7 +35,7 @@ runcmd:
   - systemctl start qemu-guest-agent
   - usermod -aG docker ubuntu
   - python3 /usr/local/share/cyberlab-ot/ot_assets.py --plan /usr/local/share/cyberlab-ot/assets.json
-  - for stack in OT-FUXA OT-MQTT OT-NODERED; do docker compose -f "/opt/ot-lab/$stack/compose.yaml" config --quiet; done
+  - for stack in OT-HMI OT-FUXA OT-MQTT OT-NODERED; do docker compose -f "/opt/ot-lab/$stack/compose.yaml" config --quiet; done
   - mkdir -p /opt/suricata
   - wget -O /opt/suricata/docker-compose.yml https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/DOCKERFILES/SURICATA/docker-compose.yml
   - mkdir -p /opt/suricata/suricata

@@ -1,5 +1,25 @@
 # T-Pot telemetry
 
+## Correlate a bounded scan with honeypot observations
+
+1. Confirm T-Pot was selected, its actual LAN address and which honeypots are
+   healthy. Record time zones and the investigation window.
+2. From Kali run a bounded scan against that private T-Pot address and a small
+   agreed port set. Save exact options, source address and start/end times.
+3. In the installed T-Pot interface identify sensor/service events in that
+   window. Find the scanning client and compare observed ports with your request
+   list. A missing event may be a sensor/protocol/visibility issue.
+4. Optional: run the reviewed test script with an explicit lab target. Compare
+   its activity with actual independent honeypot observations; script completion
+   is not detection evidence.
+5. Build a short analyst timeline and explain why a honeypot interaction can be
+   interesting without proving that another production service was compromised.
+
+Deliver a scan record, matched sensor events and limitations. Stop test traffic
+and restore any exercise-only changes. Do not assume SpiderFoot or another
+specific optional UI is installed merely because the older course used it.
+Source inspiration: [IU scanning/honeypots](https://github.com/alexandrainst/IU-kursus/blob/main/Kursus-4/dag-1/network-security-scanning.md).
+
 - **T-Pot:** after deploying T-Pot01, optionally download
   [tpot-script.sh](../../INSTALLFILES/TESTFILES/tpot-script.sh) on Kali:
   `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/tpot-script.sh -o tpot-script.sh`.

@@ -140,6 +140,76 @@
       "summary": "Available exercises, preparation and evidence",
       "difficulty": "",
       "objectives": []
+    },
+    "EXERCISES/WAZUH-LOG-CHAIN/README.md": {
+      "title": "Wazuh: trace the log chain",
+      "category": "Detection",
+      "summary": "Prove local events arrive before interpreting alerts",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WEB-PROXY/README.md": {
+      "title": "Juice Shop: DevTools and web proxy",
+      "category": "Web security",
+      "summary": "Inspect requests, sessions and scanner findings",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/SBOM/README.md": {
+      "title": "Container SBOM and vulnerability triage",
+      "category": "Supply chain",
+      "summary": "Compare inventories and assess actual applicability",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/LINUX-PRIVILEGES/README.md": {
+      "title": "Linux least privilege",
+      "category": "Host security",
+      "summary": "Validate narrow permissions and rejected actions",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/OT-VISUAL-PROCESS/README.md": {
+      "title": "OT: visual process and student-built detection",
+      "category": "OT / ICS",
+      "summary": "Observe operation, interruptions and build your own Wazuh detection",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WIRESHARK/PLAINTEXT/README.md": {
+      "title": "PCAP: Plaintext authentication",
+      "category": "Packet investigation",
+      "summary": "Offline evidence and investigation limits",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WIRESHARK/INJECTION/README.md": {
+      "title": "PCAP: Injection attempts",
+      "category": "Packet investigation",
+      "summary": "Offline evidence and investigation limits",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WIRESHARK/ACCESS-CONTROL/README.md": {
+      "title": "PCAP: Access control",
+      "category": "Packet investigation",
+      "summary": "Offline evidence and investigation limits",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WIRESHARK/MISCONFIGURATION/README.md": {
+      "title": "PCAP: Misconfiguration and probing",
+      "category": "Packet investigation",
+      "summary": "Offline evidence and investigation limits",
+      "difficulty": "",
+      "objectives": []
+    },
+    "EXERCISES/WIRESHARK/SCANNING/README.md": {
+      "title": "PCAP: Network scanning",
+      "category": "Packet investigation",
+      "summary": "Offline evidence and investigation limits",
+      "difficulty": "",
+      "objectives": []
     }
   }
 }

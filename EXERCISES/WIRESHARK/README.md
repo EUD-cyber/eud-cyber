@@ -1,5 +1,17 @@
 # Wireshark — offline and live
 
+## Investigation subpages
+
+- [Plaintext authentication](PLAINTEXT/README.md): requests, exposed credentials and outcome evidence.
+- [Injection attempts](INJECTION/README.md): payload, endpoint and actual response.
+- [Access control](ACCESS-CONTROL/README.md): intended policy versus observed access.
+- [Misconfiguration/probing](MISCONFIGURATION/README.md): exposures versus attempted enumeration.
+- [Scanning](SCANNING/README.md): SYN patterns, replies and evidence limits.
+
+These pages use the supplied capture or a deliberately generated lab capture.
+The saved capture's addresses/ports may differ from the live VM plan; derive
+them from packets rather than substituting current LAN addresses into evidence.
+
 Kali's `~/Desktop/wireshark` contains training captures. The source
 [WIRESHARK folder](../../INSTALLFILES/TESTFILES/WIRESHARK) includes
 `owasp_top5_lab_traffic.pcap`, `rsasnakeoil2.cap` and its training key.

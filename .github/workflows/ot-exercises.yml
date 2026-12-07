@@ -20,6 +20,17 @@ jobs:
           python-version: '3.12'
       - run: pip install PyYAML
       - run: python -m unittest discover -s INSTALLFILES/tests/ot -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.65.1
+      - run: npx playwright install --with-deps chromium
+      - run: node INSTALLFILES/tests/ot/hmi-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ot-hmi-evidence
+          path: guacvm-evidence/ot-hmi-*.png
   container-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20

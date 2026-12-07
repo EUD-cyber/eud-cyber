@@ -38,6 +38,24 @@
       ]
     },
     {
+      "source": "INSTALLFILES/DOCKERFILES/OT-HMI/README.md",
+      "target": "OT-HMI/README.md",
+      "size": 4064,
+      "sha256": "4a22bc8e57afd68ca0ee67833cca5d0c8ae19ac3a4a599c344b2cd8c88ef76e5",
+      "roles": [
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-HMI/compose.yaml",
+      "target": "OT-HMI/compose.yaml",
+      "size": 539,
+      "sha256": "084e4d12e355759f5188d8d7cc14bdb226c713be9e5497ecdf954e5af22f8c09",
+      "roles": [
+        "app"
+      ]
+    },
+    {
       "source": "INSTALLFILES/DOCKERFILES/OT-MQTT/README.md",
       "target": "OT-MQTT/README.md",
       "size": 1191,
@@ -103,8 +121,8 @@
     {
       "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/Dockerfile",
       "target": "OT-PROCESS/Dockerfile",
-      "size": 280,
-      "sha256": "44ad8a6ff051e380f1fe3867d8ed78f43ef642b5a6315fe98ff032eecaef084e",
+      "size": 311,
+      "sha256": "3a0b8070d7a3bae57be462d70a677d1555625369be62d996203d4c5fc3fffb7a",
       "roles": [
         "ot",
         "app"
@@ -131,6 +149,46 @@
       ]
     },
     {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/hmi.css",
+      "target": "OT-PROCESS/hmi.css",
+      "size": 2446,
+      "sha256": "ca8430270049eb9ddb56d7135643f911e510070c84b552fcfd5c782432260b18",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/hmi.html",
+      "target": "OT-PROCESS/hmi.html",
+      "size": 2728,
+      "sha256": "2cb391bea21ff69884cfa9507341bd4fdb62ad2d853dc09818758bf70c092d7d",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/hmi.js",
+      "target": "OT-PROCESS/hmi.js",
+      "size": 3649,
+      "sha256": "6c3f7b349963fbffe72033bb213b9dc2994d3fd08d55d1fa8e30c5f502e63bdc",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/hmi.py",
+      "target": "OT-PROCESS/hmi.py",
+      "size": 4267,
+      "sha256": "1385d24bca26e924543bc4c9f486ad71554f3b1c7728ace7ef081b1ff48843a1",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
       "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/requirements.txt",
       "target": "OT-PROCESS/requirements.txt",
       "size": 175,
@@ -143,8 +201,8 @@
     {
       "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/server.py",
       "target": "OT-PROCESS/server.py",
-      "size": 5704,
-      "sha256": "1ab5045653139b44dedd7f5d8b14b7e474d456397dc2a1e797f994d5a7829351",
+      "size": 5931,
+      "sha256": "ea7a170e438392aff9cd97f413027c404fea0c80f05f3bd7f02594eb3bfd1bf6",
       "roles": [
         "ot",
         "app"
@@ -171,8 +229,8 @@
     {
       "source": "INSTALLFILES/DOCKERFILES/OT-LAB/README.md",
       "target": "EXERCISES.md",
-      "size": 5271,
-      "sha256": "c04c0bf4a6ed897427a001a4b689b6caec30b761efaf11b44e21fbbf731f0d27",
+      "size": 5765,
+      "sha256": "bd0841bbae687644db37c347dcc83ae6d24c922f90c94ef6fa04b1650c03503c",
       "roles": [
         "ot",
         "app"

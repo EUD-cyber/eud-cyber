@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CyberLab · OT process</title><link rel="stylesheet" href="/hmi.css"><script src="/hmi.js" defer></script></head>
+<body><main><header><div><p class="eyebrow">CYBERLAB · VIRTUAL PROCESS</p><h1>Process observatory</h1><p>Live Modbus observations across LAN2 and LAN3</p></div><label>Process<select id="model"><option value="water-tank">Water tank</option><option value="cooling">Cooling loop</option></select></label></header>
+<section class="statusbar"><strong id="status" role="status">CONNECTING</strong><span id="target"></span><span id="age"></span></section>
+<p id="notice" role="alert">Waiting for the first observation.</p>
+<section class="layout"><article class="process"><h2 id="processTitle">Water tank</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Process diagram: tank level, pump and flow" id="diagram">
+<defs><clipPath id="tankClip"><rect x="250" y="60" width="230" height="245" rx="18"/></clipPath></defs>
+<path class="pipe" d="M90 210 V30 H365 V70 M480 260 H570 V325"/>
+<path class="flow" d="M90 210 V30 H365 V70"/>
+<rect id="water" x="250" y="305" width="230" height="0" clip-path="url(#tankClip)"/>
+<rect class="vessel" x="250" y="60" width="230" height="245" rx="18"/>
+<line class="targetLine" id="targetLine" x1="230" x2="500" y1="160" y2="160"/>
+<g id="rotor"><circle cx="90" cy="240" r="39"/><path d="M90 208 V272 M58 240 H122 M67 217 L113 263 M67 263 L113 217"/></g>
+<text x="90" y="315" text-anchor="middle">ACTUATOR</text><text x="365" y="180" text-anchor="middle" id="diagramValue">—</text><text x="365" y="212" text-anchor="middle" id="diagramUnit">tank level</text>
+</svg><p id="diagramNote">Animation follows observed actuator output. This is a teaching simulation.</p></article>
+<article class="metrics"><h2>Latest observation</h2><dl><div><dt>Process value</dt><dd id="value">—</dd></div><div><dt>Target</dt><dd id="setpoint">—</dd></div><div><dt>Actuator</dt><dd id="actuator">—</dd></div><div><dt>Control mode</dt><dd id="mode">—</dd></div><div><dt>Alarm</dt><dd id="alarm">—</dd></div><div><dt>Simulation tick</dt><dd id="tick">—</dd></div></dl></article></section>
+<section class="events"><h2>Observed changes</h2><p>No changes are classified as an attack automatically. Compare these observations with packet captures, user actions and logs.</p><ol id="events"><li>Waiting for observations.</li></ol></section>
+<footer>Read-only display · Control the simulator through its documented Modbus interface. JSON logs are available through Docker logs. Wazuh collection and alert rules are student exercises.</footer>
+</main></body></html>

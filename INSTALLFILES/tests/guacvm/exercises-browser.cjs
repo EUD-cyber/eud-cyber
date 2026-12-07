@@ -40,7 +40,7 @@ const server=http.createServer(async(req,res)=>{
     assert.match(page.url(),/OT-HMI/);
     await page.goBack();await page.locator('#exerciseContent h1').filter({hasText:'Observe and control'}).waitFor();
     await page.locator('#exerciseCategory').selectOption('OT / ICS');
-    assert.equal(await page.locator('#exerciseList a').count(),6);
+    assert.equal(await page.locator('#exerciseList a').count(),Object.values(metadata).filter(p=>p.category==='OT / ICS').length);
     fs.mkdirSync('guacvm-evidence',{recursive:true});
     await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);
     await page.screenshot({path:'guacvm-evidence/exercises-desktop.png',fullPage:true});

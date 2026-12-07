@@ -239,6 +239,8 @@ See the separate [exercise catalogue](EXERCISES/README.md) for available labs, s
 
 The GuacVM **Exercises** tab discovers exercise README pages and nested subpages directly from Git. New/updated content arrives automatically, with search, categories and a persistent cache for previously opened pages. See the [authoring, sync and offline guide](INSTALLFILES/docs/exercises-portal.md). All exercises now have separate folders; optional metadata supports later reviewed difficulty/curriculum mapping.
 
+For a ready-made visual OT demo, manually start [OT-HMI on AppSrv01](INSTALLFILES/DOCKERFILES/OT-HMI/README.md), then open `http://192.168.2.25:1882`. It reads the tank/cooling simulators across LAN2/LAN3 and displays live values, actuator animation and explicit stopped/stale/offline states. JSON observation/write logs support a [student-built Wazuh exercise](EXERCISES/OT-VISUAL-PROCESS/README.md); no Wazuh alert rules are installed.
+
 - 🔴 **Red Team** – Reconnaissance, vulnerability scanning, exploitation, and web security.
 - 🔵 **Blue Team** – SIEM monitoring, threat detection, alert investigation, and incident response.
 - 🟣 **Purple Team** – Attack simulations, MITRE ATT&CK mapping, and detection validation.

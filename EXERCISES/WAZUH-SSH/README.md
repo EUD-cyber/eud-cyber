@@ -1,5 +1,23 @@
 # Wazuh — SSH authentication-volume detector
 
+Start with [the local-to-Wazuh log chain](../WAZUH-LOG-CHAIN/README.md). Then
+complete this practical test rather than treating a running detector as proof:
+
+1. Verify hostname/agent filters against an actual SSH event. Record event time
+   and ingest time, and confirm the detector's feature counts those documents.
+2. Record the chosen sampling interval and delay. Generate a consistent bounded
+   baseline, inspect complete buckets and note empty/late buckets.
+3. Generate one short controlled increase in failed logins from the lab client.
+   Record the exact window and stop the generator afterwards.
+4. Compare raw events, feature values, anomaly grade/confidence and training
+   state. Explain both a result and a non-result; do not promise a fixed training
+   duration or that every burst must be anomalous.
+5. Compare this statistical model with your own deterministic rule idea. What
+   normal behavior could trigger each method? What behavior might each miss?
+
+Deliver a timeline, screenshots/query evidence and model limitations. Do not
+reset/delete a shared detector without agreeing with the other lab users.
+
 Select Wazuh and VulnSrv01. Enroll a compatible endpoint agent using the installed
 Wazuh Dashboard **Deploy new agent** wizard; see [agent download and ML setup](../../INSTALLFILES/docs/wazuh-ml-ztd.md).
 Then verify actual SSH events in Threat Hunting. The detector is prepared without
