@@ -50,15 +50,8 @@ DST_PATH="${SNIPPET_DIR}/${DST_USERDATA}"
 
 echo "Checking Cloud-Init user-data snippet..."
 
-# Check if snippet already exists
-if [[ -f "$DST_PATH" ]]; then
-  echo "User-data already exists: $DST_PATH"
-else
-  echo "User-data not found. Copying..."
-  cp "$SRC_USERDATA" "$DST_PATH"
-  chmod 644 "$DST_PATH"
-  echo "User-data copied to $DST_PATH"
-fi
+# Always prepare the current local template and its matching asset checksums.
+python3 "$(dirname -- "${BASH_SOURCE[0]}")/prepare_userdata.py" "$DST_PATH"
 echo "Done."
 
 # ===== Find next free VMID =====

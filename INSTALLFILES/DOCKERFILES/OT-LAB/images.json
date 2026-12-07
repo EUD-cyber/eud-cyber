@@ -1,0 +1,10 @@
+{
+  "reviewed": "2026-12-07",
+  "images": {
+    "python:3.12-slim-bookworm": "sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+    "eclipse-mosquitto:2.0.23": "sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9",
+    "nodered/node-red:4.1.2": "sha256:216e7403aab9888f7e68de9e468fed31bb9d7b2d38117c08e645095a63658a2f",
+    "frangoteam/fuxa:latest": "sha256:c2d8d718d0398e07396512a4eb347a34402d35c2e1f141bf2675f80408864a31",
+    "ghcr.io/autonomy-logic/openplc-runtime:latest": "sha256:b9f9ba95151c40a1eaa761145b71868379df75454453b1b238ce52893844a7ba"
+  }
+}

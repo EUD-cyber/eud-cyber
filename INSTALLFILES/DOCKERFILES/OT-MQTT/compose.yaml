@@ -1,0 +1,13 @@
+name: cyberlab-ot-mqtt
+services:
+  mqtt:
+    image: eclipse-mosquitto@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
+    restart: "no"
+    ports:
+      - "${IT_BIND_IP:-192.168.2.25}:${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    mem_limit: 128m
+    cpus: 0.5
+    logging:
+      options: {max-size: 5m, max-file: "2"}

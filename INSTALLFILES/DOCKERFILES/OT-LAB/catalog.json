@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-COOLING/README.md",
+      "target": "OT-COOLING/README.md",
+      "size": 1369,
+      "sha256": "a1738209f45b535acf6e703c7ee9fc05fc05bbe6e3d171d88189ce824f501fda",
+      "roles": [
+        "ot"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-COOLING/compose.yaml",
+      "target": "OT-COOLING/compose.yaml",
+      "size": 484,
+      "sha256": "4bad3407cd3065af3302e96f538b3103c882e3e5a903e2967fb7479d6152bc83",
+      "roles": [
+        "ot"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-FUXA/README.md",
+      "target": "OT-FUXA/README.md",
+      "size": 1462,
+      "sha256": "6b3d7221771a38ca7fc5b0904037423dc3e841f035ce6fcf985013885e15148d",
+      "roles": [
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-FUXA/compose.yaml",
+      "target": "OT-FUXA/compose.yaml",
+      "size": 561,
+      "sha256": "49245ee02eaf82a82a4a86fd395017c57efdc3d487bf85a32d2911ea0498d7bd",
+      "roles": [
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-MQTT/README.md",
+      "target": "OT-MQTT/README.md",
+      "size": 1191,
+      "sha256": "b86a175df6b52a2c6896bc7213810a41e47dfb82543c2cdfbd9127e5f96d7955",
+      "roles": [
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-MQTT/compose.yaml",
+      "target": "OT-MQTT/compose.yaml",
+      "size": 399,
+      "sha256": "f44aa851eb7a8a4b1a00c0463dbfab5d0456b79354fa55f137d31bfa21af201e",
+      "roles": [
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-MQTT/mosquitto.conf",
+      "target": "OT-MQTT/mosquitto.conf",
+      "size": 156,
+      "sha256": "248017a55e0a2fa5c798aefcfd85bdabe4b3db54e6ffd9e5a56bc084e0b82033",
+      "roles": [
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-NODERED/README.md",
+      "target": "OT-NODERED/README.md",
+      "size": 1276,
+      "sha256": "6040bb07691d672cc33c90dff334155af658ccc2252d142a2ca2147f1b083306",
+      "roles": [
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-NODERED/compose.yaml",
+      "target": "OT-NODERED/compose.yaml",
+      "size": 386,
+      "sha256": "f9382efd4b43fa9cebd92e6f9fb1d2aea7a68691ea61a2fbaa1a1fb1e17c8dae",
+      "roles": [
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-OPENPLC/README.md",
+      "target": "OT-OPENPLC/README.md",
+      "size": 1495,
+      "sha256": "d8cde7e0a399fe83471e11121da2fa9499641a780ce8150c20750bee3fda115d",
+      "roles": [
+        "ot"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-OPENPLC/compose.yaml",
+      "target": "OT-OPENPLC/compose.yaml",
+      "size": 543,
+      "sha256": "9ce892d90c8c1451fce0cc540959a7ece0a4a9b01a8879e5ab61973ba385d1b8",
+      "roles": [
+        "ot"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/Dockerfile",
+      "target": "OT-PROCESS/Dockerfile",
+      "size": 280,
+      "sha256": "44ad8a6ff051e380f1fe3867d8ed78f43ef642b5a6315fe98ff032eecaef084e",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/README.md",
+      "target": "OT-PROCESS/README.md",
+      "size": 1974,
+      "sha256": "45fa3cf9107b42fe87e0fe2f3047aa0dec7b8373f0d8161df2e351e98b23945c",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/client.py",
+      "target": "OT-PROCESS/client.py",
+      "size": 1718,
+      "sha256": "c594d5c574835f7de38a7c00265d413a16befb5db1b35f6e4117c92c5d3683a0",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/requirements.txt",
+      "target": "OT-PROCESS/requirements.txt",
+      "size": 175,
+      "sha256": "8adacba4a02379f4a55253c86b0f6c3102acfbf907c8f8909efc21a424d0b5af",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-PROCESS/server.py",
+      "target": "OT-PROCESS/server.py",
+      "size": 5704,
+      "sha256": "1ab5045653139b44dedd7f5d8b14b7e474d456397dc2a1e797f994d5a7829351",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-WATER-TANK/README.md",
+      "target": "OT-WATER-TANK/README.md",
+      "size": 1253,
+      "sha256": "3c0ff60b31fd4d2b163a16089d44cfab613592e1d630e6ef7b4a16d6dc0c581f",
+      "roles": [
+        "ot"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-WATER-TANK/compose.yaml",
+      "target": "OT-WATER-TANK/compose.yaml",
+      "size": 490,
+      "sha256": "a8052c5b8aff1575e1d8e79154eab63ce8513d86846ca1c0ec7a3906d5784ce8",
+      "roles": [
+        "ot"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-LAB/README.md",
+      "target": "EXERCISES.md",
+      "size": 5271,
+      "sha256": "c04c0bf4a6ed897427a001a4b689b6caec30b761efaf11b44e21fbbf731f0d27",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    },
+    {
+      "source": "INSTALLFILES/DOCKERFILES/OT-LAB/images.json",
+      "target": "images.json",
+      "size": 602,
+      "sha256": "768aa28f37bca7433241449db5907929217c3f9bbdbb744c4cf493a1dc27cedf",
+      "roles": [
+        "ot",
+        "app"
+      ]
+    }
+  ]
+}

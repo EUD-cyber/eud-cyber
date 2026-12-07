@@ -119,6 +119,12 @@ class OTInstallerTests(unittest.TestCase):
                 root=Path(tmp);(root/'bin').mkdir();(root/'snippets').mkdir()
                 shutil.copytree(ROOT/'OT-SRV01',root/'OT-SRV01')
                 shutil.copytree(ROOT/'SONIC',root/'SONIC')
+                shutil.copytree(ROOT/'DOCKERFILES/OT-LAB',root/'DOCKERFILES/OT-LAB',ignore=shutil.ignore_patterns('__pycache__'))
+                # The isolated Bash fixture has no checkout. Use the actual, verified
+                # source plan while testing the installer lifecycle without network.
+                helper=root/'DOCKERFILES/OT-LAB/ot_assets.py'
+                plan=userdata.ot_assets.local_plan('ot','a'*40)
+                helper.write_text(helper.read_text()+'\nlocal_plan=lambda role: '+repr(plan)+'\n')
                 script=root/'OT-SRV01/ot-srv01_install.sh'
                 script.write_text(script.read_text().replace('[[ "$EUID" -eq 0 ]]','true'))
                 (root/'noble-server-cloudimg-amd64.img').write_bytes(b'local image fixture')

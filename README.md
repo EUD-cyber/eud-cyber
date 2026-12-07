@@ -113,7 +113,7 @@ Big and Mini deployments include four core systems, with additional virtual mach
 | **Client01** | Ubuntu desktop for endpoint security training |
 | **T-Pot01 (TPOT01)** | Automated T-Pot honeypot installation on Ubuntu 26.04 |
 | **MrNobody** | Standalone exercises or Slave/Agent connected to a separate Master |
-| **OT-SRV01** | Ubuntu container host on LAN3/OT, Docker/Compose ready; OT exercise stacks follow separately |
+| **OT-SRV01** | Ubuntu container host on LAN3/OT; tank, cooling and OpenPLC Compose files prepared, manually started |
 
 Additional standalone tools and deployment scripts are available in the repository.
 
@@ -235,7 +235,7 @@ OPNsense WAN, GUACVM and optional MrNobody Master address prompts remain interac
 
 CyberLab supports hands-on security exercises across multiple disciplines.
 
-See the separate [exercise catalogue](EXERCISES/README.md) for available labs, setup/download instructions, official Juice Shop challenges, Wazuh SSH detection, Kali password exercises and planned OT scenarios. See the [OT-SRV01 installation guide](INSTALLFILES/OT-SRV01/README.md) for the new optional server.
+See the separate [exercise catalogue](EXERCISES/README.md) for available labs, setup/download instructions, official Juice Shop challenges, Wazuh SSH detection, Kali password exercises and OT scenarios. Each OT exercise has its own folder and README. See the [OT-SRV01 installation guide](INSTALLFILES/OT-SRV01/README.md) and [OT Compose catalogue](INSTALLFILES/DOCKERFILES/OT-LAB/README.md); AppSrv01 prepares the matching HMI/MQTT/Node-RED files. OT exercise images and containers are only pulled/built/started on request.
 
 - 🔴 **Red Team** – Reconnaissance, vulnerability scanning, exploitation, and web security.
 - 🔵 **Blue Team** – SIEM monitoring, threat detection, alert investigation, and incident response.

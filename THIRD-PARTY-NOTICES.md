@@ -65,3 +65,16 @@ and meet their license obligations if redistributing the container or VM image.
 
 For deployment and operation, see the [SONiC guide](INSTALLFILES/SONIC/README.md)
 and [Packet Capture guide](INSTALLFILES/CAPTURE/README.md).
+## OT exercise applications
+
+The OT Compose files reference upstream container images by digest. They do not
+vendor these applications' source or images into this repository. OpenPLC runtime
+is [GPLv3](https://github.com/Autonomy-Logic/openplc-runtime/blob/main/LICENSE);
+FUXA is [MIT](https://github.com/frangoteam/FUXA/blob/master/LICENSE).
+See the upstream license/notice files for
+[Node-RED](https://github.com/node-red/node-red),
+[Eclipse Mosquitto](https://github.com/eclipse-mosquitto/mosquitto),
+[Eclipse Paho Python](https://github.com/eclipse-paho/paho.mqtt.python), and
+[Python](https://www.python.org/psf/license/), including their container base
+components. Retain applicable notices; review source/redistribution obligations
+before distributing built images. CyberLab does not imply upstream endorsement.

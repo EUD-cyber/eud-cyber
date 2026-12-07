@@ -20,19 +20,20 @@ packages:
   - qemu-guest-agent
   - openssh-server
 write_files:
+# __OT_ASSETS_WRITE_FILES__
   - path: /opt/ot-lab/README.md
     permissions: '0644'
     content: |
       # OT-SRV01 exercise workspace
 
       This server is the LAN3/OT container host. Docker and Compose are installed.
-      No OT applications, images or exercise containers are installed or started
-      by this foundation release. PLC/process Compose stacks will be added after
-      testing; each function will have its own folder and English README here.
+      Compose files and English guides are downloaded from the installer's Git
+      revision and verified against its checksums. See EXERCISES.md and each
+      OT-* folder's README. No images are pulled and no containers are started.
 
       Use 192.168.3.20 for exercise traffic and 172.20.0.30 for management.
       The gateway is 192.168.3.1. Do not send process traffic over OOBM.
-      The planned HMI runs on AppSrv01/LAN2, across OPNsense to this server.
+      The HMI stack runs on AppSrv01/LAN2, across OPNsense to this server.
   - path: /usr/local/sbin/ot-srv01-bootstrap
     permissions: '0755'
     content: |
@@ -42,6 +43,10 @@ write_files:
       trap 'touch /var/lib/cyberlab-ot/bootstrap.failed' ERR
       systemctl enable --now docker qemu-guest-agent ssh
       usermod -aG docker ubuntu
+      python3 /usr/local/share/cyberlab-ot/ot_assets.py --plan /usr/local/share/cyberlab-ot/assets.json
+      for stack in OT-WATER-TANK OT-COOLING OT-OPENPLC; do
+        docker compose -f "/opt/ot-lab/$stack/compose.yaml" config --quiet
+      done
       chown -R ubuntu:ubuntu /opt/ot-lab
       docker info >/dev/null
       docker compose version

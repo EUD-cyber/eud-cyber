@@ -20,7 +20,7 @@ record configuration, timestamps, observations and cleanup for each exercise.
 | RADIUS + LDAP | AppSrv01 `/opt/radius`, start/configure manually | Authentication and troubleshooting; not preconfigured SONiC 802.1X |
 | MrNobody | Optional Standalone/Slave and separate Single Master | Controlled P01–P11 exercises, scenarios and evidence comparison |
 | T-Pot | Optional T-Pot01; demo script is a separate download | Honeypot telemetry and correlation with known test activity |
-| OT simulation | OT-SRV01 VM foundation available; PLC/HMI stacks still planned | Future LAN2 ↔ LAN3/OT Modbus/MQTT process exercises |
+| OT simulation | Optional files prepared on OT-SRV01 and AppSrv01; manual Compose start | Tank/cooling Modbus, FUXA HMI, MQTT, Node-RED and OpenPLC extension |
 
 For files not already installed, use the repository links below or download the
 named files. The examples use `main`; replace it with a reviewed commit SHA for
@@ -223,23 +223,34 @@ using the changing branch tip.
   is separate material for a Windows add-on, not an installed Linux exercise.
   Review its requirements and `-Cleanup` option before running it.
 
-## OT — foundation now, process exercises next
+## OT — process, HMI and telemetry exercises
 
 Select **OT-SRV01** in Big/Mini or Single VM. See its
 [installation guide](../INSTALLFILES/OT-SRV01/README.md). Docker/Compose and
-`/opt/ot-lab/` are prepared, with **no exercise containers started or supplied**
-in this foundation release. The next phase will supply tested Compose folders
-and English instructions; there is no PLC/HMI download command to run yet.
+`/opt/ot-lab/` contains the host's Compose folders and English setup guides.
+No OT exercise images are pulled or containers started by VM installation.
+For existing VMs, use the [manual file download instructions](../INSTALLFILES/DOCKERFILES/OT-LAB/README.md#existing-vms--manual-download).
 
-The agreed direction is one new VM, with existing AppSrv01 reused:
+One OT VM is used, with existing AppSrv01 reused:
 
-| Host | Planned function | Traffic |
+| Host | Function | Traffic |
 | --- | --- | --- |
-| OT-SRV01 — LAN3/OT | PLC + tank/cooling process simulator | OT data on `192.168.3.20`, administration on OOBM |
-| AppSrv01 — LAN2 | Browser HMI; later MQTT broker / optional Node-RED | HMI → OPNsense → OT PLC; sensor telemetry back to LAN2 |
+| OT-SRV01 — LAN3/OT | Tank/cooling simulators; separate optional OpenPLC runtime | OT data on `192.168.3.20`, administration on OOBM |
+| AppSrv01 — LAN2 | FUXA browser HMI, MQTT broker, Node-RED | HMI → OPNsense → simulator; sensor telemetry back to LAN2 |
 
-Begin with a water-tank process and Modbus TCP, then compare MQTT and additional
-processes. Test firewall rules and captures on the LAN addresses. Local PLC ↔
-simulator traffic inside the same VM does not traverse OPNsense; HMI ↔ PLC traffic
-between LAN2 and LAN3 does. Compose networking must preserve that intended path.
-Component images/protocol support and reset procedures remain to be tested.
+Each exercise has its own folder so instructions can grow independently:
+
+| Exercise | Focus |
+|---|---|
+| [Water tank](OT-WATER-TANK/README.md) | Read/write Modbus registers, process response and firewall evidence |
+| [Cooling loop](OT-COOLING/README.md) | Automatic/manual control, heat load and alarms |
+| [Visual HMI](OT-HMI/README.md) | Build a FUXA page; observe/control across network zones |
+| [MQTT telemetry](OT-MQTT/README.md) | Publisher/broker/subscriber, packet inspection and disconnection |
+| [Node-RED flow](OT-NODERED/README.md) | Parse telemetry, route alarm/normal messages and retain flows |
+| [OpenPLC extension](OT-OPENPLC/README.md) | Explore the runtime; supply and validate your own Editor project |
+
+The tank/cooling applications are synthetic simulators, not OpenPLC programs.
+FUXA dashboards and Node-RED flows are created by students. Local container traffic
+does not necessarily traverse OPNsense; LAN2 ↔ LAN3 traffic does. Each exercise
+describes preparation, tasks, evidence and cleanup. Difficulty/curriculum mapping
+will be added after instructor review; no unverified curriculum alignment is claimed.

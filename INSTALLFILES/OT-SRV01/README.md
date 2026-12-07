@@ -29,12 +29,17 @@ each attempt, rather than reusing an old file. The installer checks cloud-init
 completion and service health before shutdown, `First_snapshot` and restart.
 Failed attempts retain the VM/logs and do not create a success snapshot.
 
-**This is the VM foundation only.** No PLC/HMI/process images, Compose projects,
-application containers or traffic generators are shipped or started yet.
-`/opt/ot-lab/README.md` explains the workspace. Future tested exercises will have
-one function folder each, with `compose.yaml`, configuration and English README;
-they will require explicit start and will not autostart at boot. Docker and
-SSH themselves run normally. See the [exercise catalogue](../../EXERCISES/README.md).
+The guest downloads the tank, cooling and separate OpenPLC runtime Compose
+folders from the installer's Git commit, checking each file against a SHA256
+catalog. Every function has an English README. Files live under `/opt/ot-lab/`;
+its `EXERCISES.md` is the operations index. AppSrv01 prepares FUXA HMI, MQTT and
+Node-RED files for traffic across LAN2/LAN3. No OT images are pulled/built and no
+exercise containers start automatically. Explicit Compose start is required;
+all stacks use `restart: "no"`. Docker and SSH themselves run normally.
+See [Compose setup and existing-VM download instructions](../DOCKERFILES/OT-LAB/README.md)
+and the [student exercises](../../EXERCISES/README.md). Local/published assets
+must match; deploy from a clean, pushed checkout. Edited downloaded files are
+preserved rather than silently overwritten during updates.
 
 ## Network modes
 

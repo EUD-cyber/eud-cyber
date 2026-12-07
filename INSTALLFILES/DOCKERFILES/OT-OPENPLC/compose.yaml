@@ -1,0 +1,17 @@
+name: cyberlab-ot-openplc
+services:
+  openplc:
+    image: ghcr.io/autonomy-logic/openplc-runtime@sha256:b9f9ba95151c40a1eaa761145b71868379df75454453b1b238ce52893844a7ba
+    restart: "no"
+    ports:
+      - "${OT_BIND_IP:-192.168.3.20}:${OPENPLC_API_PORT:-8443}:8443"
+      - "${OT_BIND_IP:-192.168.3.20}:${OPENPLC_MODBUS_PORT:-5020}:502"
+    volumes:
+      - runtime-data:/var/run/runtime
+    cap_add: [SYS_NICE, SYS_RESOURCE]
+    mem_limit: 1g
+    cpus: 1.0
+    logging:
+      options: {max-size: 10m, max-file: "2"}
+volumes:
+  runtime-data:
