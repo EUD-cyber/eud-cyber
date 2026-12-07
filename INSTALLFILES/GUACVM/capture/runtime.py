@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 ROOT = Path('/opt/cyberlab-capture')
 CONFIG = Path('/etc/cyberlab-capture.json')
@@ -116,6 +117,19 @@ def attach(config):
     return True
 
 
+def restart_viewer(config):
+    """Restart only the owned GUI container, then restore its dedicated NIC."""
+    validate(config)
+    if container() is None:
+        raise RuntimeError('Wireshark container is missing; rerun capture installation')
+    run('docker', 'restart', '--time', '5', CONTAINER)
+    for attempt in range(20):
+        if attach(config):
+            return dict(restarted=True, interface='mirror0')
+        time.sleep(0.5)
+    raise RuntimeError('Wireshark restarted but capture attachment is not ready; retry shortly')
+
+
 def install(config):
     validate(config)
     # Match the dedicated NIC by MAC before netplan's generated DHCP entries.
@@ -179,7 +193,7 @@ WantedBy=timers.target
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('install', 'reconcile'))
+    parser.add_argument('command', choices=('install', 'reconcile', 'restart-viewer'))
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error('Run as root inside GuacVM')
@@ -191,6 +205,8 @@ def main():
             # The service acquires this same lock; do not hold it while waiting.
             fcntl.flock(lock, fcntl.LOCK_UN)
             install(config)
+        elif args.command == 'restart-viewer':
+            print(json.dumps(restart_viewer(config)))
         elif not attach(config):
             print('Capture container is not running; no interface moved.')
 

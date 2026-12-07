@@ -281,7 +281,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         status=200
         try:
             size=int(self.headers.get('Content-Length','0'))
-            capture=self.path in ('/capture/ports','/capture/status','/capture/start','/capture/stop')
+            capture=self.path in ('/capture/ports','/capture/status','/capture/start','/capture/stop','/capture/restart-viewer')
             if not 0<size<=65536 or (not capture and self.path not in ('/validate','/allocate','/apply')):
                 raise Invalid('Invalid NAT request')
             body=json.loads(self.rfile.read(size))

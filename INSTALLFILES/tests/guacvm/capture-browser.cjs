@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../../GUACVM/nginx/web');
 const evidence=path.resolve('guacvm-evidence');fs.mkdirSync(evidence,{recursive:true});
-let enabled=true,failPorts=false,desired=null,requests=[];
+let enabled=true,failPorts=false,failRestart=false,desired=null,requests=[];
 let captures=[{id:'w'+'b'.repeat(64),name:'earlier.pcapng',size:28,source:'wireshark',format:'pcapng',available:true,path:'/captures/saved/earlier.pcapng',uploadedAt:'2026-12-06T10:00:00Z'}];
 const session=()=>({state:desired?'configured':'stopped',desired,rulesInstalled:!!desired,counters:desired?{ingress:{basic:{packets:42}}}:{},packetDeliveryVerified:false});
 const server=http.createServer(async(req,res)=>{
@@ -23,6 +23,11 @@ const server=http.createServer(async(req,res)=>{
     let text='';for await(const chunk of req)text+=chunk;
     const body=text?JSON.parse(text):{};
     if(req.url==='/api/capture'){res.end(JSON.stringify({enabled}));return;}
+    if(req.url==='/api/capture/restart-viewer'){
+      requests.push({url:req.url,body});
+      if(failRestart){res.statusCode=503;res.end('{"error":"Wireshark restart unavailable"}');return;}
+      res.end('{"restarted":true,"interface":"mirror0"}');return;
+    }
     if(req.url.endsWith('/ports')){
       if(failPorts){res.statusCode=503;res.end('{"error":"Switch offline"}');return;}
       res.end(JSON.stringify({switch:{name:'SW-LAN1',address:'172.20.0.201'},connectionsStale:false,
@@ -34,7 +39,7 @@ const server=http.createServer(async(req,res)=>{
     }
     res.end(JSON.stringify(session()));return;
   }
-  if(req.url==='/wireshark/'){res.setHeader('Content-Type','text/html');res.end('<h1>Wireshark fixture — mirror0</h1>');return;}
+  if(req.url.startsWith('/wireshark/')){res.setHeader('Content-Type','text/html');res.end('<h1>Wireshark fixture — mirror0</h1>');return;}
   const file=path.join(root,req.url==='/'?'index.html':req.url.split('?')[0]);
   if(!file.startsWith(root)||!fs.existsSync(file)){res.statusCode=404;res.end();return;}
   res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(file));
@@ -72,6 +77,17 @@ const server=http.createServer(async(req,res)=>{
     await page.selectOption('#sourcePort','Ethernet4');await page.selectOption('#direction','both');await page.click('#startCapture');
     await page.waitForFunction(()=>document.querySelector('#activePort').textContent==='Ethernet4');
     await page.locator('#wiresharkFrame').waitFor({state:'visible'});
+    const beforeRestart=requests.length;
+    page.once('dialog',dialog=>dialog.dismiss());await page.click('#restartWireshark');
+    assert.equal(requests.length,beforeRestart);
+    page.once('dialog',dialog=>dialog.accept());await page.click('#restartWireshark');
+    await page.waitForFunction(()=>document.querySelector('#viewerStatus').textContent.includes('Vælg mirror0'));
+    assert.deepEqual(requests.at(-1),{url:'/api/capture/restart-viewer',body:{}});
+    assert.equal(desired.port,'Ethernet4');
+    assert.match(await page.locator('#wiresharkFrame').getAttribute('src'),/restart=/);
+    failRestart=true;page.once('dialog',dialog=>dialog.accept());await page.click('#restartWireshark');
+    await page.waitForFunction(()=>document.querySelector('#viewerStatus').textContent.includes('restart unavailable'));
+    assert.equal(await page.locator('#restartWireshark').isEnabled(),true);failRestart=false;
     await page.screenshot({path:path.join(evidence,'packet-capture-desktop.png'),fullPage:true});
     await page.click('#stopCapture');await page.waitForFunction(()=>document.querySelector('#captureState').textContent==='Stoppet');
     await page.selectOption('#sourcePort','Ethernet8');

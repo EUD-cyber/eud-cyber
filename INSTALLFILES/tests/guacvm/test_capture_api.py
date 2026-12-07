@@ -43,6 +43,7 @@ class CaptureAPI(unittest.TestCase):
                 self.assertFalse(self.client.get('/api/capture').json['enabled'])
                 self.assertEqual(self.client.get('/api/capture/ports').status_code,404)
                 self.assertEqual(self.client.post('/api/capture/start',json={}).status_code,404)
+                self.assertEqual(self.client.post('/api/capture/restart-viewer',json={}).status_code,404)
                 self.assertEqual(self.client.get('/api/capture/files').status_code,404)
                 self.assertEqual(self.client.post('/api/capture/files?name=test.pcap',data=pcap(),content_type='application/octet-stream').status_code,404)
                 helper.assert_not_called()
@@ -71,6 +72,17 @@ class CaptureAPI(unittest.TestCase):
             result=self.client.get('/api/capture/status')
             self.assertEqual(result.status_code,503)
             self.assertNotIn('private',result.json['error'])
+
+    def test_viewer_restart_is_same_origin_post_to_fixed_helper(self):
+        self.manifest.write_text('{"enabled":true}')
+        with patch.object(capture.nat_client,'UnixConnection') as helper:
+            self.assertEqual(self.client.get('/api/capture/restart-viewer').status_code,405)
+            self.assertEqual(self.client.post('/api/capture/restart-viewer',json={},headers={'Origin':'https://foreign.invalid'}).status_code,403)
+            helper.assert_not_called()
+            response=helper.return_value.getresponse.return_value
+            response.status=200;response.read.return_value=b'{"restarted":true,"interface":"mirror0"}'
+            self.assertTrue(self.client.post('/api/capture/restart-viewer',json={}).json['restarted'])
+            self.assertEqual(helper.return_value.request.call_args.args[:3],('POST','/capture/restart-viewer','{}'))
 
     def upload(self,body=None,name='ping.pcap',**kwargs):
         self.manifest.write_text('{"enabled":true}')

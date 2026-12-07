@@ -1,6 +1,6 @@
 (() => {
   const el=id=>document.getElementById(id);
-  let catalog=null,busy=false,poll=null;
+  let catalog=null,busy=false,poll=null,viewerBusy=false;
   const directions={both:'Begge retninger',rx:'Indgående (RX)',tx:'Udgående (TX)'};
   function error(message=''){el('captureError').textContent=message;el('captureError').hidden=!message;}
   async function api(path,body){
@@ -58,6 +58,24 @@
   el('stopCapture').addEventListener('click',()=>action('/stop',{}));
   el('refreshPorts').addEventListener('click',async()=>{error();try{await ports();if(!poll)poll=setTimeout(status,5000);}catch(e){error(e.message);}});
   el('openEmbedded').addEventListener('click',()=>{el('wiresharkFrame').src='/wireshark/';el('wiresharkFrame').hidden=false;el('openEmbedded').hidden=true;el('viewerHint').hidden=true;});
+  el('restartWireshark').addEventListener('click',async()=>{
+    if(viewerBusy||!confirm('Genstart Wireshark for labbets brugere? Ikke-gemte optagelser mistes. Gemte filer og switchens spejling bevares.'))return;
+    viewerBusy=true;el('restartWireshark').disabled=true;
+    el('viewerStatus').textContent='Genstarter Wireshark og tilslutter mirror0…';
+    try{
+      await api('/restart-viewer',{});
+      let ready=false;
+      for(let attempt=0;attempt<30;attempt++){
+        try{const response=await fetch('/wireshark/',{cache:'no-store',signal:AbortSignal.timeout(2000)});if(response.ok){ready=true;break;}}catch(e){}
+        await new Promise(resolve=>setTimeout(resolve,1000));
+      }
+      if(!ready)throw new Error('Wireshark er genstartet, men visningen er ikke klar. Prøv Vis Wireshark her om lidt.');
+      el('wiresharkFrame').src='/wireshark/?restart='+Date.now();el('wiresharkFrame').hidden=false;
+      el('openEmbedded').hidden=false;el('viewerHint').hidden=true;
+      el('viewerStatus').textContent='Wireshark er genstartet. Vælg mirror0 for at starte en ny optagelse.';
+    }catch(e){el('viewerStatus').textContent=e.message;el('openEmbedded').hidden=false;}
+    finally{viewerBusy=false;el('restartWireshark').disabled=false;}
+  });
   addEventListener('pagehide',()=>clearTimeout(poll));
   (async()=>{
     try{
