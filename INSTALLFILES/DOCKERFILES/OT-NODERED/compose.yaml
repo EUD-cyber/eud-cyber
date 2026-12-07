@@ -1,0 +1,15 @@
+name: cyberlab-ot-nodered
+services:
+  node-red:
+    image: nodered/node-red@sha256:216e7403aab9888f7e68de9e468fed31bb9d7b2d38117c08e645095a63658a2f
+    restart: "no"
+    ports:
+      - "${IT_BIND_IP:-192.168.2.25}:${NODERED_PORT:-1880}:1880"
+    volumes:
+      - flows:/data
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      options: {max-size: 10m, max-file: "2"}
+volumes:
+  flows:

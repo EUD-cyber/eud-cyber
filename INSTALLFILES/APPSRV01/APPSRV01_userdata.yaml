@@ -22,7 +22,11 @@ packages:
   - docker.io
   - qemu-guest-agent
 
+write_files:
+# __OT_ASSETS_WRITE_FILES__
+
 runcmd:
+  - set -eu
   - apt-get update
   - apt-get install -y docker-compose-v2 
   - systemctl enable docker
@@ -30,6 +34,8 @@ runcmd:
   - systemctl enable qemu-guest-agent
   - systemctl start qemu-guest-agent
   - usermod -aG docker ubuntu
+  - python3 /usr/local/share/cyberlab-ot/ot_assets.py --plan /usr/local/share/cyberlab-ot/assets.json
+  - for stack in OT-FUXA OT-MQTT OT-NODERED; do docker compose -f "/opt/ot-lab/$stack/compose.yaml" config --quiet; done
   - mkdir -p /opt/suricata
   - wget -O /opt/suricata/docker-compose.yml https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/DOCKERFILES/SURICATA/docker-compose.yml
   - mkdir -p /opt/suricata/suricata
@@ -49,10 +55,11 @@ runcmd:
   - chown -R ubuntu:ubuntu /opt
   - docker compose -f /opt/suricata/docker-compose.yml pull
   - docker compose -f /opt/radius/docker-compose.yml pull
+  - touch /var/lib/cyberlab-appsrv-ready
 
 
 power_state:
   mode: poweroff
   message: "Cloud-init finished - powering off"
   timeout: 30
-  condition: True
+  condition: test -f /var/lib/cyberlab-appsrv-ready

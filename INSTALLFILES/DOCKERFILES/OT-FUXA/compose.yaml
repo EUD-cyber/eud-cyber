@@ -1,0 +1,21 @@
+name: cyberlab-ot-fuxa
+services:
+  fuxa:
+    image: frangoteam/fuxa@sha256:c2d8d718d0398e07396512a4eb347a34402d35c2e1f141bf2675f80408864a31
+    restart: "no"
+    ports:
+      - "${IT_BIND_IP:-192.168.2.25}:${FUXA_PORT:-1881}:1881"
+    volumes:
+      - appdata:/usr/src/app/FUXA/server/_appdata
+      - db:/usr/src/app/FUXA/server/_db
+      - logs:/usr/src/app/FUXA/server/_logs
+      - images:/usr/src/app/FUXA/server/_images
+    mem_limit: 1g
+    cpus: 1.0
+    logging:
+      options: {max-size: 10m, max-file: "2"}
+volumes:
+  appdata:
+  db:
+  logs:
+  images:

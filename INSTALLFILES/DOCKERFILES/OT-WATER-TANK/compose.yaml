@@ -1,0 +1,19 @@
+name: cyberlab-ot-water-tank
+services:
+  water-tank:
+    build: ../OT-PROCESS
+    image: cyberlab/ot-process:1
+    restart: "no"
+    ports:
+      - "${OT_BIND_IP:-192.168.3.20}:${WATER_PORT:-502}:1502"
+    environment:
+      MODEL: water-tank
+      MQTT_HOST: "${MQTT_HOST:-}"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+    logging:
+      options: {max-size: 5m, max-file: "2"}
