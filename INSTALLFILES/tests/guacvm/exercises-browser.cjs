@@ -50,8 +50,10 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseCategory').selectOption('');
     await page.locator('#exerciseList a').filter({hasText:'New Git exercise'}).click();
     await page.locator('#exerciseContent h1').filter({hasText:'Newly published'}).waitFor();
-    stale=true;await page.locator('#exerciseRefresh').click();
+    stale=true;await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
     await page.locator('#exercisePageStatus').filter({hasText:'Gemt kopi'}).waitFor();
+    stale=false;await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForFunction(()=>document.getElementById('exercisePageStatus').textContent==='');
     await page.locator('#exerciseList a').filter({hasText:'Unsafe content fixture'}).click();
     await page.locator('#exerciseContent h1').filter({hasText:'Untrusted'}).waitFor();
     assert.equal(await page.evaluate(()=>window.pwned),undefined);

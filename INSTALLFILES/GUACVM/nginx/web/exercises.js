@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const HOME='EXERCISES/README.md', REPO='https://github.com/EUD-cyber/eud-cyber/blob/';
-  let catalogue=null, selected='', anchor='', pending=0, syncing=false;
+  let catalogue=null, selected='', anchor='', pending=0, syncing=false, needsPage=true;
   const slug=text=>text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').trim().replace(/\s/g,'-');
   function chosen() { return new URLSearchParams(location.hash.slice(1)).get('page')||HOME; }
   async function json(url) {
@@ -29,6 +29,7 @@
     if(!pages.length) { const empty=document.createElement('p');empty.textContent='Ingen øvelser matcher søgningen.';$('exerciseList').append(empty); }
   }
   function render(data) {
+    needsPage=Boolean(data.stale);
     const clean=DOMPurify.sanitize(marked.parse(data.markdown,{gfm:true}),{
       USE_PROFILES:{html:true},SANITIZE_NAMED_PROPS:true,
       FORBID_TAGS:['form','input','button','textarea','select','style','iframe','video','audio','svg','math'],
@@ -74,25 +75,26 @@
     anchor=new URLSearchParams(location.hash.slice(1)).get('section')||'';list();
     $('exerciseError').hidden=true;$('exerciseContent').setAttribute('aria-busy','true');
     if(!catalogue.pages.some(p=>p.path===path)) {
+      needsPage=false;
       $('exerciseContent').textContent='Siden findes ikke længere i Git. Vælg en øvelse i menuen.';
       $('exerciseContent').setAttribute('aria-busy','false');return;
     }
     const meta=catalogue.pages.find(p=>p.path===path);
     $('exerciseMeta').textContent=[meta.category,meta.difficulty,...meta.objectives].filter(Boolean).join(' · ');
     try {const data=await json('/api/exercises/page?'+new URLSearchParams({path}));if(token===pending)render(data);}
-    catch(error) {if(token!==pending)return;$('exerciseContent').textContent='Siden kunne ikke indlæses.';$('exerciseContent').setAttribute('aria-busy','false');$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
+    catch(error) {if(token!==pending)return;needsPage=true;$('exerciseContent').textContent='Siden kunne ikke indlæses.';$('exerciseContent').setAttribute('aria-busy','false');$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
   }
   async function sync(force=false) {
     if(syncing)return;syncing=true;$('exerciseRefresh').disabled=true;
     try {
       const next=await json('/api/exercises'+(force?'?refresh=1':''));
-      const changed=!catalogue||next.revision!==catalogue.revision;catalogue=next;
+      const changed=!catalogue||next.revision!==catalogue.revision||next.stale!==catalogue.stale;catalogue=next;
       const category=$('exerciseCategory').value;$('exerciseCategory').replaceChildren(new Option('Alle kategorier',''));
       for(const value of [...new Set(next.pages.map(p=>p.category))].sort())$('exerciseCategory').append(new Option(value,value));
       if([...$('exerciseCategory').options].some(o=>o.value===category))$('exerciseCategory').value=category;
       $('exerciseSync').textContent=(next.stale?'Gemt oversigt · Git er utilgængelig. Sidst hentet ':'Opdateret fra Git ')+new Date(next.checkedAt*1000).toLocaleString('da-DK');
-      list();if(changed||force)await show();
-    } catch(error) {$('exerciseSync').textContent='Git kunne ikke kontaktes.';$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
+      list();if(changed||force||needsPage)await show();
+    } catch(error) {needsPage=true;$('exerciseSync').textContent='Git kunne ikke kontaktes.';$('exerciseError').textContent=error.message;$('exerciseError').hidden=false;}
     finally {syncing=false;$('exerciseRefresh').disabled=false;}
   }
   $('exerciseSearch').addEventListener('input',list);$('exerciseCategory').addEventListener('change',list);
