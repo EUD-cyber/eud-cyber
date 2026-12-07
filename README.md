@@ -237,6 +237,8 @@ CyberLab supports hands-on security exercises across multiple disciplines.
 
 See the separate [exercise catalogue](EXERCISES/README.md) for available labs, setup/download instructions, official Juice Shop challenges, Wazuh SSH detection, Kali password exercises and OT scenarios. Each OT exercise has its own folder and README. See the [OT-SRV01 installation guide](INSTALLFILES/OT-SRV01/README.md) and [OT Compose catalogue](INSTALLFILES/DOCKERFILES/OT-LAB/README.md); AppSrv01 prepares the matching HMI/MQTT/Node-RED files. OT exercise images and containers are only pulled/built/started on request.
 
+The GuacVM **Exercises** tab discovers exercise README pages and nested subpages directly from Git. New/updated content arrives automatically, with search, categories and a persistent cache for previously opened pages. See the [authoring, sync and offline guide](INSTALLFILES/docs/exercises-portal.md). All exercises now have separate folders; optional metadata supports later reviewed difficulty/curriculum mapping.
+
 - 🔴 **Red Team** – Reconnaissance, vulnerability scanning, exploitation, and web security.
 - 🔵 **Blue Team** – SIEM monitoring, threat detection, alert investigation, and incident response.
 - 🟣 **Purple Team** – Attack simulations, MITRE ATT&CK mapping, and detection validation.

@@ -1,0 +1,99 @@
+# Dynamic Exercises portal
+
+The **Exercises** tab is available in every GuacVM profile, including normal
+OVS and Mini without SONiC or Wireshark. It reads the public
+`EUD-cyber/eud-cyber` repository's `main` branch through the existing portal API.
+No GitHub token, browser CDN, extra VM or exercise container is needed.
+
+## Content and authoring
+
+Git is the only content source. Add an English exercise at
+`EXERCISES/<topic>/README.md`. Nested pages such as
+`EXERCISES/<topic>/<subtopic>/README.md` are also discovered automatically.
+Use ASCII letters, numbers, underscores, hyphens and dots in path components;
+no spaces, traversal components or symlinks. `EXERCISES/README.md` is the index.
+Other Markdown files are not separate portal pages: make a subfolder/README for
+an independently selectable page. Files outside EXERCISES open on GitHub.
+
+A README alone is enough. An optional `EXERCISES/metadata.json` annotates pages
+without controlling discovery:
+
+```json
+{
+  "version": 1,
+  "pages": {
+    "EXERCISES/MY-TOPIC/README.md": {
+      "title": "My exercise",
+      "category": "Networks",
+      "summary": "A short description",
+      "difficulty": "",
+      "objectives": []
+    }
+  }
+}
+```
+
+Missing metadata uses a title derived from the folder and category Exercises.
+Search covers title, summary, category, path, difficulty and objectives. Add
+difficulty/cyber curriculum objectives only after instructor review; objectives
+can contain verified identifiers/text. No curriculum mapping is generated.
+Deleted/renamed pages disappear at the next successful refresh; update related
+links and metadata in the same commit.
+
+Write prerequisites, setup/download commands, bounded tasks, evidence/questions
+and cleanup. Keep Docker operations in the relevant DOCKERFILES README and link
+to it. Use relative links between exercises, for example
+`../OT-COOLING/README.md#tasks`; they stay inside the portal and support browser
+back/forward/bookmarks. Repository links outside the library and external links
+open a separate tab. Code blocks are displayed, never executed by the portal.
+Tables/lists/headings use GFM Markdown. Mermaid is shown as code, not executed.
+HTML is sanitized, scripts/forms/iframes are removed, and external image embeds
+are disabled. Relative repository images can be rendered from the pinned commit.
+
+## Sync and offline behavior
+
+An open tab checks the local API once a minute and when it becomes visible. The
+API checks Git every five minutes; normal visible-tab updates appear within
+about six minutes. **Opdater fra Git** requests an earlier check, with a shared
+two-minute minimum between manual checks. This protects the unauthenticated
+GitHub API allowance. A first fetch uses three Git API calls; an unchanged
+revision needs one reference check. Content files use raw.githubusercontent.com.
+The server needs outbound HTTPS/DNS access to api.github.com and
+raw.githubusercontent.com. Browsers only need access to GuacVM.
+
+Discovery, metadata, index and each page are pinned to a Git commit, so one
+refresh cannot mix files from different revisions. Content changes do not
+require a VM reinstall, portal restart or frontend rebuild.
+
+`/opt/guacamole/data/exercises-cache.json` persists across container/VM restarts
+through the existing `/data` mount. A shared file lock prevents all API workers
+from independently polling Git. The index is cached during discovery; other
+pages are cached when opened. During an upstream outage, the last catalogue and
+previously opened pages remain readable, with a **Gemt kopi** warning. A page
+that was never cached has a clear retry error. A failed new-page download may
+show an older cached revision; its source link points to that older revision.
+Retries after upstream failure are limited to once a minute.
+
+Limits: 100 README pages, 512 KiB per upstream response/page and an 8 MiB cached
+JSON file. Older lazy page entries may be evicted to stay within the cache limit.
+Large captures and binaries belong in TESTFILES or another linked folder, not
+inside the exercise library. If GitHub rate-limits the lab, the cached copy is
+used until checks succeed again; no GitHub credentials are exposed to clients.
+
+## Installation and verification
+
+Fresh Single/Big/Mini GuacVM installation bundles the local Exercises backend,
+frontend and pinned Markdown/sanitizer libraries with licenses. There are no
+changes to switch installation, NAT rules or capture selection. Existing GuacVMs
+need a code update or reinstall once to receive the new tab; later exercise
+content updates are automatic.
+
+Tests cover added/nested/deleted pages, content revision changes, shared cache,
+restart/offline operation, failed refreshes, read-only path validation, actual
+browser navigation/search, sanitized malicious Markdown, stale responses and
+mobile layout. Manual acceptance: open Exercises, open a page, merge a new
+README/content edit, refresh/wait, and confirm the page updates without any
+GuacVM reinstall. Then briefly block Git egress and check cached/uncached pages.
+
+The future visual OT demonstration/Wazuh exercise is roadmap work. Wazuh rules
+and alarms are created by students as an exercise, not installed by this portal.
