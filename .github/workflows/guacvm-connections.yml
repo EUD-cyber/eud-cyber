@@ -6,6 +6,9 @@ on:
       - 'INSTALLFILES/*/connections.json'
       - 'INSTALLFILES/deploy.sh'
       - 'INSTALLFILES/tests/guacvm/**'
+      - 'INSTALLFILES/tests/tls_mtls/**'
+      - 'INSTALLFILES/DOCKERFILES/TLS-MTLS/**'
+      - 'INSTALLFILES/TESTFILES/TLS-MTLS/**'
       - 'EXERCISES/**'
       - '.github/workflows/guacvm-connections.yml'
 permissions:
@@ -43,6 +46,12 @@ jobs:
       - run: python INSTALLFILES/tests/guacvm/test_capture_api.py
       - run: python INSTALLFILES/tests/guacvm/test_exercises.py
       - run: python EXERCISES/validate.py
+      - name: TLS client identity and session-key regression
+        run: |
+          pip install cryptography
+          python INSTALLFILES/tests/tls_mtls/smoke_client.py
+      - name: Apache TLS and mTLS acceptance in disposable Docker stack
+        run: bash INSTALLFILES/tests/tls_mtls/apache-acceptance.sh
       - run: python INSTALLFILES/tests/guacvm/test_asset_delivery.py
       - name: Capture files through real nginx and persistent container mounts
         run: sudo -E env CYBERLAB_CAPTURE_DOCKER_TEST=1 $(which python) INSTALLFILES/tests/guacvm/test_capture_files_runtime.py

@@ -78,6 +78,11 @@
     const search=$('exerciseSearch').value.toLowerCase(),category=$('exerciseCategory').value;
     const stage=$('exerciseStage').value,subject=$('exerciseSubject').value;
     const placement=$('exercisePlacement').value;
+    // The overview already contains the library; show sidebar results only on
+    // exercise pages or when a search/filter is actively narrowing the list.
+    const hideList=chosen()===HOME&&![search,category,stage,subject,placement].some(Boolean);
+    $('exerciseList').hidden=hideList;
+    $('exerciseCount').hidden=hideList;
     const pages=catalogue.pages.filter(p=>(!placement||p.placement===placement)&&(!category||p.category===category)&&
       ((!stage&&!subject)||tags(p).some(tag=>(!stage||tag.stage===stage)&&(!subject||tag.subject===subject)))&&
       [p.title,p.summary,p.category,p.path,p.difficulty,...p.objectives,...tagText(p),...goalText(p)].join(' ').toLowerCase().includes(search));

@@ -10,23 +10,27 @@ record configuration, timestamps, observations and cleanup for each exercise.
 
 Each exercise has its own folder and README. Open it for requirements, setup/download commands, tasks and cleanup. New README pages are automatically discovered by the GuacVM Exercises tab; the Git repository is the content source.
 
+Focus describes the practical skill or investigation in each exercise. Main course
+(Hx) and subject placement are separate metadata, available through the portal
+filters; learning paths below suggest a progression through the same library.
+
 | Exercise | Focus |
 |---|---|
-| [Juice Shop](JUICESHOP/README.md) | Web security |
-| [WAF and DVWA](WEB-WAF-DVWA/README.md) | Web security |
-| [Kali password recovery](KALI-PASSWORD/README.md) | Investigation |
-| [Wireshark: offline and live](WIRESHARK/README.md) | Networks |
-| [Wazuh SSH anomaly detection](WAZUH-SSH/README.md) | Detection |
-| [Network segmentation](NETWORK/README.md) | Networks |
-| [Suricata IDS](SURICATA/README.md) | Detection |
-| [RADIUS and LDAP](RADIUS/README.md) | Networks |
-| [IPS helper](IPS/README.md) | Detection |
-| [MrNobody scenarios](MRNOBODY/README.md) | Detection |
-| [T-Pot telemetry](TPOT/README.md) | Detection |
-| [Optional GVM / OpenVAS](OPENVAS/README.md) | Detection |
-| [Optional Windows ASR / WMI](ASR/README.md) | Detection |
-| [OT: water tank](OT-WATER-TANK/README.md) | Modbus control and process response |
-| [OT: cooling loop](OT-COOLING/README.md) | Manual/automatic control and alarms |
+| [Juice Shop](JUICESHOP/README.md) | Investigate web vulnerabilities through controlled challenge requests |
+| [WAF and DVWA](WEB-WAF-DVWA/README.md) | Compare normal and malicious requests through a web application firewall |
+| [Kali password recovery](KALI-PASSWORD/README.md) | Recover a training archive password and verify the result |
+| [Wireshark: offline and live](WIRESHARK/README.md) | Capture lab traffic and interpret protocols and TCP streams |
+| [Wazuh SSH anomaly detection](WAZUH-SSH/README.md) | Compare SSH activity with anomaly findings and source logs |
+| [Network segmentation](NETWORK/README.md) | Verify segmentation and allowed or rejected traffic across zones |
+| [Suricata IDS](SURICATA/README.md) | Correlate controlled lab traffic with IDS alerts |
+| [RADIUS and LDAP](RADIUS/README.md) | Test RADIUS authentication and diagnose LDAP or shared-secret failures |
+| [IPS helper](IPS/README.md) | Verify whether an inline control blocks the selected lab traffic |
+| [MrNobody scenarios](MRNOBODY/README.md) | Correlate a bounded attack scenario with endpoint and network evidence |
+| [T-Pot telemetry](TPOT/README.md) | Compare controlled lab contacts with honeypot telemetry |
+| [Optional GVM / OpenVAS](OPENVAS/README.md) | Assess vulnerability findings against the actual target and service |
+| [Optional Windows ASR / WMI](ASR/README.md) | Test an optional Windows protection policy and verify its effect |
+| [OT: water tank](OT-WATER-TANK/README.md) | Observe Modbus control changes and the simulated water-tank response |
+| [OT: cooling loop](OT-COOLING/README.md) | Compare manual and automatic cooling control and alarms |
 | [OT: visual HMI](OT-HMI/README.md) | Build a cross-zone FUXA HMI |
 | [OT: MQTT telemetry](OT-MQTT/README.md) | Publish/subscribe across LAN2 and LAN3 |
 | [OT: Node-RED flow](OT-NODERED/README.md) | Parse telemetry and route alarm messages |
@@ -36,11 +40,11 @@ Each exercise has its own folder and README. Open it for requirements, setup/dow
 | [Container SBOM and vulnerability triage](SBOM/README.md) | Compare inventories and assess actual applicability |
 | [Linux least privilege](LINUX-PRIVILEGES/README.md) | Validate narrow permissions and rejected actions |
 | [OT: visual process and student-built detection](OT-VISUAL-PROCESS/README.md) | Observe operation, interruptions and build your own Wazuh detection |
-| [PCAP: Plaintext authentication](WIRESHARK/PLAINTEXT/README.md) | Offline evidence and investigation limits |
-| [PCAP: Injection attempts](WIRESHARK/INJECTION/README.md) | Offline evidence and investigation limits |
-| [PCAP: Access control](WIRESHARK/ACCESS-CONTROL/README.md) | Offline evidence and investigation limits |
-| [PCAP: Misconfiguration and probing](WIRESHARK/MISCONFIGURATION/README.md) | Offline evidence and investigation limits |
-| [PCAP: Network scanning](WIRESHARK/SCANNING/README.md) | Offline evidence and investigation limits |
+| [PCAP: Plaintext authentication](WIRESHARK/PLAINTEXT/README.md) | Identify plaintext authentication evidence and its limits |
+| [PCAP: Injection attempts](WIRESHARK/INJECTION/README.md) | Investigate injection attempts in recorded web traffic |
+| [PCAP: Access control](WIRESHARK/ACCESS-CONTROL/README.md) | Assess access-control evidence in recorded requests and responses |
+| [PCAP: Misconfiguration and probing](WIRESHARK/MISCONFIGURATION/README.md) | Investigate misconfiguration and probing in recorded traffic |
+| [PCAP: Network scanning](WIRESHARK/SCANNING/README.md) | Identify network scanning patterns in a saved capture |
 | [Wazuh file integrity monitoring](WAZUH-FIM/README.md) | Trace file changes and build a narrowly scoped detection |
 | [Correlate a lab incident timeline](INCIDENT-TIMELINE/README.md) | Connect scanning, web, SSH and sudo evidence across sensors |
 | [DNS filtering and firewall policy](DNS-FILTERING/README.md) | Compare name resolution with connection enforcement |
@@ -51,34 +55,30 @@ Each exercise has its own folder and README. Open it for requirements, setup/dow
 | [Juice Shop business logic and role enforcement](JUICESHOP/BUSINESS-LOGIC/README.md) | Investigate payment, quantity and registration decisions |
 | [Java dependency vulnerability triage](JAVA-DEPENDENCIES/README.md) | Assess a saved report and compare a fresh dependency scan |
 | [TLS analysis with session keys](WIRESHARK/TLS-SESSION-KEYS/README.md) | Compare encrypted metadata and authorized decrypted content |
-
-## New learning-path exercises
-
-| Exercise | Focus |
-|---|---|
-| [Design and verify a small backup](BACKUP/PLAN/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
-| [Restore data and test the result](BACKUP/RESTORE/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
-| [Recovery plan and continuity tabletop](BACKUP/RECOVERY-PLAN/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
-| [Asset inventory and CIA impact](RISK/ASSETS-CIA/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
-| [Assess a risk and verify one hardening control](RISK/CIS-CONTROL/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
-| [Prioritise security improvements for management](RISK/PRIORITISATION/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
-| [Network change with acceptance tests and rollback](NETWORK/CHANGE/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
-| [Evidence-based network security audit](NETWORK/AUDIT/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
-| [Juice Shop: investigate SQL injection](WEB/SQLI/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
-| [Juice Shop: input, output and browser execution](WEB/XSS/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
-| [Juice Shop: session and token boundaries](WEB/SESSIONS/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
-| [Scoped ZAP findings and WAF comparison](WEB/ZAP-WAF/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
-| [Security design and error-handling review](WEB/SECURE-DESIGN/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
-| [Endpoint inventory and update baseline](ENDPOINT/INVENTORY/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
-| [Verify an endpoint policy with positive and negative tests](ENDPOINT/POLICY/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
-| [BYOD risk, compliance and staff guidance](ENDPOINT/BYOD/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
-| [Observe and report a known security event](INCIDENT/OBSERVATION/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
-| [Investigate, contain and verify recovery](INCIDENT/INVESTIGATION/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
-| [Escalation, specialist handover and lessons learned](INCIDENT/HANDOVER/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
+| [Apache TLS and mTLS: before and after client import](WIRESHARK/TLS-MTLS/README.md) | Compare encrypted handshakes and validate client identity before and after import |
+| [Design and verify a small backup](BACKUP/PLAN/README.md) | Define backup scope, recovery targets and a verifiable backup plan |
+| [Restore data and test the result](BACKUP/RESTORE/README.md) | Restore selected data and verify the recovered result |
+| [Recovery plan and continuity tabletop](BACKUP/RECOVERY-PLAN/README.md) | Document recovery priorities and test a continuity plan |
+| [Asset inventory and CIA impact](RISK/ASSETS-CIA/README.md) | Identify assets and assess confidentiality, integrity and availability |
+| [Assess a risk and verify one hardening control](RISK/CIS-CONTROL/README.md) | Assess a risk and verify a selected hardening control |
+| [Prioritise security improvements for management](RISK/PRIORITISATION/README.md) | Prioritise security improvements and explain their business value |
+| [Network change with acceptance tests and rollback](NETWORK/CHANGE/README.md) | Apply a network change with acceptance checks and rollback |
+| [Evidence-based network security audit](NETWORK/AUDIT/README.md) | Assess network security using configuration and traffic evidence |
+| [Juice Shop: investigate SQL injection](WEB/SQLI/README.md) | Investigate SQL injection through requests and responses |
+| [Juice Shop: input, output and browser execution](WEB/XSS/README.md) | Trace untrusted input into browser execution |
+| [Juice Shop: session and token boundaries](WEB/SESSIONS/README.md) | Investigate session handling and token boundaries |
+| [Scoped ZAP findings and WAF comparison](WEB/ZAP-WAF/README.md) | Compare scoped scanner findings with WAF behavior |
+| [Security design and error-handling review](WEB/SECURE-DESIGN/README.md) | Review application security design and error handling |
+| [Endpoint inventory and update baseline](ENDPOINT/INVENTORY/README.md) | Inventory endpoints and assess their update baseline |
+| [Verify an endpoint policy with positive and negative tests](ENDPOINT/POLICY/README.md) | Verify an endpoint policy with accepted and rejected actions |
+| [BYOD risk, compliance and staff guidance](ENDPOINT/BYOD/README.md) | Assess BYOD risks and write staff guidance |
+| [Observe and report a known security event](INCIDENT/OBSERVATION/README.md) | Observe and report a known security event |
+| [Investigate, contain and verify recovery](INCIDENT/INVESTIGATION/README.md) | Investigate an incident, contain it and verify recovery |
+| [Escalation, specialist handover and lessons learned](INCIDENT/HANDOVER/README.md) | Prepare escalation, specialist handover and lessons learned |
 
 ## Learning paths
 
-The library now contains 58 exercises. Every exercise has a CyberLab preparation section with required components, setup, readiness checks and cleanup. Read it before starting; optional services are not started by deployment.
+The library now contains 59 exercises. Every exercise has a CyberLab preparation section with required components, setup, readiness checks and cleanup. Read it before starting; optional services are not started by deployment.
 
 | Path | Foundation | Applied work | Advanced work |
 |---|---|---|---|

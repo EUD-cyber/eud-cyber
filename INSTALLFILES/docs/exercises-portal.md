@@ -46,6 +46,9 @@ for the sourced H3/H4/H5 goal catalogue, pair-scoped references, partial-coverag
 notes and required/recommended/next exercise links. Extra exercises explicitly
 claim no Hx/subject/goals, but still require progression and a Danish version.
 Difficulty remains subject to instructor review. The overview is unassigned.
+The overview uses one exercise-library table. Its sidebar page list and count
+are hidden until a search or filter is active, avoiding a second full catalogue
+beside the overview. Exercise pages retain the sidebar navigation.
 Deleted/renamed pages disappear at the next successful refresh; update related
 links and metadata in the same commit.
 
