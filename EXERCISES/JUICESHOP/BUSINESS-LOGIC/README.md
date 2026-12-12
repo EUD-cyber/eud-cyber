@@ -1,5 +1,19 @@
 # Juice Shop business logic and role enforcement
 
+## CyberLab preparation
+
+### Required components and network
+
+OPNsense, GuacVM, Kali01/02 and one selected VulnSrv. Use the VulnSrv data-network address, not its OOBM IP; defaults are VulnSrv01 192.168.1.20 or VulnSrv02 192.168.2.21. Permit only the intended test flow through OPNsense when crossing LANs.
+
+### Setup before starting
+
+On the VulnSrv check `sudo docker version` and `sudo docker compose version`. Start the prepared Juice Shop project from `/opt/juiceshop` with `sudo docker compose up -d` only if it is not already running. If files are missing, use the complete download block in the Juice Shop guide below. On Kali check `curl`, browser DevTools and your reviewed proxy tool; configure the proxy browser before using it. Optional tools are not implied by VM deployment.
+
+### Ready check and reset
+
+From Kali, open `http://<VulnSrv-LAN-IP>:3010` and save a normal response; confirm the project with `sudo docker compose ps` on the server. Create synthetic training accounts. Resolve listening/routing/DNS failures before any challenge. Stop only your own project when done; do not remove shared volumes.
+
 [Exercise library](../../README.md)
 
 ## Purpose and preparation

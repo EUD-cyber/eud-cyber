@@ -58,7 +58,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881189655d41dbaa2660c",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Kali01/02 and one selected VulnSrv. Use the VulnSrv data-network address, not its OOBM IP; defaults are VulnSrv01 192.168.1.20 or VulnSrv02 192.168.2.21. Permit only the intended test flow through OPNsense when crossing LANs.\n\n### Setup before starting\n\nOn the VulnSrv check `sudo docker version` and `sudo docker compose version`. Start the prepared Juice Shop project from `/opt/juiceshop` with `sudo docker compose up -d` only if it is not already running. If files are missing, use the complete download block in the Juice Shop guide below. On Kali check `curl`, browser DevTools and your reviewed proxy tool; configure the proxy browser before using it. Optional tools are not implied by VM deployment.\n\n### Ready check and reset\n\nFrom Kali, open `http://<VulnSrv-LAN-IP>:3010` and save a normal response; confirm the project with `sudo docker compose ps` on the server. Create synthetic training accounts. Resolve listening/routing/DNS failures before any challenge. Stop only your own project when done; do not remove shared volumes.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali01/02 og én valgt VulnSrv. Brug data-IP, ikke OOBM; normalt VulnSrv01 192.168.1.20 eller VulnSrv02 192.168.2.21. Tillad kun det nødvendige testflow gennem OPNsense mellem LAN.\n\n### Opsætning før start\n\nKontrollér `sudo docker version` og `sudo docker compose version` på VulnSrv. Start det klargjorte projekt i `/opt/juiceshop` med `sudo docker compose up -d`, hvis det ikke allerede kører. Mangler filer, bruges den komplette downloadblok i Juice Shop-vejledningen. Kontrollér curl, DevTools og gennemgået proxy på Kali; opsæt proxybrowseren før brug. Valgfrie værktøjer følger ikke automatisk med en VM.\n\n### Klarkontrol og gendannelse\n\nÅbn `http://<VulnSrv-LAN-IP>:3010` fra Kali og gem en normal response; kontrollér `sudo docker compose ps` på serveren. Opret syntetiske konti og ret lytte-/routing-/DNS-fejl før en challenge. Stop kun eget projekt; slet ikke fælles volumes."
+      }
     },
     "EXERCISES/WEB-WAF-DVWA/README.md": {
       "title": "WAF and DVWA",
@@ -137,7 +141,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881008a7ee3761ea19b89",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Kali and one VulnSrv with the Juice Shop-WAF or DVWA files. Record actual service ports: the supplied Juice Shop-WAF proxy uses3010 and WAF3020; verify Compose rather than applying these ports to every stack.\n\n### Setup before starting\n\nIf absent, clone the reviewed repository INSIDE the guest (`git clone --depth 1 https://github.com/EUD-cyber/eud-cyber.git ~/cyberlab-exercises-repo`) and inspect `INSTALLFILES/DOCKERFILES/JUICESHOP-WAF` or `DVWA`. Keep the entire folder/configuration together and run Compose there. Stop an overlapping Juice Shop stack before starting this one. Check mounted WAF configuration and audit/error logs; an empty log directory is not a detection feed.\n\n### Ready check and reset\n\nRun `sudo docker compose config`, `sudo docker compose up -d` and `sudo docker compose ps` in the selected folder. From Kali verify a normal request through each configured path and find its server log. Preserve configuration and restore/remove only exercise-specific exclusions afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali og en VulnSrv med Juice Shop-WAF- eller DVWA-filer. Den udleverede Juice Shop-WAF bruger proxy3010 og WAF3020; kontrollér Compose frem for at genbruge portene til alle stakke.\n\n### Opsætning før start\n\nMangler filer, klones det gennemgåede repository INDE i gæsten (`git clone --depth 1 https://github.com/EUD-cyber/eud-cyber.git ~/cyberlab-exercises-repo`). Gennemgå hele `INSTALLFILES/DOCKERFILES/JUICESHOP-WAF` eller `DVWA` og bevar konfigurationerne sammen. Stop overlappende Juice Shop før opstart. Kontrollér mounted WAF-konfiguration og audit-/fejllogs; en tom mappe er ikke et detektionsfeed.\n\n### Klarkontrol og gendannelse\n\nKør `sudo docker compose config`, `sudo docker compose up -d` og `sudo docker compose ps` i valgt mappe. Test normal trafik gennem begge stier og find loggen. Bevar konfiguration og gendan kun egne testundtagelser bagefter."
+      }
     },
     "EXERCISES/KALI-PASSWORD/README.md": {
       "title": "Kali password recovery",
@@ -190,7 +198,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881128243e931128f20a9",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nUse Kali desktop only; no live victim or network service is required. Check `john --list=build-info`, `command -v zip2john` (it may be installed under the John package share directory) and an archive reader. Inspect `~/Desktop/PASSWORD`; if absent, use the complete download block below for the supplied ZIPs and John-readme.txt. Install missing reviewed distribution packages before continuing. Copy one sample to your own work folder, verify it exists and the hash-extraction tool runs. Do not treat archive filename difficulty as a runtime guarantee.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug kun Kali-desktop; live mål og netværkstjeneste kræves ikke. Kontrollér John-build, zip2john (kan ligge under pakkens share-mappe) og arkivlæser. Mangler `~/Desktop/PASSWORD`, bruges den komplette downloadblok nedenfor med ZIP-filer og John-readme.txt. Installér nødvendige gennemgåede distributionspakker først. Kopiér én prøve til egen mappe og kontrollér hashudtræk. Filnavnets sværhedsgrad garanterer ikke køretid.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/WIRESHARK/README.md": {
       "title": "Wireshark: offline and live",
@@ -247,7 +259,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881a894c4c56e38726ec8",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali01/02 with desktop Wireshark is sufficient for offline analysis; a live target VM, SONiC or Wazuh is not required. The alternative portal viewer requires Single GuacVM with Wireshark plus the prepared SONiC/MIRROR setup; ordinary OVS mode does not imply a Packet Capture viewer.\n\n### Setup before starting\n\nCheck `wireshark --version` and the files in `~/Desktop/wireshark`. If the training capture is missing, fetch it on Kali: `mkdir -p ~/Desktop/wireshark` then `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Work on a copy. Do not start a live attack to answer an offline-PCAP question.\n\n### Ready check and reset\n\nOpen the file and verify packets, capture time and actual endpoints. For live capture only, select the intended source port and direction, start mirroring, capture on mirror0 and prove visibility with known traffic. Stop mirroring/recording afterwards; retain the unmodified source capture.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali01/02 med desktop-Wireshark er nok til offlineanalyse; live mål-VM, SONiC og Wazuh kræves ikke. Portalvisning kræver GuacVM valgt med Wireshark og klargjort SONiC/MIRROR. Almindelig OVS giver ikke automatisk Packet Capture.\n\n### Opsætning før start\n\nKontrollér `wireshark --version` og `~/Desktop/wireshark`. Mangler filen, kør på Kali `mkdir -p ~/Desktop/wireshark` og `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Arbejd på en kopi; start ikke liveangreb for at besvare en offlineopgave.\n\n### Klarkontrol og gendannelse\n\nÅbn filen og kontrollér pakker, tid og faktiske endpoints. Kun ved liveoptagelse vælges kildeport/retning, spejling startes og mirror0 afprøves med kendt trafik. Stop spejling/optagelse bagefter og bevar originalfilen."
+      }
     },
     "EXERCISES/WAZUH-SSH/README.md": {
       "title": "Wazuh SSH anomaly detection",
@@ -338,7 +354,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a88163b25fe6d67d977848",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Wazuh, VulnSrv01 and Kali01 (or MrNobody for the stated client actions). Use data-network addresses for exercise traffic; Wazuh defaults to192.168.2.20 and VulnSrv01 to192.168.1.20. Preserve OOBM management.\n\n### Setup before starting\n\nWait for VM first boot/cloud-init and actual Wazuh services to finish. On VulnSrv01 verify `systemctl is-active ssh` and manually install/enroll a compatible Wazuh agent using the current dashboard wizard and the agent guide linked below. Check `systemctl is-active wazuh-agent`. The lab installer does not automatically enroll student endpoints or activate student rules.\n\n### Ready check and reset\n\nRecord UTC time on both hosts (`date -u`), generate one deliberate failed SSH login and locate it locally and in Wazuh with correct host/agent identity. A green agent alone is insufficient. ML additionally needs matching detector files/plugins and source events; FIM needs the dedicated monitored test directory. Stop generators and remove only your own test inputs/rules afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Wazuh, VulnSrv01 og Kali01 eller MrNobody til de angivne klienthandlinger. Brug data-IP til øvelsestrafik; Wazuh er normalt192.168.2.20 og VulnSrv01 192.168.1.20. Bevar OOBM.\n\n### Opsætning før start\n\nVent på first boot/cloud-init og faktiske Wazuh-services. Kontrollér `systemctl is-active ssh` på VulnSrv01, og installér/tilmeld selv kompatibel agent via den aktuelle wizard og agentvejledningen nedenfor. Kontrollér `systemctl is-active wazuh-agent`. Elev-endpoints og regler aktiveres ikke automatisk.\n\n### Klarkontrol og gendannelse\n\nNotér `date -u` på begge værter, lav ét bevidst fejlet SSH-login og find det lokalt og i Wazuh med korrekt vært/agent. En grøn agent er ikke nok. ML kræver desuden plugins/detektorfiler og kildedata; FIM kræver sin overvågede testmappe. Stop generatorer og fjern kun egne testinputs/regler."
+      }
     },
     "EXERCISES/NETWORK/README.md": {
       "title": "Network segmentation",
@@ -395,11 +415,16 @@
         "next": [
           "EXERCISES/DNS-FILTERING/README.md",
           "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md",
-          "EXERCISES/NETWORK/ARP/README.md"
+          "EXERCISES/NETWORK/ARP/README.md",
+          "EXERCISES/NETWORK/CHANGE/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881dcbb15f4218f980b46",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Kali01 on LAN1 and AppSrv01/VulnSrv02 on LAN2. If using LAN3, select OT-SRV01 and ensure OPNsense has the LAN3 gateway; Single OT-SRV01 does not reconfigure an existing firewall. SONiC access VLANs are100/200/300; normal OVS uses distinct bridges. Kali02 has only its intended LAN1 data connection.\n\n### Setup before starting\n\nRecord `ip -br addr`, `ip route` and `ss -lnt` on the guests. Choose an already listening lab service or start a dedicated public test folder on AppSrv with `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>`. Port8088 is created manually for the exercise. Export OPNsense configuration before changes and keep a working local/OOBM administrator path.\n\n### Ready check and reset\n\nFrom the test client run `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/` if using that temporary service, and verify an intended positive baseline. DNS tasks additionally require a lab-only Unbound host override and `dig`; ARP tasks require two assigned endpoints on the same VLAN. Do not begin policy manipulation until addressing, service and routing work. Stop temporary servers and restore only your exercise rules afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali01 på LAN1 og AppSrv01/VulnSrv02 på LAN2. LAN3 kræver OT-SRV01 og LAN3-gateway i OPNsense; Single OT-SRV01 omkonfigurerer ikke eksisterende firewall. SONiC bruger access-VLAN100/200/300; OVS bruger separate broer. Kali02 har kun tilsigtet LAN1-dataforbindelse.\n\n### Opsætning før start\n\nNotér `ip -br addr`, `ip route` og `ss -lnt` i gæsterne. Vælg en allerede lyttende tjeneste eller opret offentlig testmappe på AppSrv og start `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>`. Port8088 oprettes manuelt. Eksportér OPNsense-konfiguration og bevar lokal/OOBM-administratoradgang.\n\n### Klarkontrol og gendannelse\n\nTest fra klienten med `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/`, hvis denne testtjeneste bruges. DNS kræver desuden lab-only Unbound-hostoverride og dig; ARP kræver to tildelte endpoints i samme VLAN. Adresser, tjeneste og routing skal fungere før manipulation. Stop testserver og gendan kun egne regler bagefter."
+      }
     },
     "EXERCISES/SURICATA/README.md": {
       "title": "Suricata IDS",
@@ -461,7 +486,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881f88d71f3b38f3c9132",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali and the private lab target plus AppSrv01 for the supplied container sensor, or an explicitly configured OPNsense sensor. Select the actual capture point; a container on an ordinary NIC cannot automatically see every switched conversation.\n\n### Setup before starting\n\nInspect `/opt/suricata` if prepared; otherwise retrieve the entire `INSTALLFILES/DOCKERFILES/SURICATA` folder via the guest repository clone method. Change the recipe’s hardcoded ens18 to the verified interface from `ip -br link`; review HOME_NET, rule paths and log mounts in the actual YAML. Supply mirroring where needed and validate the installed sensor configuration before starting it. No default inline IPS or Wazuh forwarding is assumed.\n\n### Ready check and reset\n\nStart the reviewed Compose project, check its container/log status, then generate one known bounded request and find the corresponding capture/event at that sensor. If it sees no packets, fix visibility before rule testing. Stop the sensor/test traffic and restore temporary mirroring/configuration when finished.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali og privat labmål samt AppSrv01 til containersensoren eller en eksplicit opsat OPNsense-sensor. Vælg faktisk optagepunkt; en almindelig NIC ser ikke automatisk alle switchede samtaler.\n\n### Opsætning før start\n\nGennemgå `/opt/suricata`, hvis den findes; ellers hentes hele `INSTALLFILES/DOCKERFILES/SURICATA` med gæstens clone-metode. Ret opskriftens ens18 til faktisk interface fra `ip -br link`; kontrollér HOME_NET, regelstier og logmounts i YAML. Klargør nødvendig spejling og validér sensorkonfigurationen før start. Inline IPS og Wazuh-forwarding forudsættes ikke.\n\n### Klarkontrol og gendannelse\n\nStart det gennemgåede Compose-projekt og kontrollér container/logs. Generér én kendt afgrænset request, og find pakken/hændelsen på sensoren. Ret synlighed før regler, hvis der ingen pakker er. Stop testtrafik/sensor og gendan midlertidig spejling og konfiguration bagefter."
+      }
     },
     "EXERCISES/RADIUS/README.md": {
       "title": "RADIUS and LDAP",
@@ -517,7 +546,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a8814ea1ccebf3c7abcfe8",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM and AppSrv01 (default LAN192.168.2.25); Kali is useful for client/log tests. Permit the actual RADIUS client source to UDP1812 and only required directory access. UDP1813 is accounting, not proof it is configured.\n\n### Setup before starting\n\nInspect `/opt/radius` and keep its Compose file, freeradius/ and ldap/ directories together. If absent, use the repository clone/copy instructions in the RADIUS base exercise. Check actual client IP, shared secret, LDAP base/bind and synthetic users. Run `sudo docker compose config` then `sudo docker compose up -d` in that folder; check `sudo docker compose ps` and logs. Preserve OPNsense local admin and do not replace its sole working login backend.\n\n### Ready check and reset\n\nConfigure an OPNsense diagnostic RADIUS test against the server and prove one Access-Accept and one Access-Reject before lifecycle/authorization tasks. Install reviewed ldap-utils/freeradius-utils packages manually only if those CLI tools are needed. GUI roles must be configured separately; authentication does not install switch802.1X or accounting. Restore test identities/rules after use.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM og AppSrv01 (normalt LAN192.168.2.25); Kali kan bruges til klient-/logtest. Tillad faktisk RADIUS-kilde til UDP1812 og nødvendig directoryadgang. UDP1813 er accounting, ikke bevis for konfiguration.\n\n### Opsætning før start\n\nGennemgå `/opt/radius`, og bevar Compose, freeradius/ og ldap/ samlet. Mangler filer, bruges RADIUS-grundøvelsens clone-/kopivejledning. Kontrollér kilde-IP, secret, LDAP-base/bind og syntetiske brugere. Kør `sudo docker compose config`, `sudo docker compose up -d`, ps og logs. Bevar OPNsense lokal admin og eneste fungerende loginbackend.\n\n### Klarkontrol og gendannelse\n\nOpsæt OPNsense diagnostisk RADIUS-test, og vis Access-Accept og Access-Reject før bruger-/rolleopgaver. Installér kun nødvendige gennemgåede ldap-utils/freeradius-utils manuelt. GUI-roller opsættes særskilt; autentifikation installerer ikke 802.1X eller accounting. Gendan testidentiteter og regler bagefter."
+      }
     },
     "EXERCISES/IPS/README.md": {
       "title": "IPS helper",
@@ -558,7 +591,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881bfac5deebd1d2e989b",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali and the private lab target plus AppSrv01 for the supplied container sensor, or an explicitly configured OPNsense sensor. Select the actual capture point; a container on an ordinary NIC cannot automatically see every switched conversation.\n\n### Setup before starting\n\nInspect `/opt/suricata` if prepared; otherwise retrieve the entire `INSTALLFILES/DOCKERFILES/SURICATA` folder via the guest repository clone method. Change the recipe’s hardcoded ens18 to the verified interface from `ip -br link`; review HOME_NET, rule paths and log mounts in the actual YAML. Supply mirroring where needed and validate the installed sensor configuration before starting it. No default inline IPS or Wazuh forwarding is assumed.\n\n### Ready check and reset\n\nStart the reviewed Compose project, check its container/log status, then generate one known bounded request and find the corresponding capture/event at that sensor. If it sees no packets, fix visibility before rule testing. Stop the sensor/test traffic and restore temporary mirroring/configuration when finished.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali og privat labmål samt AppSrv01 til containersensoren eller en eksplicit opsat OPNsense-sensor. Vælg faktisk optagepunkt; en almindelig NIC ser ikke automatisk alle switchede samtaler.\n\n### Opsætning før start\n\nGennemgå `/opt/suricata`, hvis den findes; ellers hentes hele `INSTALLFILES/DOCKERFILES/SURICATA` med gæstens clone-metode. Ret opskriftens ens18 til faktisk interface fra `ip -br link`; kontrollér HOME_NET, regelstier og logmounts i YAML. Klargør nødvendig spejling og validér sensorkonfigurationen før start. Inline IPS og Wazuh-forwarding forudsættes ikke.\n\n### Klarkontrol og gendannelse\n\nStart det gennemgåede Compose-projekt og kontrollér container/logs. Generér én kendt afgrænset request, og find pakken/hændelsen på sensoren. Ret synlighed før regler, hvis der ingen pakker er. Stop testtrafik/sensor og gendan midlertidig spejling og konfiguration bagefter."
+      }
     },
     "EXERCISES/MRNOBODY/README.md": {
       "title": "MrNobody scenarios",
@@ -643,7 +680,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a88152a78cded2b6553a3c",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect the optional MrNobody VM and the target VMs required by your chosen scenario, plus OPNsense/GuacVM. Open its frontend, confirm the selected private target and scenario parameters, and use dry run where supported before RUN. Consult the preset and deployment guides below if missing; do not treat Master/Slave deployment or a scenario receiver as an independent detector. Wazuh/Suricata comparison additionally requires their actual collection/sensor preparation and one known baseline event. Stop repeating jobs after the agreed window.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg valgfri MrNobody og de mål-VM’er, scenariet kræver, samt OPNsense/GuacVM. Åbn frontend, bekræft privat mål og parametre og brug dry run, hvor understøttet, før RUN. Brug guides nedenfor ved manglende deployment; en scenariomodtager er ikke en uafhængig detektor. Wazuh-/Suricata-sammenligning kræver faktisk opsamling/sensor og kendt baseline. Stop gentagelser efter aftalt vindue.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/TPOT/README.md": {
       "title": "T-Pot telemetry",
@@ -708,7 +749,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881a88609f2eb130a4c63",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect T-Pot01 as an optional VM plus Kali and management access; deploy T-Pot through install.sh if it is absent. Wait for its own installation/containers and verify the actual listening honeypots and UI, not just VM power state. Default data IP is192.168.1.210; use your inventory if changed. Allow only the agreed lab source/ports. Check client scanning tools and run one bounded probe that appears in the actual sensor log before the main task. The optional helper download below is manual and must receive the private target explicitly.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg valgfri T-Pot01 samt Kali og managementadgang; installér via install.sh, hvis den mangler. Vent på egen installation/containere og bekræft faktiske honeypots og GUI, ikke kun tændt VM. Data-IP er normalt192.168.1.210; brug faktisk inventar. Tillad kun aftalt kilde/porte. Kontrollér scannerværktøj og én afgrænset probe i sensorloggen før opgaven. Hjælpescriptet nedenfor hentes manuelt og får privat mål eksplicit.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/OPENVAS/README.md": {
       "title": "Optional GVM / OpenVAS",
@@ -779,7 +824,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a88122b6b6e9a7e3302e86",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nGVM/OpenVAS is NOT a default CyberLab service. Allocate a disposable compatible Kali VM/clone, a private lab target, sufficient disk/RAM and working update/feed egress. Review the linked manual installer and upstream requirements before running it only in that guest. It changes packages/services; a VM snapshot is recovery convenience, not proof of backup. Finish setup and feed synchronization and prove a small authenticated-to-scanner scan can start before the exercise. If resources/feeds are unavailable, record the prerequisite as missing and use a supplied report only when the instructor explicitly changes the task scope.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGVM/OpenVAS er IKKE standardservice. Klargør disponibel kompatibel Kali-VM/klon, privat mål, disk/RAM og fungerende feed-/opdateringsadgang. Gennemgå installer og upstreamkrav og kør kun i gæsten; den ændrer pakker/tjenester. Snapshot letter rollback, men er ikke backupbevis. Afslut setup/feed og vis at en lille scanning kan startes. Mangler ressourcer/feed, registreres forudsætningen som manglende; rapportanalyse kræver særskilt ændret scope.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/ASR/README.md": {
       "title": "Optional Windows ASR / WMI",
@@ -818,7 +867,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a8816084c7f8dbe9d7afb3",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nThis is a manual Windows add-on, NOT a Linux-only default-lab task. The instructor must provide an isolated compatible Windows endpoint with appropriate Defender/ASR capabilities, an administrator recovery path and a known revert point before students start. Download/review the linked ASR-WMI-Test.ps1 and inspect its requirements and Cleanup behavior. Check the actual Windows edition/build, Defender status and supported rule/audit settings. If that environment is unavailable, mark the practical task awaiting prerequisite; do not execute the script on your personal workstation.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nDette er et manuelt Windows-tilvalg, IKKE en standardopgave i et rent Linux-lab. Underviseren skal først stille isoleret kompatibelt Windows-endpoint med relevante Defender-/ASR-funktioner, administratorredningsvej og gendannelsespunkt til rådighed. Hent/gennemgå ASR-WMI-Test.ps1, krav og Cleanup. Kontrollér udgave/build, Defender og understøttede indstillinger. Mangler miljøet, afventer praktikken; kør ikke på privat arbejdsstation.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/OT-WATER-TANK/README.md": {
       "title": "OT: water tank",
@@ -882,7 +935,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a8818a9d4ed8a59bf682f1",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OT-SRV01 on LAN3/OT (default192.168.3.20), AppSrv01 on LAN2 (192.168.2.25), OPNsense and a browser client. Single OT-SRV01 does not add LAN3 to an existing firewall: prepare OPNsense LAN3/gateway first and verify routing. SONiC uses VLAN300; OVS needs the separate LAN3 bridge. Use data IPs, not OOBM. Fresh hosts prepare `/opt/ot-lab/` files but do not start OT containers. If files are absent, follow the role-specific `ot_assets.py --role ot` / `--role app` download steps in the OT-LAB guide; do not run both host roles blindly. Verify Docker/Compose and `python3 /opt/ot-lab/OT-PROCESS/client.py --help`. Start the tank on OT-SRV01 with `cd /opt/ot-lab/OT-WATER-TANK` and `sudo docker compose up -d --build` (cooling uses OT-COOLING/TCP1502). Before continuing, run a real Modbus read from AppSrv01 and observe changing values. Stop your test stacks with `docker compose down` in their own folders afterwards; do not delete shared volumes.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OT-SRV01 på LAN3/OT (normalt192.168.3.20), AppSrv01 på LAN2 (192.168.2.25), OPNsense og browserklient. Single OT-SRV01 tilføjer ikke LAN3 i en eksisterende firewall: klargør LAN3/gateway i OPNsense og test routing først. SONiC bruger VLAN300; OVS kræver separat LAN3-bro. Brug data-IP, ikke OOBM. Nye værter klargør `/opt/ot-lab/`, men starter ikke OT-containere. Mangler filer, bruges rolleafhængig `ot_assets.py --role ot` / `--role app` fra OT-LAB-guiden; kør ikke begge roller blindt. Kontrollér Docker/Compose og klientens --help. Start tanken på OT-SRV01 med `cd /opt/ot-lab/OT-WATER-TANK` og `sudo docker compose up -d --build`; køling bruger OT-COOLING/TCP1502. Kør en rigtig Modbus-læsning fra AppSrv01 og se værdier ændre sig før fortsættelse. Stop egne stakke med docker compose down i deres mapper bagefter; slet ikke fælles volumes.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/OT-COOLING/README.md": {
       "title": "OT: cooling loop",
@@ -939,7 +996,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881eaa7d0deb287e657e7",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OT-SRV01 on LAN3/OT (default192.168.3.20), AppSrv01 on LAN2 (192.168.2.25), OPNsense and a browser client. Single OT-SRV01 does not add LAN3 to an existing firewall: prepare OPNsense LAN3/gateway first and verify routing. SONiC uses VLAN300; OVS needs the separate LAN3 bridge. Use data IPs, not OOBM. Fresh hosts prepare `/opt/ot-lab/` files but do not start OT containers. If files are absent, follow the role-specific `ot_assets.py --role ot` / `--role app` download steps in the OT-LAB guide; do not run both host roles blindly. Verify Docker/Compose and `python3 /opt/ot-lab/OT-PROCESS/client.py --help`. Start the tank on OT-SRV01 with `cd /opt/ot-lab/OT-WATER-TANK` and `sudo docker compose up -d --build` (cooling uses OT-COOLING/TCP1502). Before continuing, run a real Modbus read from AppSrv01 and observe changing values. Stop your test stacks with `docker compose down` in their own folders afterwards; do not delete shared volumes.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OT-SRV01 på LAN3/OT (normalt192.168.3.20), AppSrv01 på LAN2 (192.168.2.25), OPNsense og browserklient. Single OT-SRV01 tilføjer ikke LAN3 i en eksisterende firewall: klargør LAN3/gateway i OPNsense og test routing først. SONiC bruger VLAN300; OVS kræver separat LAN3-bro. Brug data-IP, ikke OOBM. Nye værter klargør `/opt/ot-lab/`, men starter ikke OT-containere. Mangler filer, bruges rolleafhængig `ot_assets.py --role ot` / `--role app` fra OT-LAB-guiden; kør ikke begge roller blindt. Kontrollér Docker/Compose og klientens --help. Start tanken på OT-SRV01 med `cd /opt/ot-lab/OT-WATER-TANK` og `sudo docker compose up -d --build`; køling bruger OT-COOLING/TCP1502. Kør en rigtig Modbus-læsning fra AppSrv01 og se værdier ændre sig før fortsættelse. Stop egne stakke med docker compose down i deres mapper bagefter; slet ikke fælles volumes.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/OT-HMI/README.md": {
       "title": "OT: visual HMI",
@@ -1012,7 +1073,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881e8b8f5c209bc7568f0",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OT-SRV01 on LAN3/OT (default192.168.3.20), AppSrv01 on LAN2 (192.168.2.25), OPNsense and a browser client. Single OT-SRV01 does not add LAN3 to an existing firewall: prepare OPNsense LAN3/gateway first and verify routing. SONiC uses VLAN300; OVS needs the separate LAN3 bridge. Use data IPs, not OOBM. Fresh hosts prepare `/opt/ot-lab/` files but do not start OT containers. If files are absent, follow the role-specific `ot_assets.py --role ot` / `--role app` download steps in the OT-LAB guide; do not run both host roles blindly. Verify Docker/Compose and `python3 /opt/ot-lab/OT-PROCESS/client.py --help`. Start the tank on OT-SRV01 with `cd /opt/ot-lab/OT-WATER-TANK` and `sudo docker compose up -d --build` (cooling uses OT-COOLING/TCP1502). On AppSrv01 start `/opt/ot-lab/OT-FUXA` manually with `sudo docker compose up -d --build` and check `ps`/logs. Open FUXA1881 and configure Modbus device/register tags yourself; the initial FUXA dashboard is empty. Before continuing, run a real Modbus read from AppSrv01 and observe changing values. Stop your test stacks with `docker compose down` in their own folders afterwards; do not delete shared volumes.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OT-SRV01 på LAN3/OT (normalt192.168.3.20), AppSrv01 på LAN2 (192.168.2.25), OPNsense og browserklient. Single OT-SRV01 tilføjer ikke LAN3 i en eksisterende firewall: klargør LAN3/gateway i OPNsense og test routing først. SONiC bruger VLAN300; OVS kræver separat LAN3-bro. Brug data-IP, ikke OOBM. Nye værter klargør `/opt/ot-lab/`, men starter ikke OT-containere. Mangler filer, bruges rolleafhængig `ot_assets.py --role ot` / `--role app` fra OT-LAB-guiden; kør ikke begge roller blindt. Kontrollér Docker/Compose og klientens --help. Start tanken på OT-SRV01 med `cd /opt/ot-lab/OT-WATER-TANK` og `sudo docker compose up -d --build`; køling bruger OT-COOLING/TCP1502. Start manuelt `/opt/ot-lab/OT-FUXA` på AppSrv01 med `sudo docker compose up -d --build` og kontrollér ps/logs. Åbn FUXA1881 og opsæt selv Modbus-enhed/registertags; dashboardet er oprindeligt tomt. Kør en rigtig Modbus-læsning fra AppSrv01 og se værdier ændre sig før fortsættelse. Stop egne stakke med docker compose down i deres mapper bagefter; slet ikke fælles volumes.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/OT-MQTT/README.md": {
       "title": "OT: MQTT telemetry",
@@ -1071,7 +1136,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a8813c9597e3ace8bb8ef0",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OT-SRV01 on LAN3/OT (default192.168.3.20), AppSrv01 on LAN2 (192.168.2.25), OPNsense and a browser client. Single OT-SRV01 does not add LAN3 to an existing firewall: prepare OPNsense LAN3/gateway first and verify routing. SONiC uses VLAN300; OVS needs the separate LAN3 bridge. Use data IPs, not OOBM. Fresh hosts prepare `/opt/ot-lab/` files but do not start OT containers. If files are absent, follow the role-specific `ot_assets.py --role ot` / `--role app` download steps in the OT-LAB guide; do not run both host roles blindly. Verify Docker/Compose and `python3 /opt/ot-lab/OT-PROCESS/client.py --help`. Start the tank on OT-SRV01 with `cd /opt/ot-lab/OT-WATER-TANK` and `sudo docker compose up -d --build` (cooling uses OT-COOLING/TCP1502). On AppSrv01 start `/opt/ot-lab/OT-MQTT` manually with `sudo docker compose up -d --build` and check `ps`/logs. Start OT-MQTT on AppSrv01, then restart only your test simulator with `sudo env MQTT_HOST=192.168.2.25 docker compose up -d --build` in its folder. Prove messages on TCP1883; Node-RED1880 has no prebuilt flow. Before continuing, run a real Modbus read from AppSrv01 and observe changing values. Stop your test stacks with `docker compose down` in their own folders afterwards; do not delete shared volumes.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OT-SRV01 på LAN3/OT (normalt192.168.3.20), AppSrv01 på LAN2 (192.168.2.25), OPNsense og browserklient. Single OT-SRV01 tilføjer ikke LAN3 i en eksisterende firewall: klargør LAN3/gateway i OPNsense og test routing først. SONiC bruger VLAN300; OVS kræver separat LAN3-bro. Brug data-IP, ikke OOBM. Nye værter klargør `/opt/ot-lab/`, men starter ikke OT-containere. Mangler filer, bruges rolleafhængig `ot_assets.py --role ot` / `--role app` fra OT-LAB-guiden; kør ikke begge roller blindt. Kontrollér Docker/Compose og klientens --help. Start tanken på OT-SRV01 med `cd /opt/ot-lab/OT-WATER-TANK` og `sudo docker compose up -d --build`; køling bruger OT-COOLING/TCP1502. Start manuelt `/opt/ot-lab/OT-MQTT` på AppSrv01 med `sudo docker compose up -d --build` og kontrollér ps/logs. Start OT-MQTT på AppSrv01, og genstart kun egen simulator med `sudo env MQTT_HOST=192.168.2.25 docker compose up -d --build` i dens mappe. Bevis beskeder på TCP1883; Node-RED1880 har intet færdigt flow. Kør en rigtig Modbus-læsning fra AppSrv01 og se værdier ændre sig før fortsættelse. Stop egne stakke med docker compose down i deres mapper bagefter; slet ikke fælles volumes.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/OT-NODERED/README.md": {
       "title": "OT: Node-RED flow",
@@ -1126,7 +1195,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a8815a8aa3e4660fc9fa31",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OT-SRV01 on LAN3/OT (default192.168.3.20), AppSrv01 on LAN2 (192.168.2.25), OPNsense and a browser client. Single OT-SRV01 does not add LAN3 to an existing firewall: prepare OPNsense LAN3/gateway first and verify routing. SONiC uses VLAN300; OVS needs the separate LAN3 bridge. Use data IPs, not OOBM. Fresh hosts prepare `/opt/ot-lab/` files but do not start OT containers. If files are absent, follow the role-specific `ot_assets.py --role ot` / `--role app` download steps in the OT-LAB guide; do not run both host roles blindly. Verify Docker/Compose and `python3 /opt/ot-lab/OT-PROCESS/client.py --help`. Start the tank on OT-SRV01 with `cd /opt/ot-lab/OT-WATER-TANK` and `sudo docker compose up -d --build` (cooling uses OT-COOLING/TCP1502). On AppSrv01 start `/opt/ot-lab/OT-NODERED` manually with `sudo docker compose up -d --build` and check `ps`/logs. Start OT-MQTT on AppSrv01, then restart only your test simulator with `sudo env MQTT_HOST=192.168.2.25 docker compose up -d --build` in its folder. Prove messages on TCP1883; Node-RED1880 has no prebuilt flow. Before continuing, run a real Modbus read from AppSrv01 and observe changing values. Stop your test stacks with `docker compose down` in their own folders afterwards; do not delete shared volumes.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OT-SRV01 på LAN3/OT (normalt192.168.3.20), AppSrv01 på LAN2 (192.168.2.25), OPNsense og browserklient. Single OT-SRV01 tilføjer ikke LAN3 i en eksisterende firewall: klargør LAN3/gateway i OPNsense og test routing først. SONiC bruger VLAN300; OVS kræver separat LAN3-bro. Brug data-IP, ikke OOBM. Nye værter klargør `/opt/ot-lab/`, men starter ikke OT-containere. Mangler filer, bruges rolleafhængig `ot_assets.py --role ot` / `--role app` fra OT-LAB-guiden; kør ikke begge roller blindt. Kontrollér Docker/Compose og klientens --help. Start tanken på OT-SRV01 med `cd /opt/ot-lab/OT-WATER-TANK` og `sudo docker compose up -d --build`; køling bruger OT-COOLING/TCP1502. Start manuelt `/opt/ot-lab/OT-NODERED` på AppSrv01 med `sudo docker compose up -d --build` og kontrollér ps/logs. Start OT-MQTT på AppSrv01, og genstart kun egen simulator med `sudo env MQTT_HOST=192.168.2.25 docker compose up -d --build` i dens mappe. Bevis beskeder på TCP1883; Node-RED1880 har intet færdigt flow. Kør en rigtig Modbus-læsning fra AppSrv01 og se værdier ændre sig før fortsættelse. Stop egne stakke med docker compose down i deres mapper bagefter; slet ikke fælles volumes.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/OT-OPENPLC/README.md": {
       "title": "OT: OpenPLC extension",
@@ -1181,7 +1254,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a8815c9c31e3cc9a4662e9",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OT-SRV01 on LAN3/OT (default192.168.3.20), AppSrv01 on LAN2 (192.168.2.25), OPNsense and a browser client. Single OT-SRV01 does not add LAN3 to an existing firewall: prepare OPNsense LAN3/gateway first and verify routing. SONiC uses VLAN300; OVS needs the separate LAN3 bridge. Use data IPs, not OOBM. Fresh hosts prepare `/opt/ot-lab/` files but do not start OT containers. If files are absent, follow the role-specific `ot_assets.py --role ot` / `--role app` download steps in the OT-LAB guide; do not run both host roles blindly. Verify Docker/Compose and `python3 /opt/ot-lab/OT-PROCESS/client.py --help`. Start the tank on OT-SRV01 with `cd /opt/ot-lab/OT-WATER-TANK` and `sudo docker compose up -d --build` (cooling uses OT-COOLING/TCP1502). For OpenPLC, start its separate OT-OPENPLC project on OT-SRV01 and prepare a version-compatible Editor and your own harmless PLC project. Editor API8443 and optional project Modbus5020 must be verified; the synthetic tank is NOT a ready-made PLC project. Before continuing, run a real Modbus read from AppSrv01 and observe changing values. Stop your test stacks with `docker compose down` in their own folders afterwards; do not delete shared volumes.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OT-SRV01 på LAN3/OT (normalt192.168.3.20), AppSrv01 på LAN2 (192.168.2.25), OPNsense og browserklient. Single OT-SRV01 tilføjer ikke LAN3 i en eksisterende firewall: klargør LAN3/gateway i OPNsense og test routing først. SONiC bruger VLAN300; OVS kræver separat LAN3-bro. Brug data-IP, ikke OOBM. Nye værter klargør `/opt/ot-lab/`, men starter ikke OT-containere. Mangler filer, bruges rolleafhængig `ot_assets.py --role ot` / `--role app` fra OT-LAB-guiden; kør ikke begge roller blindt. Kontrollér Docker/Compose og klientens --help. Start tanken på OT-SRV01 med `cd /opt/ot-lab/OT-WATER-TANK` og `sudo docker compose up -d --build`; køling bruger OT-COOLING/TCP1502. Start særskilt OT-OPENPLC på OT-SRV01, og klargør kompatibel Editor og eget ufarligt PLC-projekt. Kontrollér Editor API8443 og eventuel projekt-Modbus5020; tanken er IKKE et færdigt PLC-projekt. Kør en rigtig Modbus-læsning fra AppSrv01 og se værdier ændre sig før fortsættelse. Stop egne stakke med docker compose down i deres mapper bagefter; slet ikke fælles volumes.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/README.md": {
       "title": "Overview",
@@ -1245,7 +1322,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881e19717fe86ce231d40",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Wazuh, VulnSrv01 and Kali01 (or MrNobody for the stated client actions). Use data-network addresses for exercise traffic; Wazuh defaults to192.168.2.20 and VulnSrv01 to192.168.1.20. Preserve OOBM management.\n\n### Setup before starting\n\nWait for VM first boot/cloud-init and actual Wazuh services to finish. On VulnSrv01 verify `systemctl is-active ssh` and manually install/enroll a compatible Wazuh agent using the current dashboard wizard and the agent guide linked below. Check `systemctl is-active wazuh-agent`. The lab installer does not automatically enroll student endpoints or activate student rules.\n\n### Ready check and reset\n\nRecord UTC time on both hosts (`date -u`), generate one deliberate failed SSH login and locate it locally and in Wazuh with correct host/agent identity. A green agent alone is insufficient. ML additionally needs matching detector files/plugins and source events; FIM needs the dedicated monitored test directory. Stop generators and remove only your own test inputs/rules afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Wazuh, VulnSrv01 og Kali01 eller MrNobody til de angivne klienthandlinger. Brug data-IP til øvelsestrafik; Wazuh er normalt192.168.2.20 og VulnSrv01 192.168.1.20. Bevar OOBM.\n\n### Opsætning før start\n\nVent på first boot/cloud-init og faktiske Wazuh-services. Kontrollér `systemctl is-active ssh` på VulnSrv01, og installér/tilmeld selv kompatibel agent via den aktuelle wizard og agentvejledningen nedenfor. Kontrollér `systemctl is-active wazuh-agent`. Elev-endpoints og regler aktiveres ikke automatisk.\n\n### Klarkontrol og gendannelse\n\nNotér `date -u` på begge værter, lav ét bevidst fejlet SSH-login og find det lokalt og i Wazuh med korrekt vært/agent. En grøn agent er ikke nok. ML kræver desuden plugins/detektorfiler og kildedata; FIM kræver sin overvågede testmappe. Stop generatorer og fjern kun egne testinputs/regler."
+      }
     },
     "EXERCISES/WEB-PROXY/README.md": {
       "title": "Juice Shop: DevTools and web proxy",
@@ -1295,11 +1376,18 @@
         "recommended": [],
         "next": [
           "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md",
-          "EXERCISES/WEB-WAF-DVWA/README.md"
+          "EXERCISES/WEB-WAF-DVWA/README.md",
+          "EXERCISES/WEB/SQLI/README.md",
+          "EXERCISES/WEB/XSS/README.md",
+          "EXERCISES/WEB/SESSIONS/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881cfb714d52920fd73c6",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Kali01/02 and one selected VulnSrv. Use the VulnSrv data-network address, not its OOBM IP; defaults are VulnSrv01 192.168.1.20 or VulnSrv02 192.168.2.21. Permit only the intended test flow through OPNsense when crossing LANs.\n\n### Setup before starting\n\nOn the VulnSrv check `sudo docker version` and `sudo docker compose version`. Start the prepared Juice Shop project from `/opt/juiceshop` with `sudo docker compose up -d` only if it is not already running. If files are missing, use the complete download block in the Juice Shop guide below. On Kali check `curl`, browser DevTools and your reviewed proxy tool; configure the proxy browser before using it. Optional tools are not implied by VM deployment.\n\n### Ready check and reset\n\nFrom Kali, open `http://<VulnSrv-LAN-IP>:3010` and save a normal response; confirm the project with `sudo docker compose ps` on the server. Create synthetic training accounts. Resolve listening/routing/DNS failures before any challenge. Stop only your own project when done; do not remove shared volumes.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali01/02 og én valgt VulnSrv. Brug data-IP, ikke OOBM; normalt VulnSrv01 192.168.1.20 eller VulnSrv02 192.168.2.21. Tillad kun det nødvendige testflow gennem OPNsense mellem LAN.\n\n### Opsætning før start\n\nKontrollér `sudo docker version` og `sudo docker compose version` på VulnSrv. Start det klargjorte projekt i `/opt/juiceshop` med `sudo docker compose up -d`, hvis det ikke allerede kører. Mangler filer, bruges den komplette downloadblok i Juice Shop-vejledningen. Kontrollér curl, DevTools og gennemgået proxy på Kali; opsæt proxybrowseren før brug. Valgfrie værktøjer følger ikke automatisk med en VM.\n\n### Klarkontrol og gendannelse\n\nÅbn `http://<VulnSrv-LAN-IP>:3010` fra Kali og gem en normal response; kontrollér `sudo docker compose ps` på serveren. Opret syntetiske konti og ret lytte-/routing-/DNS-fejl før en challenge. Stop kun eget projekt; slet ikke fælles volumes."
+      }
     },
     "EXERCISES/SBOM/README.md": {
       "title": "Container SBOM and vulnerability triage",
@@ -1338,7 +1426,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a8817e914cd60725221015",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nUse one Docker-capable VulnSrv/AppSrv guest and one exact local training image (start/pull the chosen Juice Shop project if no image exists). Syft and Grype are manual tools: follow the upstream links below, select reviewed releases, verify release checksums and record `syft version` / `grype version`. Allow feed downloads and check free disk. Identify the local image ID/digest before scanning; do not scan a different registry tag by mistake. If tools/feed cannot be installed, do not claim a fresh scan from a saved report.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug Docker på VulnSrv/AppSrv og ét præcist lokalt træningsimage; hent/start valgt Juice Shop-projekt, hvis der intet image er. Syft/Grype installeres manuelt fra links nedenfor med gennemgået version og checksum. Registrér versioner, feedadgang og disk. Identificér lokalt image-ID/digest, så en anden registry-tag ikke scannes ved en fejl. Rapportanalyse er ikke en frisk scanning, hvis værktøj/feed mangler.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/LINUX-PRIVILEGES/README.md": {
       "title": "Linux least privilege",
@@ -1393,7 +1485,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a8815d8e6ac9d4dae0e9db",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOne assigned Ubuntu guest such as AppSrv01 or VulnSrv02, accessible through GuacVM/console. No extra VM, Docker stack or internet download is required for basic permission/file tasks. Use an administrative recovery session and a separate unprivileged exercise identity where specified.\n\n### Setup before starting\n\nCheck `hostname`, `cat /etc/os-release`, `date -u`, `command -v python3`, `command -v sudo` and available disk. Create only a uniquely named exercise directory/account. For Wazuh evidence additionally complete the Wazuh log-chain setup first; do not assume local sudo records are already ingested.\n\n### Ready check and reset\n\nVerify the original account access and the exact file/service baseline before changing permissions. Keep management unaffected and use visudo for sudoers edits. Package/image/report extensions require the explicit manual tools described in that exercise. Remove only dedicated exercise accounts/rules/files after exporting evidence.",
+        "da": "### Nødvendige komponenter og netværk\n\nÉn tildelt Ubuntu-gæst, eksempelvis AppSrv01 eller VulnSrv02, med GuacVM-/konsoladgang. Grundlæggende rettigheds-/filopgaver kræver ingen ny VM, Docker-stak eller download. Bevar en administrativ redningssession og brug separat øvelsesidentitet, hvor angivet.\n\n### Opsætning før start\n\nKontrollér hostname, OS, `date -u`, python3, sudo og disk. Opret kun unikt navngivet testmappe/konto. Wazuh-evidens kræver også klargjort logkæde; lokal sudo-logning betyder ikke automatisk ingest.\n\n### Klarkontrol og gendannelse\n\nKontrollér adgang og fil-/servicebaseline før rettighedsændring, bevar management og brug visudo til sudoers. Pakke-/image-/rapportudvidelser kræver opgavens angivne manuelle værktøjer. Fjern kun dedikerede testkonti/regler/filer efter evidenseksport."
+      }
     },
     "EXERCISES/OT-VISUAL-PROCESS/README.md": {
       "title": "OT: visual process and student-built detection",
@@ -1445,7 +1541,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a88129b0c7f1a5b4158897",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OT-SRV01 on LAN3/OT (default192.168.3.20), AppSrv01 on LAN2 (192.168.2.25), OPNsense and a browser client. Single OT-SRV01 does not add LAN3 to an existing firewall: prepare OPNsense LAN3/gateway first and verify routing. SONiC uses VLAN300; OVS needs the separate LAN3 bridge. Use data IPs, not OOBM. Fresh hosts prepare `/opt/ot-lab/` files but do not start OT containers. If files are absent, follow the role-specific `ot_assets.py --role ot` / `--role app` download steps in the OT-LAB guide; do not run both host roles blindly. Verify Docker/Compose and `python3 /opt/ot-lab/OT-PROCESS/client.py --help`. Start the tank on OT-SRV01 with `cd /opt/ot-lab/OT-WATER-TANK` and `sudo docker compose up -d --build` (cooling uses OT-COOLING/TCP1502). On AppSrv01 start `/opt/ot-lab/OT-HMI` manually with `sudo docker compose up -d --build` and check `ps`/logs. Open OT-HMI1882 and complete Wazuh agent/log-source setup separately before the detection part; no decoders or alert rules are supplied. Before continuing, run a real Modbus read from AppSrv01 and observe changing values. Stop your test stacks with `docker compose down` in their own folders afterwards; do not delete shared volumes.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OT-SRV01 på LAN3/OT (normalt192.168.3.20), AppSrv01 på LAN2 (192.168.2.25), OPNsense og browserklient. Single OT-SRV01 tilføjer ikke LAN3 i en eksisterende firewall: klargør LAN3/gateway i OPNsense og test routing først. SONiC bruger VLAN300; OVS kræver separat LAN3-bro. Brug data-IP, ikke OOBM. Nye værter klargør `/opt/ot-lab/`, men starter ikke OT-containere. Mangler filer, bruges rolleafhængig `ot_assets.py --role ot` / `--role app` fra OT-LAB-guiden; kør ikke begge roller blindt. Kontrollér Docker/Compose og klientens --help. Start tanken på OT-SRV01 med `cd /opt/ot-lab/OT-WATER-TANK` og `sudo docker compose up -d --build`; køling bruger OT-COOLING/TCP1502. Start manuelt `/opt/ot-lab/OT-HMI` på AppSrv01 med `sudo docker compose up -d --build` og kontrollér ps/logs. Åbn OT-HMI1882 og opsæt Wazuh-agent/logkilder særskilt før detektionsdelen; decoders og alarmregler leveres ikke. Kør en rigtig Modbus-læsning fra AppSrv01 og se værdier ændre sig før fortsættelse. Stop egne stakke med docker compose down i deres mapper bagefter; slet ikke fælles volumes.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/WIRESHARK/PLAINTEXT/README.md": {
       "title": "PCAP: Plaintext authentication",
@@ -1500,7 +1600,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881b7a1badce4a5f941ff",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali01/02 with desktop Wireshark is sufficient for offline analysis; a live target VM, SONiC or Wazuh is not required. The alternative portal viewer requires Single GuacVM with Wireshark plus the prepared SONiC/MIRROR setup; ordinary OVS mode does not imply a Packet Capture viewer.\n\n### Setup before starting\n\nCheck `wireshark --version` and the files in `~/Desktop/wireshark`. If the training capture is missing, fetch it on Kali: `mkdir -p ~/Desktop/wireshark` then `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Work on a copy. Do not start a live attack to answer an offline-PCAP question.\n\n### Ready check and reset\n\nOpen the file and verify packets, capture time and actual endpoints. For live capture only, select the intended source port and direction, start mirroring, capture on mirror0 and prove visibility with known traffic. Stop mirroring/recording afterwards; retain the unmodified source capture.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali01/02 med desktop-Wireshark er nok til offlineanalyse; live mål-VM, SONiC og Wazuh kræves ikke. Portalvisning kræver GuacVM valgt med Wireshark og klargjort SONiC/MIRROR. Almindelig OVS giver ikke automatisk Packet Capture.\n\n### Opsætning før start\n\nKontrollér `wireshark --version` og `~/Desktop/wireshark`. Mangler filen, kør på Kali `mkdir -p ~/Desktop/wireshark` og `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Arbejd på en kopi; start ikke liveangreb for at besvare en offlineopgave.\n\n### Klarkontrol og gendannelse\n\nÅbn filen og kontrollér pakker, tid og faktiske endpoints. Kun ved liveoptagelse vælges kildeport/retning, spejling startes og mirror0 afprøves med kendt trafik. Stop spejling/optagelse bagefter og bevar originalfilen."
+      }
     },
     "EXERCISES/WIRESHARK/INJECTION/README.md": {
       "title": "PCAP: Injection attempts",
@@ -1561,7 +1665,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881ba8ceef0a7455917ef",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali01/02 with desktop Wireshark is sufficient for offline analysis; a live target VM, SONiC or Wazuh is not required. The alternative portal viewer requires Single GuacVM with Wireshark plus the prepared SONiC/MIRROR setup; ordinary OVS mode does not imply a Packet Capture viewer.\n\n### Setup before starting\n\nCheck `wireshark --version` and the files in `~/Desktop/wireshark`. If the training capture is missing, fetch it on Kali: `mkdir -p ~/Desktop/wireshark` then `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Work on a copy. Do not start a live attack to answer an offline-PCAP question.\n\n### Ready check and reset\n\nOpen the file and verify packets, capture time and actual endpoints. For live capture only, select the intended source port and direction, start mirroring, capture on mirror0 and prove visibility with known traffic. Stop mirroring/recording afterwards; retain the unmodified source capture.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali01/02 med desktop-Wireshark er nok til offlineanalyse; live mål-VM, SONiC og Wazuh kræves ikke. Portalvisning kræver GuacVM valgt med Wireshark og klargjort SONiC/MIRROR. Almindelig OVS giver ikke automatisk Packet Capture.\n\n### Opsætning før start\n\nKontrollér `wireshark --version` og `~/Desktop/wireshark`. Mangler filen, kør på Kali `mkdir -p ~/Desktop/wireshark` og `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Arbejd på en kopi; start ikke liveangreb for at besvare en offlineopgave.\n\n### Klarkontrol og gendannelse\n\nÅbn filen og kontrollér pakker, tid og faktiske endpoints. Kun ved liveoptagelse vælges kildeport/retning, spejling startes og mirror0 afprøves med kendt trafik. Stop spejling/optagelse bagefter og bevar originalfilen."
+      }
     },
     "EXERCISES/WIRESHARK/ACCESS-CONTROL/README.md": {
       "title": "PCAP: Access control",
@@ -1644,7 +1752,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881e28ad3de8cec66231c",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali01/02 with desktop Wireshark is sufficient for offline analysis; a live target VM, SONiC or Wazuh is not required. The alternative portal viewer requires Single GuacVM with Wireshark plus the prepared SONiC/MIRROR setup; ordinary OVS mode does not imply a Packet Capture viewer.\n\n### Setup before starting\n\nCheck `wireshark --version` and the files in `~/Desktop/wireshark`. If the training capture is missing, fetch it on Kali: `mkdir -p ~/Desktop/wireshark` then `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Work on a copy. Do not start a live attack to answer an offline-PCAP question.\n\n### Ready check and reset\n\nOpen the file and verify packets, capture time and actual endpoints. For live capture only, select the intended source port and direction, start mirroring, capture on mirror0 and prove visibility with known traffic. Stop mirroring/recording afterwards; retain the unmodified source capture.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali01/02 med desktop-Wireshark er nok til offlineanalyse; live mål-VM, SONiC og Wazuh kræves ikke. Portalvisning kræver GuacVM valgt med Wireshark og klargjort SONiC/MIRROR. Almindelig OVS giver ikke automatisk Packet Capture.\n\n### Opsætning før start\n\nKontrollér `wireshark --version` og `~/Desktop/wireshark`. Mangler filen, kør på Kali `mkdir -p ~/Desktop/wireshark` og `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Arbejd på en kopi; start ikke liveangreb for at besvare en offlineopgave.\n\n### Klarkontrol og gendannelse\n\nÅbn filen og kontrollér pakker, tid og faktiske endpoints. Kun ved liveoptagelse vælges kildeport/retning, spejling startes og mirror0 afprøves med kendt trafik. Stop spejling/optagelse bagefter og bevar originalfilen."
+      }
     },
     "EXERCISES/WIRESHARK/MISCONFIGURATION/README.md": {
       "title": "PCAP: Misconfiguration and probing",
@@ -1701,7 +1813,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a88135be17ddefdbf28557",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali01/02 with desktop Wireshark is sufficient for offline analysis; a live target VM, SONiC or Wazuh is not required. The alternative portal viewer requires Single GuacVM with Wireshark plus the prepared SONiC/MIRROR setup; ordinary OVS mode does not imply a Packet Capture viewer.\n\n### Setup before starting\n\nCheck `wireshark --version` and the files in `~/Desktop/wireshark`. If the training capture is missing, fetch it on Kali: `mkdir -p ~/Desktop/wireshark` then `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Work on a copy. Do not start a live attack to answer an offline-PCAP question.\n\n### Ready check and reset\n\nOpen the file and verify packets, capture time and actual endpoints. For live capture only, select the intended source port and direction, start mirroring, capture on mirror0 and prove visibility with known traffic. Stop mirroring/recording afterwards; retain the unmodified source capture.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali01/02 med desktop-Wireshark er nok til offlineanalyse; live mål-VM, SONiC og Wazuh kræves ikke. Portalvisning kræver GuacVM valgt med Wireshark og klargjort SONiC/MIRROR. Almindelig OVS giver ikke automatisk Packet Capture.\n\n### Opsætning før start\n\nKontrollér `wireshark --version` og `~/Desktop/wireshark`. Mangler filen, kør på Kali `mkdir -p ~/Desktop/wireshark` og `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Arbejd på en kopi; start ikke liveangreb for at besvare en offlineopgave.\n\n### Klarkontrol og gendannelse\n\nÅbn filen og kontrollér pakker, tid og faktiske endpoints. Kun ved liveoptagelse vælges kildeport/retning, spejling startes og mirror0 afprøves med kendt trafik. Stop spejling/optagelse bagefter og bevar originalfilen."
+      }
     },
     "EXERCISES/WIRESHARK/SCANNING/README.md": {
       "title": "PCAP: Network scanning",
@@ -1742,7 +1858,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881348ec7d9423a48709b",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali01/02 with desktop Wireshark is sufficient for offline analysis; a live target VM, SONiC or Wazuh is not required. The alternative portal viewer requires Single GuacVM with Wireshark plus the prepared SONiC/MIRROR setup; ordinary OVS mode does not imply a Packet Capture viewer.\n\n### Setup before starting\n\nCheck `wireshark --version` and the files in `~/Desktop/wireshark`. If the training capture is missing, fetch it on Kali: `mkdir -p ~/Desktop/wireshark` then `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Work on a copy. Do not start a live attack to answer an offline-PCAP question.\n\n### Ready check and reset\n\nOpen the file and verify packets, capture time and actual endpoints. For live capture only, select the intended source port and direction, start mirroring, capture on mirror0 and prove visibility with known traffic. Stop mirroring/recording afterwards; retain the unmodified source capture.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali01/02 med desktop-Wireshark er nok til offlineanalyse; live mål-VM, SONiC og Wazuh kræves ikke. Portalvisning kræver GuacVM valgt med Wireshark og klargjort SONiC/MIRROR. Almindelig OVS giver ikke automatisk Packet Capture.\n\n### Opsætning før start\n\nKontrollér `wireshark --version` og `~/Desktop/wireshark`. Mangler filen, kør på Kali `mkdir -p ~/Desktop/wireshark` og `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Arbejd på en kopi; start ikke liveangreb for at besvare en offlineopgave.\n\n### Klarkontrol og gendannelse\n\nÅbn filen og kontrollér pakker, tid og faktiske endpoints. Kun ved liveoptagelse vælges kildeport/retning, spejling startes og mirror0 afprøves med kendt trafik. Stop spejling/optagelse bagefter og bevar originalfilen."
+      }
     },
     "EXERCISES/WAZUH-FIM/README.md": {
       "title": "Wazuh file integrity monitoring",
@@ -1815,7 +1935,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881aab2e1e9c3c987a8ea",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Wazuh, VulnSrv01 and Kali01 (or MrNobody for the stated client actions). Use data-network addresses for exercise traffic; Wazuh defaults to192.168.2.20 and VulnSrv01 to192.168.1.20. Preserve OOBM management.\n\n### Setup before starting\n\nWait for VM first boot/cloud-init and actual Wazuh services to finish. On VulnSrv01 verify `systemctl is-active ssh` and manually install/enroll a compatible Wazuh agent using the current dashboard wizard and the agent guide linked below. Check `systemctl is-active wazuh-agent`. The lab installer does not automatically enroll student endpoints or activate student rules.\n\n### Ready check and reset\n\nRecord UTC time on both hosts (`date -u`), generate one deliberate failed SSH login and locate it locally and in Wazuh with correct host/agent identity. A green agent alone is insufficient. ML additionally needs matching detector files/plugins and source events; FIM needs the dedicated monitored test directory. Stop generators and remove only your own test inputs/rules afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Wazuh, VulnSrv01 og Kali01 eller MrNobody til de angivne klienthandlinger. Brug data-IP til øvelsestrafik; Wazuh er normalt192.168.2.20 og VulnSrv01 192.168.1.20. Bevar OOBM.\n\n### Opsætning før start\n\nVent på first boot/cloud-init og faktiske Wazuh-services. Kontrollér `systemctl is-active ssh` på VulnSrv01, og installér/tilmeld selv kompatibel agent via den aktuelle wizard og agentvejledningen nedenfor. Kontrollér `systemctl is-active wazuh-agent`. Elev-endpoints og regler aktiveres ikke automatisk.\n\n### Klarkontrol og gendannelse\n\nNotér `date -u` på begge værter, lav ét bevidst fejlet SSH-login og find det lokalt og i Wazuh med korrekt vært/agent. En grøn agent er ikke nok. ML kræver desuden plugins/detektorfiler og kildedata; FIM kræver sin overvågede testmappe. Stop generatorer og fjern kun egne testinputs/regler."
+      }
     },
     "EXERCISES/INCIDENT-TIMELINE/README.md": {
       "title": "Correlate a lab incident timeline",
@@ -1868,7 +1992,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a8814d8e7dd2ab7034a4af",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Wazuh, VulnSrv01 and Kali01 (or MrNobody for the stated client actions). Use data-network addresses for exercise traffic; Wazuh defaults to192.168.2.20 and VulnSrv01 to192.168.1.20. Preserve OOBM management.\n\n### Setup before starting\n\nWait for VM first boot/cloud-init and actual Wazuh services to finish. On VulnSrv01 verify `systemctl is-active ssh` and manually install/enroll a compatible Wazuh agent using the current dashboard wizard and the agent guide linked below. Check `systemctl is-active wazuh-agent`. The lab installer does not automatically enroll student endpoints or activate student rules.\n\n### Ready check and reset\n\nRecord UTC time on both hosts (`date -u`), generate one deliberate failed SSH login and locate it locally and in Wazuh with correct host/agent identity. A green agent alone is insufficient. ML additionally needs matching detector files/plugins and source events; FIM needs the dedicated monitored test directory. Stop generators and remove only your own test inputs/rules afterwards.\n\nAlso prepare the lab web service and its access log before the web-event step. ### Required components and network\n\nOPNsense, GuacVM, Kali01/02 and one selected VulnSrv. Use the VulnSrv data-network address, not its OOBM IP; defaults are VulnSrv01 192.168.1.20 or VulnSrv02 192.168.2.21. Permit only the intended test flow through OPNsense when crossing LANs.\n\n### Setup before starting\n\nOn the VulnSrv check `sudo docker version` and `sudo docker compose version`. Start the prepared Juice Shop project from `/opt/juiceshop` with `sudo docker compose up -d` only if it is not already running. If files are missing, use the complete download block in the Juice Shop guide below. On Kali check `curl`, browser DevTools and your reviewed proxy tool; configure the proxy browser before using it. Optional tools are not implied by VM deployment.\n\n### Ready check and reset\n\nFrom Kali, open `http://<VulnSrv-LAN-IP>:3010` and save a normal response; confirm the project with `sudo docker compose ps` on the server. Create synthetic training accounts. Resolve listening/routing/DNS failures before any challenge. Stop only your own project when done; do not remove shared volumes.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Wazuh, VulnSrv01 og Kali01 eller MrNobody til de angivne klienthandlinger. Brug data-IP til øvelsestrafik; Wazuh er normalt192.168.2.20 og VulnSrv01 192.168.1.20. Bevar OOBM.\n\n### Opsætning før start\n\nVent på first boot/cloud-init og faktiske Wazuh-services. Kontrollér `systemctl is-active ssh` på VulnSrv01, og installér/tilmeld selv kompatibel agent via den aktuelle wizard og agentvejledningen nedenfor. Kontrollér `systemctl is-active wazuh-agent`. Elev-endpoints og regler aktiveres ikke automatisk.\n\n### Klarkontrol og gendannelse\n\nNotér `date -u` på begge værter, lav ét bevidst fejlet SSH-login og find det lokalt og i Wazuh med korrekt vært/agent. En grøn agent er ikke nok. ML kræver desuden plugins/detektorfiler og kildedata; FIM kræver sin overvågede testmappe. Stop generatorer og fjern kun egne testinputs/regler.\n\nKlargør også webtjeneste og accesslog før webhændelsen. ### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali01/02 og én valgt VulnSrv. Brug data-IP, ikke OOBM; normalt VulnSrv01 192.168.1.20 eller VulnSrv02 192.168.2.21. Tillad kun det nødvendige testflow gennem OPNsense mellem LAN.\n\n### Opsætning før start\n\nKontrollér `sudo docker version` og `sudo docker compose version` på VulnSrv. Start det klargjorte projekt i `/opt/juiceshop` med `sudo docker compose up -d`, hvis det ikke allerede kører. Mangler filer, bruges den komplette downloadblok i Juice Shop-vejledningen. Kontrollér curl, DevTools og gennemgået proxy på Kali; opsæt proxybrowseren før brug. Valgfrie værktøjer følger ikke automatisk med en VM.\n\n### Klarkontrol og gendannelse\n\nÅbn `http://<VulnSrv-LAN-IP>:3010` fra Kali og gem en normal response; kontrollér `sudo docker compose ps` på serveren. Opret syntetiske konti og ret lytte-/routing-/DNS-fejl før en challenge. Stop kun eget projekt; slet ikke fælles volumes."
+      }
     },
     "EXERCISES/DNS-FILTERING/README.md": {
       "title": "DNS filtering and firewall policy",
@@ -1909,7 +2037,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881c28650c0958934669c",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Kali01 on LAN1 and AppSrv01/VulnSrv02 on LAN2. If using LAN3, select OT-SRV01 and ensure OPNsense has the LAN3 gateway; Single OT-SRV01 does not reconfigure an existing firewall. SONiC access VLANs are100/200/300; normal OVS uses distinct bridges. Kali02 has only its intended LAN1 data connection.\n\n### Setup before starting\n\nRecord `ip -br addr`, `ip route` and `ss -lnt` on the guests. Choose an already listening lab service or start a dedicated public test folder on AppSrv with `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>`. Port8088 is created manually for the exercise. Export OPNsense configuration before changes and keep a working local/OOBM administrator path.\n\n### Ready check and reset\n\nFrom the test client run `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/` if using that temporary service, and verify an intended positive baseline. DNS tasks additionally require a lab-only Unbound host override and `dig`; ARP tasks require two assigned endpoints on the same VLAN. Do not begin policy manipulation until addressing, service and routing work. Stop temporary servers and restore only your exercise rules afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali01 på LAN1 og AppSrv01/VulnSrv02 på LAN2. LAN3 kræver OT-SRV01 og LAN3-gateway i OPNsense; Single OT-SRV01 omkonfigurerer ikke eksisterende firewall. SONiC bruger access-VLAN100/200/300; OVS bruger separate broer. Kali02 har kun tilsigtet LAN1-dataforbindelse.\n\n### Opsætning før start\n\nNotér `ip -br addr`, `ip route` og `ss -lnt` i gæsterne. Vælg en allerede lyttende tjeneste eller opret offentlig testmappe på AppSrv og start `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>`. Port8088 oprettes manuelt. Eksportér OPNsense-konfiguration og bevar lokal/OOBM-administratoradgang.\n\n### Klarkontrol og gendannelse\n\nTest fra klienten med `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/`, hvis denne testtjeneste bruges. DNS kræver desuden lab-only Unbound-hostoverride og dig; ARP kræver to tildelte endpoints i samme VLAN. Adresser, tjeneste og routing skal fungere før manipulation. Stop testserver og gendan kun egne regler bagefter."
+      }
     },
     "EXERCISES/NETWORK/ARP/README.md": {
       "title": "ARP observation and controlled manipulation",
@@ -1965,7 +2097,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881858293f6c5b45ae3c8",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Kali01 on LAN1 and AppSrv01/VulnSrv02 on LAN2. If using LAN3, select OT-SRV01 and ensure OPNsense has the LAN3 gateway; Single OT-SRV01 does not reconfigure an existing firewall. SONiC access VLANs are100/200/300; normal OVS uses distinct bridges. Kali02 has only its intended LAN1 data connection.\n\n### Setup before starting\n\nRecord `ip -br addr`, `ip route` and `ss -lnt` on the guests. Choose an already listening lab service or start a dedicated public test folder on AppSrv with `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>`. Port8088 is created manually for the exercise. Export OPNsense configuration before changes and keep a working local/OOBM administrator path.\n\n### Ready check and reset\n\nFrom the test client run `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/` if using that temporary service, and verify an intended positive baseline. DNS tasks additionally require a lab-only Unbound host override and `dig`; ARP tasks require two assigned endpoints on the same VLAN. Do not begin policy manipulation until addressing, service and routing work. Stop temporary servers and restore only your exercise rules afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali01 på LAN1 og AppSrv01/VulnSrv02 på LAN2. LAN3 kræver OT-SRV01 og LAN3-gateway i OPNsense; Single OT-SRV01 omkonfigurerer ikke eksisterende firewall. SONiC bruger access-VLAN100/200/300; OVS bruger separate broer. Kali02 har kun tilsigtet LAN1-dataforbindelse.\n\n### Opsætning før start\n\nNotér `ip -br addr`, `ip route` og `ss -lnt` i gæsterne. Vælg en allerede lyttende tjeneste eller opret offentlig testmappe på AppSrv og start `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>`. Port8088 oprettes manuelt. Eksportér OPNsense-konfiguration og bevar lokal/OOBM-administratoradgang.\n\n### Klarkontrol og gendannelse\n\nTest fra klienten med `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/`, hvis denne testtjeneste bruges. DNS kræver desuden lab-only Unbound-hostoverride og dig; ARP kræver to tildelte endpoints i samme VLAN. Adresser, tjeneste og routing skal fungere før manipulation. Stop testserver og gendan kun egne regler bagefter."
+      }
     },
     "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md": {
       "title": "Publish a service with a zone policy",
@@ -2022,7 +2158,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881d8b660c796d6939d62",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Kali01 on LAN1 and AppSrv01/VulnSrv02 on LAN2. If using LAN3, select OT-SRV01 and ensure OPNsense has the LAN3 gateway; Single OT-SRV01 does not reconfigure an existing firewall. SONiC access VLANs are100/200/300; normal OVS uses distinct bridges. Kali02 has only its intended LAN1 data connection.\n\n### Setup before starting\n\nRecord `ip -br addr`, `ip route` and `ss -lnt` on the guests. Choose an already listening lab service or start a dedicated public test folder on AppSrv with `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>`. Port8088 is created manually for the exercise. Export OPNsense configuration before changes and keep a working local/OOBM administrator path.\n\n### Ready check and reset\n\nFrom the test client run `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/` if using that temporary service, and verify an intended positive baseline. DNS tasks additionally require a lab-only Unbound host override and `dig`; ARP tasks require two assigned endpoints on the same VLAN. Do not begin policy manipulation until addressing, service and routing work. Stop temporary servers and restore only your exercise rules afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali01 på LAN1 og AppSrv01/VulnSrv02 på LAN2. LAN3 kræver OT-SRV01 og LAN3-gateway i OPNsense; Single OT-SRV01 omkonfigurerer ikke eksisterende firewall. SONiC bruger access-VLAN100/200/300; OVS bruger separate broer. Kali02 har kun tilsigtet LAN1-dataforbindelse.\n\n### Opsætning før start\n\nNotér `ip -br addr`, `ip route` og `ss -lnt` i gæsterne. Vælg en allerede lyttende tjeneste eller opret offentlig testmappe på AppSrv og start `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>`. Port8088 oprettes manuelt. Eksportér OPNsense-konfiguration og bevar lokal/OOBM-administratoradgang.\n\n### Klarkontrol og gendannelse\n\nTest fra klienten med `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/`, hvis denne testtjeneste bruges. DNS kræver desuden lab-only Unbound-hostoverride og dig; ARP kræver to tildelte endpoints i samme VLAN. Adresser, tjeneste og routing skal fungere før manipulation. Stop testserver og gendan kun egne regler bagefter."
+      }
     },
     "EXERCISES/RADIUS/USER-LIFECYCLE/README.md": {
       "title": "LDAP user lifecycle through RADIUS",
@@ -2077,7 +2217,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881caa406e1d590776aa7",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM and AppSrv01 (default LAN192.168.2.25); Kali is useful for client/log tests. Permit the actual RADIUS client source to UDP1812 and only required directory access. UDP1813 is accounting, not proof it is configured.\n\n### Setup before starting\n\nInspect `/opt/radius` and keep its Compose file, freeradius/ and ldap/ directories together. If absent, use the repository clone/copy instructions in the RADIUS base exercise. Check actual client IP, shared secret, LDAP base/bind and synthetic users. Run `sudo docker compose config` then `sudo docker compose up -d` in that folder; check `sudo docker compose ps` and logs. Preserve OPNsense local admin and do not replace its sole working login backend.\n\n### Ready check and reset\n\nConfigure an OPNsense diagnostic RADIUS test against the server and prove one Access-Accept and one Access-Reject before lifecycle/authorization tasks. Install reviewed ldap-utils/freeradius-utils packages manually only if those CLI tools are needed. GUI roles must be configured separately; authentication does not install switch802.1X or accounting. Restore test identities/rules after use.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM og AppSrv01 (normalt LAN192.168.2.25); Kali kan bruges til klient-/logtest. Tillad faktisk RADIUS-kilde til UDP1812 og nødvendig directoryadgang. UDP1813 er accounting, ikke bevis for konfiguration.\n\n### Opsætning før start\n\nGennemgå `/opt/radius`, og bevar Compose, freeradius/ og ldap/ samlet. Mangler filer, bruges RADIUS-grundøvelsens clone-/kopivejledning. Kontrollér kilde-IP, secret, LDAP-base/bind og syntetiske brugere. Kør `sudo docker compose config`, `sudo docker compose up -d`, ps og logs. Bevar OPNsense lokal admin og eneste fungerende loginbackend.\n\n### Klarkontrol og gendannelse\n\nOpsæt OPNsense diagnostisk RADIUS-test, og vis Access-Accept og Access-Reject før bruger-/rolleopgaver. Installér kun nødvendige gennemgåede ldap-utils/freeradius-utils manuelt. GUI-roller opsættes særskilt; autentifikation installerer ikke 802.1X eller accounting. Gendan testidentiteter og regler bagefter."
+      }
     },
     "EXERCISES/RADIUS/AUTHORIZATION/README.md": {
       "title": "Authentication versus authorization",
@@ -2150,7 +2294,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a8815fba29fca2f7c6ca51",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM and AppSrv01 (default LAN192.168.2.25); Kali is useful for client/log tests. Permit the actual RADIUS client source to UDP1812 and only required directory access. UDP1813 is accounting, not proof it is configured.\n\n### Setup before starting\n\nInspect `/opt/radius` and keep its Compose file, freeradius/ and ldap/ directories together. If absent, use the repository clone/copy instructions in the RADIUS base exercise. Check actual client IP, shared secret, LDAP base/bind and synthetic users. Run `sudo docker compose config` then `sudo docker compose up -d` in that folder; check `sudo docker compose ps` and logs. Preserve OPNsense local admin and do not replace its sole working login backend.\n\n### Ready check and reset\n\nConfigure an OPNsense diagnostic RADIUS test against the server and prove one Access-Accept and one Access-Reject before lifecycle/authorization tasks. Install reviewed ldap-utils/freeradius-utils packages manually only if those CLI tools are needed. GUI roles must be configured separately; authentication does not install switch802.1X or accounting. Restore test identities/rules after use.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM og AppSrv01 (normalt LAN192.168.2.25); Kali kan bruges til klient-/logtest. Tillad faktisk RADIUS-kilde til UDP1812 og nødvendig directoryadgang. UDP1813 er accounting, ikke bevis for konfiguration.\n\n### Opsætning før start\n\nGennemgå `/opt/radius`, og bevar Compose, freeradius/ og ldap/ samlet. Mangler filer, bruges RADIUS-grundøvelsens clone-/kopivejledning. Kontrollér kilde-IP, secret, LDAP-base/bind og syntetiske brugere. Kør `sudo docker compose config`, `sudo docker compose up -d`, ps og logs. Bevar OPNsense lokal admin og eneste fungerende loginbackend.\n\n### Klarkontrol og gendannelse\n\nOpsæt OPNsense diagnostisk RADIUS-test, og vis Access-Accept og Access-Reject før bruger-/rolleopgaver. Installér kun nødvendige gennemgåede ldap-utils/freeradius-utils manuelt. GUI-roller opsættes særskilt; autentifikation installerer ikke 802.1X eller accounting. Gendan testidentiteter og regler bagefter."
+      }
     },
     "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md": {
       "title": "Juice Shop business logic and role enforcement",
@@ -2213,7 +2361,11 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881889000dc9f8d0430bd",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nOPNsense, GuacVM, Kali01/02 and one selected VulnSrv. Use the VulnSrv data-network address, not its OOBM IP; defaults are VulnSrv01 192.168.1.20 or VulnSrv02 192.168.2.21. Permit only the intended test flow through OPNsense when crossing LANs.\n\n### Setup before starting\n\nOn the VulnSrv check `sudo docker version` and `sudo docker compose version`. Start the prepared Juice Shop project from `/opt/juiceshop` with `sudo docker compose up -d` only if it is not already running. If files are missing, use the complete download block in the Juice Shop guide below. On Kali check `curl`, browser DevTools and your reviewed proxy tool; configure the proxy browser before using it. Optional tools are not implied by VM deployment.\n\n### Ready check and reset\n\nFrom Kali, open `http://<VulnSrv-LAN-IP>:3010` and save a normal response; confirm the project with `sudo docker compose ps` on the server. Create synthetic training accounts. Resolve listening/routing/DNS failures before any challenge. Stop only your own project when done; do not remove shared volumes.",
+        "da": "### Nødvendige komponenter og netværk\n\nOPNsense, GuacVM, Kali01/02 og én valgt VulnSrv. Brug data-IP, ikke OOBM; normalt VulnSrv01 192.168.1.20 eller VulnSrv02 192.168.2.21. Tillad kun det nødvendige testflow gennem OPNsense mellem LAN.\n\n### Opsætning før start\n\nKontrollér `sudo docker version` og `sudo docker compose version` på VulnSrv. Start det klargjorte projekt i `/opt/juiceshop` med `sudo docker compose up -d`, hvis det ikke allerede kører. Mangler filer, bruges den komplette downloadblok i Juice Shop-vejledningen. Kontrollér curl, DevTools og gennemgået proxy på Kali; opsæt proxybrowseren før brug. Valgfrie værktøjer følger ikke automatisk med en VM.\n\n### Klarkontrol og gendannelse\n\nÅbn `http://<VulnSrv-LAN-IP>:3010` fra Kali og gem en normal response; kontrollér `sudo docker compose ps` på serveren. Opret syntetiske konti og ret lytte-/routing-/DNS-fejl før en challenge. Stop kun eget projekt; slet ikke fælles volumes."
+      }
     },
     "EXERCISES/JAVA-DEPENDENCIES/README.md": {
       "title": "Java dependency vulnerability triage",
@@ -2270,7 +2422,11 @@
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a88175a651dd9903189738",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali or a browser/archive-reader workstation is sufficient; the JAR is input data and must NOT be executed. Download the exact JAR and saved HTML report from the linked IU folder, pin the source commit and record SHA-256 before opening. Use an archive listing and a browser that does not enable unexpected active content. A fresh Dependency-Check scan is optional and separately requires a reviewed tool, supported Java runtime and actual feed/API-key setup; no key or feed is supplied automatically.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali eller browser-/arkivarbejdsstation er nok; JAR er inputdata og må IKKE køres. Hent præcis JAR og gemt HTML-rapport fra IU-link, fastlås commit og registrér SHA-256. Brug arkivliste og browser uden uventet aktivt indhold. Frisk Dependency-Check er valgfri og kræver gennemgået værktøj, understøttet Java og faktisk feed/API-nøgle; intet af dette leveres automatisk.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      }
     },
     "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md": {
       "title": "TLS analysis with session keys",
@@ -2327,7 +2483,805 @@
         "next": []
       },
       "notion_url": "https://www.notion.so/434b5effe0a881d8869be252ddb307f9",
-      "placement": "curriculum"
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Required components and network\n\nKali01/02 with desktop Wireshark is sufficient for offline analysis; a live target VM, SONiC or Wazuh is not required. The alternative portal viewer requires Single GuacVM with Wireshark plus the prepared SONiC/MIRROR setup; ordinary OVS mode does not imply a Packet Capture viewer.\n\n### Setup before starting\n\nCheck `wireshark --version` and the files in `~/Desktop/wireshark`. If the training capture is missing, fetch it on Kali: `mkdir -p ~/Desktop/wireshark` then `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Work on a copy. Do not start a live attack to answer an offline-PCAP question.\n\n### Ready check and reset\n\nOpen the file and verify packets, capture time and actual endpoints. For live capture only, select the intended source port and direction, start mirroring, capture on mirror0 and prove visibility with known traffic. Stop mirroring/recording afterwards; retain the unmodified source capture.\n\nFor the TLS extension, also prepare an HTTPS service on your own lab target, an independent browser process supporting a private keylog file and a NEW session capture. Verify a normal HTTPS request before collecting keys; the supplied historical PCAP is not that new session. Keep key logs private and remove the preference afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nKali01/02 med desktop-Wireshark er nok til offlineanalyse; live mål-VM, SONiC og Wazuh kræves ikke. Portalvisning kræver GuacVM valgt med Wireshark og klargjort SONiC/MIRROR. Almindelig OVS giver ikke automatisk Packet Capture.\n\n### Opsætning før start\n\nKontrollér `wireshark --version` og `~/Desktop/wireshark`. Mangler filen, kør på Kali `mkdir -p ~/Desktop/wireshark` og `curl -fL --retry 3 https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/WIRESHARK/owasp_top5_lab_traffic.pcap -o ~/Desktop/wireshark/owasp_top5_lab_traffic.pcap`. Arbejd på en kopi; start ikke liveangreb for at besvare en offlineopgave.\n\n### Klarkontrol og gendannelse\n\nÅbn filen og kontrollér pakker, tid og faktiske endpoints. Kun ved liveoptagelse vælges kildeport/retning, spejling startes og mirror0 afprøves med kendt trafik. Stop spejling/optagelse bagefter og bevar originalfilen.\n\nTLS-udvidelsen kræver også egen HTTPS-labtjeneste, separat browserproces med privat keylog og optagelse af en NY session. Kontrollér normal HTTPS-adgang først; historisk PCAP er ikke denne session. Bevar nøgler privat og fjern indstillingen bagefter."
+      }
+    },
+    "EXERCISES/BACKUP/PLAN/README.md": {
+      "id": "backup-plan",
+      "title": "Design and verify a small backup",
+      "title_da": "Planlæg og verificér en lille backup",
+      "category": "Backup and recovery",
+      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Data Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Archive inventory, hashes, RPO/RTO/retention table and a truthful copy-location diagram."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Files, permissions, hashes and the distinction between a copy and an independent backup."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/BACKUP/RESTORE/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse one existing Ubuntu guest (AppSrv01 or VulnSrv02), plus OPNsense/GuacVM for management. No extra VM or backup product is installed by this guide. Open the guest terminal, confirm `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` and `sha256sum --version`. Create a private working folder with `mkdir -p ~/cyberlab-evidence`. Store only synthetic files there.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug en eksisterende Ubuntu-gæst (AppSrv01 eller VulnSrv02) samt OPNsense/GuacVM til adgang. Vejledningen installerer ingen ny VM eller backupprodukt. Kontrollér `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` og `sha256sum --version` i gæsten. Opret `mkdir -p ~/cyberlab-evidence`, og brug kun syntetiske filer.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88187811cc56ce4195938"
+    },
+    "EXERCISES/BACKUP/RESTORE/README.md": {
+      "id": "backup-restore",
+      "title": "Restore data and test the result",
+      "title_da": "Gendan data og kontrollér resultatet",
+      "category": "Backup and recovery",
+      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H4",
+          "subject": "Data Security 1",
+          "goals": [
+            3,
+            4
+          ],
+          "coverage": "Timed restore record, successful and failed verification, limitations and a tested checklist."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Archive paths, hash verification, ownership and recovery objectives."
+        ],
+        "required": [
+          "EXERCISES/BACKUP/PLAN/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/BACKUP/RECOVERY-PLAN/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse one existing Ubuntu guest (AppSrv01 or VulnSrv02), plus OPNsense/GuacVM for management. No extra VM or backup product is installed by this guide. Open the guest terminal, confirm `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` and `sha256sum --version`. Create a private working folder with `mkdir -p ~/cyberlab-evidence`. Store only synthetic files there. Use the archive and manifest from the prerequisite. Create a NEW empty restore directory; never extract over the original files. No whole-VM restore is required.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug en eksisterende Ubuntu-gæst (AppSrv01 eller VulnSrv02) samt OPNsense/GuacVM til adgang. Vejledningen installerer ingen ny VM eller backupprodukt. Kontrollér `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` og `sha256sum --version` i gæsten. Opret `mkdir -p ~/cyberlab-evidence`, og brug kun syntetiske filer. Brug arkiv og manifest fra forudsætningen. Opret en NY tom gendannelsesmappe; pak ikke ud oven i originalerne. Hel-VM-restore er ikke et krav.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881d1a2fed58258964256"
+    },
+    "EXERCISES/BACKUP/RECOVERY-PLAN/README.md": {
+      "id": "backup-recovery-plan",
+      "title": "Recovery plan and continuity tabletop",
+      "title_da": "Beredskabsplan og øvelse i fortsat drift",
+      "category": "Backup and recovery",
+      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Data Security 3",
+          "goals": [
+            5
+          ],
+          "coverage": "Recovery/continuity runbook, dependency diagram, timed decision log and handover."
+        },
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3",
+          "goals": [
+            1
+          ],
+          "coverage": "Recovery/continuity runbook, dependency diagram, timed decision log and handover."
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2",
+          "goals": [
+            2,
+            4
+          ],
+          "coverage": "Recovery/continuity runbook, dependency diagram, timed decision log and handover."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "RPO/RTO, evidence preservation, escalation and the difference between recovery and eradication."
+        ],
+        "required": [
+          "EXERCISES/BACKUP/RESTORE/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse one existing Ubuntu guest (AppSrv01 or VulnSrv02), plus OPNsense/GuacVM for management. No extra VM or backup product is installed by this guide. Open the guest terminal, confirm `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` and `sha256sum --version`. Create a private working folder with `mkdir -p ~/cyberlab-evidence`. Store only synthetic files there. The instructor supplies a synthetic incident: an application VM is unavailable and its latest export is suspect. Use your earlier archive and timings. Simulate loss in the scenario; do NOT delete or power off shared VMs. Proxmox-admin actions require an assigned operator and a separate isolated restore target.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug en eksisterende Ubuntu-gæst (AppSrv01 eller VulnSrv02) samt OPNsense/GuacVM til adgang. Vejledningen installerer ingen ny VM eller backupprodukt. Kontrollér `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` og `sha256sum --version` i gæsten. Opret `mkdir -p ~/cyberlab-evidence`, og brug kun syntetiske filer. Underviseren udleverer en syntetisk hændelse: en app-VM er utilgængelig, og seneste eksport er mistænkelig. Brug tidligere arkiv og målinger. Simulér tabet i casen; slet eller sluk IKKE fælles VM’er. Eventuelle Proxmox-handlinger kræver en udpeget operatør og et særskilt isoleret gendannelsesmål.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881469a61e2ada81f30c6"
+    },
+    "EXERCISES/RISK/ASSETS-CIA/README.md": {
+      "id": "risk-assets-cia",
+      "title": "Asset inventory and CIA impact",
+      "title_da": "Assetoversigt og CIA-konsekvenser",
+      "category": "Risk and governance",
+      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            5
+          ],
+          "coverage": "Verified asset table, CIA rationale, trust-boundary diagram and one risk statement."
+        },
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Verified asset table, CIA rationale, trust-boundary diagram and one risk statement."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Virtual machines, services and the meanings of confidentiality, integrity and availability."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/RISK/CIS-CONTROL/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OPNsense, Kali01 on LAN1 and AppSrv01 on LAN2. Record actual data-network IPs (defaults 192.168.1.100 and 192.168.2.25); keep OOBM management available. SONiC mode uses VLAN100/200; ordinary OVS uses the separate LAN bridges. Export OPNsense configuration through System > Configuration > Backups before policy changes. Do not change Proxmox management, WAN or shared OOBM rules. This is an observation/documentation task. No scanning tool, GRC service or new VM is required. Select three actual lab services and use only read-only guest checks and the portal topology.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OPNsense, Kali01 på LAN1 og AppSrv01 på LAN2. Notér de faktiske data-IP’er (normalt 192.168.1.100 og 192.168.2.25), og bevar OOBM-adgangen. SONiC bruger VLAN100/200; almindelig OVS bruger separate LAN-broer. Eksportér OPNsense-konfigurationen under System > Configuration > Backups før regelændringer. Proxmox-management, WAN og fælles OOBM-regler skal bevares. Dette er en observations- og dokumentationsopgave. Ingen scanner, GRC-tjeneste eller ekstra VM kræves. Vælg tre faktiske labtjenester og brug læsende gæstekommandoer og portalens topologi.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8813c8736c3d041f0b82c"
+    },
+    "EXERCISES/RISK/CIS-CONTROL/README.md": {
+      "id": "risk-cis-control",
+      "title": "Assess a risk and verify one hardening control",
+      "title_da": "Vurdér en risiko og verificér én hardeningkontrol",
+      "category": "Risk and governance",
+      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            2,
+            9
+          ],
+          "coverage": "Risk assessment, cited safeguard/version, narrow change record, retest and residual-risk explanation."
+        },
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Risk assessment, cited safeguard/version, narrow change record, retest and residual-risk explanation."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Risk statements, likelihood/impact, Linux administration and baseline/retest evidence."
+        ],
+        "required": [
+          "EXERCISES/RISK/ASSETS-CIA/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/RISK/PRIORITISATION/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse one existing Ubuntu guest (AppSrv01 or VulnSrv02), plus OPNsense/GuacVM for management. No extra VM or backup product is installed by this guide. Open the guest terminal, confirm `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` and `sha256sum --version`. Create a private working folder with `mkdir -p ~/cyberlab-evidence`. Store only synthetic files there. Select one disposable or assigned Ubuntu guest and one low-impact control. Use the actual OS version and current CIS Controls guidance; a benchmark assessment requires a version-matched benchmark, not an arbitrary copied shell command. No CIS tooling or paid benchmark is assumed installed.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug en eksisterende Ubuntu-gæst (AppSrv01 eller VulnSrv02) samt OPNsense/GuacVM til adgang. Vejledningen installerer ingen ny VM eller backupprodukt. Kontrollér `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` og `sha256sum --version` i gæsten. Opret `mkdir -p ~/cyberlab-evidence`, og brug kun syntetiske filer. Vælg én disponibel eller tildelt Ubuntu-gæst og én kontrol med begrænset påvirkning. Brug faktisk OS-version og aktuel CIS Controls-vejledning; en benchmarkvurdering kræver en versionspassende benchmark. Der forudsættes ikke installeret CIS-værktøj eller betalt benchmark.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8812c8588d111ec5bd467"
+    },
+    "EXERCISES/RISK/PRIORITISATION/README.md": {
+      "id": "risk-prioritisation",
+      "title": "Prioritise security improvements for management",
+      "title_da": "Prioritér sikkerhedsforbedringer til ledelsen",
+      "category": "Risk and governance",
+      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Data Security 3",
+          "goals": [
+            3
+          ],
+          "coverage": "Risk-ranked backlog, evidence appendix, management decision brief and follow-up plan."
+        },
+        {
+          "stage": "H5",
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            2
+          ],
+          "coverage": "Risk-ranked backlog, evidence appendix, management decision brief and follow-up plan."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Asset criticality, vulnerability applicability, residual risk and evidence quality."
+        ],
+        "required": [
+          "EXERCISES/RISK/CIS-CONTROL/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse one existing Ubuntu guest (AppSrv01 or VulnSrv02), plus OPNsense/GuacVM for management. No extra VM or backup product is installed by this guide. Open the guest terminal, confirm `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` and `sha256sum --version`. Create a private working folder with `mkdir -p ~/cyberlab-evidence`. Store only synthetic files there. Reuse the earlier risk record plus three findings from the Java-dependency/SBOM exercises or instructor-supplied synthetic reports. A live scanner or GRC platform is not required. Record report age, exact components and unavailable evidence.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug en eksisterende Ubuntu-gæst (AppSrv01 eller VulnSrv02) samt OPNsense/GuacVM til adgang. Vejledningen installerer ingen ny VM eller backupprodukt. Kontrollér `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` og `sha256sum --version` i gæsten. Opret `mkdir -p ~/cyberlab-evidence`, og brug kun syntetiske filer. Genbrug risikoposten og tre fund fra Java-/SBOM-øvelserne eller underviserens syntetiske rapporter. En live scanner eller GRC-platform er ikke nødvendig. Notér rapportalder, præcise komponenter og manglende evidens.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881c28377dceb349a3e5f"
+    },
+    "EXERCISES/NETWORK/CHANGE/README.md": {
+      "id": "network-change",
+      "title": "Network change with acceptance tests and rollback",
+      "title_da": "Netværksændring med accepttest og rollback",
+      "category": "Networks",
+      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H4",
+          "subject": "Network Security 1",
+          "goals": [
+            6
+          ],
+          "coverage": "Reviewed change record, baseline/test matrix, rule evidence and demonstrated rollback."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Stateful policy, interface direction, configuration exports and positive/negative testing."
+        ],
+        "required": [
+          "EXERCISES/NETWORK/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/NETWORK/AUDIT/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OPNsense, Kali01 on LAN1 and AppSrv01 on LAN2. Record actual data-network IPs (defaults 192.168.1.100 and 192.168.2.25); keep OOBM management available. SONiC mode uses VLAN100/200; ordinary OVS uses the separate LAN bridges. Export OPNsense configuration through System > Configuration > Backups before policy changes. Do not change Proxmox management, WAN or shared OOBM rules. On AppSrv01 create a dedicated public test folder and run `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>` in a foreground terminal. Check the directory contains no secrets. Confirm a baseline from Kali with `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/`. Stop if that baseline fails; resolve routing/listening first. Port8088 is a temporary exercise service, not preinstalled.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OPNsense, Kali01 på LAN1 og AppSrv01 på LAN2. Notér de faktiske data-IP’er (normalt 192.168.1.100 og 192.168.2.25), og bevar OOBM-adgangen. SONiC bruger VLAN100/200; almindelig OVS bruger separate LAN-broer. Eksportér OPNsense-konfigurationen under System > Configuration > Backups før regelændringer. Proxmox-management, WAN og fælles OOBM-regler skal bevares. Opret en særskilt offentlig testmappe på AppSrv01 og kør `python3 -m http.server 8088 --bind <AppSrv-LAN-IP> --directory <absolute-test-folder>` i en forgrundsterminal. Kontrollér at mappen ikke indeholder hemmeligheder. Test fra Kali med `curl --max-time 5 http://<AppSrv-LAN-IP>:8088/`. Ret routing/lyttende tjeneste før fortsættelse, hvis baseline fejler. Port8088 er en midlertidig øvelsestjeneste, ikke en forudinstalleret service.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8819cb27ccf76dfeec23d"
+    },
+    "EXERCISES/NETWORK/AUDIT/README.md": {
+      "id": "network-audit",
+      "title": "Evidence-based network security audit",
+      "title_da": "Evidensbaseret sikkerhedsaudit af netværket",
+      "category": "Networks",
+      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Network Security 3",
+          "goals": [
+            5,
+            6
+          ],
+          "coverage": "Control/evidence matrix, reproducible tests, audit findings and a scoped conclusion."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Network topology, traffic matrices, control requirements and change evidence."
+        ],
+        "required": [
+          "EXERCISES/NETWORK/CHANGE/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OPNsense, Kali01 on LAN1 and AppSrv01 on LAN2. Record actual data-network IPs (defaults 192.168.1.100 and 192.168.2.25); keep OOBM management available. SONiC mode uses VLAN100/200; ordinary OVS uses the separate LAN bridges. Export OPNsense configuration through System > Configuration > Backups before policy changes. Do not change Proxmox management, WAN or shared OOBM rules. Use only read-only inspection until an approved retest requires the temporary service from the change exercise. The instructor supplies or agrees a short lab policy/standard requirement set with version and scope. No compliance scanner or complete industry certification is assumed.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OPNsense, Kali01 på LAN1 og AppSrv01 på LAN2. Notér de faktiske data-IP’er (normalt 192.168.1.100 og 192.168.2.25), og bevar OOBM-adgangen. SONiC bruger VLAN100/200; almindelig OVS bruger separate LAN-broer. Eksportér OPNsense-konfigurationen under System > Configuration > Backups før regelændringer. Proxmox-management, WAN og fælles OOBM-regler skal bevares. Brug læsende inspektion, indtil en godkendt gentest kræver testtjenesten fra ændringsøvelsen. Underviseren udleverer eller aftaler et kort sæt labpolitik-/standardkrav med version og scope. Ingen compliancescanner eller fuld branchecertificering forudsættes.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881518977c3bd992208e5"
+    },
+    "EXERCISES/WEB/SQLI/README.md": {
+      "id": "web-sqli",
+      "title": "Juice Shop: investigate SQL injection",
+      "title_da": "Juice Shop – undersøg SQL-injektion",
+      "category": "Web security",
+      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Paired normal/test requests, actual outcome, evidence limits and a remediation/retest proposal."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "HTTP parameters, SQL query intent and normal versus modified requests."
+        ],
+        "required": [
+          "EXERCISES/WEB-PROXY/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/WEB/ZAP-WAF/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nComplete the existing Juice Shop and DevTools/proxy preparation. On the chosen VulnSrv, start the prepared stack with `cd /opt/juiceshop`, `sudo docker compose up -d`, and `sudo docker compose ps`; if the folder is absent, use the existing Juice Shop download instructions. From Kali verify `http://<VulnSrv-LAN-IP>:3010`. Create synthetic training accounts. Record the installed Juice Shop version and select the named challenge family from its Score Board/official guide; if unavailable, record that and agree an equivalent task with the instructor. No application changes or new VM are automatic.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGennemfør opsætningen i Juice Shop- og DevTools/proxy-øvelserne. Start på den valgte VulnSrv med `cd /opt/juiceshop`, `sudo docker compose up -d` og `sudo docker compose ps`; mangler mappen, bruges Juice Shop-øvelsens downloadvejledning. Kontrollér fra Kali `http://<VulnSrv-LAN-IP>:3010`, opret syntetiske konti og notér den installerede version. Find den relevante challenge-type i Score Board og den officielle guide. Mangler den i din version, registreres det, og en tilsvarende opgave aftales med underviseren. Ingen appændring eller ekstra VM sker automatisk.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8811bb036dea99f2075b4"
+    },
+    "EXERCISES/WEB/XSS/README.md": {
+      "id": "web-xss",
+      "title": "Juice Shop: input, output and browser execution",
+      "title_da": "Juice Shop – input, output og browserudførelse",
+      "category": "Web security",
+      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Input-to-DOM trace, isolated proof, classification rationale and safe-rendering retests."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Browser DOM, request/response inspection and the difference between text and executable markup."
+        ],
+        "required": [
+          "EXERCISES/WEB-PROXY/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nComplete the existing Juice Shop and DevTools/proxy preparation. On the chosen VulnSrv, start the prepared stack with `cd /opt/juiceshop`, `sudo docker compose up -d`, and `sudo docker compose ps`; if the folder is absent, use the existing Juice Shop download instructions. From Kali verify `http://<VulnSrv-LAN-IP>:3010`. Create synthetic training accounts. Record the installed Juice Shop version and select the named challenge family from its Score Board/official guide; if unavailable, record that and agree an equivalent task with the instructor. No application changes or new VM are automatic.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGennemfør opsætningen i Juice Shop- og DevTools/proxy-øvelserne. Start på den valgte VulnSrv med `cd /opt/juiceshop`, `sudo docker compose up -d` og `sudo docker compose ps`; mangler mappen, bruges Juice Shop-øvelsens downloadvejledning. Kontrollér fra Kali `http://<VulnSrv-LAN-IP>:3010`, opret syntetiske konti og notér den installerede version. Find den relevante challenge-type i Score Board og den officielle guide. Mangler den i din version, registreres det, og en tilsvarende opgave aftales med underviseren. Ingen appændring eller ekstra VM sker automatisk.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881278716cd57c4f98ec1"
+    },
+    "EXERCISES/WEB/SESSIONS/README.md": {
+      "id": "web-sessions",
+      "title": "Juice Shop: session and token boundaries",
+      "title_da": "Juice Shop – sessioner og tokengrænser",
+      "category": "Web security",
+      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            5
+          ],
+          "coverage": "Session lifecycle diagram, sanitized test matrix and evidence-backed control proposals."
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Session lifecycle diagram, sanitized test matrix and evidence-backed control proposals."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Cookies, bearer tokens, authentication, authorization and clean browser sessions."
+        ],
+        "required": [
+          "EXERCISES/WEB-PROXY/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nComplete the existing Juice Shop and DevTools/proxy preparation. On the chosen VulnSrv, start the prepared stack with `cd /opt/juiceshop`, `sudo docker compose up -d`, and `sudo docker compose ps`; if the folder is absent, use the existing Juice Shop download instructions. From Kali verify `http://<VulnSrv-LAN-IP>:3010`. Create synthetic training accounts. Record the installed Juice Shop version and select the named challenge family from its Score Board/official guide; if unavailable, record that and agree an equivalent task with the instructor. No application changes or new VM are automatic.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGennemfør opsætningen i Juice Shop- og DevTools/proxy-øvelserne. Start på den valgte VulnSrv med `cd /opt/juiceshop`, `sudo docker compose up -d` og `sudo docker compose ps`; mangler mappen, bruges Juice Shop-øvelsens downloadvejledning. Kontrollér fra Kali `http://<VulnSrv-LAN-IP>:3010`, opret syntetiske konti og notér den installerede version. Find den relevante challenge-type i Score Board og den officielle guide. Mangler den i din version, registreres det, og en tilsvarende opgave aftales med underviseren. Ingen appændring eller ekstra VM sker automatisk.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88196b67cf688e283835b"
+    },
+    "EXERCISES/WEB/ZAP-WAF/README.md": {
+      "id": "web-zap-waf",
+      "title": "Scoped ZAP findings and WAF comparison",
+      "title_da": "Afgrænsede ZAP-fund og WAF-sammenligning",
+      "category": "Web security",
+      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H4",
+          "subject": "Application Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "ZAP scope/export, one validated finding, WAF comparison and a bounded retest report."
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1",
+          "goals": [
+            4
+          ],
+          "coverage": "ZAP scope/export, one validated finding, WAF comparison and a bounded retest report."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Proxy contexts, active versus passive scanning, WAF rules and false-positive validation."
+        ],
+        "required": [
+          "EXERCISES/WEB-WAF-DVWA/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/WEB/SECURE-DESIGN/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nComplete the existing Juice Shop and DevTools/proxy preparation. On the chosen VulnSrv, start the prepared stack with `cd /opt/juiceshop`, `sudo docker compose up -d`, and `sudo docker compose ps`; if the folder is absent, use the existing Juice Shop download instructions. From Kali verify `http://<VulnSrv-LAN-IP>:3010`. Create synthetic training accounts. Record the installed Juice Shop version and select the named challenge family from its Score Board/official guide; if unavailable, record that and agree an equivalent task with the instructor. No application changes or new VM are automatic. ZAP is a manual prerequisite: run `command -v zaproxy` on Kali; if absent, install a reviewed official release following https://www.zaproxy.org/download/ and record its version. Launch its browser/proxy against the private training instance. Create a context including ONLY that origin, exclude logout/destructive endpoints, and start with passive browsing. Prepare the separate WAF stack using the prerequisite and verify its actual port/logs before active tests; do not run overlapping Compose stacks simultaneously.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGennemfør opsætningen i Juice Shop- og DevTools/proxy-øvelserne. Start på den valgte VulnSrv med `cd /opt/juiceshop`, `sudo docker compose up -d` og `sudo docker compose ps`; mangler mappen, bruges Juice Shop-øvelsens downloadvejledning. Kontrollér fra Kali `http://<VulnSrv-LAN-IP>:3010`, opret syntetiske konti og notér den installerede version. Find den relevante challenge-type i Score Board og den officielle guide. Mangler den i din version, registreres det, og en tilsvarende opgave aftales med underviseren. Ingen appændring eller ekstra VM sker automatisk. ZAP er et manuelt tilvalg: kontrollér `command -v zaproxy` på Kali. Mangler programmet, installeres en gennemgået officiel udgave fra https://www.zaproxy.org/download/, og versionen registreres. Brug ZAP-browser/proxy mod den private træningsinstans. Opret en context med KUN denne origin, udeluk logout/destruktive endpoints og begynd med passiv browsing. Klargør den separate WAF-stak efter forudsætningen og kontrollér faktisk port/logning; kør ikke overlappende Compose-stakke samtidig.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8811f9e4dc959b5f070b9"
+    },
+    "EXERCISES/WEB/SECURE-DESIGN/README.md": {
+      "id": "web-secure-design",
+      "title": "Security design and error-handling review",
+      "title_da": "Sikkerhedsdesign og review af fejlhåndtering",
+      "category": "Web security",
+      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Application Security 3",
+          "goals": [
+            1,
+            3,
+            5
+          ],
+          "coverage": "Policy-to-test matrix, threat/data-flow diagram, observed error evidence and reviewed design."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Trust boundaries, session controls, input validation, error responses and policy requirements."
+        ],
+        "required": [
+          "EXERCISES/WEB/SESSIONS/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nComplete the existing Juice Shop and DevTools/proxy preparation. On the chosen VulnSrv, start the prepared stack with `cd /opt/juiceshop`, `sudo docker compose up -d`, and `sudo docker compose ps`; if the folder is absent, use the existing Juice Shop download instructions. From Kali verify `http://<VulnSrv-LAN-IP>:3010`. Create synthetic training accounts. Record the installed Juice Shop version and select the named challenge family from its Score Board/official guide; if unavailable, record that and agree an equivalent task with the instructor. No application changes or new VM are automatic. The instructor agrees a small training feature, its intended policy and five test cases. Black-box tests use the existing app; white-box work additionally requires the exact matching source tag from the official Juice Shop repository or an instructor-owned sample. Record which mode is available. Do not patch the shared running application or claim an untested design is deployed.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGennemfør opsætningen i Juice Shop- og DevTools/proxy-øvelserne. Start på den valgte VulnSrv med `cd /opt/juiceshop`, `sudo docker compose up -d` og `sudo docker compose ps`; mangler mappen, bruges Juice Shop-øvelsens downloadvejledning. Kontrollér fra Kali `http://<VulnSrv-LAN-IP>:3010`, opret syntetiske konti og notér den installerede version. Find den relevante challenge-type i Score Board og den officielle guide. Mangler den i din version, registreres det, og en tilsvarende opgave aftales med underviseren. Ingen appændring eller ekstra VM sker automatisk. Underviseren aftaler en lille træningsfunktion, dens politik og fem testtilfælde. Black-box bruger den eksisterende app; white-box kræver desuden præcis matchende kildetag fra det officielle Juice Shop-repository eller underviserens eksempel. Registrér tilgængelig testform. Ret ikke den fælles app, og kald ikke et uprøvet design for implementeret.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88162b1fee98d8a276432"
+    },
+    "EXERCISES/ENDPOINT/INVENTORY/README.md": {
+      "id": "endpoint-inventory",
+      "title": "Endpoint inventory and update baseline",
+      "title_da": "Endpointinventar og opdateringsbaseline",
+      "category": "Endpoint security",
+      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1",
+          "goals": [
+            1,
+            3
+          ],
+          "coverage": "Timestamped endpoint inventory, update evidence and a scoped baseline."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Linux terminal use, packages and the difference between a VM, container and endpoint."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/ENDPOINT/POLICY/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse one existing Ubuntu guest (AppSrv01 or VulnSrv02), plus OPNsense/GuacVM for management. No extra VM or backup product is installed by this guide. Open the guest terminal, confirm `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` and `sha256sum --version`. Create a private working folder with `mkdir -p ~/cyberlab-evidence`. Store only synthetic files there. Use read-only package queries first: `cat /etc/os-release`, `uname -r`, `systemctl --failed`, `apt list --upgradable` (cached metadata). Refresh package metadata only with the instructor’s agreement and working DNS/egress. This task does not run an automatic distribution upgrade.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug en eksisterende Ubuntu-gæst (AppSrv01 eller VulnSrv02) samt OPNsense/GuacVM til adgang. Vejledningen installerer ingen ny VM eller backupprodukt. Kontrollér `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` og `sha256sum --version` i gæsten. Opret `mkdir -p ~/cyberlab-evidence`, og brug kun syntetiske filer. Begynd læsende med `cat /etc/os-release`, `uname -r`, `systemctl --failed` og `apt list --upgradable` (cachede data). Opdatér kun pakkemetadata efter aftale og med fungerende DNS/egress. Opgaven gennemfører ingen automatisk distributionsopgradering.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8816da7b3fd50d7028780"
+    },
+    "EXERCISES/ENDPOINT/POLICY/README.md": {
+      "id": "endpoint-policy",
+      "title": "Verify an endpoint policy with positive and negative tests",
+      "title_da": "Verificér endpointpolitik med positive og negative test",
+      "category": "Endpoint security",
+      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1",
+          "goals": [
+            4,
+            5
+          ],
+          "coverage": "Policy/control/test matrix, allowed/denied evidence, management comparison and exception record."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Endpoint baseline, least privilege and measurable policy requirements."
+        ],
+        "required": [
+          "EXERCISES/ENDPOINT/INVENTORY/README.md",
+          "EXERCISES/LINUX-PRIVILEGES/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/ENDPOINT/BYOD/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse one existing Ubuntu guest (AppSrv01 or VulnSrv02), plus OPNsense/GuacVM for management. No extra VM or backup product is installed by this guide. Open the guest terminal, confirm `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` and `sha256sum --version`. Create a private working folder with `mkdir -p ~/cyberlab-evidence`. Store only synthetic files there. Use the dedicated unprivileged exercise account and narrow maintenance rule from Linux least privilege; keep an administrator session open. The instructor provides a synthetic endpoint policy with patch reporting, allowed maintenance and log-retention requirements. No MDM/EDR product is assumed installed.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug en eksisterende Ubuntu-gæst (AppSrv01 eller VulnSrv02) samt OPNsense/GuacVM til adgang. Vejledningen installerer ingen ny VM eller backupprodukt. Kontrollér `hostname`, `ip -br addr`, `date -u`, `python3 --version`, `tar --version` og `sha256sum --version` i gæsten. Opret `mkdir -p ~/cyberlab-evidence`, og brug kun syntetiske filer. Brug den særskilte uprivilegerede konto og snævre regel fra Linux least privilege, og bevar en administratorsession. Underviseren udleverer en syntetisk endpointpolitik med patchrapportering, tilladt vedligeholdelse og logretention. MDM/EDR forudsættes ikke installeret.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8814092fdd3a2608eeac5"
+    },
+    "EXERCISES/ENDPOINT/BYOD/README.md": {
+      "id": "endpoint-byod",
+      "title": "BYOD risk, compliance and staff guidance",
+      "title_da": "BYOD-risiko, compliance og medarbejdervejledning",
+      "category": "Endpoint security",
+      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3",
+          "goals": [
+            4,
+            6,
+            7
+          ],
+          "coverage": "BYOD/MDM requirements matrix, risk/zone design, staff guide and peer-training feedback."
+        },
+        {
+          "stage": "H5",
+          "subject": "Data Security 3",
+          "goals": [
+            3
+          ],
+          "coverage": "BYOD/MDM requirements matrix, risk/zone design, staff guide and peer-training feedback."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Endpoint policies, identity lifecycle, user privacy and separation of technical and organizational controls."
+        ],
+        "required": [
+          "EXERCISES/ENDPOINT/POLICY/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nSelect OPNsense, Kali01 on LAN1 and AppSrv01 on LAN2. Record actual data-network IPs (defaults 192.168.1.100 and 192.168.2.25); keep OOBM management available. SONiC mode uses VLAN100/200; ordinary OVS uses the separate LAN bridges. Export OPNsense configuration through System > Configuration > Backups before policy changes. Do not change Proxmox management, WAN or shared OOBM rules. This is a strategy/tabletop exercise using an existing Kali/Ubuntu guest as a synthetic unmanaged endpoint. It does NOT require Android, a physical phone, MDM or MobSF. Draw the proposed BYOD zone first; do not attach personal devices or add LAN4 to the live lab. Use an optional existing temporary service from the network-change exercise only for a narrowly approved access-policy demonstration.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nVælg OPNsense, Kali01 på LAN1 og AppSrv01 på LAN2. Notér de faktiske data-IP’er (normalt 192.168.1.100 og 192.168.2.25), og bevar OOBM-adgangen. SONiC bruger VLAN100/200; almindelig OVS bruger separate LAN-broer. Eksportér OPNsense-konfigurationen under System > Configuration > Backups før regelændringer. Proxmox-management, WAN og fælles OOBM-regler skal bevares. Dette er en strategi-/tabletopøvelse med eksisterende Kali/Ubuntu som syntetisk unmanaged endpoint. Android, fysisk telefon, MDM og MobSF kræves IKKE. Tegn foreslået BYOD-zone; tilslut ikke private enheder, og tilføj ikke LAN4 i det kørende lab. En aftalt adgangstest kan bruge den midlertidige tjeneste fra netværksændringsøvelsen.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881f18ac9f1520f6b6a61"
+    },
+    "EXERCISES/INCIDENT/OBSERVATION/README.md": {
+      "id": "incident-observation",
+      "title": "Observe and report a known security event",
+      "title_da": "Observer og rapportér en kendt sikkerhedshændelse",
+      "category": "Incident response",
+      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Endpoint Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Short factual event report and matching local/SIEM references."
+        },
+        {
+          "stage": "H3",
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Short factual event report and matching local/SIEM references."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "SSH outcomes, event timestamps and the local-to-SIEM collection chain."
+        ],
+        "required": [
+          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/INCIDENT/INVESTIGATION/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nComplete the Wazuh log-chain setup on Wazuh and VulnSrv01, using Kali01 as client. Install/enroll a compatible agent manually through the actual dashboard instructions; the installer does not enroll student endpoints. Check one known SSH event locally and in Wazuh with correct host, account and time. Prepare a dedicated marker and agree a short observation window. For packet evidence, use Kali capture or the optional SONiC/GuacVM mirror path; Wazuh does not see packets merely because its agent is installed.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGennemfør Wazuh-logkædens opsætning på Wazuh og VulnSrv01 med Kali01 som klient. Installér og tilmeld selv en kompatibel agent efter den faktiske dashboardvejledning; elevernes endpoints tilmeldes ikke automatisk. Kontrollér én kendt SSH-hændelse lokalt og i Wazuh med korrekt vært, konto og tidspunkt. Vælg en unik markør og et kort observationsvindue. Pakkedata kræver Kali-optagelse eller den valgfrie SONiC/GuacVM-spejling; en Wazuh-agent giver ikke automatisk adgang til netværkspakker.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881498fa3fecb95003221"
+    },
+    "EXERCISES/INCIDENT/INVESTIGATION/README.md": {
+      "id": "incident-investigation",
+      "title": "Investigate, contain and verify recovery",
+      "title_da": "Undersøg, begræns og verificér genopretning",
+      "category": "Incident response",
+      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H4",
+          "subject": "Endpoint Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Hypothesis/evidence table, response change log, recovery checks and incident update."
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1",
+          "goals": [
+            4
+          ],
+          "coverage": "Hypothesis/evidence table, response change log, recovery checks and incident update."
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1",
+          "goals": [
+            6
+          ],
+          "coverage": "Hypothesis/evidence table, response change log, recovery checks and incident update."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Evidence preservation, change approval and a factual event timeline."
+        ],
+        "required": [
+          "EXERCISES/INCIDENT/OBSERVATION/README.md",
+          "EXERCISES/NETWORK/CHANGE/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/INCIDENT/HANDOVER/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nComplete the Wazuh log-chain setup on Wazuh and VulnSrv01, using Kali01 as client. Install/enroll a compatible agent manually through the actual dashboard instructions; the installer does not enroll student endpoints. Check one known SSH event locally and in Wazuh with correct host, account and time. Prepare a dedicated marker and agree a short observation window. For packet evidence, use Kali capture or the optional SONiC/GuacVM mirror path; Wazuh does not see packets merely because its agent is installed. Prepare a reversible containment rule scoped to the synthetic source/temporary test service, not OOBM/SSH management. Use a copy of your event evidence. The instructor adds a synthetic suspicious marker or service-access event; no malware is installed.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGennemfør Wazuh-logkædens opsætning på Wazuh og VulnSrv01 med Kali01 som klient. Installér og tilmeld selv en kompatibel agent efter den faktiske dashboardvejledning; elevernes endpoints tilmeldes ikke automatisk. Kontrollér én kendt SSH-hændelse lokalt og i Wazuh med korrekt vært, konto og tidspunkt. Vælg en unik markør og et kort observationsvindue. Pakkedata kræver Kali-optagelse eller den valgfrie SONiC/GuacVM-spejling; en Wazuh-agent giver ikke automatisk adgang til netværkspakker. Forbered en reversibel begrænsning af syntetisk kilde/midlertidig testtjeneste, ikke OOBM/SSH-management. Brug en kopi af evidensen. Underviseren tilføjer en syntetisk mistænkelig markør eller adgangshændelse; ingen malware installeres.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881cd9867fca386d6d3c4"
+    },
+    "EXERCISES/INCIDENT/HANDOVER/README.md": {
+      "id": "incident-handover",
+      "title": "Escalation, specialist handover and lessons learned",
+      "title_da": "Eskalering, specialisthandover og læring",
+      "category": "Incident response",
+      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "difficulty": "",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2",
+          "goals": [
+            2,
+            4
+          ],
+          "coverage": "Escalation rationale, reproducible handover, stakeholder update and improvement backlog."
+        },
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3",
+          "goals": [
+            1
+          ],
+          "coverage": "Escalation rationale, reproducible handover, stakeholder update and improvement backlog."
+        }
+      ],
+      "placement": "curriculum",
+      "progression": {
+        "knowledge": [
+          "Confidence in evidence, incident severity, response ownership and secure evidence handling."
+        ],
+        "required": [
+          "EXERCISES/INCIDENT/INVESTIGATION/README.md",
+          "EXERCISES/INCIDENT-TIMELINE/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nComplete the Wazuh log-chain setup on Wazuh and VulnSrv01, using Kali01 as client. Install/enroll a compatible agent manually through the actual dashboard instructions; the installer does not enroll student endpoints. Check one known SSH event locally and in Wazuh with correct host, account and time. Prepare a dedicated marker and agree a short observation window. For packet evidence, use Kali capture or the optional SONiC/GuacVM mirror path; Wazuh does not see packets merely because its agent is installed. Reuse the earlier timeline and response record. Work with synthetic identities and a local evidence directory; do not send reports to real external parties. The instructor assigns analyst, incident lead and specialist roles and supplies an escalation threshold and an uncertainty/incomplete-evidence inject.\n\n### Setup before starting\n\nFollow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.\n\n### Ready check and reset\n\nProve the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.",
+        "da": "### Nødvendige komponenter og netværk\n\nGennemfør Wazuh-logkædens opsætning på Wazuh og VulnSrv01 med Kali01 som klient. Installér og tilmeld selv en kompatibel agent efter den faktiske dashboardvejledning; elevernes endpoints tilmeldes ikke automatisk. Kontrollér én kendt SSH-hændelse lokalt og i Wazuh med korrekt vært, konto og tidspunkt. Vælg en unik markør og et kort observationsvindue. Pakkedata kræver Kali-optagelse eller den valgfrie SONiC/GuacVM-spejling; en Wazuh-agent giver ikke automatisk adgang til netværkspakker. Genbrug tidslinje og responspost. Brug syntetiske identiteter og lokal evidensmappe; send ikke rapporter til virkelige eksterne parter. Underviseren fordeler analytiker-, hændelsesleder- og specialistroller og udleverer eskaleringstærskel samt et indspil med usikker/manglende evidens.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8819480edc250b7280ca1"
     }
   },
   "curriculum_catalog": {

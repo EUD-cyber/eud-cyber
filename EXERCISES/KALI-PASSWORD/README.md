@@ -1,5 +1,19 @@
 # Kali — password recovery
 
+## CyberLab preparation
+
+### Required components and network
+
+Use Kali desktop only; no live victim or network service is required. Check `john --list=build-info`, `command -v zip2john` (it may be installed under the John package share directory) and an archive reader. Inspect `~/Desktop/PASSWORD`; if absent, use the complete download block below for the supplied ZIPs and John-readme.txt. Install missing reviewed distribution packages before continuing. Copy one sample to your own work folder, verify it exists and the hash-extraction tool runs. Do not treat archive filename difficulty as a runtime guarantee.
+
+### Setup before starting
+
+Follow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.
+
+### Ready check and reset
+
+Prove the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.
+
 Open `~/Desktop/PASSWORD` in the relevant Kali desktop session. The provisioner
 downloads the supplied ZIPs and [John instructions](../../INSTALLFILES/TESTFILES/PASSWORD/John-readme.txt)
 for the lab users. Work on copies of the supplied files, extract the ZIP hash

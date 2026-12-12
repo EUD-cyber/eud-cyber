@@ -1,5 +1,19 @@
 # T-Pot telemetry
 
+## CyberLab preparation
+
+### Required components and network
+
+Select T-Pot01 as an optional VM plus Kali and management access; deploy T-Pot through install.sh if it is absent. Wait for its own installation/containers and verify the actual listening honeypots and UI, not just VM power state. Default data IP is192.168.1.210; use your inventory if changed. Allow only the agreed lab source/ports. Check client scanning tools and run one bounded probe that appears in the actual sensor log before the main task. The optional helper download below is manual and must receive the private target explicitly.
+
+### Setup before starting
+
+Follow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.
+
+### Ready check and reset
+
+Prove the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.
+
 ## Correlate a bounded scan with honeypot observations
 
 1. Confirm T-Pot was selected, its actual LAN address and which honeypots are

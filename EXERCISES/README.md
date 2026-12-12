@@ -52,6 +52,45 @@ Each exercise has its own folder and README. Open it for requirements, setup/dow
 | [Java dependency vulnerability triage](JAVA-DEPENDENCIES/README.md) | Assess a saved report and compare a fresh dependency scan |
 | [TLS analysis with session keys](WIRESHARK/TLS-SESSION-KEYS/README.md) | Compare encrypted metadata and authorized decrypted content |
 
+## New learning-path exercises
+
+| Exercise | Focus |
+|---|---|
+| [Design and verify a small backup](BACKUP/PLAN/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
+| [Restore data and test the result](BACKUP/RESTORE/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
+| [Recovery plan and continuity tabletop](BACKUP/RECOVERY-PLAN/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
+| [Asset inventory and CIA impact](RISK/ASSETS-CIA/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
+| [Assess a risk and verify one hardening control](RISK/CIS-CONTROL/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
+| [Prioritise security improvements for management](RISK/PRIORITISATION/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
+| [Network change with acceptance tests and rollback](NETWORK/CHANGE/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
+| [Evidence-based network security audit](NETWORK/AUDIT/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
+| [Juice Shop: investigate SQL injection](WEB/SQLI/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
+| [Juice Shop: input, output and browser execution](WEB/XSS/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
+| [Juice Shop: session and token boundaries](WEB/SESSIONS/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
+| [Scoped ZAP findings and WAF comparison](WEB/ZAP-WAF/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
+| [Security design and error-handling review](WEB/SECURE-DESIGN/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
+| [Endpoint inventory and update baseline](ENDPOINT/INVENTORY/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
+| [Verify an endpoint policy with positive and negative tests](ENDPOINT/POLICY/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
+| [BYOD risk, compliance and staff guidance](ENDPOINT/BYOD/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
+| [Observe and report a known security event](INCIDENT/OBSERVATION/README.md) | H3: Practice H3 work with explicit preparation, evidence and reset. |
+| [Investigate, contain and verify recovery](INCIDENT/INVESTIGATION/README.md) | H4: Practice H4 work with explicit preparation, evidence and reset. |
+| [Escalation, specialist handover and lessons learned](INCIDENT/HANDOVER/README.md) | H5: Practice H5 work with explicit preparation, evidence and reset. |
+
+## Learning paths
+
+The library now contains 58 exercises. Every exercise has a CyberLab preparation section with required components, setup, readiness checks and cleanup. Read it before starting; optional services are not started by deployment.
+
+| Path | Foundation | Applied work | Advanced work |
+|---|---|---|---|
+| Backup | [H3: plan](BACKUP/PLAN/README.md) | [H4: restore](BACKUP/RESTORE/README.md) | [H5: recovery plan](BACKUP/RECOVERY-PLAN/README.md) |
+| Risk | [H3: assets and CIA](RISK/ASSETS-CIA/README.md) | [H4: CIS control](RISK/CIS-CONTROL/README.md) | [H5: prioritisation](RISK/PRIORITISATION/README.md) |
+| Networks | [H3: segmentation](NETWORK/README.md) | [H4: change](NETWORK/CHANGE/README.md) | [H5: audit](NETWORK/AUDIT/README.md) |
+| Web | [H3: sessions](WEB/SESSIONS/README.md) | [H4: ZAP and WAF](WEB/ZAP-WAF/README.md) | [H5: secure design](WEB/SECURE-DESIGN/README.md) |
+| Endpoints | [H3: inventory](ENDPOINT/INVENTORY/README.md) | [H4: policy](ENDPOINT/POLICY/README.md) | [H5: BYOD strategy](ENDPOINT/BYOD/README.md) |
+| Incident response | [H3: observation](INCIDENT/OBSERVATION/README.md) | [H4: investigation](INCIDENT/INVESTIGATION/README.md) | [H5: handover](INCIDENT/HANDOVER/README.md) |
+
+Stage labels describe suggested partial curriculum training. Follow the specific required and recommended exercise links; these paths do not certify complete goal achievement.
+
 ## Preparation
 
 Provision only the components needed for the chosen exercise. Missing optional files can be retrieved using the commands in that exercise. Examples use `main`; use a reviewed Git commit for repeatable lessons. Run guest commands on the indicated VM, not the Proxmox host. Review scripts and target only the private lab.

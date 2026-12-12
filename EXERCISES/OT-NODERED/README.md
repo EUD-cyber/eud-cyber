@@ -1,5 +1,19 @@
 # Inspect telemetry with Node-RED
 
+## CyberLab preparation
+
+### Required components and network
+
+Select OT-SRV01 on LAN3/OT (default192.168.3.20), AppSrv01 on LAN2 (192.168.2.25), OPNsense and a browser client. Single OT-SRV01 does not add LAN3 to an existing firewall: prepare OPNsense LAN3/gateway first and verify routing. SONiC uses VLAN300; OVS needs the separate LAN3 bridge. Use data IPs, not OOBM. Fresh hosts prepare `/opt/ot-lab/` files but do not start OT containers. If files are absent, follow the role-specific `ot_assets.py --role ot` / `--role app` download steps in the OT-LAB guide; do not run both host roles blindly. Verify Docker/Compose and `python3 /opt/ot-lab/OT-PROCESS/client.py --help`. Start the tank on OT-SRV01 with `cd /opt/ot-lab/OT-WATER-TANK` and `sudo docker compose up -d --build` (cooling uses OT-COOLING/TCP1502). On AppSrv01 start `/opt/ot-lab/OT-NODERED` manually with `sudo docker compose up -d --build` and check `ps`/logs. Start OT-MQTT on AppSrv01, then restart only your test simulator with `sudo env MQTT_HOST=192.168.2.25 docker compose up -d --build` in its folder. Prove messages on TCP1883; Node-RED1880 has no prebuilt flow. Before continuing, run a real Modbus read from AppSrv01 and observe changing values. Stop your test stacks with `docker compose down` in their own folders afterwards; do not delete shared volumes.
+
+### Setup before starting
+
+Follow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.
+
+### Ready check and reset
+
+Prove the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.
+
 ## Purpose and preparation
 
 Build an explicit flow rather than starting a preconfigured application.

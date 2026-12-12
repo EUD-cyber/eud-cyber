@@ -30,6 +30,16 @@ version or its curriculum/progression metadata missing.
   empty dependency lists are valid for entry exercises. Required dependencies
   must not be circular. Do not require unavailable optional hardware/software
   without saying so in the preparation instructions.
+- Every old and new exercise must include **CyberLab preparation** before its
+  tasks, with actual required/optional VM selections, data-network/management
+  boundaries, files/downloads, tools and manual service/container start steps,
+  a readiness check, and reset/cleanup. Do not equate deployed VM with running
+  service, enrolled agent or usable sensor. A missing Windows/MDM/scanner/Editor
+  environment must be stated as a blocking prerequisite, not silently assumed.
+  Put matching English/Danish preparation in `metadata.json` under
+  `preparation.en` / `preparation.da`; the README must contain the English block
+  verbatim and the Danish Notion page must contain the Danish block. The CI
+  validator checks the Git side; verify Notion publication explicitly.
 - In Notion, use Danish names and prose, source links, exact Hx/subject/goal
   combinations, prerequisites and links to preceding/following Danish exercises.
   Update both versions together and record the source Git revision. Do not call
