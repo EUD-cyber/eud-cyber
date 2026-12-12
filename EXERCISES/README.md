@@ -6,6 +6,16 @@ application, sensor or detection is running. Use the private lab targets and
 record configuration, timestamps, observations and cleanup for each exercise.
 
 
+## Find an exercise
+
+In **Guacamole > Exercises**, use **Main course (Hx)** and **Subject** to find
+exercises for your course, or search for a title, topic or learning objective.
+For a guided route through an area, choose a [learning path](#learning-paths).
+To choose one task directly, use the complete library below. Each link opens
+that exercise's own README with preparation, tasks, evidence and cleanup.
+Course/subject placement is attached to each exercise; choosing a path does
+not replace it or mean that every task in the area is required for your course.
+
 ## Exercise library
 
 Each exercise has its own folder and README. Open it for requirements, setup/download commands, tasks and cleanup. New README pages are automatically discovered by the GuacVM Exercises tab; the Git repository is the content source.
@@ -78,18 +88,36 @@ filters; learning paths below suggest a progression through the same library.
 
 ## Learning paths
 
-The library now contains 59 exercises. Every exercise has a CyberLab preparation section with required components, setup, readiness checks and cleanup. Read it before starting; optional services are not started by deployment.
+The library now contains 59 exercises. A learning path is a suggested sequence
+of separate exercises in one area; the links below open the same exercise
+folders as the complete library above. All current exercises appear in at least
+one path. These are recommended routes, not mandatory bundles or completion records.
+
+Read each exercise's CyberLab preparation and **Complete first** requirements.
+Hard prerequisites take precedence over this overview and can belong to another
+area. Optional services and hardware must be prepared explicitly.
 
 | Path | Foundation | Applied work | Advanced work |
 |---|---|---|---|
-| Backup | [H3: plan](BACKUP/PLAN/README.md) | [H4: restore](BACKUP/RESTORE/README.md) | [H5: recovery plan](BACKUP/RECOVERY-PLAN/README.md) |
-| Risk | [H3: assets and CIA](RISK/ASSETS-CIA/README.md) | [H4: CIS control](RISK/CIS-CONTROL/README.md) | [H5: prioritisation](RISK/PRIORITISATION/README.md) |
-| Networks | [H3: segmentation](NETWORK/README.md) | [H4: change](NETWORK/CHANGE/README.md) | [H5: audit](NETWORK/AUDIT/README.md) |
-| Web | [H3: sessions](WEB/SESSIONS/README.md) | [H4: ZAP and WAF](WEB/ZAP-WAF/README.md) | [H5: secure design](WEB/SECURE-DESIGN/README.md) |
-| Endpoints | [H3: inventory](ENDPOINT/INVENTORY/README.md) | [H4: policy](ENDPOINT/POLICY/README.md) | [H5: BYOD strategy](ENDPOINT/BYOD/README.md) |
-| Incident response | [H3: observation](INCIDENT/OBSERVATION/README.md) | [H4: investigation](INCIDENT/INVESTIGATION/README.md) | [H5: handover](INCIDENT/HANDOVER/README.md) |
+| Backup | [Plan](BACKUP/PLAN/README.md) | [Restore and verify](BACKUP/RESTORE/README.md) | [Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md) |
+| Risk | [Assets and CIA](RISK/ASSETS-CIA/README.md) | [Risk and CIS control](RISK/CIS-CONTROL/README.md) | [Prioritise improvements](RISK/PRIORITISATION/README.md) |
+| Networks | [Segmentation](NETWORK/README.md) | [ARP](NETWORK/ARP/README.md)<br>[DNS and firewall](DNS-FILTERING/README.md)<br>[Publish a service](NETWORK/SERVICE-PUBLISHING/README.md)<br>[Change and rollback](NETWORK/CHANGE/README.md) | [Network audit](NETWORK/AUDIT/README.md) |
+| Traffic analysis and TLS | [Wireshark introduction](WIRESHARK/README.md) | [Plaintext](WIRESHARK/PLAINTEXT/README.md)<br>[Scanning](WIRESHARK/SCANNING/README.md)<br>[Injection evidence](WIRESHARK/INJECTION/README.md)<br>[Access-control evidence](WIRESHARK/ACCESS-CONTROL/README.md)<br>[Misconfiguration](WIRESHARK/MISCONFIGURATION/README.md) | [TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>[Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) |
+| Web security | [Juice Shop introduction](JUICESHOP/README.md)<br>[DevTools and proxy](WEB-PROXY/README.md)<br>[Sessions and tokens](WEB/SESSIONS/README.md) | [SQL injection](WEB/SQLI/README.md)<br>[Browser execution](WEB/XSS/README.md)<br>[Business logic](JUICESHOP/BUSINESS-LOGIC/README.md) | [WAF and DVWA](WEB-WAF-DVWA/README.md)<br>[ZAP and WAF comparison](WEB/ZAP-WAF/README.md)<br>[Security design review](WEB/SECURE-DESIGN/README.md) |
+| Passwords and access | [Password recovery](KALI-PASSWORD/README.md) | [Least privilege](LINUX-PRIVILEGES/README.md)<br>[RADIUS and LDAP](RADIUS/README.md)<br>[User lifecycle](RADIUS/USER-LIFECYCLE/README.md) | [Authentication vs authorization](RADIUS/AUTHORIZATION/README.md) |
+| Endpoints | [Inventory and updates](ENDPOINT/INVENTORY/README.md) | [Policy verification](ENDPOINT/POLICY/README.md)<br>[Optional Windows ASR](ASR/README.md) | [BYOD risk and guidance](ENDPOINT/BYOD/README.md) |
+| Detection and incident response | [Verify the log chain](WAZUH-LOG-CHAIN/README.md)<br>[Suricata IDS](SURICATA/README.md)<br>[Observe and report](INCIDENT/OBSERVATION/README.md) | [SSH anomalies](WAZUH-SSH/README.md)<br>[File integrity](WAZUH-FIM/README.md)<br>[Inline blocking](IPS/README.md)<br>[Honeypot telemetry](TPOT/README.md)<br>[Bounded scenarios](MRNOBODY/README.md)<br>[Investigate and contain](INCIDENT/INVESTIGATION/README.md) | [Correlate a timeline](INCIDENT-TIMELINE/README.md)<br>[Escalation and handover](INCIDENT/HANDOVER/README.md) |
+| Vulnerability assessment | [Inventory and SBOM](SBOM/README.md) | [Dependency triage](JAVA-DEPENDENCIES/README.md) | [Optional GVM assessment](OPENVAS/README.md) |
+| OT and telemetry | [Water tank](OT-WATER-TANK/README.md)<br>[Cooling control](OT-COOLING/README.md)<br>[MQTT telemetry](OT-MQTT/README.md) | [Visual HMI](OT-HMI/README.md)<br>[Node-RED](OT-NODERED/README.md) | [Optional OpenPLC project](OT-OPENPLC/README.md)<br>[Visual process and detection](OT-VISUAL-PROCESS/README.md) |
 
-Stage labels describe suggested partial curriculum training. Follow the specific required and recommended exercise links; these paths do not certify complete goal achievement.
+Foundation/applied/advanced describe the suggested learning sequence, not H3/H4/H5
+placement or difficulty certification. Use the actual course/subject filters for
+curriculum alignment. Completing a path does not certify full goal achievement.
+
+New and revised exercises must be reviewed against these paths and their own
+progression links. The publication validator rejects missing membership or broken
+links; deliberately standalone exercises require an explicit metadata reason.
+Maintainers must follow [the publication rules](AGENTS.md).
 
 ## Preparation
 

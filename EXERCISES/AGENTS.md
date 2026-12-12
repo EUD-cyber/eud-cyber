@@ -30,6 +30,23 @@ version or its curriculum/progression metadata missing.
   empty dependency lists are valid for entry exercises. Required dependencies
   must not be circular. Do not require unavailable optional hardware/software
   without saying so in the preparation instructions.
+- Maintain **Learning paths** in `EXERCISES/README.md` whenever adding or
+  materially changing an exercise. Place it in at least one relevant area and
+  a sensible position in the suggested progression; add a new area if needed.
+  Review the existing path as a whole, not only the new link, and preserve the
+  single combined Exercise library and its practical Focus descriptions.
+  Both curriculum and extra exercises can belong to a path; path membership
+  does not assign Hx, subjects or goals. Never force curriculum alignment just
+  to fit a path. If an exercise is intentionally standalone, record a concrete
+  `learning_path_exclusion_reason` in its metadata (20-500 characters)
+  instead of silently omitting it. Do not list and exclude the same exercise.
+  Keep `progression` prerequisites and next steps consistent with the path;
+  follow hard prerequisites even when they are in another area. Update Danish
+  Notion prerequisite/next-step links when those relationships change.
+  `validate.py` checks path coverage and broken links. Before merging, verify
+  the overview and exercise links in the Guacamole browser test. The overview
+  is shared with Git/Guacamole; paths link to the original exercise folders
+  rather than duplicating their READMEs.
 - Every old and new exercise must include **CyberLab preparation** before its
   tasks, with actual required/optional VM selections, data-network/management
   boundaries, files/downloads, tools and manual service/container start steps,

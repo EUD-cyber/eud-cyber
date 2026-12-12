@@ -229,7 +229,7 @@ class ExerciseTests(unittest.TestCase):
         validator=importlib.util.module_from_spec(spec);spec.loader.exec_module(validator)
         with tempfile.TemporaryDirectory() as directory:
             target=Path(directory);(target/'EXERCISES/TASK').mkdir(parents=True)
-            (target/'EXERCISES/README.md').write_text('# Overview')
+            (target/'EXERCISES/README.md').write_text('# Overview\n\n## Learning paths\n\n[Task](TASK/README.md)\n')
             (target/'EXERCISES/TASK/README.md').write_text('# Task')
             meta=dict(version=1,pages={'EXERCISES/README.md':{},'EXERCISES/TASK/README.md':dict(id='task',title_da='Opgave',placement='extra',placement_reason='Enrichment',curriculum=[],progression=dict(knowledge=['Basic IP'],required=[],recommended=[],next=[]))})
             file=target/'EXERCISES/metadata.json';file.write_text(json.dumps(meta))
@@ -243,6 +243,32 @@ class ExerciseTests(unittest.TestCase):
             file.write_text(json.dumps(meta));self.assertEqual(len(validator.validate(target)),2)
             (target/'EXERCISES/TASK/README.md').write_text('# Task',encoding='utf-8')
             with self.assertRaisesRegex(ValueError,'differ'):validator.validate(target)
+
+
+    def test_learning_paths_require_complete_valid_membership_or_a_reason(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('validate_paths',ROOT.parent/'EXERCISES/validate.py')
+        validator=importlib.util.module_from_spec(spec);spec.loader.exec_module(validator)
+        meta={'pages':{'EXERCISES/README.md':{},'EXERCISES/A/README.md':{},'EXERCISES/B/README.md':{}}}
+        overview='# Overview\n\n## Learning paths\n\n[A](A/README.md) [B](B/README.md)\n\n## Other\n'
+        validator.validate_learning_paths(meta,overview)
+        # A link elsewhere in the catalogue cannot hide missing path membership.
+        missing=overview.replace('[B](B/README.md)','')+'[B](B/README.md)\n'
+        with self.assertRaisesRegex(ValueError,'Missing learning-path membership'):
+            validator.validate_learning_paths(meta,missing)
+        with self.assertRaisesRegex(ValueError,'Unknown learning-path exercise link'):
+            validator.validate_learning_paths(meta,overview.replace('B/README.md','TYPO/README.md'))
+        with self.assertRaisesRegex(ValueError,'Missing Learning paths section'):
+            validator.validate_learning_paths(meta,'# Overview')
+        item=meta['pages']['EXERCISES/B/README.md']
+        item['learning_path_exclusion_reason']='Standalone assessment outside the guided practice sequences.'
+        validator.validate_learning_paths(meta,missing)
+        with self.assertRaisesRegex(ValueError,'both listed.*and excluded'):
+            validator.validate_learning_paths(meta,overview)
+        for invalid in ['', 'Later', 42, 'x'*501]:
+            item['learning_path_exclusion_reason']=invalid
+            with self.assertRaisesRegex(ValueError,'Invalid learning-path exclusion reason'):
+                validator.validate_learning_paths(meta,missing)
 
 
 if __name__=='__main__':unittest.main(verbosity=2)
