@@ -5,6 +5,7 @@
 .exercise-sidebar input,.exercise-sidebar select { width:100%; min-height:42px; padding:9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
 .exercise-muted { color:var(--muted); font-size:13px; }
 #exerciseList { display:grid; gap:7px; }
+#exerciseList[hidden] { display:none; }
 .exercise-link { display:block; padding:11px; border:1px solid transparent; border-radius:9px; color:var(--text); text-decoration:none; overflow-wrap:anywhere; }
 .exercise-link small { display:block; color:var(--muted); margin-top:3px; }
 .exercise-link:hover,.exercise-link[aria-current="page"] { border-color:var(--blue); background:var(--panel2); }

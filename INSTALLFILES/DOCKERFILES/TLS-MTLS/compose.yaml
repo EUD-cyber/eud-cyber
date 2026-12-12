@@ -1,0 +1,28 @@
+name: cyberlab-tls-mtls
+services:
+  apache:
+    build: .
+    image: cyberlab/tls-mtls:local
+    restart: "no"
+    ports:
+      - "${LAB_BIND_IP:-192.168.2.25}:8444:8444"
+      - "${LAB_BIND_IP:-192.168.2.25}:8443:8443"
+    volumes:
+      - ./runtime/server:/lab/server:ro
+      - ../../TESTFILES/TLS-MTLS/site:/usr/local/apache2/htdocs:ro
+    mem_limit: 128m
+    cpus: 0.5
+    logging:
+      options: {max-size: 5m, max-file: "2"}
+  cert-init:
+    profiles: [setup]
+    build: .
+    image: cyberlab/tls-mtls:local
+    network_mode: none
+    environment:
+      LAB_SERVER_IP: "${LAB_BIND_IP:-192.168.2.25}"
+    volumes:
+      - ./runtime:/lab/runtime
+    entrypoint: [/bin/sh, /opt/lab/generate-certs.sh]
+    mem_limit: 128m
+    cpus: 0.5

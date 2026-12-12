@@ -4,7 +4,7 @@
     "EXERCISES/JUICESHOP/README.md": {
       "title": "Juice Shop",
       "category": "Web security",
-      "summary": "",
+      "summary": "Investigate web vulnerabilities through controlled challenge requests",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -67,7 +67,7 @@
     "EXERCISES/WEB-WAF-DVWA/README.md": {
       "title": "WAF and DVWA",
       "category": "Web security",
-      "summary": "",
+      "summary": "Compare normal and malicious requests through a web application firewall",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -150,7 +150,7 @@
     "EXERCISES/KALI-PASSWORD/README.md": {
       "title": "Kali password recovery",
       "category": "Investigation",
-      "summary": "",
+      "summary": "Recover a training archive password and verify the result",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -207,7 +207,7 @@
     "EXERCISES/WIRESHARK/README.md": {
       "title": "Wireshark: offline and live",
       "category": "Networks",
-      "summary": "",
+      "summary": "Capture lab traffic and interpret protocols and TCP streams",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -268,7 +268,7 @@
     "EXERCISES/WAZUH-SSH/README.md": {
       "title": "Wazuh SSH anomaly detection",
       "category": "Detection",
-      "summary": "",
+      "summary": "Compare SSH activity with anomaly findings and source logs",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -363,7 +363,7 @@
     "EXERCISES/NETWORK/README.md": {
       "title": "Network segmentation",
       "category": "Networks",
-      "summary": "",
+      "summary": "Verify segmentation and allowed or rejected traffic across zones",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -429,7 +429,7 @@
     "EXERCISES/SURICATA/README.md": {
       "title": "Suricata IDS",
       "category": "Detection",
-      "summary": "",
+      "summary": "Correlate controlled lab traffic with IDS alerts",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -495,7 +495,7 @@
     "EXERCISES/RADIUS/README.md": {
       "title": "RADIUS and LDAP",
       "category": "Networks",
-      "summary": "",
+      "summary": "Test RADIUS authentication and diagnose LDAP or shared-secret failures",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -555,7 +555,7 @@
     "EXERCISES/IPS/README.md": {
       "title": "IPS helper",
       "category": "Detection",
-      "summary": "",
+      "summary": "Verify whether an inline control blocks the selected lab traffic",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -600,7 +600,7 @@
     "EXERCISES/MRNOBODY/README.md": {
       "title": "MrNobody scenarios",
       "category": "Detection",
-      "summary": "",
+      "summary": "Correlate a bounded attack scenario with endpoint and network evidence",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -689,7 +689,7 @@
     "EXERCISES/TPOT/README.md": {
       "title": "T-Pot telemetry",
       "category": "Detection",
-      "summary": "",
+      "summary": "Compare controlled lab contacts with honeypot telemetry",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -758,7 +758,7 @@
     "EXERCISES/OPENVAS/README.md": {
       "title": "Optional GVM / OpenVAS",
       "category": "Detection",
-      "summary": "",
+      "summary": "Assess vulnerability findings against the actual target and service",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -833,7 +833,7 @@
     "EXERCISES/ASR/README.md": {
       "title": "Optional Windows ASR / WMI",
       "category": "Detection",
-      "summary": "",
+      "summary": "Test an optional Windows protection policy and verify its effect",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -876,7 +876,7 @@
     "EXERCISES/OT-WATER-TANK/README.md": {
       "title": "OT: water tank",
       "category": "OT / ICS",
-      "summary": "Modbus control and process response",
+      "summary": "Observe Modbus control changes and the simulated water-tank response",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -944,7 +944,7 @@
     "EXERCISES/OT-COOLING/README.md": {
       "title": "OT: cooling loop",
       "category": "OT / ICS",
-      "summary": "Manual/automatic control and alarms",
+      "summary": "Compare manual and automatic cooling control and alarms",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -1550,7 +1550,7 @@
     "EXERCISES/WIRESHARK/PLAINTEXT/README.md": {
       "title": "PCAP: Plaintext authentication",
       "category": "Packet investigation",
-      "summary": "Offline evidence and investigation limits",
+      "summary": "Identify plaintext authentication evidence and its limits",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -1609,7 +1609,7 @@
     "EXERCISES/WIRESHARK/INJECTION/README.md": {
       "title": "PCAP: Injection attempts",
       "category": "Packet investigation",
-      "summary": "Offline evidence and investigation limits",
+      "summary": "Investigate injection attempts in recorded web traffic",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -1674,7 +1674,7 @@
     "EXERCISES/WIRESHARK/ACCESS-CONTROL/README.md": {
       "title": "PCAP: Access control",
       "category": "Packet investigation",
-      "summary": "Offline evidence and investigation limits",
+      "summary": "Assess access-control evidence in recorded requests and responses",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -1761,7 +1761,7 @@
     "EXERCISES/WIRESHARK/MISCONFIGURATION/README.md": {
       "title": "PCAP: Misconfiguration and probing",
       "category": "Packet investigation",
-      "summary": "Offline evidence and investigation limits",
+      "summary": "Investigate misconfiguration and probing in recorded traffic",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -1822,7 +1822,7 @@
     "EXERCISES/WIRESHARK/SCANNING/README.md": {
       "title": "PCAP: Network scanning",
       "category": "Packet investigation",
-      "summary": "Offline evidence and investigation limits",
+      "summary": "Identify network scanning patterns in a saved capture",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2494,7 +2494,7 @@
       "title": "Design and verify a small backup",
       "title_da": "Planlæg og verificér en lille backup",
       "category": "Backup and recovery",
-      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "summary": "Define backup scope, recovery targets and a verifiable backup plan",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2529,7 +2529,7 @@
       "title": "Restore data and test the result",
       "title_da": "Gendan data og kontrollér resultatet",
       "category": "Backup and recovery",
-      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "summary": "Restore selected data and verify the recovered result",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2567,7 +2567,7 @@
       "title": "Recovery plan and continuity tabletop",
       "title_da": "Beredskabsplan og øvelse i fortsat drift",
       "category": "Backup and recovery",
-      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "summary": "Document recovery priorities and test a continuity plan",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2619,7 +2619,7 @@
       "title": "Asset inventory and CIA impact",
       "title_da": "Assetoversigt og CIA-konsekvenser",
       "category": "Risk and governance",
-      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "summary": "Identify assets and assess confidentiality, integrity and availability",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2662,7 +2662,7 @@
       "title": "Assess a risk and verify one hardening control",
       "title_da": "Vurdér en risiko og verificér én hardeningkontrol",
       "category": "Risk and governance",
-      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "summary": "Assess a risk and verify a selected hardening control",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2708,7 +2708,7 @@
       "title": "Prioritise security improvements for management",
       "title_da": "Prioritér sikkerhedsforbedringer til ledelsen",
       "category": "Risk and governance",
-      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "summary": "Prioritise security improvements and explain their business value",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2751,7 +2751,7 @@
       "title": "Network change with acceptance tests and rollback",
       "title_da": "Netværksændring med accepttest og rollback",
       "category": "Networks",
-      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "summary": "Apply a network change with acceptance checks and rollback",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2788,7 +2788,7 @@
       "title": "Evidence-based network security audit",
       "title_da": "Evidensbaseret sikkerhedsaudit af netværket",
       "category": "Networks",
-      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "summary": "Assess network security using configuration and traffic evidence",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2824,7 +2824,7 @@
       "title": "Juice Shop: investigate SQL injection",
       "title_da": "Juice Shop – undersøg SQL-injektion",
       "category": "Web security",
-      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "summary": "Investigate SQL injection through requests and responses",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2862,7 +2862,7 @@
       "title": "Juice Shop: input, output and browser execution",
       "title_da": "Juice Shop – input, output og browserudførelse",
       "category": "Web security",
-      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "summary": "Trace untrusted input into browser execution",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2898,7 +2898,7 @@
       "title": "Juice Shop: session and token boundaries",
       "title_da": "Juice Shop – sessioner og tokengrænser",
       "category": "Web security",
-      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "summary": "Investigate session handling and token boundaries",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2942,7 +2942,7 @@
       "title": "Scoped ZAP findings and WAF comparison",
       "title_da": "Afgrænsede ZAP-fund og WAF-sammenligning",
       "category": "Web security",
-      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "summary": "Compare scoped scanner findings with WAF behavior",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -2987,7 +2987,7 @@
       "title": "Security design and error-handling review",
       "title_da": "Sikkerhedsdesign og review af fejlhåndtering",
       "category": "Web security",
-      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "summary": "Review application security design and error handling",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -3024,7 +3024,7 @@
       "title": "Endpoint inventory and update baseline",
       "title_da": "Endpointinventar og opdateringsbaseline",
       "category": "Endpoint security",
-      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "summary": "Inventory endpoints and assess their update baseline",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -3060,7 +3060,7 @@
       "title": "Verify an endpoint policy with positive and negative tests",
       "title_da": "Verificér endpointpolitik med positive og negative test",
       "category": "Endpoint security",
-      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "summary": "Verify an endpoint policy with accepted and rejected actions",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -3099,7 +3099,7 @@
       "title": "BYOD risk, compliance and staff guidance",
       "title_da": "BYOD-risiko, compliance og medarbejdervejledning",
       "category": "Endpoint security",
-      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "summary": "Assess BYOD risks and write staff guidance",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -3144,7 +3144,7 @@
       "title": "Observe and report a known security event",
       "title_da": "Observer og rapportér en kendt sikkerhedshændelse",
       "category": "Incident response",
-      "summary": "Practice H3 work with explicit preparation, evidence and reset.",
+      "summary": "Observe and report a known security event",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -3189,7 +3189,7 @@
       "title": "Investigate, contain and verify recovery",
       "title_da": "Undersøg, begræns og verificér genopretning",
       "category": "Incident response",
-      "summary": "Practice H4 work with explicit preparation, evidence and reset.",
+      "summary": "Investigate an incident, contain it and verify recovery",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -3243,7 +3243,7 @@
       "title": "Escalation, specialist handover and lessons learned",
       "title_da": "Eskalering, specialisthandover og læring",
       "category": "Incident response",
-      "summary": "Practice H5 work with explicit preparation, evidence and reset.",
+      "summary": "Prepare escalation, specialist handover and lessons learned",
       "difficulty": "",
       "objectives": [],
       "curriculum": [
@@ -3282,6 +3282,69 @@
         "da": "### Nødvendige komponenter og netværk\n\nGennemfør Wazuh-logkædens opsætning på Wazuh og VulnSrv01 med Kali01 som klient. Installér og tilmeld selv en kompatibel agent efter den faktiske dashboardvejledning; elevernes endpoints tilmeldes ikke automatisk. Kontrollér én kendt SSH-hændelse lokalt og i Wazuh med korrekt vært, konto og tidspunkt. Vælg en unik markør og et kort observationsvindue. Pakkedata kræver Kali-optagelse eller den valgfrie SONiC/GuacVM-spejling; en Wazuh-agent giver ikke automatisk adgang til netværkspakker. Genbrug tidslinje og responspost. Brug syntetiske identiteter og lokal evidensmappe; send ikke rapporter til virkelige eksterne parter. Underviseren fordeler analytiker-, hændelsesleder- og specialistroller og udleverer eskaleringstærskel samt et indspil med usikker/manglende evidens.\n\n### Opsætning før start\n\nFølg de konkrete værts-, værktøjs- og starttrin ovenfor samt sidens kommandoer. Ingen ekstra tjeneste startes automatisk.\n\n### Klarkontrol og gendannelse\n\nBevis den angivne normale baseline før opgaven. Stop kun midlertidige testkomponenter og gendan egne ændringer bagefter."
       },
       "notion_url": "https://www.notion.so/434b5effe0a8819480edc250b7280ca1"
+    },
+    "EXERCISES/WIRESHARK/TLS-MTLS/README.md": {
+      "title": "Apache TLS and mTLS: before and after client import",
+      "title_da": "Apache TLS og mTLS: før og efter klientimport",
+      "id": "wireshark-apache-tls-mtls",
+      "category": "Networks",
+      "summary": "Compare TLS and mTLS handshakes and validate client identity before and after import",
+      "difficulty": "",
+      "objectives": [],
+      "placement": "curriculum",
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1",
+          "goals": [
+            4
+          ],
+          "coverage": "Compare trusted/untrusted TLS identities, accepted/rejected mTLS connections and packet visibility using session secrets."
+        },
+        {
+          "stage": "H3",
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Apply certificate-based authentication and transport encryption; distinguish private identity keys from session secrets and application authorization."
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1",
+          "goals": [
+            4
+          ],
+          "coverage": "Compare trusted/untrusted TLS identities, accepted/rejected mTLS connections and packet visibility using session secrets."
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Apply certificate-based authentication and transport encryption; distinguish private identity keys from session secrets and application authorization."
+        }
+      ],
+      "progression": {
+        "knowledge": [
+          "TCP flows, TLS certificate chains, Docker Compose and Wireshark display filters."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md"
+        ],
+        "next": [
+          "EXERCISES/RADIUS/AUTHORIZATION/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse Kali01/02 as the client with Python 3.10+ and desktop Wireshark, and AppSrv01 with a working Docker Engine and Compose v2 as the Apache server. Use AppSrv's data-network IP (default 192.168.2.25), not Proxmox or GuacVM management. Allow only the lab client's source network to TCP8443/8444 in the relevant OPNsense zone policy. SONiC, Wazuh and the portal capture viewer are not required. Administrative SSH/file transfer is separate from the HTTPS data flow.\n\n### Setup before starting\n\nFetch both INSTALLFILES/DOCKERFILES/TLS-MTLS and INSTALLFILES/TESTFILES/TLS-MTLS from the same reviewed Git revision on AppSrv; fetch TESTFILES/TLS-MTLS on Kali. Build manually, run the cert-init profile once, check httpd -t, then start only apache as described below. Image download/build needs Internet. Copy only runtime/export to the client; never copy the CA signing key or server key. No running service is implied by deploying either VM.\n\n### Ready check and reset\n\nVerify docker compose ps, the actual server IP, the client route and a TLS HTTP200 on port 8444. mTLS on 8443 must fail before importing the client identity and succeed afterwards. Capture the Kali interface carrying that data flow before starting requests. Stop the Compose project, clear Wireshark's keylog preference and stop any mirroring afterwards. Archive only your own client identity/keylog/capture directories to repeat; retain your original capture for comparison.",
+        "da": "### Nødvendige komponenter og netværk\n\nBrug Kali01/02 som klient med Python 3.10+ og desktop-Wireshark samt AppSrv01 med fungerende Docker Engine og Compose v2 som Apache-server. Brug AppSrvs data-IP (standard 192.168.2.25), ikke Proxmox- eller GuacVM-management. Tillad kun labklientens kildenet til TCP8443/8444 i den relevante OPNsense-zonepolitik. SONiC, Wazuh og portalens capture-viewer kræves ikke. Administrativ SSH/filoverførsel er adskilt fra HTTPS-dataflowet.\n\n### Opsætning før start\n\nHent både INSTALLFILES/DOCKERFILES/TLS-MTLS og INSTALLFILES/TESTFILES/TLS-MTLS fra samme gennemgåede Git-revision på AppSrv; hent TESTFILES/TLS-MTLS på Kali. Byg manuelt, kør cert-init-profilen én gang, kontrollér httpd -t og start kun apache som beskrevet nedenfor. Imagehentning/build kræver internet. Kopiér kun runtime/export til klienten; kopiér aldrig CA'ens signeringsnøgle eller servernøglen. En deployet VM betyder ikke en kørende tjeneste.\n\n### Klarkontrol og gendannelse\n\nKontrollér docker compose ps, faktisk server-IP, klientens rute og et TLS HTTP200 på port 8444. mTLS på 8443 skal fejle før import af klientidentiteten og lykkes bagefter. Start optagelsen på Kalis interface til dette dataflow før forespørgslerne. Stop Compose-projektet, fjern Wiresharks keylog-indstilling og stop eventuel spejling bagefter. Arkivér kun egne klientidentiteter/keylogs/optagelser for at gentage; bevar din originale optagelse til sammenligning."
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881da9d61eea2a6af94bd"
     }
   },
   "curriculum_catalog": {
