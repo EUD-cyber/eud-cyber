@@ -1,11 +1,42 @@
 """Validate every authored exercise before publication (standard library only)."""
 import json
+import re
 from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'INSTALLFILES/GUACVM/topology-api'))
 from exercise_metadata import annotate, HOME, source_url
+
+
+def validate_learning_paths(metadata, overview):
+    """Every exercise needs path membership or an explicit standalone rationale."""
+    marker = '\n## Learning paths\n'
+    if marker not in overview:
+        raise ValueError('Missing Learning paths section in exercise overview')
+    section = overview.split(marker, 1)[1].split('\n## ', 1)[0]
+    exercises = set(metadata['pages']) - {HOME}
+    covered = set()
+    for raw in re.findall(r'\[[^\]]+\]\(([^\s)]+)\)', section):
+        if raw.startswith(('https://', 'http://', '#')):
+            continue
+        target = raw.split('#', 1)[0]
+        if not target.endswith('/README.md'):
+            continue  # Maintainer guides are not exercise-membership links.
+        path = 'EXERCISES/' + target
+        if path not in exercises:
+            raise ValueError('Unknown learning-path exercise link: ' + raw)
+        covered.add(path)
+    for path in sorted(exercises):
+        item = metadata['pages'][path]
+        reason = item.get('learning_path_exclusion_reason')
+        if reason is not None:
+            if not isinstance(reason, str) or not 20 <= len(reason.strip()) <= 500:
+                raise ValueError('Invalid learning-path exclusion reason: ' + path)
+            if path in covered:
+                raise ValueError('Exercise is both listed in a learning path and excluded: ' + path)
+        if path not in covered and reason is None:
+            raise ValueError('Missing learning-path membership or exclusion reason: ' + path)
 
 
 def validate(root=ROOT):
@@ -23,6 +54,7 @@ def validate(root=ROOT):
         content=(root/path).read_text(encoding='utf-8')
         if '## CyberLab preparation\n\n'+preparation['en'] not in content:
             raise ValueError('README preparation and publication metadata differ: '+path)
+    validate_learning_paths(metadata, (root/HOME).read_text(encoding='utf-8'))
     return pages
 
 

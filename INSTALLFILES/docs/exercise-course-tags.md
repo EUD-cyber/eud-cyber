@@ -63,6 +63,28 @@ Required dependencies must be acyclic; self-links, missing targets and duplicate
 references across groups are rejected. The portal does not track completion or
 enforce enrollment/access.
 
+## Learning-path maintenance
+
+Each exercise folder contains its own English README. The Exercise library is
+the complete catalogue; Learning paths groups links to those same exercises by
+area in a suggested foundation/applied/advanced sequence. A path is not a second
+copy of an exercise, automatic completion tracking or proof of curriculum coverage.
+Path stages do not assign H3/H4/H5; use the exercise's actual course/subject tags.
+
+For every new or materially changed exercise, update the relevant path(s) in
+`EXERCISES/README.md` and check `progression` required/recommended/next links.
+An exercise can appear in more than one path. Hard prerequisites take precedence
+over the suggested sequence and may come from another path. Keep Danish Notion
+prerequisite/continuation links synchronized when those relationships change.
+
+All current exercises are included. For a future deliberately standalone exercise,
+record `learning_path_exclusion_reason` in its metadata: a concrete English reason
+of 20-500 characters. This is independent of curriculum/extra placement. Do not
+use it to defer routine authoring work, and do not list and exclude the same page.
+Add a new relevant area when the existing paths do not fit. `EXERCISES/validate.py`
+rejects missing membership, invalid exclusions and broken local path links.
+See `EXERCISES/AGENTS.md` for the mandatory publication checklist.
+
 ## Portal and sync
 
 Main course (Hx) and Subject filters match the same curriculum entry. Search
