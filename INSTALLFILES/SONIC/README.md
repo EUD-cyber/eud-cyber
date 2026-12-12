@@ -151,6 +151,32 @@ separate runs reuse completed verified images only. Disk/boot operations show
 elapsed heartbeat; it does not guarantee underlying progress. Changes apply to
 new installer processes, not a process already running.
 
+### Reload lock during first boot
+
+Serial login and ConfigDB can become available while another SONiC startup
+operation still holds `/etc/sonic/reload.lock`. Upstream's `config reload -y`
+uses a nonblocking lock before its normal system/SwSS readiness checks. The
+bootstrap retries the exact `Failed to acquire lock on /etc/sonic/reload.lock`
+refusal (with or without a final period), as well as the existing boot guards,
+every five seconds within the same 300-second readiness budget. Other reload
+failures stop immediately. It never uses force/bypass-lock or deletes the lock.
+
+If the wait expires, the VM remains available for inspection. Inside that SONiC
+VM, collect:
+
+```bash
+sudo lslocks -o PID,COMMAND,PATH | grep '/etc/sonic/reload.lock'
+sudo systemctl list-jobs --no-pager
+sudo tail -n 80 /var/lib/cyberlab/bootstrap.log
+```
+
+No matching `lslocks` row means the lock is not currently reported as held; it
+does not identify the earlier owner. File existence alone is not evidence of an
+active lock. Do not remove the file or bypass the lock to force parallel reloads.
+Updating the host checkout affects the next transferred bootstrap script, not
+an already failed/running guest. Fresh Big installation still rejects existing
+lab VMs; it does not automatically resume a partially installed lab.
+
 ## VS forwarding performance and GRO
 
 A lab download improved from roughly 40-100 KB/s to a sustained approximately

@@ -15,6 +15,7 @@ RELOAD_NOT_READY = (
     'System is not up. Retry later or use -f to avoid system checks',
     'SwSS container is not ready. Retry later or use -f to avoid system checks',
 )
+RELOAD_LOCK_BUSY = 'Failed to acquire lock on /etc/sonic/reload.lock'
 
 
 def load_plan():
@@ -49,7 +50,7 @@ def switch_settings(lan, address=None):
 
 
 def reload_config(timeout=300):
-    """Retry only upstream pre-reload boot guards; never bypass system checks."""
+    """Retry pre-reload boot/lock refusals; never bypass checks or delete locks."""
     deadline = time.monotonic() + timeout
     while True:
         result = subprocess.run(['config', 'reload', '-y'], text=True, stdout=subprocess.PIPE,
@@ -59,6 +60,13 @@ def reload_config(timeout=300):
         if result.returncode == 0:
             return
         reason = next((message for message in RELOAD_NOT_READY if message in output.splitlines()), None)
+        # Upstream's nonblocking try_lock decorator can refuse the reload before
+        # its readiness checks run. Retry only its exact standalone diagnostic;
+        # do not mistake a later reload failure or another lock for this case.
+        lines = [line.strip() for line in output.splitlines() if line.strip()]
+        lock_busy = lines in ([RELOAD_LOCK_BUSY], [RELOAD_LOCK_BUSY + '.'])
+        if lock_busy:
+            reason = RELOAD_LOCK_BUSY
         if result.returncode != 1 or reason is None:
             # Keep full command output in bootstrap.log; surface a bounded summary.
             lines = [line.strip() for line in output.splitlines() if line.strip()]
@@ -66,7 +74,10 @@ def reload_config(timeout=300):
             raise RuntimeError(f'config reload failed (exit {result.returncode}): {detail}')
         if time.monotonic() >= deadline:
             raise RuntimeError(f'config reload was not ready within {timeout}s: {reason}')
-        print('Waiting for SONiC boot / SwSS readiness before config reload...', flush=True)
+        if lock_busy:
+            print('Waiting for SONiC config reload lock to be released...', flush=True)
+        else:
+            print('Waiting for SONiC boot / SwSS readiness before config reload...', flush=True)
         time.sleep(5)
 
 
