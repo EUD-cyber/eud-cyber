@@ -129,6 +129,14 @@ Use display filters tcp.port == 8444, tcp.port == 8443, tls.handshake.type == 13
 
 [Student files](../../../INSTALLFILES/TESTFILES/TLS-MTLS/README.md) include client.py, tls-flow.png and mtls-flow.png. Record your own Apache traffic in steps 4-7 and use the matching locally generated session.keys. Stream numbers and packet numbers depend on your capture. There are no pre-generated private keys or key-bearing captures to download from Git.
 
+TLS authenticates the server:
+
+![TLS flow: server authentication](../../../INSTALLFILES/TESTFILES/TLS-MTLS/tls-flow.png)
+
+mTLS adds client authentication (orange steps):
+
+![mTLS flow: mutual authentication](../../../INSTALLFILES/TESTFILES/TLS-MTLS/mtls-flow.png)
+
 ## Which key belongs where?
 
 | File | Generated on | Use |
