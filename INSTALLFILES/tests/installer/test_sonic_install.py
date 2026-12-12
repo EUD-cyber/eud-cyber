@@ -128,6 +128,43 @@ class SonicTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'not ready within 300s'):
                 guest_config.reload_config()
 
+    def test_reload_waits_for_busy_lock_then_existing_boot_guards(self):
+        for suffix in ('', '.'):
+            with self.subTest(suffix=suffix):
+                results = [types.SimpleNamespace(returncode=1, stdout=guest_config.RELOAD_LOCK_BUSY+suffix+'\n'),
+                           types.SimpleNamespace(returncode=1, stdout=guest_config.RELOAD_NOT_READY[1]+'\n'),
+                           types.SimpleNamespace(returncode=0, stdout='Reload complete\n')]
+                with patch.object(guest_config.subprocess, 'run', side_effect=results) as run, patch.object(guest_config.time, 'sleep') as sleep:
+                    guest_config.reload_config()
+                    self.assertEqual(run.call_count, 3)
+                    self.assertEqual(sleep.call_args_list, [unittest.mock.call(5), unittest.mock.call(5)])
+                    for call in run.call_args_list:
+                        self.assertEqual(call.args[0], ['config', 'reload', '-y'])
+
+    def test_reload_busy_lock_has_a_bounded_wait(self):
+        busy = types.SimpleNamespace(returncode=1, stdout=guest_config.RELOAD_LOCK_BUSY+'\n')
+        with patch.object(guest_config.subprocess, 'run', return_value=busy) as run, patch.object(guest_config.time, 'sleep') as sleep, patch.object(guest_config.time, 'monotonic', side_effect=[0, 0, 301]):
+            with self.assertRaisesRegex(RuntimeError, r'not ready within 300s: Failed to acquire lock on /etc/sonic/reload.lock'):
+                guest_config.reload_config()
+            self.assertEqual(run.call_count, 2)
+            sleep.assert_called_once_with(5)
+
+    def test_reload_does_not_retry_other_lock_or_configuration_failures(self):
+        for code, output in [
+                (2, guest_config.RELOAD_LOCK_BUSY),
+                (1, 'Permission denied: /etc/sonic/reload.lock'),
+                (1, 'Failed to acquire lock on /etc/sonic/another.lock'),
+                (1, 'Reload started\n'+guest_config.RELOAD_LOCK_BUSY),
+                (1, 'Error: '+guest_config.RELOAD_LOCK_BUSY),
+                (1, 'Invalid configuration: PORT table')]:
+            with self.subTest(code=code, output=output):
+                failed = types.SimpleNamespace(returncode=code, stdout=output+'\n')
+                with patch.object(guest_config.subprocess, 'run', return_value=failed) as run, patch.object(guest_config.time, 'sleep') as sleep:
+                    with self.assertRaisesRegex(RuntimeError, 'config reload failed'):
+                        guest_config.reload_config()
+                    run.assert_called_once()
+                    sleep.assert_not_called()
+
     def test_local_gzip_cache_is_verified_and_corruption_stops_reuse(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(install, 'CACHE', Path(tmp) / 'cache'):
             source = Path(tmp) / 'sonic.img.gz'
