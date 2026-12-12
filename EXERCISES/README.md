@@ -61,16 +61,29 @@ OT files are prepared on OT-SRV01 (LAN3) and AppSrv01 (LAN2), but exercise conta
 ## Evidence and curriculum
 
 Use the **Main course (Hx)** and **Subject** filters in GuacVM for suggested
-H3/H4/H5 placement. Exercises can have several English subject tags. These are
-broad topic associations; individual curriculum objectives remain unassigned.
+H3/H4/H5 placement. Exercises can have several English subject tags, each with
+its own source goal numbers and a description of the partial training coverage.
+The portal shows required knowledge, exercises to complete first, optional
+preparation and suggested next exercises. Official objective text stays Danish.
 See the [course tagging guide](../INSTALLFILES/docs/exercise-course-tags.md) for
 the source and editing format.
 
-Save configuration, timestamps, observations, captures and cleanup results. A supplied stack or successful deployment does not prove a running sensor or a detection. Difficulty labels and verified cyber curriculum objectives can be added in metadata after instructor review; no unverified mapping is claimed.
+Save configuration, timestamps, observations, captures and cleanup results.
+Partial alignment is not full objective achievement. A supplied stack or
+successful deployment does not prove a running sensor or a detection. Difficulty
+and actual curriculum achievement require instructor assessment.
+
+Exercises without a justified direct curriculum link are explicitly **Extra
+exercises** with no forced Hx, subject or goal. Both types require progression
+and a [Danish Notion counterpart](https://www.notion.so/434b5effe0a881318c5ff0c2666965a8).
 
 ## Maintain this library
 
-Add `EXERCISES/<topic>/README.md` (nested subtopics are supported). The portal discovers it without a frontend change. Metadata is optional; read the [authoring and sync guide](../INSTALLFILES/docs/exercises-portal.md) for titles, categories and update/offline behavior.
+Add an English `EXERCISES/<topic>/README.md` (nested subtopics are supported)
+and publish the matching Danish Notion student page. Follow [AGENTS.md](AGENTS.md)
+and complete metadata/progression before publication. Run `python EXERCISES/validate.py`.
+The portal discovers content without frontend edits; see the
+[authoring and sync guide](../INSTALLFILES/docs/exercises-portal.md).
 
 ## Sources and further development
 

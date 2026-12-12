@@ -42,6 +42,7 @@ jobs:
       - run: python INSTALLFILES/tests/guacvm/test_nat_host.py
       - run: python INSTALLFILES/tests/guacvm/test_capture_api.py
       - run: python INSTALLFILES/tests/guacvm/test_exercises.py
+      - run: python EXERCISES/validate.py
       - run: python INSTALLFILES/tests/guacvm/test_asset_delivery.py
       - name: Capture files through real nginx and persistent container mounts
         run: sudo -E env CYBERLAB_CAPTURE_DOCKER_TEST=1 $(which python) INSTALLFILES/tests/guacvm/test_capture_files_runtime.py

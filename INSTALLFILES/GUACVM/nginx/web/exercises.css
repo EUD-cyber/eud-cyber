@@ -15,6 +15,15 @@
 .exercise-toolbar button:disabled { opacity:.5; cursor:wait; }
 #exerciseError,#exercisePageStatus { color:var(--orange); }
 .exercise-meta { color:var(--muted); font-size:13px; margin:18px 0; }
+.exercise-learning { padding:18px 22px; margin:18px 0 30px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); overflow-wrap:anywhere; line-height:1.6; }
+.exercise-learning[hidden] { display:none; }
+.exercise-learning h2 { margin:0 0 8px; font-size:22px; }
+.exercise-learning h3 { margin:18px 0 6px; font-size:15px; }
+.exercise-learning p { color:var(--muted); }
+.exercise-learning ul { padding-left:22px; }
+.exercise-learning a { color:var(--blue); }
+.exercise-learning details { border-top:1px solid var(--line); padding-top:16px; margin-top:20px; }
+.exercise-learning summary { cursor:pointer; font-weight:600; }
 .exercise-document { overflow-wrap:anywhere; line-height:1.75; }
 .exercise-document h1 { font-size:32px; line-height:1.25; }
 .exercise-document h2 { margin-top:34px; font-size:23px; }

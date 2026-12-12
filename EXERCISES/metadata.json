@@ -10,21 +10,55 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2,
+            5
+          ],
+          "coverage": "Investigate selected upstream challenges and document request/response evidence."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2,
+            5
+          ],
+          "coverage": "Investigate selected upstream challenges and document request/response evidence."
         },
         {
           "stage": "H5",
-          "subject": "Application Security 3"
+          "subject": "Application Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Investigate selected upstream challenges and document request/response evidence."
         },
         {
           "stage": "H5",
-          "subject": "Information and Cybersecurity 5"
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            2
+          ],
+          "coverage": "Investigate selected upstream challenges and document request/response evidence."
         }
-      ]
+      ],
+      "id": "juiceshop",
+      "title_da": "Juice Shop – webapplikationssikkerhed",
+      "progression": {
+        "knowledge": [
+          "HTTP requests, responses and a private lab target."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/WEB-PROXY/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881189655d41dbaa2660c",
+      "placement": "curriculum"
     },
     "EXERCISES/WEB-WAF-DVWA/README.md": {
       "title": "WAF and DVWA",
@@ -35,29 +69,75 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2,
+            5
+          ],
+          "coverage": "Compare normal and malicious lab requests, audit records and one narrowly tuned WAF rule."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            3,
+            4
+          ],
+          "coverage": "Compare normal and malicious lab requests, audit records and one narrowly tuned WAF rule."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2,
+            5
+          ],
+          "coverage": "Compare normal and malicious lab requests, audit records and one narrowly tuned WAF rule."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            3,
+            4
+          ],
+          "coverage": "Compare normal and malicious lab requests, audit records and one narrowly tuned WAF rule."
         },
         {
           "stage": "H5",
-          "subject": "Application Security 3"
+          "subject": "Application Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Compare normal and malicious lab requests, audit records and one narrowly tuned WAF rule."
         },
         {
           "stage": "H5",
-          "subject": "Network Security 3"
+          "subject": "Network Security 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Compare normal and malicious lab requests, audit records and one narrowly tuned WAF rule."
         }
-      ]
+      ],
+      "id": "web-waf-dvwa",
+      "title_da": "WAF og DVWA – filtrering og falske positiver",
+      "progression": {
+        "knowledge": [
+          "HTTP, reverse proxies and input-validation attacks."
+        ],
+        "required": [
+          "EXERCISES/WEB-PROXY/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/SURICATA/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881008a7ee3761ea19b89",
+      "placement": "curriculum"
     },
     "EXERCISES/KALI-PASSWORD/README.md": {
       "title": "Kali password recovery",
@@ -68,21 +148,49 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Recover a supplied lab archive password and explain the limits of password protection."
         },
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Recover a supplied lab archive password and explain the limits of password protection."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Recover a supplied lab archive password and explain the limits of password protection."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Recover a supplied lab archive password and explain the limits of password protection."
         }
-      ]
+      ],
+      "id": "kali-password",
+      "title_da": "Kali – gendannelse af adgangskoder",
+      "progression": {
+        "knowledge": [
+          "Linux files, archives, password hashes and authorization to test."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881128243e931128f20a9",
+      "placement": "curriculum"
     },
     "EXERCISES/WIRESHARK/README.md": {
       "title": "Wireshark: offline and live",
@@ -93,21 +201,53 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Identify flows and visibility limits in a saved or live lab capture."
         },
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Identify flows and visibility limits in a saved or live lab capture."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Identify flows and visibility limits in a saved or live lab capture."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Identify flows and visibility limits in a saved or live lab capture."
         }
-      ]
+      ],
+      "id": "wireshark",
+      "title_da": "Wireshark – offlineanalyse og liveoptagelse",
+      "progression": {
+        "knowledge": [
+          "IPv4 addresses, TCP/UDP ports and permission to capture lab traffic."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/WIRESHARK/PLAINTEXT/README.md",
+          "EXERCISES/WIRESHARK/SCANNING/README.md",
+          "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881a894c4c56e38726ec8",
+      "placement": "curriculum"
     },
     "EXERCISES/WAZUH-SSH/README.md": {
       "title": "Wazuh SSH anomaly detection",
@@ -118,37 +258,87 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Compare SSH event volume and ML scores against raw events and a deterministic detection idea; no automated response is supplied."
         },
         {
           "stage": "H3",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            6
+          ],
+          "coverage": "Compare SSH event volume and ML scores against raw events and a deterministic detection idea; no automated response is supplied."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Compare SSH event volume and ML scores against raw events and a deterministic detection idea; no automated response is supplied."
         },
         {
           "stage": "H4",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            6
+          ],
+          "coverage": "Compare SSH event volume and ML scores against raw events and a deterministic detection idea; no automated response is supplied."
         },
         {
           "stage": "H5",
-          "subject": "Endpoint Security 3"
+          "subject": "Endpoint Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Compare SSH event volume and ML scores against raw events and a deterministic detection idea; no automated response is supplied."
         },
         {
           "stage": "H5",
-          "subject": "Information and Cybersecurity 5"
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            4
+          ],
+          "coverage": "Compare SSH event volume and ML scores against raw events and a deterministic detection idea; no automated response is supplied."
         },
         {
           "stage": "H5",
-          "subject": "Data Security 3"
+          "subject": "Data Security 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Compare SSH event volume and ML scores against raw events and a deterministic detection idea; no automated response is supplied."
         },
         {
           "stage": "H5",
-          "subject": "Detection and Response 2"
+          "subject": "Detection and Response 2",
+          "goals": [
+            3
+          ],
+          "coverage": "Compare SSH event volume and ML scores against raw events and a deterministic detection idea; no automated response is supplied."
         }
-      ]
+      ],
+      "id": "wazuh-ssh",
+      "title_da": "Wazuh – anomalidetektion af SSH-login",
+      "progression": {
+        "knowledge": [
+          "SSH authentication events, time buckets and a normal-activity baseline."
+        ],
+        "required": [
+          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "next": [
+          "EXERCISES/INCIDENT-TIMELINE/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88163b25fe6d67d977848",
+      "placement": "curriculum"
     },
     "EXERCISES/NETWORK/README.md": {
       "title": "Network segmentation",
@@ -159,21 +349,57 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            1,
+            3,
+            8
+          ],
+          "coverage": "Draw the actual zones, implement one reversible traffic restriction and verify permitted and denied flows."
         },
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            6
+          ],
+          "coverage": "Draw the actual zones, implement one reversible traffic restriction and verify permitted and denied flows."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            1,
+            3,
+            8
+          ],
+          "coverage": "Draw the actual zones, implement one reversible traffic restriction and verify permitted and denied flows."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            6
+          ],
+          "coverage": "Draw the actual zones, implement one reversible traffic restriction and verify permitted and denied flows."
         }
-      ]
+      ],
+      "id": "network",
+      "title_da": "Netværkssegmentering – zoner og firewall",
+      "progression": {
+        "knowledge": [
+          "IP subnets, gateways, VLANs and stateful firewall rules."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/DNS-FILTERING/README.md",
+          "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md",
+          "EXERCISES/NETWORK/ARP/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881dcbb15f4218f980b46",
+      "placement": "curriculum"
     },
     "EXERCISES/SURICATA/README.md": {
       "title": "Suricata IDS",
@@ -184,21 +410,58 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            4,
+            5
+          ],
+          "coverage": "Prove sensor visibility and correlate one bounded request with an actual sensor event."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            4,
+            5
+          ],
+          "coverage": "Prove sensor visibility and correlate one bounded request with an actual sensor event."
         },
         {
           "stage": "H5",
-          "subject": "Network Security 3"
+          "subject": "Network Security 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Prove sensor visibility and correlate one bounded request with an actual sensor event."
         },
         {
           "stage": "H5",
-          "subject": "Detection and Response 2"
+          "subject": "Detection and Response 2",
+          "goals": [
+            1
+          ],
+          "coverage": "Prove sensor visibility and correlate one bounded request with an actual sensor event."
         }
-      ]
+      ],
+      "id": "suricata",
+      "title_da": "Suricata – synlighed og IDS-detektion",
+      "progression": {
+        "knowledge": [
+          "Packet capture, routed versus same-VLAN traffic and sensor placement."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/NETWORK/README.md"
+        ],
+        "next": [
+          "EXERCISES/IPS/README.md",
+          "EXERCISES/INCIDENT-TIMELINE/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881f88d71f3b38f3c9132",
+      "placement": "curriculum"
     },
     "EXERCISES/RADIUS/README.md": {
       "title": "RADIUS and LDAP",
@@ -209,21 +472,52 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Test valid and invalid authentication and distinguish observed authentication from unproven authorization/accounting."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Test valid and invalid authentication and distinguish observed authentication from unproven authorization/accounting."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Test valid and invalid authentication and distinguish observed authentication from unproven authorization/accounting."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Test valid and invalid authentication and distinguish observed authentication from unproven authorization/accounting."
         }
-      ]
+      ],
+      "id": "radius",
+      "title_da": "RADIUS og LDAP – autentifikation og fejlsøgning",
+      "progression": {
+        "knowledge": [
+          "Users, directory binds, shared secrets and UDP authentication traffic."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/RADIUS/USER-LIFECYCLE/README.md",
+          "EXERCISES/RADIUS/AUTHORIZATION/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8814ea1ccebf3c7abcfe8",
+      "placement": "curriculum"
     },
     "EXERCISES/IPS/README.md": {
       "title": "IPS helper",
@@ -234,13 +528,37 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            4,
+            5
+          ],
+          "coverage": "Run the reviewed lab helper and verify actual sensor outcomes rather than assuming a block."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            4,
+            5
+          ],
+          "coverage": "Run the reviewed lab helper and verify actual sensor outcomes rather than assuming a block."
         }
-      ]
+      ],
+      "id": "ips",
+      "title_da": "IPS-hjælper – kontrolleret afprøvning",
+      "progression": {
+        "knowledge": [
+          "Difference between passive detection and inline prevention."
+        ],
+        "required": [
+          "EXERCISES/SURICATA/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881bfac5deebd1d2e989b",
+      "placement": "curriculum"
     },
     "EXERCISES/MRNOBODY/README.md": {
       "title": "MrNobody scenarios",
@@ -251,33 +569,81 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Compare a chosen lab scenario with actual endpoint and network evidence."
         },
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            2,
+            7
+          ],
+          "coverage": "Compare a chosen lab scenario with actual endpoint and network evidence."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Compare a chosen lab scenario with actual endpoint and network evidence."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            2,
+            7
+          ],
+          "coverage": "Compare a chosen lab scenario with actual endpoint and network evidence."
         },
         {
           "stage": "H5",
-          "subject": "Network Security 3"
+          "subject": "Network Security 3",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare a chosen lab scenario with actual endpoint and network evidence."
         },
         {
           "stage": "H5",
-          "subject": "Endpoint Security 3"
+          "subject": "Endpoint Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Compare a chosen lab scenario with actual endpoint and network evidence."
         },
         {
           "stage": "H5",
-          "subject": "Detection and Response 2"
+          "subject": "Detection and Response 2",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare a chosen lab scenario with actual endpoint and network evidence."
         }
-      ]
+      ],
+      "id": "mrnobody",
+      "title_da": "MrNobody – kontrollerede sikkerhedsscenarier",
+      "progression": {
+        "knowledge": [
+          "Private targets, event timestamps and bounded scenario execution."
+        ],
+        "required": [
+          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/SURICATA/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88152a78cded2b6553a3c",
+      "placement": "curriculum"
     },
     "EXERCISES/TPOT/README.md": {
       "title": "T-Pot telemetry",
@@ -288,25 +654,61 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Correlate a bounded scan with installed honeypot observations and document a short analyst timeline."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Correlate a bounded scan with installed honeypot observations and document a short analyst timeline."
         },
         {
           "stage": "H5",
-          "subject": "Network Security 3"
+          "subject": "Network Security 3",
+          "goals": [
+            1
+          ],
+          "coverage": "Correlate a bounded scan with installed honeypot observations and document a short analyst timeline."
         },
         {
           "stage": "H5",
-          "subject": "Information and Cybersecurity 5"
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            3
+          ],
+          "coverage": "Correlate a bounded scan with installed honeypot observations and document a short analyst timeline."
         },
         {
           "stage": "H5",
-          "subject": "Detection and Response 2"
+          "subject": "Detection and Response 2",
+          "goals": [
+            1
+          ],
+          "coverage": "Correlate a bounded scan with installed honeypot observations and document a short analyst timeline."
         }
-      ]
+      ],
+      "id": "tpot",
+      "title_da": "T-Pot – honeypottrafik og tidslinje",
+      "progression": {
+        "knowledge": [
+          "Port scanning, honeypots and uncertainty in event attribution."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881a88609f2eb130a4c63",
+      "placement": "curriculum"
     },
     "EXERCISES/OPENVAS/README.md": {
       "title": "Optional GVM / OpenVAS",
@@ -317,29 +719,67 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Assess findings from a manually prepared lab scanner; installation is an optional prerequisite, not a delivered detection."
         },
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Assess findings from a manually prepared lab scanner; installation is an optional prerequisite, not a delivered detection."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Assess findings from a manually prepared lab scanner; installation is an optional prerequisite, not a delivered detection."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Assess findings from a manually prepared lab scanner; installation is an optional prerequisite, not a delivered detection."
         },
         {
           "stage": "H5",
-          "subject": "Network Security 3"
+          "subject": "Network Security 3",
+          "goals": [
+            1
+          ],
+          "coverage": "Assess findings from a manually prepared lab scanner; installation is an optional prerequisite, not a delivered detection."
         },
         {
           "stage": "H5",
-          "subject": "Information and Cybersecurity 5"
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            2
+          ],
+          "coverage": "Assess findings from a manually prepared lab scanner; installation is an optional prerequisite, not a delivered detection."
         }
-      ]
+      ],
+      "id": "openvas",
+      "title_da": "GVM og OpenVAS – valgfri sårbarhedsscanning",
+      "progression": {
+        "knowledge": [
+          "Service inventory, vulnerability findings and private scan scope."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/NETWORK/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88122b6b6e9a7e3302e86",
+      "placement": "curriculum"
     },
     "EXERCISES/ASR/README.md": {
       "title": "Optional Windows ASR / WMI",
@@ -350,13 +790,35 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            3,
+            5
+          ],
+          "coverage": "Inspect and test the optional Windows protection material on a separately prepared endpoint."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            3,
+            5
+          ],
+          "coverage": "Inspect and test the optional Windows protection material on a separately prepared endpoint."
         }
-      ]
+      ],
+      "id": "asr",
+      "title_da": "Windows ASR og WMI – valgfri endpointøvelse",
+      "progression": {
+        "knowledge": [
+          "Windows administration, policy scope and a disposable Windows lab endpoint."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8816084c7f8dbe9d7afb3",
+      "placement": "curriculum"
     },
     "EXERCISES/OT-WATER-TANK/README.md": {
       "title": "OT: water tank",
@@ -367,21 +829,60 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            1,
+            8
+          ],
+          "coverage": "Read and change a synthetic process register, observe the process and compare a reversible network interruption."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Read and change a synthetic process register, observe the process and compare a reversible network interruption."
         },
         {
           "stage": "H4",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            1,
+            8
+          ],
+          "coverage": "Read and change a synthetic process register, observe the process and compare a reversible network interruption."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Read and change a synthetic process register, observe the process and compare a reversible network interruption."
         }
-      ]
+      ],
+      "id": "ot-water-tank",
+      "title_da": "OT – vandtank og Modbus",
+      "progression": {
+        "knowledge": [
+          "Registers, Modbus TCP and IT/OT zone boundaries."
+        ],
+        "required": [
+          "EXERCISES/NETWORK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "next": [
+          "EXERCISES/OT-COOLING/README.md",
+          "EXERCISES/OT-HMI/README.md",
+          "EXERCISES/OT-MQTT/README.md",
+          "EXERCISES/OT-VISUAL-PROCESS/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8818a9d4ed8a59bf682f1",
+      "placement": "curriculum"
     },
     "EXERCISES/OT-COOLING/README.md": {
       "title": "OT: cooling loop",
@@ -392,21 +893,53 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            1,
+            8
+          ],
+          "coverage": "Observe synthetic cooling behavior and distinguish a process alarm from lost communication."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Observe synthetic cooling behavior and distinguish a process alarm from lost communication."
         },
         {
           "stage": "H4",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            1,
+            8
+          ],
+          "coverage": "Observe synthetic cooling behavior and distinguish a process alarm from lost communication."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Observe synthetic cooling behavior and distinguish a process alarm from lost communication."
         }
-      ]
+      ],
+      "id": "ot-cooling",
+      "title_da": "OT – kølekreds og procesalarmer",
+      "progression": {
+        "knowledge": [
+          "Modbus registers, manual/automatic mode and scaled temperature values."
+        ],
+        "required": [
+          "EXERCISES/OT-WATER-TANK/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881eaa7d0deb287e657e7",
+      "placement": "curriculum"
     },
     "EXERCISES/OT-HMI/README.md": {
       "title": "OT: visual HMI",
@@ -417,29 +950,69 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            8
+          ],
+          "coverage": "Build HMI indicators and test a write and unavailable-data state across IT/OT zones."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Build HMI indicators and test a write and unavailable-data state across IT/OT zones."
         },
         {
           "stage": "H4",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            8
+          ],
+          "coverage": "Build HMI indicators and test a write and unavailable-data state across IT/OT zones."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Build HMI indicators and test a write and unavailable-data state across IT/OT zones."
         },
         {
           "stage": "H5",
-          "subject": "Information and Cybersecurity 5"
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            1
+          ],
+          "coverage": "Build HMI indicators and test a write and unavailable-data state across IT/OT zones."
         },
         {
           "stage": "H5",
-          "subject": "Network Security 3"
+          "subject": "Network Security 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Build HMI indicators and test a write and unavailable-data state across IT/OT zones."
         }
-      ]
+      ],
+      "id": "ot-hmi",
+      "title_da": "OT – opbyg en visuel HMI",
+      "progression": {
+        "knowledge": [
+          "Modbus holding registers, cross-zone connectivity and stale telemetry."
+        ],
+        "required": [
+          "EXERCISES/OT-WATER-TANK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881e8b8f5c209bc7568f0",
+      "placement": "curriculum"
     },
     "EXERCISES/OT-MQTT/README.md": {
       "title": "OT: MQTT telemetry",
@@ -450,21 +1023,55 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            8
+          ],
+          "coverage": "Observe actual MQTT messages and compare broker failure with continued process operation."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Observe actual MQTT messages and compare broker failure with continued process operation."
         },
         {
           "stage": "H4",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            8
+          ],
+          "coverage": "Observe actual MQTT messages and compare broker failure with continued process operation."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Observe actual MQTT messages and compare broker failure with continued process operation."
         }
-      ]
+      ],
+      "id": "ot-mqtt",
+      "title_da": "OT – MQTT-telemetri på tværs af zoner",
+      "progression": {
+        "knowledge": [
+          "Publish/subscribe, JSON payloads and process telemetry."
+        ],
+        "required": [
+          "EXERCISES/OT-WATER-TANK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "next": [
+          "EXERCISES/OT-NODERED/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8813c9597e3ace8bb8ef0",
+      "placement": "curriculum"
     },
     "EXERCISES/OT-NODERED/README.md": {
       "title": "OT: Node-RED flow",
@@ -475,21 +1082,51 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            8
+          ],
+          "coverage": "Build and export a telemetry flow and explain why absence of a message is not proof of normal operation."
         },
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Build and export a telemetry flow and explain why absence of a message is not proof of normal operation."
         },
         {
           "stage": "H4",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            8
+          ],
+          "coverage": "Build and export a telemetry flow and explain why absence of a message is not proof of normal operation."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Build and export a telemetry flow and explain why absence of a message is not proof of normal operation."
         }
-      ]
+      ],
+      "id": "ot-nodered",
+      "title_da": "OT – behandling af telemetri i Node-RED",
+      "progression": {
+        "knowledge": [
+          "MQTT topics, JSON fields and conditional flow routing."
+        ],
+        "required": [
+          "EXERCISES/OT-MQTT/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8815a8aa3e4660fc9fa31",
+      "placement": "curriculum"
     },
     "EXERCISES/OT-OPENPLC/README.md": {
       "title": "OT: OpenPLC extension",
@@ -500,21 +1137,51 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            8
+          ],
+          "coverage": "Prepare an upstream-compatible PLC project and compare management and Modbus traffic; no prebuilt PLC project is claimed."
         },
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Prepare an upstream-compatible PLC project and compare management and Modbus traffic; no prebuilt PLC project is claimed."
         },
         {
           "stage": "H4",
-          "subject": "Information and Cybersecurity 3"
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            8
+          ],
+          "coverage": "Prepare an upstream-compatible PLC project and compare management and Modbus traffic; no prebuilt PLC project is claimed."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Prepare an upstream-compatible PLC project and compare management and Modbus traffic; no prebuilt PLC project is claimed."
         }
-      ]
+      ],
+      "id": "ot-openplc",
+      "title_da": "OT – undersøg en OpenPLC-runtime",
+      "progression": {
+        "knowledge": [
+          "A compatible PLC editor, a harmless project and separated management/process traffic."
+        ],
+        "required": [
+          "EXERCISES/OT-WATER-TANK/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8815c9c31e3cc9a4662e9",
+      "placement": "curriculum"
     },
     "EXERCISES/README.md": {
       "title": "Overview",
@@ -533,21 +1200,52 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Trace known failed/successful logins and a harmless sudo action through the actual collection chain."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Trace known failed/successful logins and a harmless sudo action through the actual collection chain."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Trace known failed/successful logins and a harmless sudo action through the actual collection chain."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Trace known failed/successful logins and a harmless sudo action through the actual collection chain."
         }
-      ]
+      ],
+      "id": "wazuh-log-chain",
+      "title_da": "Wazuh – følg hændelsen fra vært til indeks",
+      "progression": {
+        "knowledge": [
+          "Linux journal/authentication logs, SSH and synchronized timestamps."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/WAZUH-SSH/README.md",
+          "EXERCISES/WAZUH-FIM/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881e19717fe86ce231d40",
+      "placement": "curriculum"
     },
     "EXERCISES/WEB-PROXY/README.md": {
       "title": "Juice Shop: DevTools and web proxy",
@@ -558,17 +1256,50 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2,
+            5
+          ],
+          "coverage": "Inspect and replay bounded training requests, verify one finding and correlate server logs."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2,
+            5
+          ],
+          "coverage": "Inspect and replay bounded training requests, verify one finding and correlate server logs."
         },
         {
           "stage": "H5",
-          "subject": "Application Security 3"
+          "subject": "Application Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Inspect and replay bounded training requests, verify one finding and correlate server logs."
         }
-      ]
+      ],
+      "id": "web-proxy",
+      "title_da": "Juice Shop – DevTools og webproxy",
+      "progression": {
+        "knowledge": [
+          "HTTP, cookies, session tokens and a training account."
+        ],
+        "required": [
+          "EXERCISES/JUICESHOP/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md",
+          "EXERCISES/WEB-WAF-DVWA/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881cfb714d52920fd73c6",
+      "placement": "curriculum"
     },
     "EXERCISES/SBOM/README.md": {
       "title": "Container SBOM and vulnerability triage",
@@ -579,13 +1310,35 @@
       "curriculum": [
         {
           "stage": "H5",
-          "subject": "Application Security 3"
+          "subject": "Application Security 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Generate an SBOM for an exact image and assess finding applicability and upgrade compatibility."
         },
         {
           "stage": "H5",
-          "subject": "Information and Cybersecurity 5"
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            2
+          ],
+          "coverage": "Generate an SBOM for an exact image and assess finding applicability and upgrade compatibility."
         }
-      ]
+      ],
+      "id": "sbom",
+      "title_da": "Container-SBOM og vurdering af sårbarheder",
+      "progression": {
+        "knowledge": [
+          "Container image digests, package versions and vulnerability advisories."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/JAVA-DEPENDENCIES/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8817e914cd60725221015",
+      "placement": "curriculum"
     },
     "EXERCISES/LINUX-PRIVILEGES/README.md": {
       "title": "Linux least privilege",
@@ -596,21 +1349,51 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Configure a narrowly allowed maintenance action and prove that alternative actions are rejected."
         },
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Configure a narrowly allowed maintenance action and prove that alternative actions are rejected."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Configure a narrowly allowed maintenance action and prove that alternative actions are rejected."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Configure a narrowly allowed maintenance action and prove that alternative actions are rejected."
         }
-      ]
+      ],
+      "id": "linux-privileges",
+      "title_da": "Linux – mindst mulige privilegier",
+      "progression": {
+        "knowledge": [
+          "Linux accounts, permissions, sudo and an administrative recovery session."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8815d8e6ac9d4dae0e9db",
+      "placement": "curriculum"
     },
     "EXERCISES/OT-VISUAL-PROCESS/README.md": {
       "title": "OT: visual process and student-built detection",
@@ -621,17 +1404,48 @@
       "curriculum": [
         {
           "stage": "H5",
-          "subject": "Information and Cybersecurity 5"
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            1
+          ],
+          "coverage": "Distinguish process stop, container stop, network loss and observer loss; build and validate student-owned detections and recovery evidence."
         },
         {
           "stage": "H5",
-          "subject": "Endpoint Security 3"
+          "subject": "Endpoint Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Distinguish process stop, container stop, network loss and observer loss; build and validate student-owned detections and recovery evidence."
         },
         {
           "stage": "H5",
-          "subject": "Detection and Response 2"
+          "subject": "Detection and Response 2",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Distinguish process stop, container stop, network loss and observer loss; build and validate student-owned detections and recovery evidence."
         }
-      ]
+      ],
+      "id": "ot-visual-process",
+      "title_da": "OT – visuel proces og egen Wazuh-detektion",
+      "progression": {
+        "knowledge": [
+          "Process telemetry, independent observation, JSON logs and controlled recovery."
+        ],
+        "required": [
+          "EXERCISES/OT-WATER-TANK/README.md",
+          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/OT-COOLING/README.md",
+          "EXERCISES/SURICATA/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88129b0c7f1a5b4158897",
+      "placement": "curriculum"
     },
     "EXERCISES/WIRESHARK/PLAINTEXT/README.md": {
       "title": "PCAP: Plaintext authentication",
@@ -642,21 +1456,51 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Identify exposed authentication material and separate a login attempt from evidence of successful access."
         },
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Identify exposed authentication material and separate a login attempt from evidence of successful access."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Identify exposed authentication material and separate a login attempt from evidence of successful access."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Identify exposed authentication material and separate a login attempt from evidence of successful access."
         }
-      ]
+      ],
+      "id": "wireshark-plaintext",
+      "title_da": "PCAP – autentifikation i klartekst",
+      "progression": {
+        "knowledge": [
+          "HTTP methods, authentication outcomes and TCP streams."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881b7a1badce4a5f941ff",
+      "placement": "curriculum"
     },
     "EXERCISES/WIRESHARK/INJECTION/README.md": {
       "title": "PCAP: Injection attempts",
@@ -667,21 +1511,57 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Pair suspicious requests with responses and explain what the capture does and does not prove."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Pair suspicious requests with responses and explain what the capture does and does not prove."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Pair suspicious requests with responses and explain what the capture does and does not prove."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Pair suspicious requests with responses and explain what the capture does and does not prove."
         }
-      ]
+      ],
+      "id": "wireshark-injection",
+      "title_da": "PCAP – undersøg injektionsforsøg",
+      "progression": {
+        "knowledge": [
+          "HTTP parameters, injection patterns and response interpretation."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/JUICESHOP/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881ba8ceef0a7455917ef",
+      "placement": "curriculum"
     },
     "EXERCISES/WIRESHARK/ACCESS-CONTROL/README.md": {
       "title": "PCAP: Access control",
@@ -692,33 +1572,79 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare requests and actual returned resources before concluding an authorization failure."
         },
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Compare requests and actual returned resources before concluding an authorization failure."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare requests and actual returned resources before concluding an authorization failure."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Compare requests and actual returned resources before concluding an authorization failure."
         },
         {
           "stage": "H5",
-          "subject": "Application Security 3"
+          "subject": "Application Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Compare requests and actual returned resources before concluding an authorization failure."
         },
         {
           "stage": "H5",
-          "subject": "Data Security 3"
+          "subject": "Data Security 3",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare requests and actual returned resources before concluding an authorization failure."
         },
         {
           "stage": "H5",
-          "subject": "Detection and Response 2"
+          "subject": "Detection and Response 2",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare requests and actual returned resources before concluding an authorization failure."
         }
-      ]
+      ],
+      "id": "wireshark-access-control",
+      "title_da": "PCAP – adgangskontrol og roller",
+      "progression": {
+        "knowledge": [
+          "Sessions, intended permissions and HTTP response bodies."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/RADIUS/AUTHORIZATION/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881e28ad3de8cec66231c",
+      "placement": "curriculum"
     },
     "EXERCISES/WIRESHARK/MISCONFIGURATION/README.md": {
       "title": "PCAP: Misconfiguration and probing",
@@ -729,21 +1655,53 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Distinguish probing from confirmed information exposure and propose a verifiable hardening retest."
         },
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Distinguish probing from confirmed information exposure and propose a verifiable hardening retest."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Distinguish probing from confirmed information exposure and propose a verifiable hardening retest."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Distinguish probing from confirmed information exposure and propose a verifiable hardening retest."
         }
-      ]
+      ],
+      "id": "wireshark-misconfiguration",
+      "title_da": "PCAP – fejlkonfiguration og informationslæk",
+      "progression": {
+        "knowledge": [
+          "HTTP status codes, probing patterns and configuration exposure."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88135be17ddefdbf28557",
+      "placement": "curriculum"
     },
     "EXERCISES/WIRESHARK/SCANNING/README.md": {
       "title": "PCAP: Network scanning",
@@ -754,13 +1712,37 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Group scan attempts by target/port and distinguish retransmissions from separate probes."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2,
+            5
+          ],
+          "coverage": "Group scan attempts by target/port and distinguish retransmissions from separate probes."
         }
-      ]
+      ],
+      "id": "wireshark-scanning",
+      "title_da": "PCAP – genkend netværksscanning",
+      "progression": {
+        "knowledge": [
+          "TCP flags, retransmissions and connection outcomes."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881348ec7d9423a48709b",
+      "placement": "curriculum"
     },
     "EXERCISES/WAZUH-FIM/README.md": {
       "title": "Wazuh file integrity monitoring",
@@ -771,29 +1753,69 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Monitor a dedicated test directory, compare file changes and build a narrowly scoped student detection."
         },
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Monitor a dedicated test directory, compare file changes and build a narrowly scoped student detection."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Monitor a dedicated test directory, compare file changes and build a narrowly scoped student detection."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Monitor a dedicated test directory, compare file changes and build a narrowly scoped student detection."
         },
         {
           "stage": "H5",
-          "subject": "Endpoint Security 3"
+          "subject": "Endpoint Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Monitor a dedicated test directory, compare file changes and build a narrowly scoped student detection."
         },
         {
           "stage": "H5",
-          "subject": "Detection and Response 2"
+          "subject": "Detection and Response 2",
+          "goals": [
+            1
+          ],
+          "coverage": "Monitor a dedicated test directory, compare file changes and build a narrowly scoped student detection."
         }
-      ]
+      ],
+      "id": "wazuh-fim",
+      "title_da": "Wazuh – overvågning af filintegritet",
+      "progression": {
+        "knowledge": [
+          "File operations, integrity monitoring and initial inventory."
+        ],
+        "required": [
+          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/INCIDENT-TIMELINE/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881aab2e1e9c3c987a8ea",
+      "placement": "curriculum"
     },
     "EXERCISES/INCIDENT-TIMELINE/README.md": {
       "title": "Correlate a lab incident timeline",
@@ -804,17 +1826,49 @@
       "curriculum": [
         {
           "stage": "H5",
-          "subject": "Endpoint Security 3"
+          "subject": "Endpoint Security 3",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Reconstruct a bounded scan/web/SSH sequence from packet and log evidence and hand it to another analyst."
         },
         {
           "stage": "H5",
-          "subject": "Network Security 3"
+          "subject": "Network Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Reconstruct a bounded scan/web/SSH sequence from packet and log evidence and hand it to another analyst."
         },
         {
           "stage": "H5",
-          "subject": "Detection and Response 2"
+          "subject": "Detection and Response 2",
+          "goals": [
+            1,
+            2
+          ],
+          "coverage": "Reconstruct a bounded scan/web/SSH sequence from packet and log evidence and hand it to another analyst."
         }
-      ]
+      ],
+      "id": "incident-timeline",
+      "title_da": "Sammenhold en sikkerhedshændelses tidslinje",
+      "progression": {
+        "knowledge": [
+          "UTC timestamps, endpoint identity, network flows and evidence uncertainty."
+        ],
+        "required": [
+          "EXERCISES/WAZUH-LOG-CHAIN/README.md",
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/SURICATA/README.md",
+          "EXERCISES/WAZUH-FIM/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8814d8e7dd2ab7034a4af",
+      "placement": "curriculum"
     },
     "EXERCISES/DNS-FILTERING/README.md": {
       "title": "DNS filtering and firewall policy",
@@ -825,13 +1879,37 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Compare DNS filtering with actual connection enforcement and document alternative-resolver limitations."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Compare DNS filtering with actual connection enforcement and document alternative-resolver limitations."
         }
-      ]
+      ],
+      "id": "dns-filtering",
+      "title_da": "DNS-filtrering og firewallpolitik",
+      "progression": {
+        "knowledge": [
+          "DNS resolvers, caching, direct IP access and stateful policy."
+        ],
+        "required": [
+          "EXERCISES/NETWORK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881c28650c0958934669c",
+      "placement": "curriculum"
     },
     "EXERCISES/NETWORK/ARP/README.md": {
       "title": "ARP observation and controlled manipulation",
@@ -842,21 +1920,52 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Observe a controlled neighbor change, verify its actual effect and restore the baseline."
         },
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            6
+          ],
+          "coverage": "Observe a controlled neighbor change, verify its actual effect and restore the baseline."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Observe a controlled neighbor change, verify its actual effect and restore the baseline."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            6
+          ],
+          "coverage": "Observe a controlled neighbor change, verify its actual effect and restore the baseline."
         }
-      ]
+      ],
+      "id": "network-arp",
+      "title_da": "ARP – observation og kontrolleret manipulation",
+      "progression": {
+        "knowledge": [
+          "Ethernet, ARP neighbors and same-subnet forwarding."
+        ],
+        "required": [
+          "EXERCISES/NETWORK/README.md",
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881858293f6c5b45ae3c8",
+      "placement": "curriculum"
     },
     "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md": {
       "title": "Publish a service with a zone policy",
@@ -867,21 +1976,53 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            1,
+            3
+          ],
+          "coverage": "Publish a source-restricted service and verify all permitted and denied traffic-matrix rows."
         },
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Publish a source-restricted service and verify all permitted and denied traffic-matrix rows."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            1,
+            3
+          ],
+          "coverage": "Publish a source-restricted service and verify all permitted and denied traffic-matrix rows."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            3
+          ],
+          "coverage": "Publish a source-restricted service and verify all permitted and denied traffic-matrix rows."
         }
-      ]
+      ],
+      "id": "network-service-publishing",
+      "title_da": "Publicér en tjeneste med zonepolitik",
+      "progression": {
+        "knowledge": [
+          "NAT, ingress interfaces, server listening addresses and traffic matrices."
+        ],
+        "required": [
+          "EXERCISES/NETWORK/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881d8b660c796d6939d62",
+      "placement": "curriculum"
     },
     "EXERCISES/RADIUS/USER-LIFECYCLE/README.md": {
       "title": "LDAP user lifecycle through RADIUS",
@@ -892,21 +2033,51 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Create, disable and re-enable a training identity and verify where access is actually enforced."
         },
         {
           "stage": "H3",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Create, disable and re-enable a training identity and verify where access is actually enforced."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Create, disable and re-enable a training identity and verify where access is actually enforced."
         },
         {
           "stage": "H4",
-          "subject": "Endpoint Security 1"
+          "subject": "Endpoint Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Create, disable and re-enable a training identity and verify where access is actually enforced."
         }
-      ]
+      ],
+      "id": "radius-user-lifecycle",
+      "title_da": "LDAP og RADIUS – brugerens livscyklus",
+      "progression": {
+        "knowledge": [
+          "Directory schema, direct binds and fresh versus existing sessions."
+        ],
+        "required": [
+          "EXERCISES/RADIUS/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881caa406e1d590776aa7",
+      "placement": "curriculum"
     },
     "EXERCISES/RADIUS/AUTHORIZATION/README.md": {
       "title": "Authentication versus authorization",
@@ -917,29 +2088,69 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Test two exercise identities against an explicit operation matrix and verify revoked permissions with fresh sessions."
         },
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Test two exercise identities against an explicit operation matrix and verify revoked permissions with fresh sessions."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Test two exercise identities against an explicit operation matrix and verify revoked permissions with fresh sessions."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            7
+          ],
+          "coverage": "Test two exercise identities against an explicit operation matrix and verify revoked permissions with fresh sessions."
         },
         {
           "stage": "H5",
-          "subject": "Data Security 3"
+          "subject": "Data Security 3",
+          "goals": [
+            1
+          ],
+          "coverage": "Test two exercise identities against an explicit operation matrix and verify revoked permissions with fresh sessions."
         },
         {
           "stage": "H5",
-          "subject": "Network Security 3"
+          "subject": "Network Security 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Test two exercise identities against an explicit operation matrix and verify revoked permissions with fresh sessions."
         }
-      ]
+      ],
+      "id": "radius-authorization",
+      "title_da": "Autentifikation kontra autorisation",
+      "progression": {
+        "knowledge": [
+          "Authentication backends, application roles and permission matrices."
+        ],
+        "required": [
+          "EXERCISES/RADIUS/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/LINUX-PRIVILEGES/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a8815fba29fca2f7c6ca51",
+      "placement": "curriculum"
     },
     "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md": {
       "title": "Juice Shop business logic and role enforcement",
@@ -950,25 +2161,59 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare normal and changed training requests for payment, basket and registration logic."
         },
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare normal and changed training requests for payment, basket and registration logic."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare normal and changed training requests for payment, basket and registration logic."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare normal and changed training requests for payment, basket and registration logic."
         },
         {
           "stage": "H5",
-          "subject": "Application Security 3"
+          "subject": "Application Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Compare normal and changed training requests for payment, basket and registration logic."
         }
-      ]
+      ],
+      "id": "juiceshop-business-logic",
+      "title_da": "Juice Shop – forretningslogik og rollekontrol",
+      "progression": {
+        "knowledge": [
+          "Request replay, role enforcement and normal checkout/registration flows."
+        ],
+        "required": [
+          "EXERCISES/WEB-PROXY/README.md"
+        ],
+        "recommended": [],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881889000dc9f8d0430bd",
+      "placement": "curriculum"
     },
     "EXERCISES/JAVA-DEPENDENCIES/README.md": {
       "title": "Java dependency vulnerability triage",
@@ -979,21 +2224,53 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            4
+          ],
+          "coverage": "Assess a saved dependency report, investigate identification uncertainty and plan a compatible upgrade."
         },
         {
           "stage": "H4",
-          "subject": "Application Security 1"
+          "subject": "Application Security 1",
+          "goals": [
+            4
+          ],
+          "coverage": "Assess a saved dependency report, investigate identification uncertainty and plan a compatible upgrade."
         },
         {
           "stage": "H5",
-          "subject": "Application Security 3"
+          "subject": "Application Security 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Assess a saved dependency report, investigate identification uncertainty and plan a compatible upgrade."
         },
         {
           "stage": "H5",
-          "subject": "Information and Cybersecurity 5"
+          "subject": "Information and Cybersecurity 5",
+          "goals": [
+            2
+          ],
+          "coverage": "Assess a saved dependency report, investigate identification uncertainty and plan a compatible upgrade."
         }
-      ]
+      ],
+      "id": "java-dependencies",
+      "title_da": "Java-afhængigheder – vurder sårbarhedsfund",
+      "progression": {
+        "knowledge": [
+          "Dependency versions, saved scanner reports and vendor advisories."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/JUICESHOP/README.md"
+        ],
+        "next": [
+          "EXERCISES/SBOM/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a88175a651dd9903189738",
+      "placement": "curriculum"
     },
     "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md": {
       "title": "TLS analysis with session keys",
@@ -1004,21 +2281,268 @@
       "curriculum": [
         {
           "stage": "H3",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            4
+          ],
+          "coverage": "Compare encrypted metadata with authorized decrypted content, then remove the key-log configuration."
         },
         {
           "stage": "H3",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare encrypted metadata with authorized decrypted content, then remove the key-log configuration."
         },
         {
           "stage": "H4",
-          "subject": "Network Security 1"
+          "subject": "Network Security 1",
+          "goals": [
+            4
+          ],
+          "coverage": "Compare encrypted metadata with authorized decrypted content, then remove the key-log configuration."
         },
         {
           "stage": "H4",
-          "subject": "Data Security 1"
+          "subject": "Data Security 1",
+          "goals": [
+            1
+          ],
+          "coverage": "Compare encrypted metadata with authorized decrypted content, then remove the key-log configuration."
         }
-      ]
+      ],
+      "id": "wireshark-tls-session-keys",
+      "title_da": "TLS-analyse med egne sessionsnøgler",
+      "progression": {
+        "knowledge": [
+          "TLS sessions, browser key logs and private handling of session secrets."
+        ],
+        "required": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/WIRESHARK/PLAINTEXT/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/434b5effe0a881d8869be252ddb307f9",
+      "placement": "curriculum"
+    }
+  },
+  "curriculum_catalog": {
+    "H3": {
+      "source": "https://cyber-otter-be5.notion.site/429b5effe0a8802c8be2c66c5dd518c0",
+      "reviewed": "2026-12-12",
+      "subjects": {
+        "Information and Cybersecurity 3": {
+          "name_da": "Informations- og cybersikkerhed 3",
+          "goals": {
+            "1": "Lærlingen kan anvende proaktiv informations- og cybersikkerhed, med udgangspunkt i virksomhedens overordnede forretningsmål, igennem anvendelse af informationsteknologier (IT) og operationelle teknologier (OT) og under hensyn til virksomhedens størrelse og kompleksitet.",
+            "2": "Lærlingen kan udarbejde en risikovurdering på en mellemstor virksomheds aktiver og processer og implementere en CIS kontrol og mitigerings tiltag.",
+            "3": "Lærlingen kan forklare sikkerhedsgennemsigtighed inden for cloud computing.",
+            "4": "Lærlingen kan anvende et governance, risk and compliance tool.",
+            "5": "Lærlingen kan anvende CIA-modellens Fortrolighed, Integritet og Tilgængelighed.",
+            "6": "Lærlingen kan beskrive hvordan machine learning-teknologier kan anvendes med eksisterende sikkerhedsløsninger, såsom Security Information and Event Management systemer, Extended Detection and Response samt Security Operations Center.",
+            "7": "Lærlingen kan anvende IT-procesoptimering, fra reaktiv til proaktiv, med henblik på forbedring af IT-processer ved at skifte fokus fra at reagere til at forebygge gennem bedre planlægning og forvaltning.",
+            "8": "Lærlingen kan identificere sikkerhedskomponenter og -behov i automatiseringsløsninger og foreslå relevante cybersikkerhedstiltag til beskyttelse af OT/IT-miljøer.",
+            "9": "Lærlingen kan identificere de relevante sikkerhedskomponenter, der er nødvendige for at beskytte IT-infrastrukturen herunder nødvendigheden af device hardening af både end devices og netværksenheder."
+          },
+          "source_name": "Informations- og cybersikkerhed 3"
+        },
+        "Endpoint Security 1": {
+          "name_da": "Endpointsikkerhed 1",
+          "goals": {
+            "1": "Lærlingen kan forklare hvad endpoints er og identificere typiske endpoint-enheder såsom computere, mobiler og IoT, samt deres betydning i en organisations sikkerhedsstrategi.",
+            "2": "Lærlingen kan beskrive og analysere almindelige trusler mod endpoints, herunder malware, phishing og ransomware, samt anvende trusselsmodellering til risikovurdering.",
+            "3": "Lærlingen har viden om, hvordan man kan implementere og vedligeholde grundlæggende sikkerhedspraksis for endpoints, såsom softwareopdatering, antivirus og antimalware-løsninger.",
+            "4": "Lærlingen har viden om, hvordan man kan vurdere og anvende skalerbare sikkerhedsløsninger og endpoint management-værktøjer til forskellige typer enheder.",
+            "5": "Lærlingen kan anvende virksomhedens Endpoint Security Policy, herunder håndtering af BYOD, softwarebegrænsninger og adgangsregler.",
+            "6": "Lærlingen kan forklare og anvende principper for netværkssegmentering og NAC-løsninger i forhold til endpoint-sikkerhed.",
+            "7": "Lærlingen kan beskrive og anvende funktionerne i Endpoint Detection and Response, Security Information and Event Management (SIEM), Extended Detection and Response, samt Security Operations Center (SOC) som led i overvågning og respons på endpoint-hændelser."
+          },
+          "source_name": "Endpoint security 1"
+        },
+        "Network Security 1": {
+          "name_da": "Netværkssikkerhed 1",
+          "goals": {
+            "1": "Lærlingen kan implementere grundlæggende sikkerhed på routere, switche, og firewall i et givet firmanetværk.",
+            "2": "Lærlingen kan identificere forskellige typer netværksangreb og deres påvirkning på netværksinfrastrukturen og dens betydning for en organisations informationssikkerhed.",
+            "3": "Lærlingen kan implementere firewall-løsninger til at filtrere uønsket netværkstrafik.",
+            "4": "Lærlingen kan redegøre for principperne i IDS/IPS firewallteknologi herunder nødvendigheden af TLS-dekryptering.",
+            "5": "Lærlingen kan redegøre for behovet for netværksmonitorering, alarmer og logning.",
+            "6": "Lærlingen kan implementere en change-management procedure på infrastruktur i en given virksomhed.",
+            "7": "Lærlingen har kendskab til SD-Access teknologier som for eksempel 802.1X herunder begrebet Secure Access Services Edge (SASE).",
+            "8": "Lærlingen har viden om, hvordan man kan læse, udarbejde og fortolke fysiske og logiske topologitegninger med fokus på cybersikkerhed og sårbarheder."
+          },
+          "source_name": "Network security 1"
+        },
+        "Application Security 1": {
+          "name_da": "Applikationssikkerhed 1",
+          "goals": {
+            "1": "Lærlingen kan beskrive grundprincipper for applikationssikkerhed og identificere typiske applikationstrusler.",
+            "2": "Lærlingen har viden om, hvordan man kan implementere grundlæggende sikker kodning og inputvalidering med henblik på at forhindre angreb som SQL Injection og XSS.",
+            "3": "Lærlingen kan forklare og anvende principper for 'security by design', herunder brug af designmodeller og segmentering.",
+            "4": "Lærlingen har viden om, hvordan man kan etablere og vedligeholde sikker opdatering og patch-management med fokus på kendte sårbarheder (CVE).",
+            "5": "Lærlingen har kendskab til sikkerhedsstandarder, webprotokoller og værktøjer som SIEM og OWASP med henblik på at styrke applikationssikkerhed."
+          },
+          "source_name": "Application security 1"
+        },
+        "Data Security 1": {
+          "name_da": "Datasikkerhed 1",
+          "goals": {
+            "1": "Lærlingen kan forklare og anvende centrale principper for datasikkerhed, herunder datatyper (primære/sekundære, struktureret/ustruktureret), klassifikation, adgangskontrol og kryptering, identificere adfærd hos ondsindede aktører og vurdere konsekvenserne af datatab for en organisation.",
+            "2": "Lærlingen har kendskab til relevante lovgivningsmæssige rammer, herunder GDPR og databeskyttelsesprincipper, samt forståelse for compliance-begreber som Zero Trust og AAA (authentication, authorization, audit, etc.).",
+            "3": "Lærlingen har kendskab til, hvordan man planlægger og dokumenterer backupstrategier og databeskyttelsesforanstaltninger, herunder 3-2-1-1-0-metoden, redundans og teknologier som snapshots og replikering.",
+            "4": "Lærlingen har kendskab til, hvordan man identificerer risici og udvikle tiltag gennem risikoanalyse og sammenkoble dem med Disaster Recovery Plan, Incident Response Plan og virksomhedens Business Continuity Planning.",
+            "5": "Lærlingen kan forklare betydningen af brugeruddannelse og overvågning (herunder AI), samt bidrage til udformning af sikkerhedspolitikker og formidling af disse."
+          },
+          "source_name": "Data security 1"
+        }
+      }
+    },
+    "H4": {
+      "source": "https://cyber-otter-be5.notion.site/429b5effe0a880d7a052e6f71344a831",
+      "reviewed": "2026-12-12",
+      "subjects": {
+        "Information and Cybersecurity 3": {
+          "name_da": "Informations- og cybersikkerhed 3",
+          "goals": {
+            "1": "Lærlingen kan anvende proaktiv informations- og cybersikkerhed, med udgangspunkt i virksomhedens overordnede forretningsmål, igennem anvendelse af informationsteknologier (IT) og operationelle teknologier (OT) og under hensyn til virksomhedens størrelse og kompleksitet.",
+            "2": "Lærlingen kan udarbejde en risikovurdering på en mellemstor virksomheds aktiver og processer og implementere en CIS kontrol og mitigerings tiltag.",
+            "3": "Lærlingen kan forklare sikkerhedsgennemsigtighed inden for cloud computing.",
+            "4": "Lærlingen kan anvende et governance, risk and compliance tool.",
+            "5": "Lærlingen kan anvende CIA-modellens Fortrolighed, Integritet og Tilgængelighed.",
+            "6": "Lærlingen kan beskrive hvordan machine learning-teknologier kan anvendes med eksisterende sikkerhedsløsninger, såsom Security Information and Event Management systemer, Extended Detection and Response samt Security Operations Center.",
+            "7": "Lærlingen kan anvende IT-procesoptimering, fra reaktiv til proaktiv, med henblik på forbedring af IT-processer ved at skifte fokus fra at reagere til at forebygge gennem bedre planlægning og forvaltning.",
+            "8": "Lærlingen kan identificere sikkerhedskomponenter og -behov i automatiseringsløsninger og foreslå relevante cybersikkerhedstiltag til beskyttelse af OT/IT-miljøer.",
+            "9": "Lærlingen kan identificere de relevante sikkerhedskomponenter, der er nødvendige for at beskytte IT-infrastrukturen herunder nødvendigheden af device hardening af både end devices og netværksenheder."
+          },
+          "source_name": "Informations- og cybersikkerhed 3"
+        },
+        "Endpoint Security 1": {
+          "name_da": "Endpointsikkerhed 1",
+          "goals": {
+            "1": "Lærlingen kan forklare hvad endpoints er og identificere typiske endpoint-enheder såsom computere, mobiler og IoT, samt deres betydning i en organisations sikkerhedsstrategi.",
+            "2": "Lærlingen kan beskrive og analysere almindelige trusler mod endpoints, herunder malware, phishing og ransomware, samt anvende trusselsmodellering til risikovurdering.",
+            "3": "Lærlingen har viden om, hvordan man kan implementere og vedligeholde grundlæggende sikkerhedspraksis for endpoints, såsom softwareopdatering, antivirus og antimalware-løsninger.",
+            "4": "Lærlingen har viden om, hvordan man kan vurdere og anvende skalerbare sikkerhedsløsninger og endpoint management-værktøjer til forskellige typer enheder.",
+            "5": "Lærlingen kan anvende virksomhedens Endpoint Security Policy, herunder håndtering af BYOD, softwarebegrænsninger og adgangsregler.",
+            "6": "Lærlingen kan forklare og anvende principper for netværkssegmentering og NAC-løsninger i forhold til endpoint-sikkerhed.",
+            "7": "Lærlingen kan beskrive og anvende funktionerne i Endpoint Detection and Response, Security Information and Event Management (SIEM), Extended Detection and Response, samt Security Operations Center (SOC) som led i overvågning og respons på endpoint-hændelser."
+          },
+          "source_name": "Endpoint security 1"
+        },
+        "Network Security 1": {
+          "name_da": "Netværkssikkerhed 1",
+          "goals": {
+            "1": "Lærlingen kan implementere grundlæggende sikkerhed på routere, switche, og firewall i et givet firmanetværk.",
+            "2": "Lærlingen kan identificere forskellige typer netværksangreb og deres påvirkning på netværksinfrastrukturen og dens betydning for en organisations informationssikkerhed.",
+            "3": "Lærlingen kan implementere firewall-løsninger til at filtrere uønsket netværkstrafik.",
+            "4": "Lærlingen kan redegøre for principperne i IDS/IPS firewallteknologi herunder nødvendigheden af TLS-dekryptering.",
+            "5": "Lærlingen kan redegøre for behovet for netværksmonitorering, alarmer og logning.",
+            "6": "Lærlingen kan implementere en change-management procedure på infrastruktur i en given virksomhed.",
+            "7": "Lærlingen har kendskab til SD-Access teknologier som for eksempel 802.1X herunder begrebet Secure Access Services Edge (SASE).",
+            "8": "Lærlingen har viden om, hvordan man kan læse, udarbejde og fortolke fysiske og logiske topologitegninger med fokus på cybersikkerhed og sårbarheder."
+          },
+          "source_name": "Network security 1"
+        },
+        "Application Security 1": {
+          "name_da": "Applikationssikkerhed 1",
+          "goals": {
+            "1": "Lærlingen kan beskrive grundprincipper for applikationssikkerhed og identificere typiske applikationstrusler.",
+            "2": "Lærlingen har viden om, hvordan man kan implementere grundlæggende sikker kodning og inputvalidering med henblik på at forhindre angreb som SQL Injection og XSS.",
+            "3": "Lærlingen kan forklare og anvende principper for 'security by design', herunder brug af designmodeller og segmentering.",
+            "4": "Lærlingen har viden om, hvordan man kan etablere og vedligeholde sikker opdatering og patch-management med fokus på kendte sårbarheder (CVE).",
+            "5": "Lærlingen har kendskab til sikkerhedsstandarder, webprotokoller og værktøjer som SIEM og OWASP med henblik på at styrke applikationssikkerhed."
+          },
+          "source_name": "Application security 1"
+        },
+        "Data Security 1": {
+          "name_da": "Datasikkerhed 1",
+          "goals": {
+            "1": "Lærlingen kan forklare og anvende centrale principper for datasikkerhed, herunder datatyper (primære/sekundære, struktureret/ustruktureret), klassifikation, adgangskontrol og kryptering, identificere adfærd hos ondsindede aktører og vurdere konsekvenserne af datatab for en organisation.",
+            "2": "Lærlingen har kendskab til relevante lovgivningsmæssige rammer, herunder GDPR og databeskyttelsesprincipper, samt forståelse for compliance-begreber som Zero Trust og AAA (authentication, authorization, audit, etc.).",
+            "3": "Lærlingen har kendskab til, hvordan man planlægger og dokumenterer backupstrategier og databeskyttelsesforanstaltninger, herunder 3-2-1-1-0-metoden, redundans og teknologier som snapshots og replikering.",
+            "4": "Lærlingen har kendskab til, hvordan man identificerer risici og udvikle tiltag gennem risikoanalyse og sammenkoble dem med Disaster Recovery Plan, Incident Response Plan og virksomhedens Business Continuity Planning.",
+            "5": "Lærlingen kan forklare betydningen af brugeruddannelse og overvågning (herunder AI), samt bidrage til udformning af sikkerhedspolitikker og formidling af disse."
+          },
+          "source_name": "Data security 1"
+        }
+      }
+    },
+    "H5": {
+      "source": "https://cyber-otter-be5.notion.site/429b5effe0a880dabedfd659cfae4767",
+      "reviewed": "2026-12-12",
+      "subjects": {
+        "Information and Cybersecurity 5": {
+          "name_da": "Informations- og cybersikkerhed 5",
+          "goals": {
+            "1": "Lærlingen kan identificere og vurdere sikkerhedsmæssige udfordringer i samspillet mellem IT og OT og integrere løsninger i en tværfaglig kontekst.",
+            "2": "Lærlingen kan anvende best practices fra standarder som OWASP og CVE for at forbedre sårbarhedshåndtering.",
+            "3": "Lærlingen kan beskrive et Security Operations Center (SOC) og dets rolle i organisationen. Dette indebærer at definere designkrav til SOC, herunder integration af Security Information and Event Management (SIEM) og log management i forhold til virksomhedens behov inden for den specifikke sektor.",
+            "4": "Lærlingen kan anvende metoder til overvågning af adfærdsmæssige mønstre."
+          },
+          "source_name": "Informations- og cybersikkerhed 5"
+        },
+        "Endpoint Security 3": {
+          "name_da": "Endpointsikkerhed 3",
+          "goals": {
+            "1": "Lærlingen kan udvikle og anvende incident response-planer, samt dokumentere og rapportere sikkerhedshændelser relateret til endpoints.",
+            "2": "Lærlingen kan overvåge og analysere endpoint-logs samt anvende data fra EDR, SIEM, XDR og SOC til at identificere mistænkelig aktivitet.",
+            "3": "Lærlingen kan implementere sikkerhedsforanstaltninger og endpoint management for IoT-enheder.",
+            "4": "Lærlingen kan forstå og implementere rammer for endpoint security compliance og tilpasse løsninger til forskellige typer enheder.",
+            "5": "Lærlingen kan evaluere og implementere nye teknologier og metoder, herunder logopsamling og \"just-in-time\" søgning med federated search.",
+            "6": "Lærlingen kan analysere sikkerhedsrisici og udvikle strategier for sikker BYOD, herunder anvendelse af MDM og sikkerhedstræning af medarbejdere.",
+            "7": "Lærlingen kan planlægge og gennemføre sikkerhedstræning for brugere af endpoints, samt udarbejde kommunikationsmateriale med henblik på at informere medarbejdere om sikkerhedsprocedurer."
+          },
+          "source_name": "Endpoint security 3"
+        },
+        "Network Security 3": {
+          "name_da": "Netværkssikkerhed 3",
+          "goals": {
+            "1": "Lærlingen skal kunne evaluere netværkets sikkerhed gennem sårbarhedsscanning og penetrationstest herunder evaluering af nødvendigheden af sikkerhedsopdateringer.",
+            "2": "Lærlingen skal kunne designe og implementere en plan for håndtering af sikkerhedshændelser relateret til netværk.",
+            "3": "Lærlingen skal kunne redegøre for interne og eksterne trusler og udvikle strategier til at afbøde disse trusler herunder (BYOD) Bring-Your-Own-Device enheder samt social engineering.",
+            "4": "Lærlingen skal kunne implementere og administrere sikkerhedspolitikker for netværksudstyr.",
+            "5": "Lærlingen skal kunne gennemføre og dokumentere sikkerhedsgennemgange og audits af netværksinfrastruktur.",
+            "6": "Lærlingen skal kunne anvende og implementere netværkssikkerhedsstandarder og -bestemmelser."
+          },
+          "source_name": "Network security 3"
+        },
+        "Application Security 3": {
+          "name_da": "Applikationssikkerhed 3",
+          "goals": {
+            "1": "Lærlingen kan anvende og evaluere organisationens sikkerhedspolitikker ved udvikling og vedligeholdelse af sikre applikationer.",
+            "2": "Lærlingen kan identificere og implementere foranstaltninger til at beskytte applikationer mod angreb, herunder brug af Web-Proxy løsninger, samt udføre logging, overvågning og penetrationstest.",
+            "3": "Lærlingen kan anvende sikker praksis for fejl- og undtagelseshåndtering, samt teste software med Whitebox/Blackbox-metoder og vurdere sikkerhedsrisici ved anvendelse af AI/chatbots.",
+            "4": "Lærlingen kan bidrage til sikkerhedsrevision og dokumentation, samt forklare og anvende Software Bill of Materials (SBOM) og Data Loss Protection (DLP).",
+            "5": "Lærlingen kan forklare og designe sikker udvikling, herunder designmodeller og sikkerhedsarkitektur for applikationer."
+          },
+          "source_name": "Application security 3"
+        },
+        "Data Security 3": {
+          "name_da": "Datasikkerhed 3",
+          "goals": {
+            "1": "Lærlingen kan anvende og forklare centrale sikkerhedsprincipper og -modeller, herunder Identity and Access Management, 2FA/MFA, Zero Trust og \"Security = Prevention + Detection + Response.\"",
+            "2": "Lærlingen kan analysere og evaluere datasikkerhedsbrud og lovgivningsmæssige krav, herunder GDPR, HIPAA, bogføringsloven, og implementere relevante afbødnings(mitigerings) tiltag og politikker.",
+            "3": "Lærlingen kan bidrage til organisationens strategiske datasikkerhed gennem risikoanalyser, forbedringsinitiativer, træningsprogrammer og kommunikation med ledelsen.",
+            "4": "Lærlingen kan anvende og vurdere teknologier som AI, machine learning, UBA og automatiserede monitoreringsværktøjer til at styrke databeskyttelse og identificere sikkerhedsrisici.",
+            "5": "Lærlingen kan arbejde med internationale standarder og organisatoriske rammer for datasikkerhed, herunder ISMS, ISO/IEC 27001, DRP, IRP og Business Continuity Planning."
+          },
+          "source_name": "Data security 3"
+        },
+        "Detection and Response 2": {
+          "name_da": "Detektion og respons 2",
+          "goals": {
+            "1": "Lærlingen kan identificere indikatorer på kompromittering, anvende loganalyse og gennemføre forensic analyser for at identificere sikkerhedstrusler.",
+            "2": "Lærlingen kan deltage i incident respons og efterbehandling af hændelser for at identificere roden til problemer og forhindre gentagelse af sikkerhedsbrud.",
+            "3": "Lærlingen kan anvende AI og Machine Learning samt implementere automatiserede responssystemer med henblik på at styrke detektion og reaktionstid.",
+            "4": "Lærlingen kan identificere hvornår tekniske hændelser og opgaver kræver eskalering, samt koordinere overdragelse til relevante specialister og samarbejdspartnere internt og eksternt."
+          },
+          "source_name": "Detektion og respons 2"
+        }
+      }
     }
   }
 }

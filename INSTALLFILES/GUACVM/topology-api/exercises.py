@@ -9,6 +9,7 @@ import threading
 import time
 import urllib.request
 from flask import Blueprint, jsonify, request
+from exercise_metadata import annotate
 
 REPO='EUD-cyber/eud-cyber'
 API='https://api.github.com/repos/'+REPO
@@ -79,7 +80,7 @@ class Library:
     def discover(self,previous=None):
         revision=commit(self.json(API+'/git/ref/heads/main')['object']['sha'])
         if (previous and previous.get('revision')==revision and previous.get('pages')
-                and all('curriculum' in page for page in previous['pages'])):
+                and previous.get('metadataSchema') == 2):
             return revision,previous['pages']
         root=self.json(API+'/git/trees/'+revision)
         folder=next(row for row in root['tree'] if row['path']=='EXERCISES' and row['type']=='tree')
@@ -99,26 +100,7 @@ class Library:
         if any(row['path']=='metadata.json' and row['type']=='blob' and row.get('mode')=='100644' for row in tree['tree']):
             meta=self.json(RAW+revision+'/EXERCISES/metadata.json')
             if meta.get('version')!=1 or not isinstance(meta.get('pages'),dict):raise ValueError('Invalid exercise metadata')
-            for page in pages:
-                item=meta['pages'].get(page['path'],{})
-                for key in ('title','category','summary','difficulty'):
-                    if key in item:
-                        if not isinstance(item[key],str) or len(item[key])>500:raise ValueError('Invalid exercise metadata text')
-                        page[key]=item[key]
-                goals=item.get('objectives',[])
-                if not isinstance(goals,list) or len(goals)>30 or any(not isinstance(g,str) or len(g)>200 for g in goals):
-                    raise ValueError('Invalid exercise objectives')
-                page['objectives']=goals
-                curriculum=item.get('curriculum',[])
-                if (not isinstance(curriculum,list) or len(curriculum)>30
-                        or any(not isinstance(tag,dict)
-                               or not isinstance(tag.get('stage'),str)
-                               or not re.fullmatch(r'H[1-9][0-9]?',tag['stage'])
-                               or not isinstance(tag.get('subject'),str)
-                               or not tag['subject'].strip() or len(tag['subject'])>100
-                               for tag in curriculum)):
-                    raise ValueError('Invalid exercise curriculum tags')
-                page['curriculum']=[dict(stage=tag['stage'],subject=tag['subject']) for tag in curriculum]
+            annotate(pages, meta)
         return revision,sorted(pages,key=lambda p:(p['path']!='EXERCISES/README.md',p['category'],p['title'],p['path']))
 
     def state(self,force=False):
@@ -134,7 +116,7 @@ class Library:
                 text=self.get(RAW+revision+'/EXERCISES/README.md').decode('utf-8')
                 docs['EXERCISES/README.md']=dict(revision=revision,markdown=text,fetchedAt=now)
             allowed={p['path'] for p in pages}
-            state.update(version=1,revision=revision,pages=pages,checkedAt=now,error=False,
+            state.update(version=1,metadataSchema=2,revision=revision,pages=pages,checkedAt=now,error=False,
                          docs={k:v for k,v in docs.items() if k in allowed})
         except (OSError,ValueError,KeyError,StopIteration,TypeError):
             state.update(version=1,error=True)

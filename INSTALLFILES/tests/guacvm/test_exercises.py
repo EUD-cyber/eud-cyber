@@ -14,6 +14,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'GUACVM/topology-api'))
 sys.path.insert(0,str(ROOT/'GUACVM'))
 import exercises as service
+import exercise_metadata
 import prepare_install
 
 
@@ -108,6 +109,7 @@ class ExerciseTests(unittest.TestCase):
         self.library.catalogue()
         state=json.loads(self.path.read_text())
         for page in state['pages']:page.pop('curriculum')
+        state.pop('metadataSchema',None)
         self.path.write_text(json.dumps(state))
         tag=dict(stage='H5',subject='Information and Cybersecurity 5')
         self.up.metadata['EXERCISES/TANK/README.md']['curriculum']=[tag]
@@ -156,13 +158,14 @@ class ExerciseTests(unittest.TestCase):
         self.assertTrue(set(metadata['pages'])<=discovered)
         self.assertEqual(set(metadata['pages']),discovered)
         for name,item in metadata['pages'].items():
-            self.assertEqual(item['objectives'],[])  # Individual goal mapping is deliberately deferred.
+            self.assertEqual(item['objectives'],[])  # Legacy unscoped goals remain unused.
             if name=='EXERCISES/README.md':continue
             self.assertTrue(item['curriculum'],name)
             self.assertEqual(len({(t['stage'],t['subject']) for t in item['curriculum']}),len(item['curriculum']))
             for tag in item['curriculum']:
                 self.assertIn(tag['stage'],('H3','H4','H5'))
                 self.assertNotRegex(tag['subject'],r'[æøåÆØÅ]')
+        exercise_metadata.annotate([dict(path=p) for p in discovered],metadata,strict=True)
         import re
         from urllib.parse import unquote
         for name in discovered:
@@ -181,6 +184,58 @@ class ExerciseTests(unittest.TestCase):
             self.assertIn('/pages/exercises.html',page.read_text(encoding='utf-8'))
         for filename,digest in [('marked.umd.js','ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc'),('purify.min.js','a13be6d8a4a810f42894a3112b219d642e403146100afee22d923a0ae9476d64')]:
             self.assertEqual(hashlib.sha256((web/'vendor'/filename).read_bytes()).hexdigest(),digest)
+
+
+    def test_sourced_goals_resolve_per_pair_and_reject_bad_progression(self):
+        import copy
+        meta=json.loads((ROOT.parent/'EXERCISES/metadata.json').read_text(encoding='utf-8'))
+        pages=lambda:[dict(path=p) for p in meta['pages']]
+        resolved=exercise_metadata.annotate(pages(),meta,strict=True)
+        ssh=next(p for p in resolved if p['path']=='EXERCISES/WAZUH-SSH/README.md')
+        self.assertTrue(any(t['stage']=='H3' and any(g['number']==6 and 'machine learning' in g['text'] for g in t['goals']) for t in ssh['curriculum']))
+        self.assertEqual(ssh['progression']['required'],['EXERCISES/WAZUH-LOG-CHAIN/README.md'])
+        for change in ('unknown_goal','wrong_pair','missing_knowledge','broken_link','self_link','cycle'):
+            broken=copy.deepcopy(meta);item=broken['pages']['EXERCISES/WAZUH-SSH/README.md']
+            if change=='unknown_goal':item['curriculum'][0]['goals']=[99]
+            if change=='wrong_pair':item['curriculum'][0]['subject']='Application Security 3'
+            if change=='missing_knowledge':item['progression'].pop('knowledge')
+            if change=='broken_link':item['progression']['required']=['EXERCISES/MISSING/README.md']
+            if change=='self_link':item['progression']['required']=['EXERCISES/WAZUH-SSH/README.md']
+            if change=='cycle':broken['pages']['EXERCISES/WAZUH-LOG-CHAIN/README.md']['progression']['required']=['EXERCISES/WAZUH-SSH/README.md']
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                exercise_metadata.annotate(pages(),broken,strict=True)
+
+    def test_invalid_goal_refresh_preserves_previous_cached_revision(self):
+        self.library.catalogue();self.up.clock+=301;self.up.revision='b'*40
+        self.up.metadata['EXERCISES/TANK/README.md']['curriculum']=[dict(stage='H3',subject='Network Security 1',goals=[99],coverage='Read packets.')]
+        result=self.library.catalogue()
+        self.assertTrue(result['stale']);self.assertEqual(result['revision'],'a'*40)
+
+    def test_extra_exercise_needs_reason_and_progression_but_no_forced_goals(self):
+        import copy
+        meta=json.loads((ROOT.parent/'EXERCISES/metadata.json').read_text(encoding='utf-8'))
+        item=meta['pages']['EXERCISES/OT-OPENPLC/README.md']
+        item.update(placement='extra',placement_reason='Optional enrichment without a direct curriculum claim.',curriculum=[])
+        pages=lambda:[dict(path=p) for p in meta['pages']]
+        result=exercise_metadata.annotate(pages(),meta,strict=True)
+        extra=next(p for p in result if p['path']=='EXERCISES/OT-OPENPLC/README.md')
+        self.assertEqual(extra['curriculum'],[]);self.assertEqual(extra['placement'],'extra')
+        item['placement_reason']=''
+        with self.assertRaises(ValueError):exercise_metadata.annotate(pages(),meta,strict=True)
+
+    def test_publication_requires_a_danish_counterpart_for_every_exercise(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('validate_exercises',ROOT.parent/'EXERCISES/validate.py')
+        validator=importlib.util.module_from_spec(spec);spec.loader.exec_module(validator)
+        with tempfile.TemporaryDirectory() as directory:
+            target=Path(directory);(target/'EXERCISES/TASK').mkdir(parents=True)
+            (target/'EXERCISES/README.md').write_text('# Overview')
+            (target/'EXERCISES/TASK/README.md').write_text('# Task')
+            meta=dict(version=1,pages={'EXERCISES/README.md':{},'EXERCISES/TASK/README.md':dict(id='task',title_da='Opgave',placement='extra',placement_reason='Enrichment',curriculum=[],progression=dict(knowledge=['Basic IP'],required=[],recommended=[],next=[]))})
+            file=target/'EXERCISES/metadata.json';file.write_text(json.dumps(meta))
+            with self.assertRaises(ValueError):validator.validate(target)
+            meta['pages']['EXERCISES/TASK/README.md']['notion_url']='https://www.notion.so/434b5effe0a881318c5ff0c2666965a8'
+            file.write_text(json.dumps(meta));self.assertEqual(len(validator.validate(target)),2)
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

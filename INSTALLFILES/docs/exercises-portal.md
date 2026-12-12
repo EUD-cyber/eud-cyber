@@ -15,8 +15,10 @@ no spaces, traversal components or symlinks. `EXERCISES/README.md` is the index.
 Other Markdown files are not separate portal pages: make a subfolder/README for
 an independently selectable page. Files outside EXERCISES open on GitHub.
 
-A README alone is enough. An optional `EXERCISES/metadata.json` annotates pages
-without controlling discovery:
+Runtime discovers README files independently of metadata. Publishing a new or
+changed exercise now requires metadata and a Danish Notion counterpart; see
+`EXERCISES/AGENTS.md`. Legacy unannotated pages still render. Minimal old metadata
+remains accepted at runtime, but does not satisfy the publication checks:
 
 ```json
 {
@@ -38,13 +40,12 @@ without controlling discovery:
 ```
 
 Missing metadata uses a title derived from the folder and category Exercises.
-Search covers title, summary, category, path, course/subject tags, difficulty and objectives. Add
-difficulty/cyber curriculum objectives only after instructor review; objectives
-can contain verified identifiers/text. No curriculum mapping is generated.
-Broad course/subject tags are separate from individual objectives. See the
-[course tagging guide](exercise-course-tags.md) for the supplied H3/H4/H5 source,
-English subject names and combined filter behavior. Individual objectives remain
-deferred. All current exercises have topic tags; the overview is unassigned.
+Search covers title, summary, category, path, course/subject tags, difficulty and
+resolved Danish curriculum goals. See the [curriculum and publication guide](exercise-course-tags.md)
+for the sourced H3/H4/H5 goal catalogue, pair-scoped references, partial-coverage
+notes and required/recommended/next exercise links. Extra exercises explicitly
+claim no Hx/subject/goals, but still require progression and a Danish version.
+Difficulty remains subject to instructor review. The overview is unassigned.
 Deleted/renamed pages disappear at the next successful refresh; update related
 links and metadata in the same commit.
 
@@ -105,5 +106,6 @@ mobile layout. Manual acceptance: open Exercises, open a page, merge a new
 README/content edit, refresh/wait, and confirm the page updates without any
 GuacVM reinstall. Then briefly block Git egress and check cached/uncached pages.
 
-The future visual OT demonstration/Wazuh exercise is roadmap work. Wazuh rules
-and alarms are created by students as an exercise, not installed by this portal.
+The visual OT/Wazuh exercise has its own guide. Wazuh rules and alarms are
+created by students, not installed by this portal. English Git and Danish Notion
+versions must be updated together; GuacVM does not automatically publish Notion.
