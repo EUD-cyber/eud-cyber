@@ -17,6 +17,12 @@ def validate(root=ROOT):
         if not isinstance(item.get('title_da'),str) or not item['title_da'].strip():
             raise ValueError('Missing Danish title: '+path)
         source_url(item.get('notion_url'))
+        preparation=item.get('preparation')
+        if not isinstance(preparation,dict) or any(not isinstance(preparation.get(lang),str) or len(preparation[lang].strip())<150 for lang in ('en','da')):
+            raise ValueError('Missing concrete English/Danish CyberLab preparation: '+path)
+        content=(root/path).read_text(encoding='utf-8')
+        if '## CyberLab preparation\n\n'+preparation['en'] not in content:
+            raise ValueError('README preparation and publication metadata differ: '+path)
     return pages
 
 

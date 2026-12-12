@@ -1,5 +1,19 @@
 # Build a container SBOM and assess vulnerability findings
 
+## CyberLab preparation
+
+### Required components and network
+
+Use one Docker-capable VulnSrv/AppSrv guest and one exact local training image (start/pull the chosen Juice Shop project if no image exists). Syft and Grype are manual tools: follow the upstream links below, select reviewed releases, verify release checksums and record `syft version` / `grype version`. Allow feed downloads and check free disk. Identify the local image ID/digest before scanning; do not scan a different registry tag by mistake. If tools/feed cannot be installed, do not claim a fresh scan from a saved report.
+
+### Setup before starting
+
+Follow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.
+
+### Ready check and reset
+
+Prove the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.
+
 ## Requirements and preparation
 
 Use a Docker-capable VulnSrv/AppSrv guest and the exact images from your lab's

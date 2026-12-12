@@ -235,7 +235,14 @@ class ExerciseTests(unittest.TestCase):
             file=target/'EXERCISES/metadata.json';file.write_text(json.dumps(meta))
             with self.assertRaises(ValueError):validator.validate(target)
             meta['pages']['EXERCISES/TASK/README.md']['notion_url']='https://www.notion.so/434b5effe0a881318c5ff0c2666965a8'
+            file.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError,'preparation'):validator.validate(target)
+            preparation='Select the required Ubuntu test VM, verify its assigned lab network, install the listed tools, start only the exercise service, check a normal response and reset the test files afterwards.'
+            meta['pages']['EXERCISES/TASK/README.md']['preparation']={'en':preparation,'da':'Vælg den nødvendige Ubuntu-testmaskine, kontrollér dens labnetværk, installér de angivne værktøjer, start kun opgavens tjeneste, kontrollér et normalt svar og ryd testfilerne op bagefter.'}
+            (target/'EXERCISES/TASK/README.md').write_text('# Task\n\n## CyberLab preparation\n\n'+preparation,encoding='utf-8')
             file.write_text(json.dumps(meta));self.assertEqual(len(validator.validate(target)),2)
+            (target/'EXERCISES/TASK/README.md').write_text('# Task',encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'differ'):validator.validate(target)
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

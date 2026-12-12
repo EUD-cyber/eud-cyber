@@ -1,5 +1,19 @@
 # Authentication versus authorization
 
+## CyberLab preparation
+
+### Required components and network
+
+OPNsense, GuacVM and AppSrv01 (default LAN192.168.2.25); Kali is useful for client/log tests. Permit the actual RADIUS client source to UDP1812 and only required directory access. UDP1813 is accounting, not proof it is configured.
+
+### Setup before starting
+
+Inspect `/opt/radius` and keep its Compose file, freeradius/ and ldap/ directories together. If absent, use the repository clone/copy instructions in the RADIUS base exercise. Check actual client IP, shared secret, LDAP base/bind and synthetic users. Run `sudo docker compose config` then `sudo docker compose up -d` in that folder; check `sudo docker compose ps` and logs. Preserve OPNsense local admin and do not replace its sole working login backend.
+
+### Ready check and reset
+
+Configure an OPNsense diagnostic RADIUS test against the server and prove one Access-Accept and one Access-Reject before lifecycle/authorization tasks. Install reviewed ldap-utils/freeradius-utils packages manually only if those CLI tools are needed. GUI roles must be configured separately; authentication does not install switch802.1X or accounting. Restore test identities/rules after use.
+
 [Exercise library](../../README.md)
 
 ## Purpose and preparation

@@ -1,5 +1,19 @@
 # Java dependency vulnerability triage
 
+## CyberLab preparation
+
+### Required components and network
+
+Kali or a browser/archive-reader workstation is sufficient; the JAR is input data and must NOT be executed. Download the exact JAR and saved HTML report from the linked IU folder, pin the source commit and record SHA-256 before opening. Use an archive listing and a browser that does not enable unexpected active content. A fresh Dependency-Check scan is optional and separately requires a reviewed tool, supported Java runtime and actual feed/API-key setup; no key or feed is supplied automatically.
+
+### Setup before starting
+
+Follow the explicit host/tool/start steps above and the setup commands in this page. No additional service is started automatically.
+
+### Ready check and reset
+
+Prove the stated normal baseline before the task. Stop only the temporary test components and restore your own changes afterwards.
+
 [Exercise library](../README.md)
 
 ## Purpose and preparation

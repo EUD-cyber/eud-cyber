@@ -1,5 +1,19 @@
 # WAF comparison and DVWA
 
+## CyberLab preparation
+
+### Required components and network
+
+OPNsense, GuacVM, Kali and one VulnSrv with the Juice Shop-WAF or DVWA files. Record actual service ports: the supplied Juice Shop-WAF proxy uses3010 and WAF3020; verify Compose rather than applying these ports to every stack.
+
+### Setup before starting
+
+If absent, clone the reviewed repository INSIDE the guest (`git clone --depth 1 https://github.com/EUD-cyber/eud-cyber.git ~/cyberlab-exercises-repo`) and inspect `INSTALLFILES/DOCKERFILES/JUICESHOP-WAF` or `DVWA`. Keep the entire folder/configuration together and run Compose there. Stop an overlapping Juice Shop stack before starting this one. Check mounted WAF configuration and audit/error logs; an empty log directory is not a detection feed.
+
+### Ready check and reset
+
+Run `sudo docker compose config`, `sudo docker compose up -d` and `sudo docker compose ps` in the selected folder. From Kali verify a normal request through each configured path and find its server log. Preserve configuration and restore/remove only exercise-specific exclusions afterwards.
+
 ## Practical WAF comparison and false-positive tuning
 
 Use the prepared stack on VulnSrv01 and a lab browser/proxy on Kali. Confirm

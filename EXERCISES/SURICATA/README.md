@@ -1,5 +1,19 @@
 # Suricata IDS
 
+## CyberLab preparation
+
+### Required components and network
+
+Kali and the private lab target plus AppSrv01 for the supplied container sensor, or an explicitly configured OPNsense sensor. Select the actual capture point; a container on an ordinary NIC cannot automatically see every switched conversation.
+
+### Setup before starting
+
+Inspect `/opt/suricata` if prepared; otherwise retrieve the entire `INSTALLFILES/DOCKERFILES/SURICATA` folder via the guest repository clone method. Change the recipe’s hardcoded ens18 to the verified interface from `ip -br link`; review HOME_NET, rule paths and log mounts in the actual YAML. Supply mirroring where needed and validate the installed sensor configuration before starting it. No default inline IPS or Wazuh forwarding is assumed.
+
+### Ready check and reset
+
+Start the reviewed Compose project, check its container/log status, then generate one known bounded request and find the corresponding capture/event at that sensor. If it sees no packets, fix visibility before rule testing. Stop the sensor/test traffic and restore temporary mirroring/configuration when finished.
+
 ## Visibility before detection
 
 1. On AppSrv01 compare `ip -br link` with the recipe's configured interface.

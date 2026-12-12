@@ -1,5 +1,19 @@
 # Least privilege: a constrained Linux maintenance action
 
+## CyberLab preparation
+
+### Required components and network
+
+One assigned Ubuntu guest such as AppSrv01 or VulnSrv02, accessible through GuacVM/console. No extra VM, Docker stack or internet download is required for basic permission/file tasks. Use an administrative recovery session and a separate unprivileged exercise identity where specified.
+
+### Setup before starting
+
+Check `hostname`, `cat /etc/os-release`, `date -u`, `command -v python3`, `command -v sudo` and available disk. Create only a uniquely named exercise directory/account. For Wazuh evidence additionally complete the Wazuh log-chain setup first; do not assume local sudo records are already ingested.
+
+### Ready check and reset
+
+Verify the original account access and the exact file/service baseline before changing permissions. Keep management unaffected and use visudo for sudoers edits. Package/image/report extensions require the explicit manual tools described in that exercise. Remove only dedicated exercise accounts/rules/files after exporting evidence.
+
 Use a disposable Ubuntu/Kali lab VM with a working administrator session and a
 snapshot. Keep the administrator session open. Do not change the standard lab
 account's sudo access or assume a broad executable allow-list is safe.
