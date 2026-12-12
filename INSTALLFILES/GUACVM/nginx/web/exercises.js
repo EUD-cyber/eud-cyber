@@ -9,6 +9,53 @@
   // A stage and subject form one pair: independent arrays would create false matches.
   const tags=page=>Array.isArray(page.curriculum)?page.curriculum:[];
   const tagText=page=>tags(page).map(tag=>`${tag.stage} · ${tag.subject}`);
+  const goalText=page=>tags(page).flatMap(tag=>(tag.goals||[]).map(goal=>`${tag.stage} ${tag.subject} ${goal.number} ${goal.text}`));
+  function learning(meta) {
+    const box=$('exerciseLearning');box.replaceChildren();box.hidden=true;
+    if(!meta)return;
+    const plan=meta.progression||{}, mapped=tags(meta).filter(tag=>tag.goals?.length);
+    if(!mapped.length&&!plan.knowledge?.length)return;
+    box.hidden=false;
+    if(meta.placement==='extra') {
+      const extra=document.createElement('p');extra.textContent='Extra exercise · '+(meta.placement_reason||'No direct curriculum alignment is claimed.');box.append(extra);
+    }
+    const heading=document.createElement('h2');heading.textContent='Before you start';box.append(heading);
+    if(/^https:\/\/(?:[A-Za-z0-9-]+\.)?notion\.(?:site|so)\//.test(meta.notion_url||'')) {
+      const danish=document.createElement('a');danish.href=meta.notion_url;danish.textContent='Read this exercise in Danish ↗';danish.target='_blank';danish.rel='noopener noreferrer';box.append(danish);
+    }
+    const paragraph=document.createElement('p');paragraph.textContent='Required exercises are prerequisites for this learning path. Completion is checked with your instructor; this portal does not record student progress.';box.append(paragraph);
+    function section(label,items,links=false) {
+      const title=document.createElement('h3');title.textContent=label;box.append(title);
+      const list=document.createElement('ul');
+      if(!items?.length) {const item=document.createElement('li');item.textContent=links?'None.':'See the preparation section below.';list.append(item);}
+      for(const value of items||[]) {
+        const item=document.createElement('li');
+        if(links) {
+          const target=catalogue.pages.find(page=>page.path===value);if(!target)continue;
+          const link=document.createElement('a');link.href='#'+new URLSearchParams({page:value});link.textContent=target.title;item.append(link);
+        } else item.textContent=value;
+        list.append(item);
+      }
+      box.append(list);
+    }
+    section('Required knowledge',plan.knowledge);
+    section('Complete first',plan.required,true);
+    section('Recommended preparation',plan.recommended,true);
+    section('Continue with',plan.next,true);
+    if(mapped.length) {
+      const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Curriculum objectives · '+mapped.length+' course/subject links';details.append(summary);
+      const note=document.createElement('p');note.textContent='These are proposed partial alignments to the written tasks, not certification of an entire objective. Source objective wording is retained in Danish.';details.append(note);
+      for(const tag of mapped) {
+        const title=document.createElement('h3');title.textContent=tag.stage+' · '+tag.subject;details.append(title);
+        const evidence=document.createElement('p');evidence.textContent=tag.coverage;details.append(evidence);
+        const list=document.createElement('ul');
+        for(const goal of tag.goals) {const item=document.createElement('li');item.lang='da';item.textContent=goal.number+'. '+goal.text;list.append(item);}details.append(list);
+        const source=document.createElement('a');
+        if(/^https:\/\/(?:[A-Za-z0-9-]+\.)?notion\.(?:site|so)\//.test(tag.source||'')) {source.href=tag.source;source.target='_blank';source.rel='noopener noreferrer';source.textContent='View curriculum source ↗';details.append(source);}
+      }
+      box.append(details);
+    }
+  }
   function options(id,label,values) {
     const select=$(id),previous=select.value;
     select.replaceChildren(new Option(label,''));
@@ -30,9 +77,10 @@
     if(!catalogue)return;
     const search=$('exerciseSearch').value.toLowerCase(),category=$('exerciseCategory').value;
     const stage=$('exerciseStage').value,subject=$('exerciseSubject').value;
-    const pages=catalogue.pages.filter(p=>(!category||p.category===category)&&
+    const placement=$('exercisePlacement').value;
+    const pages=catalogue.pages.filter(p=>(!placement||p.placement===placement)&&(!category||p.category===category)&&
       ((!stage&&!subject)||tags(p).some(tag=>(!stage||tag.stage===stage)&&(!subject||tag.subject===subject)))&&
-      [p.title,p.summary,p.category,p.path,p.difficulty,...p.objectives,...tagText(p)].join(' ').toLowerCase().includes(search));
+      [p.title,p.summary,p.category,p.path,p.difficulty,...p.objectives,...tagText(p),...goalText(p)].join(' ').toLowerCase().includes(search));
     $('exerciseList').replaceChildren();
     for(const page of pages) {
       const link=document.createElement('a');link.className='exercise-link';
@@ -96,11 +144,13 @@
     $('exerciseError').hidden=true;$('exerciseContent').setAttribute('aria-busy','true');
     if(!catalogue.pages.some(p=>p.path===path)) {
       needsPage=false;
+      learning(null);
       $('exerciseMeta').textContent='';$('exercisePageStatus').textContent='';$('exerciseSource').href=catalogue.source||REPO+catalogue.revision+'/'+HOME;
       $('exerciseContent').textContent='This page is no longer available on Git. Choose an exercise from the menu.';
       $('exerciseContent').setAttribute('aria-busy','false');return;
     }
     const meta=catalogue.pages.find(p=>p.path===path);
+    learning(meta);
     $('exerciseSource').href=REPO+catalogue.revision+'/'+path;
     $('exerciseMeta').textContent=[meta.category,meta.difficulty,...meta.objectives,...tagText(meta)].filter(Boolean).join(' · ');
     try {const data=await json('/api/exercises/page?'+new URLSearchParams({path}));if(token===pending)render(data);}
@@ -120,6 +170,7 @@
     finally {syncing=false;$('exerciseRefresh').disabled=false;}
   }
   $('exerciseSearch').addEventListener('input',list);$('exerciseCategory').addEventListener('change',list);
+  $('exercisePlacement').addEventListener('change',list);
   $('exerciseStage').addEventListener('change',()=>{subjects();list();});
   $('exerciseSubject').addEventListener('change',list);
   $('exerciseRefresh').addEventListener('click',()=>sync(true));

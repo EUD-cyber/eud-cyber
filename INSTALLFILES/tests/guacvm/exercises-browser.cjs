@@ -2,9 +2,14 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../../../'),web=path.join(root,'INSTALLFILES/GUACVM/nginx/web');
-const metadata=JSON.parse(fs.readFileSync(path.join(root,'EXERCISES/metadata.json'))).pages;
+const sourceMetadata=JSON.parse(fs.readFileSync(path.join(root,'EXERCISES/metadata.json')));
+const metadata=structuredClone(sourceMetadata.pages);
+for(const p of Object.values(metadata))for(const tag of p.curriculum||[]) {
+  const course=sourceMetadata.curriculum_catalog[tag.stage],subject=course.subjects[tag.subject];
+  tag.source=course.source;tag.goals=(tag.goals||[]).map(number=>({number,text:subject.goals[number]}));
+}
 let revision='a'.repeat(40),stale=false,fail=false,delay=false;
-const pages=()=>[...Object.entries(metadata).map(([p,v])=>({path:p,...v})),...(revision[0]==='b'?[{path:'EXERCISES/NEW/README.md',title:'New Git exercise',category:'New',summary:'Appears without reinstall',difficulty:'',objectives:[]}]:[]),{path:'EXERCISES/UNSAFE/README.md',title:'Unsafe content fixture',category:'Testing',summary:'',difficulty:'',objectives:[]}];
+const pages=()=>[...Object.entries(metadata).map(([p,v])=>({path:p,...v})),...(revision[0]==='b'?[{path:'EXERCISES/NEW/README.md',title:'New Git exercise',category:'New',summary:'Appears without reinstall',difficulty:'',objectives:[]}]:[]),{path:'EXERCISES/UNSAFE/README.md',title:'Unsafe content fixture',category:'Testing',summary:'',difficulty:'',objectives:[],placement:'extra',placement_reason:'Optional unassigned exercise',progression:{knowledge:['Basic lab skills'],required:[],recommended:[],next:[]}}];
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/api/capture'){res.setHeader('Content-Type','application/json');res.end('{"enabled":false}');return;}
@@ -43,6 +48,9 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseSearch').fill('no-matching-exercise-123');
     assert.equal(await page.locator('#exerciseList').innerText(),'No exercises match your search.');
     await page.locator('#exerciseSearch').fill('');
+    await page.locator('#exercisePlacement').selectOption('extra');
+    assert.equal(await page.locator('#exerciseList a').count(),1);
+    await page.locator('#exercisePlacement').selectOption('');
     await page.locator('#exerciseStage').selectOption('H5');
     await page.locator('#exerciseSubject').selectOption('Application Security 3');
     const app5=Object.values(metadata).filter(p=>(p.curriculum||[]).some(t=>t.stage==='H5'&&t.subject==='Application Security 3')).length;
@@ -73,6 +81,18 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseStage').selectOption('');await page.locator('#exerciseSubject').selectOption('');
     await page.locator('#exerciseSearch').fill('Network Security 3');
     assert.ok(await page.locator('#exerciseList a').count()>0);
+    await page.locator('#exerciseSearch').fill('machine learning');
+    assert.ok(await page.locator('#exerciseList a').filter({hasText:'Wazuh SSH'}).count());
+    await page.locator('#exerciseList a').filter({hasText:'Wazuh SSH'}).click();
+    await page.locator('#exerciseContent h1').filter({hasText:'SSH authentication'}).waitFor();
+    assert.match(await page.locator('#exerciseLearning').innerText(),/Complete first/);
+    assert.match(await page.locator('#exerciseLearning').innerText(),/Wazuh: trace the log chain/);
+    await page.locator('#exerciseLearning summary').click();
+    assert.match(await page.locator('#exerciseLearning').innerText(),/Lærlingen/);
+    assert.match(await page.locator('#exerciseLearning').innerText(),/H3 · Information and Cybersecurity 3/);
+    assert.match(await page.locator('#exerciseLearning').innerText(),/H5 · Detection and Response 2/);
+    await page.locator('#exerciseLearning a').filter({hasText:'Wazuh: trace the log chain'}).click();
+    await page.locator('#exerciseContent h1').filter({hasText:'Follow one event'}).waitFor();
     await page.locator('#exerciseSearch').fill('water tank');await page.locator('#exerciseList a').filter({hasText:'OT: water tank'}).click();
     await page.locator('#exerciseContent h1').filter({hasText:'Observe and control'}).waitFor();
     assert.ok(await page.locator('#exerciseContent pre').count()>0);
@@ -100,6 +120,7 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseList a').filter({hasText:'Unsafe content fixture'}).click();
     await page.locator('#exerciseContent h1').filter({hasText:'Untrusted'}).waitFor();
     assert.equal(await page.evaluate(()=>window.pwned),undefined);
+    assert.match(await page.locator('#exerciseLearning').innerText(),/Extra exercise/);
     assert.equal(await page.locator('#exerciseContent script,#exerciseContent iframe,#exerciseContent img,#exerciseContent form,#exerciseContent input,#exerciseContent a[href^="javascript:"]').count(),0);
     assert.match(await page.locator('#exerciseContent pre').innerText(),/<script>example only/);
     assert.equal(await page.locator('#exerciseSearch').count(),1);

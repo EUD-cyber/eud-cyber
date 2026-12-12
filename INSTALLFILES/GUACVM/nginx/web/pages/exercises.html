@@ -28,6 +28,8 @@
       <h1>Exercises</h1>
       <label for="exerciseSearch">Search exercises</label>
       <input id="exerciseSearch" type="search" placeholder="Title, topic or learning objective…">
+      <label for="exercisePlacement">Exercise placement</label>
+      <select id="exercisePlacement"><option value="">All exercises</option><option value="curriculum">Curriculum exercises</option><option value="extra">Extra exercises</option></select>
       <label for="exerciseCategory">Category</label>
       <select id="exerciseCategory"><option value="">All categories</option></select>
       <label for="exerciseStage">Main course (Hx)</label>
@@ -46,6 +48,7 @@
       <p id="exerciseError" role="alert" hidden></p>
       <p id="exercisePageStatus" role="status"></p>
       <div id="exerciseMeta" class="exercise-meta"></div>
+      <section id="exerciseLearning" class="exercise-learning" aria-label="Curriculum and progression" hidden></section>
       <article id="exerciseContent" class="exercise-document" aria-busy="true"><p>Loading overview…</p></article>
     </section>
   </main>
