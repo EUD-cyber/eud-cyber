@@ -4,7 +4,7 @@ on:
     paths:
       - 'INSTALLFILES/DOCKERFILES/OSPF-ANALYSIS/**'
       - 'INSTALLFILES/tests/ospf/**'
-      - 'INSTALLFILES/TESTFILES/OSPF/**'
+      - 'INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK/**'
       - 'EXERCISES/WIRESHARK/OSPF/**'
       - '.github/workflows/ospf-analysis.yml'
   workflow_dispatch:
@@ -23,6 +23,8 @@ jobs:
         run: sudo env DEBIAN_FRONTEND=noninteractive apt-get update && sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
       - name: Generate and verify isolated FRR captures
         run: python INSTALLFILES/tests/ospf/generate.py --output /tmp/ospf-captures
+      - name: Verify published student captures
+        run: python INSTALLFILES/tests/ospf/verify.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

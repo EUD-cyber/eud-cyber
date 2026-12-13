@@ -79,9 +79,9 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseContent h1').filter({hasText:'TLS and mTLS'}).waitFor();
     assert.match(await page.locator('#exerciseMeta').innerText(),/Network Security/);
     await page.goBack();await page.locator('#exerciseContent h1').filter({hasText:'CyberLab exercises'}).waitFor();
-    const newIds=new Set(['cloud-security-transparency','grc-risk-register','proactive-export-control','windows-login-events','windows-logon-wazuh','radius-accounting-session','token-after-password-change','data-breach-tabletop']);
+    const newIds=new Set(['cloud-security-transparency','grc-risk-register','proactive-export-control','windows-login-events','windows-logon-wazuh','radius-accounting-session','token-after-password-change','data-breach-tabletop','ospf-hello','ospf-md5','ospf-faults','ospf-lsa','ospf-areas']);
     const newTasks=Object.entries(metadata).filter(([p,v])=>newIds.has(v.id));
-    assert.equal(newTasks.length,8);
+    assert.equal(newTasks.length,13);
     for(const [path,item] of newTasks) {
       await table.getByRole('link',{name:item.title,exact:true}).click();
       await page.locator('#exerciseContent h1').filter({hasText:item.title}).waitFor();
@@ -92,6 +92,12 @@ const server=http.createServer(async(req,res)=>{
       assert.match(await page.locator('#exerciseLearning').innerText(),/Required knowledge/);
       assert.equal(await page.getByRole('link',{name:'Read this exercise in Danish ↗',exact:true}).getAttribute('href'),item.notion_url);
       if(item.id==='windows-login-events')await page.screenshot({path:'guacvm-evidence/exercises-windows-login.png',fullPage:true});
+      if(item.id.startsWith('ospf-')) {
+        assert.match(await page.locator('#exerciseContent').innerText(),/SHA256 OK/);
+        assert.match(await page.locator('#exerciseContent').innerText(),/ospf\.msg == 1/);
+        if(item.id==='ospf-areas')assert.match(await page.locator('#exerciseLearning').innerText(),/Extra exercise/);
+        if(item.id==='ospf-hello')await page.screenshot({path:'guacvm-evidence/exercises-ospf-hello.png',fullPage:true});
+      }
       await page.goBack();await page.locator('#exerciseContent h1').filter({hasText:'CyberLab exercises'}).waitFor();
     }
     await table.getByRole('link',{name:'Juice Shop',exact:true}).click();
@@ -116,7 +122,7 @@ const server=http.createServer(async(req,res)=>{
     assert.match(await page.locator('#exerciseContent').innerText(),new RegExp('Exercise code: '+exampleCode.replace('.','\\.')));
     await page.locator('#exerciseSearch').fill('');
     await page.locator('#exercisePlacement').selectOption('extra');
-    assert.equal(await page.locator('#exerciseList a').count(),1);
+    assert.equal(await page.locator('#exerciseList a').count(),1+Object.values(metadata).filter(p=>p.placement==='extra').length);
     await page.locator('#exercisePlacement').selectOption('');
     await page.locator('#exerciseStage').selectOption('H5');
     await page.locator('#exerciseSubject').selectOption('Application Security 3');
