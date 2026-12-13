@@ -5,7 +5,7 @@ certificates, while 8443 requires a trusted client certificate. Both serve the
 same harmless marker page. This is a manual, optional lab service on AppSrv01,
 not an automatically installed/running component.
 
-Use the complete [student exercise](../../../EXERCISES/WIRESHARK/TLS-MTLS/README.md).
+Use the complete [student exercise](../../../EXERCISES/PATH/NETSEC/NETSEC-009.03/README.md).
 Client code, marker content and reference captures belong in
 [TESTFILES/TLS-MTLS](../../TESTFILES/TLS-MTLS/README.md).
 

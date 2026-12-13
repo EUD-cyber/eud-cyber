@@ -49,9 +49,9 @@ Example progression:
 ```json
 "progression": {
   "knowledge": ["TCP flows, timestamps and packet-capture permissions."],
-  "required": ["EXERCISES/WIRESHARK/README.md"],
-  "recommended": ["EXERCISES/WAZUH-LOG-CHAIN/README.md"],
-  "next": ["EXERCISES/INCIDENT-TIMELINE/README.md"]
+  "required": ["EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"],
+  "recommended": ["EXERCISES/PATH/LOG/LOG-004.02/README.md"],
+  "next": ["EXERCISES/PATH/LOG/LOG-011.04/README.md"]
 }
 ```
 

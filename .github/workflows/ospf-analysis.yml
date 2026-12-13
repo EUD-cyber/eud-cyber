@@ -5,7 +5,7 @@ on:
       - 'INSTALLFILES/DOCKERFILES/OSPF-ANALYSIS/**'
       - 'INSTALLFILES/tests/ospf/**'
       - 'INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK/**'
-      - 'EXERCISES/WIRESHARK/OSPF/**'
+      - 'EXERCISES/PATH/NETSEC/NETSEC-01*/**'
       - '.github/workflows/ospf-analysis.yml'
   workflow_dispatch:
 permissions:

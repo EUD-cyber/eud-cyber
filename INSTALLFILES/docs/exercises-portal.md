@@ -8,8 +8,13 @@ No GitHub token, browser CDN, extra VM or exercise container is needed.
 ## Content and authoring
 
 Git is the only content source. Add an English exercise at
-`EXERCISES/<topic>/README.md`. Nested pages such as
-`EXERCISES/<topic>/<subtopic>/README.md` are also discovered automatically.
+`EXERCISES/PATH/<primary-area>/<exercise-code>/README.md`, for example
+`EXERCISES/PATH/NETSEC/NETSEC-010.02/README.md`. Each of the nine area folders
+has `index.md` for current tasks and `plan.md` for planned work. These are
+navigation documents, not extra exercises; only exercise READMEs and the shared
+`EXERCISES/README.md` catalogue enter portal page discovery. Shared tasks link
+to their single primary-area folder. Old-to-current paths are recorded in
+`EXERCISES/path-migrations.json`; exercise codes and Notion page IDs are stable.
 Use ASCII letters, numbers, underscores, hyphens and dots in path components;
 no spaces, traversal components or symlinks. `EXERCISES/README.md` is the index.
 Other Markdown files are not separate portal pages: make a subfolder/README for

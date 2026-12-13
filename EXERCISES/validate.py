@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 import sys
+import posixpath
+from urllib.parse import unquote
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'INSTALLFILES/GUACVM/topology-api'))
@@ -73,11 +75,34 @@ def validate(root=ROOT):
             raise ValueError('Missing or invalid exercise code: '+path)
         if code in codes:raise ValueError('Duplicate exercise code: '+code)
         codes.add(code)
+        canonical=f"EXERCISES/PATH/{code.split('-')[0]}/{code}/README.md"
+        if path!=canonical:raise ValueError('Exercise must use its canonical primary-path folder: '+path)
         if item.get('difficulty')!=levels[code.rsplit('.',1)[1]]:
             raise ValueError('Exercise code and difficulty differ: '+path)
         if '**Exercise code:** '+code not in content or not item.get('summary','').startswith(code+' · '):
             raise ValueError('Exercise code must be visible and searchable: '+path)
     validate_learning_paths(metadata, (root/HOME).read_text(encoding='utf-8'))
+    overview=(root/HOME).read_text(encoding='utf-8')
+    if (root/'EXERCISES/PATH/index.md').exists():
+        for area in {code.split('-')[0] for code in codes}:
+            folder=root/'EXERCISES/PATH'/area
+            index=(folder/'index.md').read_text(encoding='utf-8')
+            title=index.splitlines()[0].removeprefix('# ')
+            row=next((line for line in overview.splitlines() if line.startswith('| '+title+' |') and len(line.split('|'))==6),None)
+            if not row or not (folder/'plan.md').is_file():raise ValueError('Missing path progression or plan: '+area)
+            expected={'EXERCISES/'+p for p in re.findall(r'\]\(([^)]+/README.md)\)',row)}
+            actual={posixpath.normpath('EXERCISES/PATH/'+area+'/'+p) for p in re.findall(r'\]\(([^)]+/README.md)\)',index)}-{HOME}
+            if actual!=expected:raise ValueError('Path index and shared progression differ: '+area)
+    for path in (root/'EXERCISES').rglob('*.md'):
+        for raw in re.findall(r'\]\(([^\s)]+)\)',path.read_text(encoding='utf-8')):
+            if re.match(r'[A-Za-z]+:|#|//',raw):continue
+            target=unquote(raw.split('#',1)[0])
+            if not (path.parent/target).exists():raise ValueError('Broken Markdown link: '+str(path.relative_to(root))+': '+raw)
+    migrations=root/'EXERCISES/path-migrations.json'
+    if migrations.exists():
+        old=json.loads(migrations.read_text(encoding='utf-8'))['paths']
+        if len(set(old.values()))!=len(old) or set(old.values())!=set(metadata['pages'])-{HOME}:
+            raise ValueError('Path migration map must identify every canonical exercise exactly once')
     return pages
 
 

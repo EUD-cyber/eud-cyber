@@ -23,7 +23,22 @@ version or its curriculum/progression metadata missing.
   04 Medium / hard, 05 Hard. Match the metadata `difficulty`, English heading/
   code line, and Danish Notion title, `Opgavekode` property and code/level line.
   Keep the code at the start of `summary` so deployed portal search finds it.
-  Keep the descriptive internal `id` and existing paths/Notion IDs stable.
+  Keep the descriptive internal `id`, exercise code and Notion page IDs stable.
+  Store each canonical exercise at
+  `EXERCISES/PATH/<primary-area>/<exercise-code>/README.md`, for example
+  `EXERCISES/PATH/NETSEC/NETSEC-010.02/README.md`. The nine primary-area
+  folders are NETSEC, OFFSEC, APPSEC, DEFSEC, LOG, IAM, DATA, GRC and OT.
+  Each area has `index.md` for current path membership/progression and `plan.md`
+  for future work; `EXERCISES/PATH/index.md` is their shared index. Keep these
+  indexes/plans out of README discovery so they do not become duplicate tasks.
+  Link shared exercises across paths rather than copy or renumber them.
+  For an authorised move, update relative links, Git URLs, metadata/progression,
+  tests/workflow paths, all path indexes and Notion Git references together.
+  Preserve old-reference traceability in `EXERCISES/path-migrations.json`.
+  A Git folder migration does not call for redesigning Notion. Keep its existing
+  path overview, database views, filters and canonical exercise pages; update
+  Git properties/body links and source revisions. Change Notion navigation only
+  when the user explicitly requests that separate change.
   Do not silently change a published code when reassessing difficulty; report
   the proposed change and retain old-reference traceability when it is approved.
 - Choose `placement: "curriculum"` with justified Hx/subject/goal pairs, or
@@ -114,6 +129,8 @@ version or its curriculum/progression metadata missing.
   Report when a changed exercise may need renewed review.
 - Run `python EXERCISES/validate.py` and the Exercises API/browser tests for
   metadata or presentation changes. CI requires metadata for every README.
+  Validate local Markdown links in the path indexes and plans as well, and
+  keep Notion's Danish path navigation consistent with their membership.
 - Keep English Git as the technical source; Notion is the Danish counterpart.
   Synchronization is a publication workflow, not an automatic Notion service.
   If Notion write access is unavailable, finish the local work but explicitly

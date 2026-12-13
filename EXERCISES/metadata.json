@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pages": {
-    "EXERCISES/JUICESHOP/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-001.01/README.md": {
       "title": "Juice Shop",
       "category": "Web security",
       "summary": "APPSEC-001.01 · Investigate web vulnerabilities through controlled challenge requests",
@@ -54,7 +54,7 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/WEB-PROXY/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-003.02/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881189655d41dbaa2660c",
@@ -75,7 +75,7 @@
       },
       "exercise_code": "APPSEC-001.01"
     },
-    "EXERCISES/WEB-WAF-DVWA/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-002.03/README.md": {
       "title": "WAF and DVWA",
       "category": "Web security",
       "summary": "APPSEC-002.03 · Compare normal and malicious requests through a web application firewall",
@@ -144,10 +144,10 @@
           "HTTP, reverse proxies and input-validation attacks."
         ],
         "required": [
-          "EXERCISES/WEB-PROXY/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-003.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/SURICATA/README.md"
+          "EXERCISES/PATH/LOG/LOG-002.03/README.md"
         ],
         "next": []
       },
@@ -169,7 +169,7 @@
       },
       "exercise_code": "APPSEC-002.03"
     },
-    "EXERCISES/KALI-PASSWORD/README.md": {
+    "EXERCISES/PATH/OFFSEC/OFFSEC-001.02/README.md": {
       "title": "Kali password recovery",
       "category": "Investigation",
       "summary": "OFFSEC-001.02 · Recover a training archive password and verify the result",
@@ -237,7 +237,7 @@
       },
       "exercise_code": "OFFSEC-001.02"
     },
-    "EXERCISES/WIRESHARK/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md": {
       "title": "Wireshark: offline and live",
       "category": "Networks",
       "summary": "NETSEC-001.01 · Capture lab traffic and interpret protocols and TCP streams",
@@ -286,9 +286,9 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/WIRESHARK/PLAINTEXT/README.md",
-          "EXERCISES/WIRESHARK/SCANNING/README.md",
-          "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md"
+          "EXERCISES/PATH/LOG/LOG-005.01/README.md",
+          "EXERCISES/PATH/LOG/LOG-009.02/README.md",
+          "EXERCISES/PATH/NETSEC/NETSEC-006.04/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881a894c4c56e38726ec8",
@@ -309,7 +309,7 @@
       },
       "exercise_code": "NETSEC-001.01"
     },
-    "EXERCISES/WAZUH-SSH/README.md": {
+    "EXERCISES/PATH/LOG/LOG-001.05/README.md": {
       "title": "Wazuh SSH anomaly detection",
       "category": "Detection",
       "summary": "LOG-001.05 · Compare SSH activity with anomaly findings and source logs",
@@ -388,13 +388,13 @@
           "SSH authentication events, time buckets and a normal-activity baseline."
         ],
         "required": [
-          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+          "EXERCISES/PATH/LOG/LOG-004.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "next": [
-          "EXERCISES/INCIDENT-TIMELINE/README.md"
+          "EXERCISES/PATH/LOG/LOG-011.04/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a88163b25fe6d67d977848",
@@ -415,7 +415,7 @@
       },
       "exercise_code": "LOG-001.05"
     },
-    "EXERCISES/NETWORK/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-002.02/README.md": {
       "title": "Network segmentation",
       "category": "Networks",
       "summary": "NETSEC-002.02 · Verify segmentation and allowed or rejected traffic across zones",
@@ -468,10 +468,10 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/DNS-FILTERING/README.md",
-          "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md",
-          "EXERCISES/NETWORK/ARP/README.md",
-          "EXERCISES/NETWORK/CHANGE/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-003.03/README.md",
+          "EXERCISES/PATH/NETSEC/NETSEC-005.03/README.md",
+          "EXERCISES/PATH/NETSEC/NETSEC-004.03/README.md",
+          "EXERCISES/PATH/NETSEC/NETSEC-007.03/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881dcbb15f4218f980b46",
@@ -492,7 +492,7 @@
       },
       "exercise_code": "NETSEC-002.02"
     },
-    "EXERCISES/SURICATA/README.md": {
+    "EXERCISES/PATH/LOG/LOG-002.03/README.md": {
       "title": "Suricata IDS",
       "category": "Detection",
       "summary": "LOG-002.03 · Correlate controlled lab traffic with IDS alerts",
@@ -541,14 +541,14 @@
           "Packet capture, routed versus same-VLAN traffic and sensor placement."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [
-          "EXERCISES/NETWORK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-002.02/README.md"
         ],
         "next": [
-          "EXERCISES/IPS/README.md",
-          "EXERCISES/INCIDENT-TIMELINE/README.md"
+          "EXERCISES/PATH/DEFSEC/DEFSEC-001.04/README.md",
+          "EXERCISES/PATH/LOG/LOG-011.04/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881f88d71f3b38f3c9132",
@@ -569,7 +569,7 @@
       },
       "exercise_code": "LOG-002.03"
     },
-    "EXERCISES/RADIUS/README.md": {
+    "EXERCISES/PATH/IAM/IAM-001.03/README.md": {
       "title": "RADIUS and LDAP",
       "category": "Networks",
       "summary": "IAM-001.03 · Test RADIUS authentication and diagnose LDAP or shared-secret failures",
@@ -618,8 +618,8 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/RADIUS/USER-LIFECYCLE/README.md",
-          "EXERCISES/RADIUS/AUTHORIZATION/README.md"
+          "EXERCISES/PATH/IAM/IAM-002.03/README.md",
+          "EXERCISES/PATH/IAM/IAM-003.04/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a8814ea1ccebf3c7abcfe8",
@@ -640,7 +640,7 @@
       },
       "exercise_code": "IAM-001.03"
     },
-    "EXERCISES/IPS/README.md": {
+    "EXERCISES/PATH/DEFSEC/DEFSEC-001.04/README.md": {
       "title": "IPS helper",
       "category": "Detection",
       "summary": "DEFSEC-001.04 · Verify whether an inline control blocks the selected lab traffic",
@@ -673,7 +673,7 @@
           "Difference between passive detection and inline prevention."
         ],
         "required": [
-          "EXERCISES/SURICATA/README.md"
+          "EXERCISES/PATH/LOG/LOG-002.03/README.md"
         ],
         "recommended": [],
         "next": []
@@ -696,7 +696,7 @@
       },
       "exercise_code": "DEFSEC-001.04"
     },
-    "EXERCISES/MRNOBODY/README.md": {
+    "EXERCISES/PATH/OFFSEC/OFFSEC-002.04/README.md": {
       "title": "MrNobody scenarios",
       "category": "Detection",
       "summary": "OFFSEC-002.04 · Correlate a bounded attack scenario with endpoint and network evidence",
@@ -771,10 +771,10 @@
           "Private targets, event timestamps and bounded scenario execution."
         ],
         "required": [
-          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+          "EXERCISES/PATH/LOG/LOG-004.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/SURICATA/README.md"
+          "EXERCISES/PATH/LOG/LOG-002.03/README.md"
         ],
         "next": []
       },
@@ -796,7 +796,7 @@
       },
       "exercise_code": "OFFSEC-002.04"
     },
-    "EXERCISES/TPOT/README.md": {
+    "EXERCISES/PATH/LOG/LOG-003.03/README.md": {
       "title": "T-Pot telemetry",
       "category": "Detection",
       "summary": "LOG-003.03 · Compare controlled lab contacts with honeypot telemetry",
@@ -853,7 +853,7 @@
           "Port scanning, honeypots and uncertainty in event attribution."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [],
         "next": []
@@ -876,7 +876,7 @@
       },
       "exercise_code": "LOG-003.03"
     },
-    "EXERCISES/OPENVAS/README.md": {
+    "EXERCISES/PATH/OFFSEC/OFFSEC-003.04/README.md": {
       "title": "Optional GVM / OpenVAS",
       "category": "Detection",
       "summary": "OFFSEC-003.04 · Assess vulnerability findings against the actual target and service",
@@ -940,7 +940,7 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/NETWORK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-002.02/README.md"
         ],
         "next": []
       },
@@ -962,7 +962,7 @@
       },
       "exercise_code": "OFFSEC-003.04"
     },
-    "EXERCISES/ASR/README.md": {
+    "EXERCISES/PATH/DEFSEC/DEFSEC-002.04/README.md": {
       "title": "Optional Windows ASR / WMI",
       "category": "Detection",
       "summary": "DEFSEC-002.04 · Test an optional Windows protection policy and verify its effect",
@@ -1016,7 +1016,7 @@
       },
       "exercise_code": "DEFSEC-002.04"
     },
-    "EXERCISES/OT-WATER-TANK/README.md": {
+    "EXERCISES/PATH/OT/OT-001.02/README.md": {
       "title": "OT: water tank",
       "category": "OT / ICS",
       "summary": "OT-001.02 · Observe Modbus control changes and the simulated water-tank response",
@@ -1065,16 +1065,16 @@
           "Registers, Modbus TCP and IT/OT zone boundaries."
         ],
         "required": [
-          "EXERCISES/NETWORK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-002.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "next": [
-          "EXERCISES/OT-COOLING/README.md",
-          "EXERCISES/OT-HMI/README.md",
-          "EXERCISES/OT-MQTT/README.md",
-          "EXERCISES/OT-VISUAL-PROCESS/README.md"
+          "EXERCISES/PATH/OT/OT-002.03/README.md",
+          "EXERCISES/PATH/OT/OT-003.03/README.md",
+          "EXERCISES/PATH/OT/OT-004.03/README.md",
+          "EXERCISES/PATH/OT/OT-007.05/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a8818a9d4ed8a59bf682f1",
@@ -1097,7 +1097,7 @@
       },
       "exercise_code": "OT-001.02"
     },
-    "EXERCISES/OT-COOLING/README.md": {
+    "EXERCISES/PATH/OT/OT-002.03/README.md": {
       "title": "OT: cooling loop",
       "category": "OT / ICS",
       "summary": "OT-002.03 · Compare manual and automatic cooling control and alarms",
@@ -1146,7 +1146,7 @@
           "Modbus registers, manual/automatic mode and scaled temperature values."
         ],
         "required": [
-          "EXERCISES/OT-WATER-TANK/README.md"
+          "EXERCISES/PATH/OT/OT-001.02/README.md"
         ],
         "recommended": [],
         "next": []
@@ -1171,7 +1171,7 @@
       },
       "exercise_code": "OT-002.03"
     },
-    "EXERCISES/OT-HMI/README.md": {
+    "EXERCISES/PATH/OT/OT-003.03/README.md": {
       "title": "OT: visual HMI",
       "category": "OT / ICS",
       "summary": "OT-003.03 · Build a cross-zone FUXA HMI",
@@ -1234,10 +1234,10 @@
           "Modbus holding registers, cross-zone connectivity and stale telemetry."
         ],
         "required": [
-          "EXERCISES/OT-WATER-TANK/README.md"
+          "EXERCISES/PATH/OT/OT-001.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "next": []
       },
@@ -1261,7 +1261,7 @@
       },
       "exercise_code": "OT-003.03"
     },
-    "EXERCISES/OT-MQTT/README.md": {
+    "EXERCISES/PATH/OT/OT-004.03/README.md": {
       "title": "OT: MQTT telemetry",
       "category": "OT / ICS",
       "summary": "OT-004.03 · Publish/subscribe across LAN2 and LAN3",
@@ -1308,13 +1308,13 @@
           "Publish/subscribe, JSON payloads and process telemetry."
         ],
         "required": [
-          "EXERCISES/OT-WATER-TANK/README.md"
+          "EXERCISES/PATH/OT/OT-001.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "next": [
-          "EXERCISES/OT-NODERED/README.md"
+          "EXERCISES/PATH/OT/OT-005.04/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a8813c9597e3ace8bb8ef0",
@@ -1337,7 +1337,7 @@
       },
       "exercise_code": "OT-004.03"
     },
-    "EXERCISES/OT-NODERED/README.md": {
+    "EXERCISES/PATH/OT/OT-005.04/README.md": {
       "title": "OT: Node-RED flow",
       "category": "OT / ICS",
       "summary": "OT-005.04 · Parse telemetry and route alarm messages",
@@ -1384,7 +1384,7 @@
           "MQTT topics, JSON fields and conditional flow routing."
         ],
         "required": [
-          "EXERCISES/OT-MQTT/README.md"
+          "EXERCISES/PATH/OT/OT-004.03/README.md"
         ],
         "recommended": [],
         "next": []
@@ -1409,7 +1409,7 @@
       },
       "exercise_code": "OT-005.04"
     },
-    "EXERCISES/OT-OPENPLC/README.md": {
+    "EXERCISES/PATH/OT/OT-006.05/README.md": {
       "title": "OT: OpenPLC extension",
       "category": "OT / ICS",
       "summary": "OT-006.05 · Supply and validate an Editor project",
@@ -1456,7 +1456,7 @@
           "A compatible PLC editor, a harmless project and separated management/process traffic."
         ],
         "required": [
-          "EXERCISES/OT-WATER-TANK/README.md"
+          "EXERCISES/PATH/OT/OT-001.02/README.md"
         ],
         "recommended": [],
         "next": []
@@ -1489,7 +1489,7 @@
       "objectives": [],
       "curriculum": []
     },
-    "EXERCISES/WAZUH-LOG-CHAIN/README.md": {
+    "EXERCISES/PATH/LOG/LOG-004.02/README.md": {
       "title": "Wazuh: trace the log chain",
       "category": "Detection",
       "summary": "LOG-004.02 · Prove local events arrive before interpreting alerts",
@@ -1538,8 +1538,8 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/WAZUH-SSH/README.md",
-          "EXERCISES/WAZUH-FIM/README.md"
+          "EXERCISES/PATH/LOG/LOG-001.05/README.md",
+          "EXERCISES/PATH/LOG/LOG-010.04/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881e19717fe86ce231d40",
@@ -1560,7 +1560,7 @@
       },
       "exercise_code": "LOG-004.02"
     },
-    "EXERCISES/WEB-PROXY/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-003.02/README.md": {
       "title": "Juice Shop: DevTools and web proxy",
       "category": "Web security",
       "summary": "APPSEC-003.02 · Inspect requests, sessions and scanner findings",
@@ -1603,15 +1603,15 @@
           "HTTP, cookies, session tokens and a training account."
         ],
         "required": [
-          "EXERCISES/JUICESHOP/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-001.01/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md",
-          "EXERCISES/WEB-WAF-DVWA/README.md",
-          "EXERCISES/WEB/SQLI/README.md",
-          "EXERCISES/WEB/XSS/README.md",
-          "EXERCISES/WEB/SESSIONS/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-005.04/README.md",
+          "EXERCISES/PATH/APPSEC/APPSEC-002.03/README.md",
+          "EXERCISES/PATH/APPSEC/APPSEC-007.03/README.md",
+          "EXERCISES/PATH/APPSEC/APPSEC-008.03/README.md",
+          "EXERCISES/PATH/APPSEC/APPSEC-009.03/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881cfb714d52920fd73c6",
@@ -1632,7 +1632,7 @@
       },
       "exercise_code": "APPSEC-003.02"
     },
-    "EXERCISES/SBOM/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-004.03/README.md": {
       "title": "Container SBOM and vulnerability triage",
       "category": "Supply chain",
       "summary": "APPSEC-004.03 · Compare inventories and assess actual applicability",
@@ -1664,7 +1664,7 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/JAVA-DEPENDENCIES/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-006.03/README.md"
         ],
         "next": []
       },
@@ -1686,7 +1686,7 @@
       },
       "exercise_code": "APPSEC-004.03"
     },
-    "EXERCISES/LINUX-PRIVILEGES/README.md": {
+    "EXERCISES/PATH/DEFSEC/DEFSEC-003.02/README.md": {
       "title": "Linux least privilege",
       "category": "Host security",
       "summary": "DEFSEC-003.02 · Validate narrow permissions and rejected actions",
@@ -1756,7 +1756,7 @@
       },
       "exercise_code": "DEFSEC-003.02"
     },
-    "EXERCISES/OT-VISUAL-PROCESS/README.md": {
+    "EXERCISES/PATH/OT/OT-007.05/README.md": {
       "title": "OT: visual process and student-built detection",
       "category": "OT / ICS",
       "summary": "OT-007.05 · Observe operation, interruptions and build your own Wazuh detection",
@@ -1796,12 +1796,12 @@
           "Process telemetry, independent observation, JSON logs and controlled recovery."
         ],
         "required": [
-          "EXERCISES/OT-WATER-TANK/README.md",
-          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+          "EXERCISES/PATH/OT/OT-001.02/README.md",
+          "EXERCISES/PATH/LOG/LOG-004.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/OT-COOLING/README.md",
-          "EXERCISES/SURICATA/README.md"
+          "EXERCISES/PATH/OT/OT-002.03/README.md",
+          "EXERCISES/PATH/LOG/LOG-002.03/README.md"
         ],
         "next": []
       },
@@ -1825,7 +1825,7 @@
       },
       "exercise_code": "OT-007.05"
     },
-    "EXERCISES/WIRESHARK/PLAINTEXT/README.md": {
+    "EXERCISES/PATH/LOG/LOG-005.01/README.md": {
       "title": "PCAP: Plaintext authentication",
       "category": "Packet investigation",
       "summary": "LOG-005.01 · Identify plaintext authentication evidence and its limits",
@@ -1872,7 +1872,7 @@
           "HTTP methods, authentication outcomes and TCP streams."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [],
         "next": []
@@ -1895,7 +1895,7 @@
       },
       "exercise_code": "LOG-005.01"
     },
-    "EXERCISES/WIRESHARK/INJECTION/README.md": {
+    "EXERCISES/PATH/LOG/LOG-006.02/README.md": {
       "title": "PCAP: Injection attempts",
       "category": "Packet investigation",
       "summary": "LOG-006.02 · Investigate injection attempts in recorded web traffic",
@@ -1946,10 +1946,10 @@
           "HTTP parameters, injection patterns and response interpretation."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [
-          "EXERCISES/JUICESHOP/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-001.01/README.md"
         ],
         "next": []
       },
@@ -1971,7 +1971,7 @@
       },
       "exercise_code": "LOG-006.02"
     },
-    "EXERCISES/WIRESHARK/ACCESS-CONTROL/README.md": {
+    "EXERCISES/PATH/LOG/LOG-007.04/README.md": {
       "title": "PCAP: Access control",
       "category": "Packet investigation",
       "summary": "LOG-007.04 · Assess access-control evidence in recorded requests and responses",
@@ -2044,10 +2044,10 @@
           "Sessions, intended permissions and HTTP response bodies."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [
-          "EXERCISES/RADIUS/AUTHORIZATION/README.md"
+          "EXERCISES/PATH/IAM/IAM-003.04/README.md"
         ],
         "next": []
       },
@@ -2069,7 +2069,7 @@
       },
       "exercise_code": "LOG-007.04"
     },
-    "EXERCISES/WIRESHARK/MISCONFIGURATION/README.md": {
+    "EXERCISES/PATH/LOG/LOG-008.02/README.md": {
       "title": "PCAP: Misconfiguration and probing",
       "category": "Packet investigation",
       "summary": "LOG-008.02 · Investigate misconfiguration and probing in recorded traffic",
@@ -2118,7 +2118,7 @@
           "HTTP status codes, probing patterns and configuration exposure."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [],
         "next": []
@@ -2141,7 +2141,7 @@
       },
       "exercise_code": "LOG-008.02"
     },
-    "EXERCISES/WIRESHARK/SCANNING/README.md": {
+    "EXERCISES/PATH/LOG/LOG-009.02/README.md": {
       "title": "PCAP: Network scanning",
       "category": "Packet investigation",
       "summary": "LOG-009.02 · Identify network scanning patterns in a saved capture",
@@ -2174,7 +2174,7 @@
           "TCP flags, retransmissions and connection outcomes."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [],
         "next": []
@@ -2197,7 +2197,7 @@
       },
       "exercise_code": "LOG-009.02"
     },
-    "EXERCISES/WAZUH-FIM/README.md": {
+    "EXERCISES/PATH/LOG/LOG-010.04/README.md": {
       "title": "Wazuh file integrity monitoring",
       "category": "Detection",
       "summary": "LOG-010.04 · Trace file changes and build a narrowly scoped detection",
@@ -2260,11 +2260,11 @@
           "File operations, integrity monitoring and initial inventory."
         ],
         "required": [
-          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+          "EXERCISES/PATH/LOG/LOG-004.02/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/INCIDENT-TIMELINE/README.md"
+          "EXERCISES/PATH/LOG/LOG-011.04/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a881aab2e1e9c3c987a8ea",
@@ -2285,7 +2285,7 @@
       },
       "exercise_code": "LOG-010.04"
     },
-    "EXERCISES/INCIDENT-TIMELINE/README.md": {
+    "EXERCISES/PATH/LOG/LOG-011.04/README.md": {
       "title": "Correlate a lab incident timeline",
       "category": "Investigation",
       "summary": "LOG-011.04 · Connect scanning, web, SSH and sudo evidence across sensors",
@@ -2326,12 +2326,12 @@
           "UTC timestamps, endpoint identity, network flows and evidence uncertainty."
         ],
         "required": [
-          "EXERCISES/WAZUH-LOG-CHAIN/README.md",
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/LOG/LOG-004.02/README.md",
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [
-          "EXERCISES/SURICATA/README.md",
-          "EXERCISES/WAZUH-FIM/README.md"
+          "EXERCISES/PATH/LOG/LOG-002.03/README.md",
+          "EXERCISES/PATH/LOG/LOG-010.04/README.md"
         ],
         "next": []
       },
@@ -2353,7 +2353,7 @@
       },
       "exercise_code": "LOG-011.04"
     },
-    "EXERCISES/DNS-FILTERING/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-003.03/README.md": {
       "title": "DNS filtering and firewall policy",
       "category": "Networks",
       "summary": "NETSEC-003.03 · Compare name resolution with connection enforcement",
@@ -2384,10 +2384,10 @@
           "DNS resolvers, caching, direct IP access and stateful policy."
         ],
         "required": [
-          "EXERCISES/NETWORK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-002.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "next": []
       },
@@ -2409,7 +2409,7 @@
       },
       "exercise_code": "NETSEC-003.03"
     },
-    "EXERCISES/NETWORK/ARP/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-004.03/README.md": {
       "title": "ARP observation and controlled manipulation",
       "category": "Networks",
       "summary": "NETSEC-004.03 · Observe neighbor changes and validate a limited mitigation",
@@ -2456,8 +2456,8 @@
           "Ethernet, ARP neighbors and same-subnet forwarding."
         ],
         "required": [
-          "EXERCISES/NETWORK/README.md",
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-002.02/README.md",
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [],
         "next": []
@@ -2480,7 +2480,7 @@
       },
       "exercise_code": "NETSEC-004.03"
     },
-    "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-005.03/README.md": {
       "title": "Publish a service with a zone policy",
       "category": "Networks",
       "summary": "NETSEC-005.03 · Validate NAT and a least-access traffic matrix",
@@ -2529,7 +2529,7 @@
           "NAT, ingress interfaces, server listening addresses and traffic matrices."
         ],
         "required": [
-          "EXERCISES/NETWORK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-002.02/README.md"
         ],
         "recommended": [],
         "next": []
@@ -2552,7 +2552,7 @@
       },
       "exercise_code": "NETSEC-005.03"
     },
-    "EXERCISES/RADIUS/USER-LIFECYCLE/README.md": {
+    "EXERCISES/PATH/IAM/IAM-002.03/README.md": {
       "title": "LDAP user lifecycle through RADIUS",
       "category": "Networks",
       "summary": "IAM-002.03 · Create, test and disable an exercise identity",
@@ -2599,7 +2599,7 @@
           "Directory schema, direct binds and fresh versus existing sessions."
         ],
         "required": [
-          "EXERCISES/RADIUS/README.md"
+          "EXERCISES/PATH/IAM/IAM-001.03/README.md"
         ],
         "recommended": [],
         "next": []
@@ -2622,7 +2622,7 @@
       },
       "exercise_code": "IAM-002.03"
     },
-    "EXERCISES/RADIUS/AUTHORIZATION/README.md": {
+    "EXERCISES/PATH/IAM/IAM-003.04/README.md": {
       "title": "Authentication versus authorization",
       "category": "Networks",
       "summary": "IAM-003.04 · Prove which operations an authenticated identity may perform",
@@ -2685,10 +2685,10 @@
           "Authentication backends, application roles and permission matrices."
         ],
         "required": [
-          "EXERCISES/RADIUS/README.md"
+          "EXERCISES/PATH/IAM/IAM-001.03/README.md"
         ],
         "recommended": [
-          "EXERCISES/LINUX-PRIVILEGES/README.md"
+          "EXERCISES/PATH/DEFSEC/DEFSEC-003.02/README.md"
         ],
         "next": []
       },
@@ -2710,7 +2710,7 @@
       },
       "exercise_code": "IAM-003.04"
     },
-    "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-005.04/README.md": {
       "title": "Juice Shop business logic and role enforcement",
       "category": "Web security",
       "summary": "APPSEC-005.04 · Investigate payment, quantity and registration decisions",
@@ -2765,7 +2765,7 @@
           "Request replay, role enforcement and normal checkout/registration flows."
         ],
         "required": [
-          "EXERCISES/WEB-PROXY/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-003.02/README.md"
         ],
         "recommended": [],
         "next": []
@@ -2788,7 +2788,7 @@
       },
       "exercise_code": "APPSEC-005.04"
     },
-    "EXERCISES/JAVA-DEPENDENCIES/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-006.03/README.md": {
       "title": "Java dependency vulnerability triage",
       "category": "Supply chain",
       "summary": "APPSEC-006.03 · Assess a saved report and compare a fresh dependency scan",
@@ -2836,10 +2836,10 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/JUICESHOP/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-001.01/README.md"
         ],
         "next": [
-          "EXERCISES/SBOM/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-004.03/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/434b5effe0a88175a651dd9903189738",
@@ -2860,7 +2860,7 @@
       },
       "exercise_code": "APPSEC-006.03"
     },
-    "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-006.04/README.md": {
       "title": "TLS analysis with session keys",
       "category": "Networks",
       "summary": "NETSEC-006.04 · Compare encrypted metadata and authorized decrypted content",
@@ -2907,10 +2907,10 @@
           "TLS sessions, browser key logs and private handling of session secrets."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [
-          "EXERCISES/WIRESHARK/PLAINTEXT/README.md"
+          "EXERCISES/PATH/LOG/LOG-005.01/README.md"
         ],
         "next": []
       },
@@ -2932,7 +2932,7 @@
       },
       "exercise_code": "NETSEC-006.04"
     },
-    "EXERCISES/BACKUP/PLAN/README.md": {
+    "EXERCISES/PATH/DATA/DATA-001.02/README.md": {
       "id": "backup-plan",
       "title": "Design and verify a small backup",
       "title_da": "Planlæg og verificér en lille backup",
@@ -2958,7 +2958,7 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/BACKUP/RESTORE/README.md"
+          "EXERCISES/PATH/DATA/DATA-002.03/README.md"
         ]
       },
       "preparation": {
@@ -2980,7 +2980,7 @@
       },
       "exercise_code": "DATA-001.02"
     },
-    "EXERCISES/BACKUP/RESTORE/README.md": {
+    "EXERCISES/PATH/DATA/DATA-002.03/README.md": {
       "id": "backup-restore",
       "title": "Restore data and test the result",
       "title_da": "Gendan data og kontrollér resultatet",
@@ -3005,11 +3005,11 @@
           "Archive paths, hash verification, ownership and recovery objectives."
         ],
         "required": [
-          "EXERCISES/BACKUP/PLAN/README.md"
+          "EXERCISES/PATH/DATA/DATA-001.02/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/BACKUP/RECOVERY-PLAN/README.md"
+          "EXERCISES/PATH/DATA/DATA-003.04/README.md"
         ]
       },
       "preparation": {
@@ -3031,7 +3031,7 @@
       },
       "exercise_code": "DATA-002.03"
     },
-    "EXERCISES/BACKUP/RECOVERY-PLAN/README.md": {
+    "EXERCISES/PATH/DATA/DATA-003.04/README.md": {
       "id": "backup-recovery-plan",
       "title": "Recovery plan and continuity tabletop",
       "title_da": "Beredskabsplan og øvelse i fortsat drift",
@@ -3072,7 +3072,7 @@
           "RPO/RTO, evidence preservation, escalation and the difference between recovery and eradication."
         ],
         "required": [
-          "EXERCISES/BACKUP/RESTORE/README.md"
+          "EXERCISES/PATH/DATA/DATA-002.03/README.md"
         ],
         "recommended": [],
         "next": []
@@ -3096,7 +3096,7 @@
       },
       "exercise_code": "DATA-003.04"
     },
-    "EXERCISES/RISK/ASSETS-CIA/README.md": {
+    "EXERCISES/PATH/GRC/GRC-001.01/README.md": {
       "id": "risk-assets-cia",
       "title": "Asset inventory and CIA impact",
       "title_da": "Assetoversigt og CIA-konsekvenser",
@@ -3130,7 +3130,7 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/RISK/CIS-CONTROL/README.md"
+          "EXERCISES/PATH/GRC/GRC-002.03/README.md"
         ]
       },
       "preparation": {
@@ -3150,7 +3150,7 @@
       },
       "exercise_code": "GRC-001.01"
     },
-    "EXERCISES/RISK/CIS-CONTROL/README.md": {
+    "EXERCISES/PATH/GRC/GRC-002.03/README.md": {
       "id": "risk-cis-control",
       "title": "Assess a risk and verify one hardening control",
       "title_da": "Vurdér en risiko og verificér én hardeningkontrol",
@@ -3183,11 +3183,11 @@
           "Risk statements, likelihood/impact, Linux administration and baseline/retest evidence."
         ],
         "required": [
-          "EXERCISES/RISK/ASSETS-CIA/README.md"
+          "EXERCISES/PATH/GRC/GRC-001.01/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/RISK/PRIORITISATION/README.md"
+          "EXERCISES/PATH/GRC/GRC-003.04/README.md"
         ]
       },
       "preparation": {
@@ -3207,7 +3207,7 @@
       },
       "exercise_code": "GRC-002.03"
     },
-    "EXERCISES/RISK/PRIORITISATION/README.md": {
+    "EXERCISES/PATH/GRC/GRC-003.04/README.md": {
       "id": "risk-prioritisation",
       "title": "Prioritise security improvements for management",
       "title_da": "Prioritér sikkerhedsforbedringer til ledelsen",
@@ -3239,7 +3239,7 @@
           "Asset criticality, vulnerability applicability, residual risk and evidence quality."
         ],
         "required": [
-          "EXERCISES/RISK/CIS-CONTROL/README.md"
+          "EXERCISES/PATH/GRC/GRC-002.03/README.md"
         ],
         "recommended": [],
         "next": []
@@ -3263,7 +3263,7 @@
       },
       "exercise_code": "GRC-003.04"
     },
-    "EXERCISES/NETWORK/CHANGE/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-007.03/README.md": {
       "id": "network-change",
       "title": "Network change with acceptance tests and rollback",
       "title_da": "Netværksændring med accepttest og rollback",
@@ -3287,11 +3287,11 @@
           "Stateful policy, interface direction, configuration exports and positive/negative testing."
         ],
         "required": [
-          "EXERCISES/NETWORK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-002.02/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/NETWORK/AUDIT/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-008.04/README.md"
         ]
       },
       "preparation": {
@@ -3311,7 +3311,7 @@
       },
       "exercise_code": "NETSEC-007.03"
     },
-    "EXERCISES/NETWORK/AUDIT/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-008.04/README.md": {
       "id": "network-audit",
       "title": "Evidence-based network security audit",
       "title_da": "Evidensbaseret sikkerhedsaudit af netværket",
@@ -3336,7 +3336,7 @@
           "Network topology, traffic matrices, control requirements and change evidence."
         ],
         "required": [
-          "EXERCISES/NETWORK/CHANGE/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-007.03/README.md"
         ],
         "recommended": [],
         "next": []
@@ -3358,7 +3358,7 @@
       },
       "exercise_code": "NETSEC-008.04"
     },
-    "EXERCISES/WEB/SQLI/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-007.03/README.md": {
       "id": "web-sqli",
       "title": "Juice Shop: investigate SQL injection",
       "title_da": "Juice Shop – undersøg SQL-injektion",
@@ -3383,11 +3383,11 @@
           "HTTP parameters, SQL query intent and normal versus modified requests."
         ],
         "required": [
-          "EXERCISES/WEB-PROXY/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-003.02/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/WEB/ZAP-WAF/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-010.04/README.md"
         ]
       },
       "preparation": {
@@ -3407,7 +3407,7 @@
       },
       "exercise_code": "APPSEC-007.03"
     },
-    "EXERCISES/WEB/XSS/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-008.03/README.md": {
       "id": "web-xss",
       "title": "Juice Shop: input, output and browser execution",
       "title_da": "Juice Shop – input, output og browserudførelse",
@@ -3432,7 +3432,7 @@
           "Browser DOM, request/response inspection and the difference between text and executable markup."
         ],
         "required": [
-          "EXERCISES/WEB-PROXY/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-003.02/README.md"
         ],
         "recommended": [],
         "next": []
@@ -3454,7 +3454,7 @@
       },
       "exercise_code": "APPSEC-008.03"
     },
-    "EXERCISES/WEB/SESSIONS/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-009.03/README.md": {
       "id": "web-sessions",
       "title": "Juice Shop: session and token boundaries",
       "title_da": "Juice Shop – sessioner og tokengrænser",
@@ -3487,7 +3487,7 @@
           "Cookies, bearer tokens, authentication, authorization and clean browser sessions."
         ],
         "required": [
-          "EXERCISES/WEB-PROXY/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-003.02/README.md"
         ],
         "recommended": [],
         "next": []
@@ -3509,7 +3509,7 @@
       },
       "exercise_code": "APPSEC-009.03"
     },
-    "EXERCISES/WEB/ZAP-WAF/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-010.04/README.md": {
       "id": "web-zap-waf",
       "title": "Scoped ZAP findings and WAF comparison",
       "title_da": "Afgrænsede ZAP-fund og WAF-sammenligning",
@@ -3541,11 +3541,11 @@
           "Proxy contexts, active versus passive scanning, WAF rules and false-positive validation."
         ],
         "required": [
-          "EXERCISES/WEB-WAF-DVWA/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-002.03/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/WEB/SECURE-DESIGN/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-011.05/README.md"
         ]
       },
       "preparation": {
@@ -3565,7 +3565,7 @@
       },
       "exercise_code": "APPSEC-010.04"
     },
-    "EXERCISES/WEB/SECURE-DESIGN/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-011.05/README.md": {
       "id": "web-secure-design",
       "title": "Security design and error-handling review",
       "title_da": "Sikkerhedsdesign og review af fejlhåndtering",
@@ -3591,7 +3591,7 @@
           "Trust boundaries, session controls, input validation, error responses and policy requirements."
         ],
         "required": [
-          "EXERCISES/WEB/SESSIONS/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-009.03/README.md"
         ],
         "recommended": [],
         "next": []
@@ -3613,7 +3613,7 @@
       },
       "exercise_code": "APPSEC-011.05"
     },
-    "EXERCISES/ENDPOINT/INVENTORY/README.md": {
+    "EXERCISES/PATH/DEFSEC/DEFSEC-004.01/README.md": {
       "id": "endpoint-inventory",
       "title": "Endpoint inventory and update baseline",
       "title_da": "Endpointinventar og opdateringsbaseline",
@@ -3640,7 +3640,7 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/ENDPOINT/POLICY/README.md"
+          "EXERCISES/PATH/DEFSEC/DEFSEC-005.03/README.md"
         ]
       },
       "preparation": {
@@ -3660,7 +3660,7 @@
       },
       "exercise_code": "DEFSEC-004.01"
     },
-    "EXERCISES/ENDPOINT/POLICY/README.md": {
+    "EXERCISES/PATH/DEFSEC/DEFSEC-005.03/README.md": {
       "id": "endpoint-policy",
       "title": "Verify an endpoint policy with positive and negative tests",
       "title_da": "Verificér endpointpolitik med positive og negative test",
@@ -3685,12 +3685,12 @@
           "Endpoint baseline, least privilege and measurable policy requirements."
         ],
         "required": [
-          "EXERCISES/ENDPOINT/INVENTORY/README.md",
-          "EXERCISES/LINUX-PRIVILEGES/README.md"
+          "EXERCISES/PATH/DEFSEC/DEFSEC-004.01/README.md",
+          "EXERCISES/PATH/DEFSEC/DEFSEC-003.02/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/ENDPOINT/BYOD/README.md"
+          "EXERCISES/PATH/DEFSEC/DEFSEC-006.03/README.md"
         ]
       },
       "preparation": {
@@ -3712,7 +3712,7 @@
       },
       "exercise_code": "DEFSEC-005.03"
     },
-    "EXERCISES/ENDPOINT/BYOD/README.md": {
+    "EXERCISES/PATH/DEFSEC/DEFSEC-006.03/README.md": {
       "id": "endpoint-byod",
       "title": "BYOD risk, compliance and staff guidance",
       "title_da": "BYOD-risiko, compliance og medarbejdervejledning",
@@ -3746,7 +3746,7 @@
           "Endpoint policies, identity lifecycle, user privacy and separation of technical and organizational controls."
         ],
         "required": [
-          "EXERCISES/ENDPOINT/POLICY/README.md"
+          "EXERCISES/PATH/DEFSEC/DEFSEC-005.03/README.md"
         ],
         "recommended": [],
         "next": []
@@ -3768,7 +3768,7 @@
       },
       "exercise_code": "DEFSEC-006.03"
     },
-    "EXERCISES/INCIDENT/OBSERVATION/README.md": {
+    "EXERCISES/PATH/LOG/LOG-012.02/README.md": {
       "id": "incident-observation",
       "title": "Observe and report a known security event",
       "title_da": "Observer og rapportér en kendt sikkerhedshændelse",
@@ -3800,11 +3800,11 @@
           "SSH outcomes, event timestamps and the local-to-SIEM collection chain."
         ],
         "required": [
-          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+          "EXERCISES/PATH/LOG/LOG-004.02/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/INCIDENT/INVESTIGATION/README.md"
+          "EXERCISES/PATH/LOG/LOG-013.04/README.md"
         ]
       },
       "preparation": {
@@ -3824,7 +3824,7 @@
       },
       "exercise_code": "LOG-012.02"
     },
-    "EXERCISES/INCIDENT/INVESTIGATION/README.md": {
+    "EXERCISES/PATH/LOG/LOG-013.04/README.md": {
       "id": "incident-investigation",
       "title": "Investigate, contain and verify recovery",
       "title_da": "Undersøg, begræns og verificér genopretning",
@@ -3864,12 +3864,12 @@
           "Evidence preservation, change approval and a factual event timeline."
         ],
         "required": [
-          "EXERCISES/INCIDENT/OBSERVATION/README.md",
-          "EXERCISES/NETWORK/CHANGE/README.md"
+          "EXERCISES/PATH/LOG/LOG-012.02/README.md",
+          "EXERCISES/PATH/NETSEC/NETSEC-007.03/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/INCIDENT/HANDOVER/README.md"
+          "EXERCISES/PATH/LOG/LOG-014.05/README.md"
         ]
       },
       "preparation": {
@@ -3889,7 +3889,7 @@
       },
       "exercise_code": "LOG-013.04"
     },
-    "EXERCISES/INCIDENT/HANDOVER/README.md": {
+    "EXERCISES/PATH/LOG/LOG-014.05/README.md": {
       "id": "incident-handover",
       "title": "Escalation, specialist handover and lessons learned",
       "title_da": "Eskalering, specialisthandover og læring",
@@ -3922,8 +3922,8 @@
           "Confidence in evidence, incident severity, response ownership and secure evidence handling."
         ],
         "required": [
-          "EXERCISES/INCIDENT/INVESTIGATION/README.md",
-          "EXERCISES/INCIDENT-TIMELINE/README.md"
+          "EXERCISES/PATH/LOG/LOG-013.04/README.md",
+          "EXERCISES/PATH/LOG/LOG-011.04/README.md"
         ],
         "recommended": [],
         "next": []
@@ -3945,7 +3945,7 @@
       },
       "exercise_code": "LOG-014.05"
     },
-    "EXERCISES/WIRESHARK/TLS-MTLS/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-009.03/README.md": {
       "title": "Apache TLS and mTLS: before and after client import",
       "title_da": "Apache TLS og mTLS: før og efter klientimport",
       "id": "wireshark-apache-tls-mtls",
@@ -3993,13 +3993,13 @@
           "TCP flows, TLS certificate chains, Docker Compose and Wireshark display filters."
         ],
         "required": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "recommended": [
-          "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-006.04/README.md"
         ],
         "next": [
-          "EXERCISES/RADIUS/AUTHORIZATION/README.md"
+          "EXERCISES/PATH/IAM/IAM-003.04/README.md"
         ]
       },
       "preparation": {
@@ -4019,7 +4019,7 @@
       },
       "exercise_code": "NETSEC-009.03"
     },
-    "EXERCISES/CLOUD/SHARED-RESPONSIBILITY/README.md": {
+    "EXERCISES/PATH/GRC/GRC-004.01/README.md": {
       "id": "cloud-security-transparency",
       "title": "Cloud security: responsibility and evidence",
       "title_da": "Cloud-sikkerhed: ansvar og dokumentation",
@@ -4053,10 +4053,10 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/RISK/ASSETS-CIA/README.md"
+          "EXERCISES/PATH/GRC/GRC-001.01/README.md"
         ],
         "next": [
-          "EXERCISES/GRC/RISK-REGISTER/README.md"
+          "EXERCISES/PATH/GRC/GRC-005.03/README.md"
         ]
       },
       "preparation": {
@@ -4075,7 +4075,7 @@
       },
       "exercise_code": "GRC-004.01"
     },
-    "EXERCISES/GRC/RISK-REGISTER/README.md": {
+    "EXERCISES/PATH/GRC/GRC-005.03/README.md": {
       "id": "grc-risk-register",
       "title": "Record a risk, control and evidence in a GRC tool",
       "title_da": "Registrér risiko, kontrol og dokumentation i et GRC-værktøj",
@@ -4108,13 +4108,13 @@
           "Risk statements, likelihood/impact, control ownership and residual risk."
         ],
         "required": [
-          "EXERCISES/RISK/ASSETS-CIA/README.md"
+          "EXERCISES/PATH/GRC/GRC-001.01/README.md"
         ],
         "recommended": [
-          "EXERCISES/CLOUD/SHARED-RESPONSIBILITY/README.md"
+          "EXERCISES/PATH/GRC/GRC-004.01/README.md"
         ],
         "next": [
-          "EXERCISES/RISK/PRIORITISATION/README.md"
+          "EXERCISES/PATH/GRC/GRC-003.04/README.md"
         ]
       },
       "preparation": {
@@ -4133,7 +4133,7 @@
       },
       "exercise_code": "GRC-005.03"
     },
-    "EXERCISES/DEFENCE/PROACTIVE-CONTROL/README.md": {
+    "EXERCISES/PATH/DEFSEC/DEFSEC-007.03/README.md": {
       "id": "proactive-export-control",
       "title": "Replace repeated permission fixes with a preventive export control",
       "title_da": "Erstat gentagne rettighedsrettelser med en forebyggende eksportkontrol",
@@ -4166,13 +4166,13 @@
           "Linux file modes, umask, Python basics and a before/after test."
         ],
         "required": [
-          "EXERCISES/LINUX-PRIVILEGES/README.md"
+          "EXERCISES/PATH/DEFSEC/DEFSEC-003.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/RISK/CIS-CONTROL/README.md"
+          "EXERCISES/PATH/GRC/GRC-002.03/README.md"
         ],
         "next": [
-          "EXERCISES/RISK/PRIORITISATION/README.md"
+          "EXERCISES/PATH/GRC/GRC-003.04/README.md"
         ]
       },
       "preparation": {
@@ -4193,7 +4193,7 @@
       },
       "exercise_code": "DEFSEC-007.03"
     },
-    "EXERCISES/WINDOWS/LOGIN-EVENTS/README.md": {
+    "EXERCISES/PATH/LOG/LOG-015.01/README.md": {
       "id": "windows-login-events",
       "title": "Find successful and failed Windows logons",
       "title_da": "Find vellykkede og fejlede Windows-login",
@@ -4220,7 +4220,7 @@
         "required": [],
         "recommended": [],
         "next": [
-          "EXERCISES/WINDOWS/WAZUH-LOGIN/README.md"
+          "EXERCISES/PATH/LOG/LOG-016.03/README.md"
         ]
       },
       "preparation": {
@@ -4239,7 +4239,7 @@
       },
       "exercise_code": "LOG-015.01"
     },
-    "EXERCISES/RADIUS/ACCOUNTING/README.md": {
+    "EXERCISES/PATH/IAM/IAM-004.03/README.md": {
       "id": "radius-accounting-session",
       "title": "Trace a simulated session with RADIUS accounting",
       "title_da": "Følg en simuleret session med RADIUS accounting",
@@ -4272,11 +4272,11 @@
           "RADIUS client/server roles, shared secrets, UDP and the AAA distinction."
         ],
         "required": [
-          "EXERCISES/RADIUS/README.md"
+          "EXERCISES/PATH/IAM/IAM-001.03/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/RADIUS/AUTHORIZATION/README.md"
+          "EXERCISES/PATH/IAM/IAM-003.04/README.md"
         ]
       },
       "preparation": {
@@ -4295,7 +4295,7 @@
       },
       "exercise_code": "IAM-004.03"
     },
-    "EXERCISES/WEB/TOKEN-REVOCATION/README.md": {
+    "EXERCISES/PATH/APPSEC/APPSEC-012.03/README.md": {
       "id": "token-after-password-change",
       "title": "Does an old token survive a password change?",
       "title_da": "Virker et gammelt token efter kodeordsskift?",
@@ -4338,13 +4338,13 @@
           "HTTP, bearer tokens, authentication, browser sessions and proxy replay."
         ],
         "required": [
-          "EXERCISES/WEB-PROXY/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-003.02/README.md"
         ],
         "recommended": [
-          "EXERCISES/WEB/SESSIONS/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-009.03/README.md"
         ],
         "next": [
-          "EXERCISES/WEB/SECURE-DESIGN/README.md"
+          "EXERCISES/PATH/APPSEC/APPSEC-011.05/README.md"
         ]
       },
       "preparation": {
@@ -4363,7 +4363,7 @@
       },
       "exercise_code": "APPSEC-012.03"
     },
-    "EXERCISES/DATA/BREACH-CASE/README.md": {
+    "EXERCISES/PATH/DATA/DATA-004.05/README.md": {
       "id": "data-breach-tabletop",
       "title": "Assess a data breach and rehearse the response",
       "title_da": "Vurdér et databrud og afprøv håndteringen",
@@ -4389,11 +4389,11 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/RISK/ASSETS-CIA/README.md",
-          "EXERCISES/INCIDENT/OBSERVATION/README.md"
+          "EXERCISES/PATH/GRC/GRC-001.01/README.md",
+          "EXERCISES/PATH/LOG/LOG-012.02/README.md"
         ],
         "next": [
-          "EXERCISES/INCIDENT/HANDOVER/README.md"
+          "EXERCISES/PATH/LOG/LOG-014.05/README.md"
         ]
       },
       "preparation": {
@@ -4412,7 +4412,7 @@
       },
       "exercise_code": "DATA-004.05"
     },
-    "EXERCISES/WINDOWS/WAZUH-LOGIN/README.md": {
+    "EXERCISES/PATH/LOG/LOG-016.03/README.md": {
       "id": "windows-logon-wazuh",
       "title": "Trace Windows logons from the endpoint to Wazuh",
       "title_da": "Følg Windows-login fra endpoint til Wazuh",
@@ -4445,12 +4445,12 @@
           "Windows Security records, Wazuh agents, UTC and basic network troubleshooting."
         ],
         "required": [
-          "EXERCISES/WINDOWS/LOGIN-EVENTS/README.md",
-          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+          "EXERCISES/PATH/LOG/LOG-015.01/README.md",
+          "EXERCISES/PATH/LOG/LOG-004.02/README.md"
         ],
         "recommended": [],
         "next": [
-          "EXERCISES/INCIDENT-TIMELINE/README.md"
+          "EXERCISES/PATH/LOG/LOG-011.04/README.md"
         ]
       },
       "preparation": {
@@ -4469,7 +4469,7 @@
       },
       "exercise_code": "LOG-016.03"
     },
-    "EXERCISES/WIRESHARK/OSPF/HELLO/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-010.02/README.md": {
       "title": "OSPF: from Hello to adjacency",
       "category": "Network security",
       "summary": "NETSEC-010.02 · Separate OSPF from normal traffic and reconstruct neighbor discovery and database exchange.",
@@ -4503,10 +4503,10 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/WIRESHARK/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-001.01/README.md"
         ],
         "next": [
-          "EXERCISES/WIRESHARK/OSPF/MD5/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-011.03/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/435b5effe0a88155ba70c01ec26a3930",
@@ -4527,7 +4527,7 @@
       },
       "exercise_code": "NETSEC-010.02"
     },
-    "EXERCISES/WIRESHARK/OSPF/MD5/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-011.03/README.md": {
       "title": "OSPF: audit MD5 authentication",
       "category": "Network security",
       "summary": "NETSEC-011.03 · Compare unauthenticated, accepted MD5 and rejected MD5 exchanges; report authentication limits.",
@@ -4568,10 +4568,10 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/WIRESHARK/OSPF/HELLO/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-010.02/README.md"
         ],
         "next": [
-          "EXERCISES/WIRESHARK/OSPF/FAULTS/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-012.03/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/435b5effe0a881a5901af8f7dc568b43",
@@ -4592,7 +4592,7 @@
       },
       "exercise_code": "NETSEC-011.03"
     },
-    "EXERCISES/WIRESHARK/OSPF/FAULTS/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-012.03/README.md": {
       "title": "OSPF: diagnose area, mask and subnet faults",
       "category": "Network security",
       "summary": "NETSEC-012.03 · Diagnose three failed adjacencies from packet evidence and propose one change per fault.",
@@ -4625,10 +4625,10 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/WIRESHARK/OSPF/HELLO/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-010.02/README.md"
         ],
         "next": [
-          "EXERCISES/WIRESHARK/OSPF/LSA/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-013.04/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/435b5effe0a88191b0bfe64a4e30f141",
@@ -4649,7 +4649,7 @@
       },
       "exercise_code": "NETSEC-012.03"
     },
-    "EXERCISES/WIRESHARK/OSPF/LSA/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-013.04/README.md": {
       "title": "OSPF: trace LSA types 1–5 across areas",
       "category": "Network security",
       "summary": "NETSEC-013.04 · Associate each LSA with its origin, area scope and purpose using two capture points.",
@@ -4684,10 +4684,10 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/WIRESHARK/OSPF/HELLO/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-010.02/README.md"
         ],
         "next": [
-          "EXERCISES/WIRESHARK/OSPF/AREAS/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-014.05/README.md"
         ]
       },
       "notion_url": "https://www.notion.so/435b5effe0a88195b50cdf8bb9d2f4f5",
@@ -4708,7 +4708,7 @@
       },
       "exercise_code": "NETSEC-013.04"
     },
-    "EXERCISES/WIRESHARK/OSPF/AREAS/README.md": {
+    "EXERCISES/PATH/NETSEC/NETSEC-014.05/README.md": {
       "title": "OSPF: compare stub, NSSA and totally NSSA",
       "category": "Network security",
       "summary": "NETSEC-014.05 · Compare normal, stub, totally stub, NSSA and totally NSSA; trace Type 7 to Type 5.",
@@ -4725,8 +4725,8 @@
         ],
         "required": [],
         "recommended": [
-          "EXERCISES/WIRESHARK/OSPF/HELLO/README.md",
-          "EXERCISES/WIRESHARK/OSPF/LSA/README.md"
+          "EXERCISES/PATH/NETSEC/NETSEC-010.02/README.md",
+          "EXERCISES/PATH/NETSEC/NETSEC-013.04/README.md"
         ],
         "next": []
       },

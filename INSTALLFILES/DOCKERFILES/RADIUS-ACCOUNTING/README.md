@@ -67,4 +67,4 @@ project name consistently, e.g. `sudo docker compose -p accounting-second ...`.
 Delete only your own lab secret file when the lab is retired. Never apply this
 project's broad client range to a production or host-exposed RADIUS server.
 
-See the [student exercise](../../../EXERCISES/RADIUS/ACCOUNTING/README.md).
+See the [student exercise](../../../EXERCISES/PATH/IAM/IAM-004.03/README.md).

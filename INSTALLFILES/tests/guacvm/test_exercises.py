@@ -194,17 +194,17 @@ class ExerciseTests(unittest.TestCase):
         meta=json.loads((ROOT.parent/'EXERCISES/metadata.json').read_text(encoding='utf-8'))
         pages=lambda:[dict(path=p) for p in meta['pages']]
         resolved=exercise_metadata.annotate(pages(),meta,strict=True)
-        ssh=next(p for p in resolved if p['path']=='EXERCISES/WAZUH-SSH/README.md')
+        ssh=next(p for p in resolved if p['path']=='EXERCISES/PATH/LOG/LOG-001.05/README.md')
         self.assertTrue(any(t['stage']=='H3' and any(g['number']==6 and 'machine learning' in g['text'] for g in t['goals']) for t in ssh['curriculum']))
-        self.assertEqual(ssh['progression']['required'],['EXERCISES/WAZUH-LOG-CHAIN/README.md'])
+        self.assertEqual(ssh['progression']['required'],['EXERCISES/PATH/LOG/LOG-004.02/README.md'])
         for change in ('unknown_goal','wrong_pair','missing_knowledge','broken_link','self_link','cycle'):
-            broken=copy.deepcopy(meta);item=broken['pages']['EXERCISES/WAZUH-SSH/README.md']
+            broken=copy.deepcopy(meta);item=broken['pages']['EXERCISES/PATH/LOG/LOG-001.05/README.md']
             if change=='unknown_goal':item['curriculum'][0]['goals']=[99]
             if change=='wrong_pair':item['curriculum'][0]['subject']='Application Security 3'
             if change=='missing_knowledge':item['progression'].pop('knowledge')
             if change=='broken_link':item['progression']['required']=['EXERCISES/MISSING/README.md']
-            if change=='self_link':item['progression']['required']=['EXERCISES/WAZUH-SSH/README.md']
-            if change=='cycle':broken['pages']['EXERCISES/WAZUH-LOG-CHAIN/README.md']['progression']['required']=['EXERCISES/WAZUH-SSH/README.md']
+            if change=='self_link':item['progression']['required']=['EXERCISES/PATH/LOG/LOG-001.05/README.md']
+            if change=='cycle':broken['pages']['EXERCISES/PATH/LOG/LOG-004.02/README.md']['progression']['required']=['EXERCISES/PATH/LOG/LOG-001.05/README.md']
             with self.subTest(change=change),self.assertRaises(ValueError):
                 exercise_metadata.annotate(pages(),broken,strict=True)
 
@@ -217,11 +217,11 @@ class ExerciseTests(unittest.TestCase):
     def test_extra_exercise_needs_reason_and_progression_but_no_forced_goals(self):
         import copy
         meta=json.loads((ROOT.parent/'EXERCISES/metadata.json').read_text(encoding='utf-8'))
-        item=meta['pages']['EXERCISES/OT-OPENPLC/README.md']
+        item=meta['pages']['EXERCISES/PATH/OT/OT-006.05/README.md']
         item.update(placement='extra',placement_reason='Optional enrichment without a direct curriculum claim.',curriculum=[])
         pages=lambda:[dict(path=p) for p in meta['pages']]
         result=exercise_metadata.annotate(pages(),meta,strict=True)
-        extra=next(p for p in result if p['path']=='EXERCISES/OT-OPENPLC/README.md')
+        extra=next(p for p in result if p['path']=='EXERCISES/PATH/OT/OT-006.05/README.md')
         self.assertEqual(extra['curriculum'],[]);self.assertEqual(extra['placement'],'extra')
         item['placement_reason']=''
         with self.assertRaises(ValueError):exercise_metadata.annotate(pages(),meta,strict=True)
@@ -231,29 +231,29 @@ class ExerciseTests(unittest.TestCase):
         spec=importlib.util.spec_from_file_location('validate_exercises',ROOT.parent/'EXERCISES/validate.py')
         validator=importlib.util.module_from_spec(spec);spec.loader.exec_module(validator)
         with tempfile.TemporaryDirectory() as directory:
-            target=Path(directory);(target/'EXERCISES/TASK').mkdir(parents=True)
-            (target/'EXERCISES/README.md').write_text('# Overview\n\n## Learning paths\n\n[Task](TASK/README.md)\n')
-            (target/'EXERCISES/TASK/README.md').write_text('# Task')
-            meta=dict(version=1,pages={'EXERCISES/README.md':{},'EXERCISES/TASK/README.md':dict(id='task',title_da='Opgave',placement='extra',placement_reason='Enrichment',curriculum=[],progression=dict(knowledge=['Basic IP'],required=[],recommended=[],next=[]))})
+            target=Path(directory);(target/'EXERCISES/PATH/DEFSEC/DEFSEC-001.01').mkdir(parents=True)
+            (target/'EXERCISES/README.md').write_text('# Overview\n\n## Learning paths\n\n[Task](PATH/DEFSEC/DEFSEC-001.01/README.md)\n')
+            (target/'EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md').write_text('# Task')
+            meta=dict(version=1,pages={'EXERCISES/README.md':{},'EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md':dict(id='task',title_da='Opgave',placement='extra',placement_reason='Enrichment',curriculum=[],progression=dict(knowledge=['Basic IP'],required=[],recommended=[],next=[]))})
             file=target/'EXERCISES/metadata.json';file.write_text(json.dumps(meta))
             with self.assertRaises(ValueError):validator.validate(target)
-            meta['pages']['EXERCISES/TASK/README.md']['notion_url']='https://www.notion.so/434b5effe0a881318c5ff0c2666965a8'
+            meta['pages']['EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md']['notion_url']='https://www.notion.so/434b5effe0a881318c5ff0c2666965a8'
             file.write_text(json.dumps(meta))
             with self.assertRaisesRegex(ValueError,'preparation'):validator.validate(target)
             preparation='Select the required Ubuntu test VM, verify its assigned lab network, install the listed tools, start only the exercise service, check a normal response and reset the test files afterwards.'
-            meta['pages']['EXERCISES/TASK/README.md']['preparation']={'en':preparation,'da':'Vælg den nødvendige Ubuntu-testmaskine, kontrollér dens labnetværk, installér de angivne værktøjer, start kun opgavens tjeneste, kontrollér et normalt svar og ryd testfilerne op bagefter.'}
-            (target/'EXERCISES/TASK/README.md').write_text('# Task\n\n## CyberLab preparation\n\n'+preparation,encoding='utf-8')
+            meta['pages']['EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md']['preparation']={'en':preparation,'da':'Vælg den nødvendige Ubuntu-testmaskine, kontrollér dens labnetværk, installér de angivne værktøjer, start kun opgavens tjeneste, kontrollér et normalt svar og ryd testfilerne op bagefter.'}
+            (target/'EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md').write_text('# Task\n\n## CyberLab preparation\n\n'+preparation,encoding='utf-8')
             file.write_text(json.dumps(meta))
             with self.assertRaisesRegex(ValueError,'lab requirements'):validator.validate(target)
             requirements={'en':['Ubuntu test VM and guest-console access.'],'da':['Ubuntu-test-VM og adgang via gæstekonsol.']}
-            meta['pages']['EXERCISES/TASK/README.md']['lab_requirements']=requirements
+            meta['pages']['EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md']['lab_requirements']=requirements
             block='## Lab requirements\n\n- '+requirements['en'][0]+'\n\n'
-            (target/'EXERCISES/TASK/README.md').write_text('# Task\n\n'+block+'## CyberLab preparation\n\n'+preparation,encoding='utf-8')
+            (target/'EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md').write_text('# Task\n\n'+block+'## CyberLab preparation\n\n'+preparation,encoding='utf-8')
             file.write_text(json.dumps(meta))
             with self.assertRaisesRegex(ValueError,'exercise code'):validator.validate(target)
-            task=meta['pages']['EXERCISES/TASK/README.md']
+            task=meta['pages']['EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md']
             task.update(exercise_code='DEFSEC-001.01',difficulty='Easy',summary='DEFSEC-001.01 · Synthetic task')
-            doc=target/'EXERCISES/TASK/README.md'
+            doc=target/'EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md'
             doc.write_text('# Task\n\n**Exercise code:** DEFSEC-001.01\n\n'+block+'## CyberLab preparation\n\n'+preparation,encoding='utf-8')
             file.write_text(json.dumps(meta));self.assertEqual(len(validator.validate(target)),2)
             task['difficulty']='Hard';file.write_text(json.dumps(meta))
@@ -262,7 +262,7 @@ class ExerciseTests(unittest.TestCase):
             requirements['da']=[];file.write_text(json.dumps(meta))
             with self.assertRaisesRegex(ValueError,'lab requirements'):validator.validate(target)
             requirements['da']=['Ubuntu-test-VM og adgang via gæstekonsol.'];file.write_text(json.dumps(meta))
-            (target/'EXERCISES/TASK/README.md').write_text('# Task',encoding='utf-8')
+            (target/'EXERCISES/PATH/DEFSEC/DEFSEC-001.01/README.md').write_text('# Task',encoding='utf-8')
             with self.assertRaisesRegex(ValueError,'differ'):validator.validate(target)
 
 
