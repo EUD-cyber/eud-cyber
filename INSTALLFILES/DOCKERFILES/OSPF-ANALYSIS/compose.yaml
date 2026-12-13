@@ -49,10 +49,10 @@ services:
 networks:
   branch:
     internal: true
-    ipam: {config: [{subnet: 10.210.10.0/24}]}
+    ipam: {config: [{subnet: 10.210.10.0/24, gateway: 10.210.10.254}]}
   backbone:
     internal: true
-    ipam: {config: [{subnet: 10.210.0.0/24}]}
+    ipam: {config: [{subnet: 10.210.0.0/24, gateway: 10.210.0.254}]}
   remote:
     internal: true
-    ipam: {config: [{subnet: 10.210.20.0/24}]}
+    ipam: {config: [{subnet: 10.210.20.0/24, gateway: 10.210.20.254}]}
