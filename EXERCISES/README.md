@@ -88,10 +88,34 @@ filters; learning paths below suggest a progression through the same library.
 
 ## Learning paths
 
-The library now contains 59 exercises. A learning path is a suggested sequence
-of separate exercises in one area; the links below open the same exercise
-folders as the complete library above. All current exercises appear in at least
-one path. These are recommended routes, not mandatory bundles or completion records.
+Choose one of the nine subject areas below. Each path suggests a progression
+through separate exercises, and every exercise keeps its own folder, preparation,
+tasks, evidence and cleanup. The 59 current exercises all appear in at least one
+path. Some appear in several areas because the same practical task trains more
+than one skill. These are recommended routes, not mandatory bundles or completion
+records. The [Danish learning-path overview in Notion](https://www.notion.so/435b5effe0a881ac8629cffc63710562)
+provides access to the Danish material.
+
+### Subject areas and focus
+
+| Learning path | What you practise |
+|---|---|
+| Networks and network security | Understand traffic, verify segmentation and firewall policy, inspect packets, compare TLS/mTLS, and validate changes. |
+| Offensive security | Investigate authorised lab targets, recognise scanning, test selected weaknesses, and document evidence and limits. |
+| Web and application security | Inspect HTTP, test input/session/role boundaries, assess dependencies, and compare application behaviour with WAF findings. |
+| Defensive security and hardening | Establish endpoint baselines, apply least privilege and protection policies, and verify that controls actually work. |
+| Log analysis, detection and incident response | Prove log collection, analyse endpoint/network evidence, test detections, and investigate, contain and hand over incidents. |
+| Identity and access management | Manage identities, distinguish authentication from authorisation, test permissions, and verify certificate-based client identity. |
+| Data security and recovery | Identify exposed data, use encrypted transport, plan backups, verify restoration, and rehearse recovery priorities. |
+| GRC, risk and security management | Assess assets and risks, verify controls, prioritise improvements, and document policies, changes and continuity decisions. |
+| OT and IoT security | Observe simulated industrial processes and telemetry, build HMI/automation flows, and detect controlled process changes. |
+
+The focus describes the direction of each path, not a claim that the current
+exercises cover every topic in the area. OT work currently uses simulated
+processes; it is not a complete IoT-device-management course. GRC currently
+emphasises risk and evidence; a dedicated GRC-tool or regulatory case is future work.
+
+### Suggested progression
 
 Read each exercise's CyberLab preparation and **Complete first** requirements.
 Hard prerequisites take precedence over this overview and can belong to another
@@ -99,20 +123,29 @@ area. Optional services and hardware must be prepared explicitly.
 
 | Path | Foundation | Applied work | Advanced work |
 |---|---|---|---|
-| Backup | [Plan](BACKUP/PLAN/README.md) | [Restore and verify](BACKUP/RESTORE/README.md) | [Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md) |
-| Risk | [Assets and CIA](RISK/ASSETS-CIA/README.md) | [Risk and CIS control](RISK/CIS-CONTROL/README.md) | [Prioritise improvements](RISK/PRIORITISATION/README.md) |
-| Networks | [Segmentation](NETWORK/README.md) | [ARP](NETWORK/ARP/README.md)<br>[DNS and firewall](DNS-FILTERING/README.md)<br>[Publish a service](NETWORK/SERVICE-PUBLISHING/README.md)<br>[Change and rollback](NETWORK/CHANGE/README.md) | [Network audit](NETWORK/AUDIT/README.md) |
-| Traffic analysis and TLS | [Wireshark introduction](WIRESHARK/README.md) | [Plaintext](WIRESHARK/PLAINTEXT/README.md)<br>[Scanning](WIRESHARK/SCANNING/README.md)<br>[Injection evidence](WIRESHARK/INJECTION/README.md)<br>[Access-control evidence](WIRESHARK/ACCESS-CONTROL/README.md)<br>[Misconfiguration](WIRESHARK/MISCONFIGURATION/README.md) | [TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>[Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) |
-| Web security | [Juice Shop introduction](JUICESHOP/README.md)<br>[DevTools and proxy](WEB-PROXY/README.md)<br>[Sessions and tokens](WEB/SESSIONS/README.md) | [SQL injection](WEB/SQLI/README.md)<br>[Browser execution](WEB/XSS/README.md)<br>[Business logic](JUICESHOP/BUSINESS-LOGIC/README.md) | [WAF and DVWA](WEB-WAF-DVWA/README.md)<br>[ZAP and WAF comparison](WEB/ZAP-WAF/README.md)<br>[Security design review](WEB/SECURE-DESIGN/README.md) |
-| Passwords and access | [Password recovery](KALI-PASSWORD/README.md) | [Least privilege](LINUX-PRIVILEGES/README.md)<br>[RADIUS and LDAP](RADIUS/README.md)<br>[User lifecycle](RADIUS/USER-LIFECYCLE/README.md) | [Authentication vs authorization](RADIUS/AUTHORIZATION/README.md) |
-| Endpoints | [Inventory and updates](ENDPOINT/INVENTORY/README.md) | [Policy verification](ENDPOINT/POLICY/README.md)<br>[Optional Windows ASR](ASR/README.md) | [BYOD risk and guidance](ENDPOINT/BYOD/README.md) |
-| Detection and incident response | [Verify the log chain](WAZUH-LOG-CHAIN/README.md)<br>[Suricata IDS](SURICATA/README.md)<br>[Observe and report](INCIDENT/OBSERVATION/README.md) | [SSH anomalies](WAZUH-SSH/README.md)<br>[File integrity](WAZUH-FIM/README.md)<br>[Inline blocking](IPS/README.md)<br>[Honeypot telemetry](TPOT/README.md)<br>[Bounded scenarios](MRNOBODY/README.md)<br>[Investigate and contain](INCIDENT/INVESTIGATION/README.md) | [Correlate a timeline](INCIDENT-TIMELINE/README.md)<br>[Escalation and handover](INCIDENT/HANDOVER/README.md) |
-| Vulnerability assessment | [Inventory and SBOM](SBOM/README.md) | [Dependency triage](JAVA-DEPENDENCIES/README.md) | [Optional GVM assessment](OPENVAS/README.md) |
-| OT and telemetry | [Water tank](OT-WATER-TANK/README.md)<br>[Cooling control](OT-COOLING/README.md)<br>[MQTT telemetry](OT-MQTT/README.md) | [Visual HMI](OT-HMI/README.md)<br>[Node-RED](OT-NODERED/README.md) | [Optional OpenPLC project](OT-OPENPLC/README.md)<br>[Visual process and detection](OT-VISUAL-PROCESS/README.md) |
+| Networks and network security | [Segmentation](NETWORK/README.md)<br>[Wireshark introduction](WIRESHARK/README.md) | [ARP](NETWORK/ARP/README.md)<br>[DNS and firewall](DNS-FILTERING/README.md)<br>[Publish a service](NETWORK/SERVICE-PUBLISHING/README.md)<br>[TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>[Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) | [Change and rollback](NETWORK/CHANGE/README.md)<br>[Network audit](NETWORK/AUDIT/README.md) |
+| Offensive security | [Juice Shop introduction](JUICESHOP/README.md)<br>[DevTools and proxy](WEB-PROXY/README.md)<br>[Password recovery](KALI-PASSWORD/README.md) | [Scanning evidence in a PCAP](WIRESHARK/SCANNING/README.md)<br>[SQL injection](WEB/SQLI/README.md)<br>[Browser execution](WEB/XSS/README.md)<br>[Business logic](JUICESHOP/BUSINESS-LOGIC/README.md) | [Optional GVM assessment](OPENVAS/README.md)<br>[Bounded attack and evidence scenarios](MRNOBODY/README.md) |
+| Web and application security | [Juice Shop introduction](JUICESHOP/README.md)<br>[DevTools and proxy](WEB-PROXY/README.md)<br>[Sessions and tokens](WEB/SESSIONS/README.md) | [SQL injection](WEB/SQLI/README.md)<br>[Browser execution](WEB/XSS/README.md)<br>[Business logic](JUICESHOP/BUSINESS-LOGIC/README.md)<br>[WAF and DVWA](WEB-WAF-DVWA/README.md) | [ZAP and WAF comparison](WEB/ZAP-WAF/README.md)<br>[Container SBOM](SBOM/README.md)<br>[Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>[Security design review](WEB/SECURE-DESIGN/README.md) |
+| Defensive security and hardening | [Endpoint inventory and updates](ENDPOINT/INVENTORY/README.md)<br>[Least privilege](LINUX-PRIVILEGES/README.md)<br>[Segmentation](NETWORK/README.md) | [Endpoint policy verification](ENDPOINT/POLICY/README.md)<br>[Optional Windows ASR](ASR/README.md)<br>[DNS and firewall](DNS-FILTERING/README.md)<br>[Container SBOM](SBOM/README.md)<br>[Java dependency triage](JAVA-DEPENDENCIES/README.md) | [Inline blocking](IPS/README.md)<br>[Change and rollback](NETWORK/CHANGE/README.md)<br>[Network audit](NETWORK/AUDIT/README.md)<br>[BYOD risk and guidance](ENDPOINT/BYOD/README.md) |
+| Log analysis, detection and incident response | [Wireshark introduction](WIRESHARK/README.md)<br>[Verify the log chain](WAZUH-LOG-CHAIN/README.md)<br>[Observe and report](INCIDENT/OBSERVATION/README.md) | [Plaintext evidence](WIRESHARK/PLAINTEXT/README.md)<br>[Scanning evidence](WIRESHARK/SCANNING/README.md)<br>[Injection evidence](WIRESHARK/INJECTION/README.md)<br>[Access-control evidence](WIRESHARK/ACCESS-CONTROL/README.md)<br>[Misconfiguration evidence](WIRESHARK/MISCONFIGURATION/README.md)<br>[Suricata IDS](SURICATA/README.md)<br>[SSH anomalies](WAZUH-SSH/README.md)<br>[File integrity](WAZUH-FIM/README.md)<br>[Honeypot telemetry](TPOT/README.md) | [Bounded scenarios](MRNOBODY/README.md)<br>[Correlate a timeline](INCIDENT-TIMELINE/README.md)<br>[Investigate and contain](INCIDENT/INVESTIGATION/README.md)<br>[Escalation and handover](INCIDENT/HANDOVER/README.md) |
+| Identity and access management | [RADIUS and LDAP](RADIUS/README.md)<br>[Least privilege](LINUX-PRIVILEGES/README.md) | [User lifecycle](RADIUS/USER-LIFECYCLE/README.md)<br>[Authentication vs authorization](RADIUS/AUTHORIZATION/README.md) | [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md)<br>[Sessions and tokens](WEB/SESSIONS/README.md) |
+| Data security and recovery | [Backup plan](BACKUP/PLAN/README.md)<br>[Assets and CIA](RISK/ASSETS-CIA/README.md) | [Restore and verify](BACKUP/RESTORE/README.md)<br>[Plaintext exposure](WIRESHARK/PLAINTEXT/README.md)<br>[TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>[Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) | [Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md) |
+| GRC, risk and security management | [Assets and CIA](RISK/ASSETS-CIA/README.md) | [Risk and CIS control](RISK/CIS-CONTROL/README.md)<br>[Prioritise improvements](RISK/PRIORITISATION/README.md)<br>[BYOD risk and guidance](ENDPOINT/BYOD/README.md) | [Change and rollback](NETWORK/CHANGE/README.md)<br>[Network audit](NETWORK/AUDIT/README.md)<br>[Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md)<br>[Escalation and lessons learned](INCIDENT/HANDOVER/README.md) |
+| OT and IoT security | [Water tank](OT-WATER-TANK/README.md)<br>[Cooling control](OT-COOLING/README.md)<br>[MQTT telemetry](OT-MQTT/README.md) | [Visual HMI](OT-HMI/README.md)<br>[Node-RED](OT-NODERED/README.md) | [Optional OpenPLC project](OT-OPENPLC/README.md)<br>[Visual process and detection](OT-VISUAL-PROCESS/README.md) |
 
 Foundation/applied/advanced describe the suggested learning sequence, not H3/H4/H5
 placement or difficulty certification. Use the actual course/subject filters for
 curriculum alignment. Completing a path does not certify full goal achievement.
+
+Choose an individual exercise when you already have its prerequisites. New
+exercises should remain small and independently selectable, ranging from simple
+observations to more demanding investigations. Difficulty belongs to the task,
+not automatically to its position in a path or its Hx placement.
+
+An exercise needs a justified direct subject/goal link to be a curriculum task.
+Otherwise it belongs under **Extra exercises**, with a reason and a relevant path.
+Path membership alone never creates a curriculum claim. Theory/wiki links can
+be added later; the current exercises must explain what is needed to start.
 
 New and revised exercises must be reviewed against these paths and their own
 progression links. The publication validator rejects missing membership or broken

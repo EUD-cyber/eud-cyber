@@ -53,6 +53,18 @@ const server=http.createServer(async(req,res)=>{
     assert.equal(await table.getByRole('link',{name:'Apache TLS and mTLS: before and after client import',exact:true}).count(),1);
     assert.equal(await table.locator('a').filter({hasText:'Design and verify a small backup'}).count(),1);
     assert.equal(await table.getByRole('link',{name:'Juice Shop',exact:true}).count(),1);
+    // Both path tables render the agreed areas; path links open original tasks.
+    const pathNames=['Networks and network security','Offensive security','Web and application security','Defensive security and hardening','Log analysis, detection and incident response','Identity and access management','Data security and recovery','GRC, risk and security management','OT and IoT security'];
+    const focus=page.locator('#exerciseContent table').nth(1);
+    const routes=page.locator('#exerciseContent table').nth(2);
+    assert.equal(await focus.locator('tbody tr').count(),9);
+    assert.equal(await routes.locator('tbody tr').count(),9);
+    for(const name of pathNames) {
+      assert.equal(await focus.getByRole('cell',{name,exact:true}).count(),1);
+      assert.equal(await routes.getByRole('cell',{name,exact:true}).count(),1);
+    }
+    const routeTargets=await routes.locator('a').evaluateAll(links=>links.map(a=>new URLSearchParams(new URL(a.href).hash.slice(1)).get('page')));
+    assert.deepEqual([...new Set(routeTargets)].sort(),Object.keys(metadata).filter(p=>p!=='EXERCISES/README.md').sort());
     fs.mkdirSync('guacvm-evidence',{recursive:true});
     await page.screenshot({path:'guacvm-evidence/exercises-overview-desktop.png',fullPage:true});
     await page.setViewportSize({width:390,height:844});
@@ -60,6 +72,10 @@ const server=http.createServer(async(req,res)=>{
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.screenshot({path:'guacvm-evidence/exercises-overview-mobile.png',fullPage:true});
     await page.setViewportSize({width:1440,height:1000});
+    await routes.locator('tr').filter({has:page.getByRole('cell',{name:'Identity and access management',exact:true})}).getByRole('link',{name:'Apache TLS and mTLS',exact:true}).click();
+    await page.locator('#exerciseContent h1').filter({hasText:'TLS and mTLS'}).waitFor();
+    assert.match(await page.locator('#exerciseMeta').innerText(),/Network Security/);
+    await page.goBack();await page.locator('#exerciseContent h1').filter({hasText:'CyberLab exercises'}).waitFor();
     await table.getByRole('link',{name:'Juice Shop',exact:true}).click();
     await page.locator('#exerciseList').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.getElementById('exerciseContent').getAttribute('aria-busy')==='false');
