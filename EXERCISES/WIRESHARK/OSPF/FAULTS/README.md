@@ -56,6 +56,27 @@ Preserve original downloads and hashes; save notes/screenshots separately. Close
 the offline files when finished. If you chose regeneration, its script tears
 down its own isolated Compose project; follow its README if interrupted.
 
+## Files in this exercise
+
+| File | OSPF content |
+|---|---|
+| `01-branch.pcapng` | Area 10 without authentication: Hello, DR/BDR election, adjacency/database exchange and LSA types 1–5. |
+| `04-branch.pcapng` | Area-ID mismatch: compare the two routers’ OSPF headers and failed neighbor progress. |
+| `05-branch.pcapng` | Mask mismatch: /24 versus /25 in Hello on broadcast Ethernet. |
+| `06-branch.pcapng` | Subnet mismatch: matching /24 masks but interface IPs in different subnets on the same Ethernet. |
+
+Every file also contains **normal traffic**, generated while OSPF runs:
+HTTP on TCP/80 (`/health`, `/orders`, `/help`), HTTPS/TLS on TCP/443
+(`/api/inventory`, encrypted), DNS queries/replies for `training-web.lab` on
+UDP/53, ICMP Echo request/reply, and a TCP echo service on port 9000. R2
+10.210.0.2 communicates with web server 10.210.10.100 through R1, so both
+capture points see these conversations. ARP resolution is additionally present
+in the branch files; it is absent from the supplied backbone files.
+Normal non-OSPF traffic is the majority. Use `!ospf`, `http`, `tls`, `dns`,
+`icmp` and `tcp.port == 9000` to inspect it. HTTPS is carried inside TLS/TCP;
+these protocol counts overlap. A working background conversation does not
+prove that a failed R1/R3 adjacency succeeded.
+
 ## Prerequisites and progression
 
 **Knowledge:** IPv4 subnetting, router/interface addresses, and basic Wireshark display filters. OSPF Hello, Router ID, area, DR/BDR and database exchange, from experience or the recommended Hello exercise.
@@ -133,7 +154,8 @@ Useful fields: `ospf.area_id`, `ospf.auth.type`, `ospf.hello.network_mask`,
 1. Use `01-branch.pcapng` as the working baseline. Files `04-branch.pcapng`,
    `05-branch.pcapng` and `06-branch.pcapng` contain three different failures:
    wrong area, wrong interface mask and an address in another subnet on the
-   same Ethernet segment. Determine the mapping from evidence, not filenames.
+   same Ethernet segment. Treat the file descriptions as hypotheses: demonstrate
+   each diagnosis with actual field values and frame evidence, not its label.
 2. For R1 and R3 in each file record IP source, Router ID, Area ID, Hello mask,
    Hello/Dead timers, authentication type, listed neighbors and packet types.
    Useful filters: `ospf.msg == 1`, `ospf.area_id == 0.0.0.10`,

@@ -91,7 +91,9 @@ class Lab:
 
 def fields(path,filter,field):
     result=subprocess.run(['tshark','-r',str(path),'-Y',filter,'-T','fields','-e',field],
-                           text=True,capture_output=True,check=True)
+                           text=True,capture_output=True)
+    if result.returncode:
+        raise RuntimeError(f'TShark could not read {path.name} (exit {result.returncode}): {result.stderr.strip()}')
     return [s for s in result.stdout.splitlines() if s]
 
 

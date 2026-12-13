@@ -56,6 +56,33 @@ Preserve original downloads and hashes; save notes/screenshots separately. Close
 the offline files when finished. If you chose regeneration, its script tears
 down its own isolated Compose project; follow its README if interrupted.
 
+## Files in this exercise
+
+| File | OSPF content |
+|---|---|
+| `01-branch.pcapng` | Area 10 without authentication: Hello, DR/BDR election, adjacency/database exchange and LSA types 1–5. |
+| `01-backbone.pcapng` | The normal scenario at area 0: compare LSA origins and scope across the ABR. |
+| `07-branch.pcapng` | Stub area: LSA types 1/2/3 and default; no Type 4/5 in area 10. |
+| `07-backbone.pcapng` | Backbone during the stub scenario: information outside the restricted branch area. |
+| `08-branch.pcapng` | Totally stub: intra-area LSAs and Type 3 default; nondefault Type 3 summaries suppressed. |
+| `08-backbone.pcapng` | Backbone during totally stub: contrast its LSAs with the branch’s restricted view. |
+| `09-branch.pcapng` | NSSA: intra/inter-area information and a local external prefix advertised as Type 7. |
+| `09-backbone.pcapng` | NSSA backbone: the local external prefix after Type 7-to-Type 5 translation at the ABR. |
+| `10-branch.pcapng` | Totally NSSA: local Type 7 retained, nondefault Type 3 suppressed, Type 3 default present. |
+| `10-backbone.pcapng` | Totally NSSA backbone: translated Type 5 for comparison with the branch’s Type 7. |
+
+Every file also contains **normal traffic**, generated while OSPF runs:
+HTTP on TCP/80 (`/health`, `/orders`, `/help`), HTTPS/TLS on TCP/443
+(`/api/inventory`, encrypted), DNS queries/replies for `training-web.lab` on
+UDP/53, ICMP Echo request/reply, and a TCP echo service on port 9000. R2
+10.210.0.2 communicates with web server 10.210.10.100 through R1, so both
+capture points see these conversations. ARP resolution is additionally present
+in the branch files; it is absent from the supplied backbone files.
+Normal non-OSPF traffic is the majority. Use `!ospf`, `http`, `tls`, `dns`,
+`icmp` and `tcp.port == 9000` to inspect it. HTTPS is carried inside TLS/TCP;
+these protocol counts overlap. A working background conversation does not
+prove that a failed R1/R3 adjacency succeeded.
+
 ## Prerequisites and progression
 
 **Knowledge:** IPv4 subnetting, router/interface addresses, and basic Wireshark display filters. OSPF Hello, Router ID, area, DR/BDR and database exchange, from experience or the recommended Hello exercise. OSPF LSA types 1–5, ABR/ASBR roles and a routing table; use the recommended LSA exercise if needed.

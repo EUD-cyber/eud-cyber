@@ -21,15 +21,49 @@ checks. Use the reviewed commit instead of `main` for repeatable classes.
 No ZIP is needed. Instructor configuration snapshots are separate from this
 student data folder.
 
-| Files | Scenario | Exercise |
-|---|---|---|
-| [01-branch](01-branch.pcapng), [01-backbone](01-backbone.pcapng) | Normal area, no authentication | NETSEC-010.02 / NETSEC-013.04 |
-| [02-branch](02-branch.pcapng), [03-branch](03-branch.pcapng) | Matching MD5 and failed MD5 | NETSEC-011.03 |
-| [04-branch](04-branch.pcapng), [05-branch](05-branch.pcapng), [06-branch](06-branch.pcapng) | Three adjacency faults; diagnose individually | NETSEC-012.03 |
-| [07-branch](07-branch.pcapng), [07-backbone](07-backbone.pcapng) | Stub | NETSEC-014.05 |
-| [08-branch](08-branch.pcapng), [08-backbone](08-backbone.pcapng) | Totally stub | NETSEC-014.05 |
-| [09-branch](09-branch.pcapng), [09-backbone](09-backbone.pcapng) | NSSA | NETSEC-014.05 |
-| [10-branch](10-branch.pcapng), [10-backbone](10-backbone.pcapng) | Totally NSSA | NETSEC-014.05 |
+## The 15 individual files
+
+Every row below also includes the normal traffic described in the next section.
+Scenario descriptions are starting hypotheses: students must substantiate them
+with actual fields and frame evidence rather than repeat a label.
+
+| No. | File | OSPF content | Exercise |
+|---|---|---|---|
+| 1 | [01-branch.pcapng](01-branch.pcapng) | Area 10 without auth: Hello, DR/BDR election, adjacency/database exchange, LSA types 1–5 | NETSEC-010.02 / NETSEC-013.04 |
+| 2 | [01-backbone.pcapng](01-backbone.pcapng) | Normal scenario at area 0: compare LSA origin and scope across the ABR | NETSEC-013.04 |
+| 3 | [02-branch.pcapng](02-branch.pcapng) | Matching MD5 keys: successful adjacency/database exchange; OSPF remains readable | NETSEC-011.03 |
+| 4 | [03-branch.pcapng](03-branch.pcapng) | Different MD5 keys: continuing Hello without successful adjacency/database exchange | NETSEC-011.03 |
+| 5 | [04-branch.pcapng](04-branch.pcapng) | Area-ID mismatch: different OSPF header areas and no neighbor progress | NETSEC-012.03 |
+| 6 | [05-branch.pcapng](05-branch.pcapng) | Mask mismatch: /24 versus /25 in Hello on broadcast Ethernet | NETSEC-012.03 |
+| 7 | [06-branch.pcapng](06-branch.pcapng) | Subnet mismatch: equal /24 masks but interface IPs in different subnets on the same Ethernet | NETSEC-012.03 |
+| 8 | [07-branch.pcapng](07-branch.pcapng) | Stub: Type 1/2/3 and default; no Type 4/5 in area 10 | NETSEC-014.05 |
+| 9 | [07-backbone.pcapng](07-backbone.pcapng) | Backbone during stub: routing information outside the restricted branch area | NETSEC-014.05 |
+| 10 | [08-branch.pcapng](08-branch.pcapng) | Totally stub: intra-area LSAs and Type 3 default; nondefault Type 3 summaries suppressed | NETSEC-014.05 |
+| 11 | [08-backbone.pcapng](08-backbone.pcapng) | Backbone during totally stub: compare its LSAs with the restricted branch view | NETSEC-014.05 |
+| 12 | [09-branch.pcapng](09-branch.pcapng) | NSSA: Type 1/2/3 plus a locally redistributed external prefix as Type 7 | NETSEC-014.05 |
+| 13 | [09-backbone.pcapng](09-backbone.pcapng) | NSSA backbone: the local prefix after Type 7-to-Type 5 translation at the ABR | NETSEC-014.05 |
+| 14 | [10-branch.pcapng](10-branch.pcapng) | Totally NSSA: local Type 7 retained, nondefault Type 3 suppressed, Type 3 default present | NETSEC-014.05 |
+| 15 | [10-backbone.pcapng](10-backbone.pcapng) | Totally NSSA backbone: translated Type 5 compared with the branch's Type 7 | NETSEC-014.05 |
+
+## Normal background traffic in every file
+
+R2 (10.210.0.2) talks to web server 10.210.10.100 through R1, so both branch
+and backbone captures contain these genuine, benign lab conversations:
+
+| Protocol | Contents |
+|---|---|
+| HTTP, TCP/80 | Requests/responses for `/health`, `/orders` and `/help`; readable synthetic JSON |
+| HTTPS/TLS, TCP/443 | Requests to `/api/inventory`; TLS handshake and encrypted application records |
+| DNS, UDP/53 | Queries/replies for `training-web.lab` |
+| ICMP | Echo requests/replies |
+| TCP echo, port 9000 | Connection setup, harmless inventory-poll text, echoed reply and close |
+| ARP | Local next-hop address resolution in branch files; absent from the supplied backbone files |
+
+Normal non-OSPF traffic is the majority in **all 15 files**. Inspect it using
+`!ospf`, `http`, `tls`, `dns`, `icmp` and `tcp.port == 9000`. Protocol counts
+overlap: HTTP/HTTPS are also TCP traffic. Working background traffic does not
+prove the R1/R3 OSPF neighbor became Full. The TLS key is not supplied and these
+OSPF exercises do not require HTTPS decryption.
 
 `branch` observes R1's area-10 Ethernet link; `backbone` observes R1's area-0
 link. They are separate observation points. Each case uses a fresh topology;

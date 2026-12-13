@@ -56,6 +56,24 @@ Preserve original downloads and hashes; save notes/screenshots separately. Close
 the offline files when finished. If you chose regeneration, its script tears
 down its own isolated Compose project; follow its README if interrupted.
 
+## Files in this exercise
+
+| File | OSPF content |
+|---|---|
+| `01-branch.pcapng` | Area 10 without authentication: Hello, DR/BDR election, adjacency/database exchange and LSA types 1–5. |
+
+Every file also contains **normal traffic**, generated while OSPF runs:
+HTTP on TCP/80 (`/health`, `/orders`, `/help`), HTTPS/TLS on TCP/443
+(`/api/inventory`, encrypted), DNS queries/replies for `training-web.lab` on
+UDP/53, ICMP Echo request/reply, and a TCP echo service on port 9000. R2
+10.210.0.2 communicates with web server 10.210.10.100 through R1, so both
+capture points see these conversations. ARP resolution is additionally present
+in the branch files; it is absent from the supplied backbone files.
+Normal non-OSPF traffic is the majority. Use `!ospf`, `http`, `tls`, `dns`,
+`icmp` and `tcp.port == 9000` to inspect it. HTTPS is carried inside TLS/TCP;
+these protocol counts overlap. A working background conversation does not
+prove that a failed R1/R3 adjacency succeeded.
+
 ## Prerequisites and progression
 
 **Knowledge:** IPv4 subnetting, router/interface addresses, and basic Wireshark display filters.
