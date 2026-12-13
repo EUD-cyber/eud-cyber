@@ -32,7 +32,13 @@ version or its curriculum/progression metadata missing.
   without saying so in the preparation instructions.
 - Maintain **Learning paths** in `EXERCISES/README.md` whenever adding or
   materially changing an exercise. Place it in at least one relevant area and
-  a sensible position in the suggested progression; add a new area if needed.
+  a sensible position in the suggested progression. Keep the agreed nine areas:
+  Networks and network security; Offensive security; Web and application
+  security; Defensive security and hardening; Log analysis, detection and
+  incident response; Identity and access management; Data security and recovery;
+  GRC, risk and security management; OT and IoT security. Change these areas
+  only when the user requests it. Describe each path's actual focus and avoid
+  implying that a path already covers all of its possible subject matter.
   Review the existing path as a whole, not only the new link, and preserve the
   single combined Exercise library and its practical Focus descriptions.
   Both curriculum and extra exercises can belong to a path; path membership
@@ -47,6 +53,18 @@ version or its curriculum/progression metadata missing.
   the overview and exercise links in the Guacamole browser test. The overview
   is shared with Git/Guacamole; paths link to the original exercise folders
   rather than duplicating their READMEs.
+- Keep exercises small, separately selectable and available across a range of
+  difficulty. Give a new independently assessed task its own folder/README and
+  Danish Notion exercise rather than continually expanding a large guide.
+  Make required knowledge, required prior exercises and optional recommendations
+  explicit. A learning path can connect independent tasks; it is not a reason
+  to merge them or to force a linear dependency. Do not equate path position
+  with difficulty or Hx. Review difficulty against the actual task.
+  Maintain the Danish learning-path overview under the Notion curriculum parent
+  with the same nine areas, focus and exercise membership as Git, linking to
+  the Danish exercise pages. Curriculum and extra tasks can share a path;
+  without a justified direct goal link use extra placement. Do not introduce
+  theory/wiki links yet; the user has deferred that work.
 - Every old and new exercise must include **CyberLab preparation** before its
   tasks, with actual required/optional VM selections, data-network/management
   boundaries, files/downloads, tools and manual service/container start steps,

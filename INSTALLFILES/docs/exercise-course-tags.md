@@ -81,7 +81,14 @@ All current exercises are included. For a future deliberately standalone exercis
 record `learning_path_exclusion_reason` in its metadata: a concrete English reason
 of 20-500 characters. This is independent of curriculum/extra placement. Do not
 use it to defer routine authoring work, and do not list and exclude the same page.
-Add a new relevant area when the existing paths do not fit. `EXERCISES/validate.py`
+Keep the nine agreed areas in `EXERCISES/README.md`; revise the areas when the
+user requests it. Keep the matching Danish overview under the Notion curriculum
+parent up to date with focus and links to the same exercises' Danish pages.
+Keep tasks separately selectable, with explicit prerequisites and a range of
+difficulty; path position alone does not determine task difficulty.
+An exercise without a justified direct goal link is an extra exercise even when
+it belongs to a path. Theory/wiki links are deferred until the user asks for them.
+`EXERCISES/validate.py`
 rejects missing membership, invalid exclusions and broken local path links.
 See `EXERCISES/AGENTS.md` for the mandatory publication checklist.
 
