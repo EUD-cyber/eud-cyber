@@ -4,6 +4,12 @@
 
 Recovery/continuity runbook, dependency diagram, timed decision log and handover. This is an authored lab guide awaiting instructor/lab validation. No new VM, scanner, policy or detector is installed by publishing this page.
 
+## Lab requirements
+
+- One assigned Ubuntu guest: AppSrv01 or VulnSrv02; GuacVM/guest-console access.
+- Prepare the exercise files, accounts or earlier evidence stated below. These Linux tasks do not require a Windows VM or a Wazuh deployment.
+- The earlier backup, restore timings and a synthetic incident case.
+
 ## CyberLab preparation
 
 ### Required components and network

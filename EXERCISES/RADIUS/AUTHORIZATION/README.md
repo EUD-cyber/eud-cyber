@@ -1,5 +1,10 @@
 # Authentication versus authorization
 
+## Lab requirements
+
+- AppSrv01 with the RADIUS/LDAP Docker/Compose project; OPNsense as the configured test client. OPNsense; OVS or SONiC with the required lab LANs.
+- Start RADIUS/LDAP and create the test users. Kali with ldap-utils/freeradius-utils is optional for the CLI tests.
+
 ## CyberLab preparation
 
 ### Required components and network

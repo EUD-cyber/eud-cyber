@@ -1,5 +1,10 @@
 # Optional GVM / OpenVAS
 
+## Lab requirements
+
+- A disposable Kali VM/clone with manually installed GVM/OpenVAS; an assigned private target VM. OPNsense; OVS or SONiC with the required lab LANs.
+- Provide sufficient resources and working scanner feeds. GVM/OpenVAS is not installed by default.
+
 ## CyberLab preparation
 
 ### Required components and network

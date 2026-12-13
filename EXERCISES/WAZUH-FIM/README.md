@@ -1,5 +1,10 @@
 # Wazuh file integrity monitoring
 
+## Lab requirements
+
+- Wazuh; VulnSrv01 or OT-SRV01 (Ubuntu) with an enrolled agent and a dedicated test directory. OPNsense; OVS or SONiC with the required lab LANs.
+- Configure FIM and the exercise rule manually. Have the prerequisite log-chain environment available for its readiness test.
+
 ## CyberLab preparation
 
 ### Required components and network

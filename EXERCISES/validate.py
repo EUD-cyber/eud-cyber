@@ -54,6 +54,18 @@ def validate(root=ROOT):
         content=(root/path).read_text(encoding='utf-8')
         if '## CyberLab preparation\n\n'+preparation['en'] not in content:
             raise ValueError('README preparation and publication metadata differ: '+path)
+        requirements=item.get('lab_requirements')
+        if not isinstance(requirements,dict) or any(
+            not isinstance(requirements.get(lang),list) or not 1<=len(requirements[lang])<=6 or
+            any(not isinstance(line,str) or not 5<=len(line.strip())<=500 or '\n' in line for line in requirements[lang])
+            for lang in ('en','da')
+        ):
+            raise ValueError('Missing short English/Danish lab requirements: '+path)
+        block='## Lab requirements\n\n'+'\n'.join('- '+line for line in requirements['en'])+'\n\n'
+        if content.count('## Lab requirements\n')!=1 or block not in content:
+            raise ValueError('README lab requirements and publication metadata differ: '+path)
+        if content.index('## Lab requirements\n')>content.index('## CyberLab preparation\n'):
+            raise ValueError('Place lab requirements before detailed preparation: '+path)
     validate_learning_paths(metadata, (root/HOME).read_text(encoding='utf-8'))
     return pages
 

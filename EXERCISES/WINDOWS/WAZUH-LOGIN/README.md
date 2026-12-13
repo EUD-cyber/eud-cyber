@@ -6,7 +6,16 @@
 
 Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps.
 
+## Lab requirements
+
+- First install a Windows 11 Pro/Windows Server VM in the lab, or reuse the VM installed for the prerequisite. Windows is not installed by default.
+- Wazuh; Kali/GuacVM. OPNsense; OVS or SONiC with the required lab LANs. Install/enrol a compatible Windows Wazuh agent and complete the preceding log exercises.
+
 ## CyberLab preparation
+
+### Install Windows first
+
+Install and configure an isolated Windows 11 Pro or Windows Server VM in the lab before starting (or reuse the Windows VM installed for the prerequisite). Windows is not installed by default.
 
 ### Required components and network
 

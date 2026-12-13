@@ -1,5 +1,10 @@
 # TLS analysis with session keys
 
+## Lab requirements
+
+- Kali01/02 with Wireshark and a session-key-log-capable browser; AppSrv01/VulnSrv with a running HTTPS service.
+- OPNsense; OVS or SONiC with the required lab LANs. Capture on the client; the optional portal viewer needs GuacVM with Wireshark and SONiC/MIRROR.
+
 ## CyberLab preparation
 
 ### Required components and network

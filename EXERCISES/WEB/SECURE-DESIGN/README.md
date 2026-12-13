@@ -4,6 +4,11 @@
 
 Policy-to-test matrix, threat/data-flow diagram, observed error evidence and reviewed design. This is an authored lab guide awaiting instructor/lab validation. No new VM, scanner, policy or detector is installed by publishing this page.
 
+## Lab requirements
+
+- Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS or SONiC with the required lab LANs.
+- Prepare Docker/Compose and start Juice Shop. Proxy tasks also require Burp Suite or ZAP; white-box review needs matching source code.
+
 ## CyberLab preparation
 
 ### Required components and network

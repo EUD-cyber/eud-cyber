@@ -1,5 +1,11 @@
 # Cooling loop: manual control, load and alarms
 
+## Lab requirements
+
+- OT-SRV01 on LAN3; AppSrv01 on LAN2; Kali/GuacVM browser client. OPNsense; OVS or SONiC with the required lab LANs.
+- Prepare the OPNsense LAN3 gateway and Docker/Compose. Start this exercise’s OT projects manually; see its setup below.
+- Cooling simulator and Modbus client.
+
 ## CyberLab preparation
 
 ### Required components and network

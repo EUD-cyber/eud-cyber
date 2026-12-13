@@ -4,6 +4,12 @@
 
 Archive inventory, hashes, RPO/RTO/retention table and a truthful copy-location diagram. This is an authored lab guide awaiting instructor/lab validation. No new VM, scanner, policy or detector is installed by publishing this page.
 
+## Lab requirements
+
+- One assigned Ubuntu guest: AppSrv01 or VulnSrv02; GuacVM/guest-console access.
+- Prepare the exercise files, accounts or earlier evidence stated below. These Linux tasks do not require a Windows VM or a Wazuh deployment.
+- Python 3, tar and sha256sum; a private backup/evidence directory.
+
 ## CyberLab preparation
 
 ### Required components and network

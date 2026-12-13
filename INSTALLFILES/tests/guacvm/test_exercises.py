@@ -240,7 +240,16 @@ class ExerciseTests(unittest.TestCase):
             preparation='Select the required Ubuntu test VM, verify its assigned lab network, install the listed tools, start only the exercise service, check a normal response and reset the test files afterwards.'
             meta['pages']['EXERCISES/TASK/README.md']['preparation']={'en':preparation,'da':'Vælg den nødvendige Ubuntu-testmaskine, kontrollér dens labnetværk, installér de angivne værktøjer, start kun opgavens tjeneste, kontrollér et normalt svar og ryd testfilerne op bagefter.'}
             (target/'EXERCISES/TASK/README.md').write_text('# Task\n\n## CyberLab preparation\n\n'+preparation,encoding='utf-8')
+            file.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError,'lab requirements'):validator.validate(target)
+            requirements={'en':['Ubuntu test VM and guest-console access.'],'da':['Ubuntu-test-VM og adgang via gæstekonsol.']}
+            meta['pages']['EXERCISES/TASK/README.md']['lab_requirements']=requirements
+            block='## Lab requirements\n\n- '+requirements['en'][0]+'\n\n'
+            (target/'EXERCISES/TASK/README.md').write_text('# Task\n\n'+block+'## CyberLab preparation\n\n'+preparation,encoding='utf-8')
             file.write_text(json.dumps(meta));self.assertEqual(len(validator.validate(target)),2)
+            requirements['da']=[];file.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError,'lab requirements'):validator.validate(target)
+            requirements['da']=['Ubuntu-test-VM og adgang via gæstekonsol.'];file.write_text(json.dumps(meta))
             (target/'EXERCISES/TASK/README.md').write_text('# Task',encoding='utf-8')
             with self.assertRaisesRegex(ValueError,'differ'):validator.validate(target)
 

@@ -1,5 +1,10 @@
 # T-Pot telemetry
 
+## Lab requirements
+
+- T-Pot01; Kali01/02. OPNsense; OVS or SONiC with the required lab LANs.
+- Deploy/start the optional T-Pot installation and its UI/honeypots before testing.
+
 ## CyberLab preparation
 
 ### Required components and network

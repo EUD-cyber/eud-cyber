@@ -6,6 +6,11 @@
 
 Send real Start, Interim-Update and Stop packets and distinguish accounting from authentication.
 
+## Lab requirements
+
+- AppSrv01 or VulnSrv (Ubuntu) with Docker/Compose, Git and OpenSSL; the RADIUS-ACCOUNTING project.
+- Start the separate RADIUS server and simulated NAS on their internal Docker network. No physical switch, Wazuh or published host port is required.
+
 ## CyberLab preparation
 
 ### Required components and network

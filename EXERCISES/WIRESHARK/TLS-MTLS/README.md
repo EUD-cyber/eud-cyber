@@ -1,5 +1,10 @@
 # Apache TLS and mTLS: client identity before and after import
 
+## Lab requirements
+
+- Kali01/02 with Python and Wireshark; AppSrv01 with Docker/Compose and the TLS-MTLS project.
+- OPNsense; OVS or SONiC with the required lab LANs. Start Apache and generate the lab certificates. SONiC mirroring, Wazuh and Windows are not required.
+
 ## CyberLab preparation
 
 ### Required components and network

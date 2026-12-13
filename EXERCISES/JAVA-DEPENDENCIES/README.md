@@ -1,5 +1,10 @@
 # Java dependency vulnerability triage
 
+## Lab requirements
+
+- Kali/Ubuntu workstation with a browser, archive tools and the supplied JAR/report.
+- A fresh scan is optional and needs a compatible Java runtime, Dependency-Check and its feed/API setup.
+
 ## CyberLab preparation
 
 ### Required components and network

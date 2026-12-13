@@ -20,6 +20,13 @@ not replace it or mean that every task in the area is required for your course.
 
 Each exercise has its own folder and README. Open it for requirements, setup/download commands, tasks and cleanup. New README pages are automatically discovered by the GuacVM Exercises tab; the Git repository is the content source.
 
+Each exercise starts preparation with short **Lab requirements** listing the
+VMs/services and manual additions needed. Optional components are labelled;
+OVS and SONiC are alternatives where stated. **Windows is not installed by
+default:** install a compatible Windows client/server VM in the lab before any
+Windows exercise, or reuse the VM installed for its prerequisite. Detailed
+setup and readiness checks follow below the short requirements.
+
 Focus describes the practical skill or investigation in each exercise. Main course
 (Hx) and subject placement are separate metadata, available through the portal
 filters; learning paths below suggest a progression through the same library.

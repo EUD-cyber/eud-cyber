@@ -4,6 +4,11 @@
 
 Escalation rationale, reproducible handover, stakeholder update and improvement backlog. This is an authored lab guide awaiting instructor/lab validation. No new VM, scanner, policy or detector is installed by publishing this page.
 
+## Lab requirements
+
+- Wazuh; VulnSrv01 with an enrolled agent; Kali01. OPNsense; OVS or SONiC with the required lab LANs.
+- Prepare the controlled event and required earlier evidence. Investigation needs the reversible containment rule; handover needs the incident/timeline records.
+
 ## CyberLab preparation
 
 ### Required components and network

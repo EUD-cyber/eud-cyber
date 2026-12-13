@@ -6,7 +6,16 @@
 
 Generate a small controlled login baseline and analyse Security events by named XML fields.
 
+## Lab requirements
+
+- First install Windows 11 Pro or Windows Server as a VM in the lab; Windows is not installed by default.
+- Prepare local administrator access, a snapshot, Windows PowerShell and Event Viewer. Wazuh is not required for this local-log exercise.
+
 ## CyberLab preparation
+
+### Install Windows first
+
+Install and configure an isolated Windows 11 Pro or Windows Server VM in the lab before starting (or reuse the Windows VM installed for the prerequisite). Windows is not installed by default.
 
 ### Required components and network
 
