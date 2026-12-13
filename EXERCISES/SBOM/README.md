@@ -1,5 +1,10 @@
 # Build a container SBOM and assess vulnerability findings
 
+## Lab requirements
+
+- An AppSrv01/VulnSrv Ubuntu guest with Docker and the exact training container image.
+- Install Syft and Grype manually; prepare vulnerability feeds. A running target service and Wazuh are not required.
+
 ## CyberLab preparation
 
 ### Required components and network

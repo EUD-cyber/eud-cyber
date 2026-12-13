@@ -1,5 +1,10 @@
 # Juice Shop business logic and role enforcement
 
+## Lab requirements
+
+- Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS or SONiC with the required lab LANs.
+- Prepare Docker/Compose and start Juice Shop. Proxy tasks also require Burp Suite or ZAP; white-box review needs matching source code.
+
 ## CyberLab preparation
 
 ### Required components and network

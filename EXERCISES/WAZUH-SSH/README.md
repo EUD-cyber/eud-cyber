@@ -1,5 +1,10 @@
 # Wazuh — SSH authentication-volume detector
 
+## Lab requirements
+
+- Wazuh; VulnSrv01 (Ubuntu); Kali01 or MrNobody as the test client. OPNsense; OVS or SONiC with the required lab LANs.
+- Install/enrol a compatible Wazuh agent on VulnSrv01. The SSH anomaly task additionally requires its detector/plugin setup.
+
 ## CyberLab preparation
 
 ### Required components and network

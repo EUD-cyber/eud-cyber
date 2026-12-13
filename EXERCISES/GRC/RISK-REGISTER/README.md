@@ -6,6 +6,11 @@
 
 Use CISO Assistant to link an asset, risk scenario, applied control and review evidence.
 
+## Lab requirements
+
+- Kali/GuacVM browser; a separate Ubuntu VM with Docker/Compose and CISO Assistant Community.
+- Install/start CISO Assistant manually and prepare a student account/domain. The GRC instance is not supplied by the default lab.
+
 ## CyberLab preparation
 
 ### Required components and network

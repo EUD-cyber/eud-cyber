@@ -6,6 +6,11 @@
 
 Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions.
 
+## Lab requirements
+
+- Kali/GuacVM or a school workstation with a browser and text editor/spreadsheet.
+- Document/tabletop exercise: no extra lab VM, Windows installation or cloud subscription is required.
+
 ## CyberLab preparation
 
 ### Required components and network

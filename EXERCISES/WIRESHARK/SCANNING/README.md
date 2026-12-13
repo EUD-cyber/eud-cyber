@@ -1,5 +1,10 @@
 # PCAP investigation: network scanning
 
+## Lab requirements
+
+- Kali01/02 with desktop Wireshark and the training capture for offline work.
+- Optional live capture needs a lab target. The portal viewer additionally needs GuacVM with Wireshark and SONiC/MIRROR; ordinary OVS alone does not provide that viewer.
+
 ## CyberLab preparation
 
 ### Required components and network

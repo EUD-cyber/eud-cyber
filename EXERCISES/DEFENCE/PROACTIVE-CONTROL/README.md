@@ -6,6 +6,12 @@
 
 Measure a recurring permission error, implement a preventive creation step and verify its limits.
 
+## Lab requirements
+
+- One assigned Ubuntu guest: AppSrv01 or VulnSrv02; GuacVM/guest-console access.
+- Prepare the exercise files, accounts or earlier evidence stated below. These Linux tasks do not require a Windows VM or a Wazuh deployment.
+- Python 3, stat, curl and the export_training.py helper.
+
 ## CyberLab preparation
 
 ### Required components and network

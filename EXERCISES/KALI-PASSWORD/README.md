@@ -1,5 +1,10 @@
 # Kali — password recovery
 
+## Lab requirements
+
+- Kali01/02 with John/zip2john and the training ZIP files.
+- No live target VM, Wazuh or network sensor is required.
+
 ## CyberLab preparation
 
 ### Required components and network

@@ -6,6 +6,11 @@
 
 Compare control ownership and available security evidence across IaaS, PaaS and SaaS.
 
+## Lab requirements
+
+- Kali/GuacVM or a school workstation with a browser and text editor/spreadsheet.
+- Document/tabletop exercise: no extra lab VM, Windows installation or cloud subscription is required.
+
 ## CyberLab preparation
 
 ### Required components and network

@@ -1,5 +1,10 @@
 # Publish a service with a zone policy
 
+## Lab requirements
+
+- Kali01 on LAN1; AppSrv01 or the selected VulnSrv on LAN2. OPNsense; OVS or SONiC with the required lab LANs.
+- Prepare the exercise service/policy. LAN3 extensions additionally need OT-SRV01 and an OPNsense LAN3 gateway; ARP needs two endpoints on the same VLAN.
+
 ## CyberLab preparation
 
 ### Required components and network

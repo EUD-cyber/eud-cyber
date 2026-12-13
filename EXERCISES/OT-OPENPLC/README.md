@@ -1,5 +1,11 @@
 # Explore a programmable OpenPLC runtime
 
+## Lab requirements
+
+- OT-SRV01 on LAN3; AppSrv01 on LAN2; Kali/GuacVM browser client. OPNsense; OVS or SONiC with the required lab LANs.
+- Prepare the OPNsense LAN3 gateway and Docker/Compose. Start this exercise’s OT projects manually; see its setup below.
+- OpenPLC project/runtime on OT-SRV01 plus a compatible Editor and student-built project.
+
 ## CyberLab preparation
 
 ### Required components and network

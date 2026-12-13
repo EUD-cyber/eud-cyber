@@ -1,5 +1,10 @@
 # Suricata IDS
 
+## Lab requirements
+
+- Kali01/02; a selected private target VM; AppSrv01/Suricata or an explicitly configured OPNsense sensor. OPNsense; OVS or SONiC with the required lab LANs.
+- Configure actual traffic visibility. IPS additionally requires an inline blocking path; a passive mirror is insufficient.
+
 ## CyberLab preparation
 
 ### Required components and network

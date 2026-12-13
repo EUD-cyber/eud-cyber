@@ -1,5 +1,10 @@
 # MrNobody scenarios
 
+## Lab requirements
+
+- MrNobody; the target VMs required by the selected scenario. OPNsense; OVS or SONiC with the required lab LANs.
+- Prepare the scenario receiver/service. Add Wazuh with agents and/or Suricata only when that scenario compares their detections.
+
 ## CyberLab preparation
 
 ### Required components and network

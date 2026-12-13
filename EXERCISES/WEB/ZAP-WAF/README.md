@@ -4,6 +4,11 @@
 
 ZAP scope/export, one validated finding, WAF comparison and a bounded retest report. This is an authored lab guide awaiting instructor/lab validation. No new VM, scanner, policy or detector is installed by publishing this page.
 
+## Lab requirements
+
+- Kali01/02; VulnSrv01/02 with the selected Juice Shop/WAF or DVWA project. OPNsense; OVS or SONiC with the required lab LANs.
+- Prepare Docker/Compose, start the selected project and verify WAF logs. Install ZAP for the ZAP task; use the stated proxy tool for the other tests.
+
 ## CyberLab preparation
 
 ### Required components and network

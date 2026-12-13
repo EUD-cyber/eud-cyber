@@ -1,5 +1,10 @@
 # Correlate a lab incident timeline
 
+## Lab requirements
+
+- Wazuh; Kali01 or MrNobody; VulnSrv01 with SSH, a web service/access log and an enrolled agent. OPNsense; OVS or SONiC with the required lab LANs.
+- Wireshark on Kali for packet evidence. Optional IDS evidence needs AppSrv01/Suricata and a configured capture point.
+
 ## CyberLab preparation
 
 ### Required components and network

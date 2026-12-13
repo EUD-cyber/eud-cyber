@@ -65,6 +65,13 @@ enforce enrollment/access.
 
 ## Learning-path maintenance
 
+Every exercise must publish short `lab_requirements.en` / `lab_requirements.da`
+bullet arrays. Render them as **Lab requirements** before detailed CyberLab
+preparation in Git and **Labkrav** on its Danish Notion page. List only the actual
+required VMs/services, with optional variants clearly marked. Windows tasks must
+say that a compatible Windows client/server VM needs to be installed in the lab
+first; Windows is not part of the default installation. See `EXERCISES/AGENTS.md`.
+
 Each exercise folder contains its own English README. The Exercise library is
 the complete catalogue; Learning paths groups links to those same exercises by
 area in a suggested foundation/applied/advanced sequence. A path is not a second

@@ -65,6 +65,20 @@ version or its curriculum/progression metadata missing.
   the Danish exercise pages. Curriculum and extra tasks can share a path;
   without a justified direct goal link use extra placement. Do not introduce
   theory/wiki links yet; the user has deferred that work.
+- Every old and new exercise must start its preparation with a short
+  **Lab requirements** section in English and **Labkrav** in Danish. List the
+  actual required lab VMs/services and additional manual installations in a
+  few bullets. Distinguish required and optional components, and OVS **or**
+  SONiC when either topology works; do not require a live sensor for offline
+  analysis or an entire lab for a document-only case. Store matching bullet
+  arrays in `lab_requirements.en` / `lab_requirements.da` in metadata. Put the
+  English block before detailed CyberLab preparation and publish the Danish
+  block on the Notion exercise page. The publication validator enforces this.
+  **Windows is not installed by default:** every Windows-dependent exercise
+  must explicitly require installing a suitable Windows client/server VM in
+  the lab first (or reusing the VM installed for a prerequisite), with any
+  needed Defender/ASR capabilities or Wazuh agent. Never imply that selecting
+  the default lab automatically provides Windows.
 - Every old and new exercise must include **CyberLab preparation** before its
   tasks, with actual required/optional VM selections, data-network/management
   boundaries, files/downloads, tools and manual service/container start steps,

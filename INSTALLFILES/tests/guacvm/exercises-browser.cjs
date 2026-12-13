@@ -83,6 +83,8 @@ const server=http.createServer(async(req,res)=>{
       await table.getByRole('link',{name:item.title,exact:true}).click();
       await page.locator('#exerciseContent h1').filter({hasText:item.title}).waitFor();
       assert.equal(await page.locator('#exerciseContent h2').filter({hasText:/^CyberLab preparation$/}).count(),1);
+      assert.equal(await page.locator('#exerciseContent h2').filter({hasText:/^Lab requirements$/}).count(),1);
+      if(item.id==='windows-login-events'||item.id==='windows-logon-wazuh')assert.match(await page.locator('#exerciseContent').innerText(),/Windows is not installed by default/);
       assert.match(await page.locator('#exerciseContent').innerText(),/Complete first/);
       assert.match(await page.locator('#exerciseLearning').innerText(),/Required knowledge/);
       assert.equal(await page.getByRole('link',{name:'Read this exercise in Danish ↗',exact:true}).getAttribute('href'),item.notion_url);
