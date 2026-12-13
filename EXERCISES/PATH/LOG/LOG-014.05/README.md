@@ -54,4 +54,4 @@ No external reports or real users are contacted. Keep agreed sanitized artifacts
 
 ## Sources
 
-[Technical reference](https://github.com/EUD-cyber/eud-cyber/tree/main/EXERCISES/INCIDENT-TIMELINE). These are independently authored lab tasks; use the reference for actual version requirements. Goal wording and exact Hx/subject links are shown in the portal metadata; alignment is partial, not certification.
+[Technical reference](https://github.com/EUD-cyber/eud-cyber/tree/main/EXERCISES/PATH/LOG/LOG-011.04). These are independently authored lab tasks; use the reference for actual version requirements. Goal wording and exact Hx/subject links are shown in the portal metadata; alignment is partial, not certification.
