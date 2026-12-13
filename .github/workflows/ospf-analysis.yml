@@ -1,0 +1,30 @@
+name: OSPF analysis captures
+on:
+  pull_request:
+    paths:
+      - 'INSTALLFILES/DOCKERFILES/OSPF-ANALYSIS/**'
+      - 'INSTALLFILES/tests/ospf/**'
+      - 'INSTALLFILES/TESTFILES/OSPF/**'
+      - 'EXERCISES/WIRESHARK/OSPF/**'
+      - '.github/workflows/ospf-analysis.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-router-captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install packet analysis tools
+        run: sudo env DEBIAN_FRONTEND=noninteractive apt-get update && sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
+      - name: Generate and verify isolated FRR captures
+        run: python INSTALLFILES/tests/ospf/generate.py --output /tmp/ospf-captures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ospf-training-captures
+          path: /tmp/ospf-captures/

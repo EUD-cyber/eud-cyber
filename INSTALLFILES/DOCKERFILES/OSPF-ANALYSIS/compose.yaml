@@ -1,0 +1,58 @@
+x-router: &router
+  build: .
+  image: cyberlab-ospf-analysis:local
+  cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+  sysctls:
+    net.ipv4.ip_forward: '1'
+    net.ipv4.conf.all.rp_filter: '0'
+    net.ipv4.conf.default.rp_filter: '0'
+  volumes:
+    - ${OSPF_OUTPUT_DIR:?Set an output folder}:/captures
+  healthcheck:
+    test: [CMD, vtysh, -c, show version]
+    interval: 2s
+    timeout: 2s
+    retries: 30
+services:
+  r1:
+    <<: *router
+    networks:
+      branch: {ipv4_address: 10.210.10.1}
+      backbone: {ipv4_address: 10.210.0.1}
+  r2:
+    <<: *router
+    networks:
+      backbone: {ipv4_address: 10.210.0.2}
+      remote: {ipv4_address: 10.210.20.2}
+  r3:
+    <<: *router
+    networks:
+      branch: {ipv4_address: 10.210.10.3}
+  r4:
+    <<: *router
+    networks:
+      branch: {ipv4_address: 10.210.10.4}
+  r5:
+    <<: *router
+    networks:
+      remote: {ipv4_address: 10.210.20.5}
+  web:
+    <<: *router
+    command: [python3, /usr/local/bin/background.py]
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, http://127.0.0.1/health]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks:
+      branch: {ipv4_address: 10.210.10.100}
+networks:
+  branch:
+    internal: true
+    ipam: {config: [{subnet: 10.210.10.0/24}]}
+  backbone:
+    internal: true
+    ipam: {config: [{subnet: 10.210.0.0/24}]}
+  remote:
+    internal: true
+    ipam: {config: [{subnet: 10.210.20.0/24}]}
