@@ -1,0 +1,28 @@
+services:
+  radius:
+    build: .
+    image: cyberlab-radius-accounting:local
+    environment:
+      RADIUS_LAB_SECRET: ${RADIUS_LAB_SECRET:?Create .env first}
+    networks: [accounting]
+    volumes:
+      - accounting-logs:/var/log/freeradius
+    healthcheck:
+      test: [CMD-SHELL, "grep -q ':0715 ' /proc/net/udp"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  nas:
+    build: .
+    image: cyberlab-radius-accounting:local
+    profiles: [tools]
+    environment:
+      RADIUS_LAB_SECRET: ${RADIUS_LAB_SECRET:?Create .env first}
+    networks: [accounting]
+    entrypoint: [/bin/sh, -c]
+    command: ['exec radclient -x -r 1 -t 3 radius:1813 acct "$$RADIUS_LAB_SECRET"']
+networks:
+  accounting:
+    internal: true
+volumes:
+  accounting-logs:

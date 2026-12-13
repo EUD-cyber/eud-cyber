@@ -76,6 +76,19 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseContent h1').filter({hasText:'TLS and mTLS'}).waitFor();
     assert.match(await page.locator('#exerciseMeta').innerText(),/Network Security/);
     await page.goBack();await page.locator('#exerciseContent h1').filter({hasText:'CyberLab exercises'}).waitFor();
+    const newIds=new Set(['cloud-security-transparency','grc-risk-register','proactive-export-control','windows-login-events','windows-logon-wazuh','radius-accounting-session','token-after-password-change','data-breach-tabletop']);
+    const newTasks=Object.entries(metadata).filter(([p,v])=>newIds.has(v.id));
+    assert.equal(newTasks.length,8);
+    for(const [path,item] of newTasks) {
+      await table.getByRole('link',{name:item.title,exact:true}).click();
+      await page.locator('#exerciseContent h1').filter({hasText:item.title}).waitFor();
+      assert.equal(await page.locator('#exerciseContent h2').filter({hasText:/^CyberLab preparation$/}).count(),1);
+      assert.match(await page.locator('#exerciseContent').innerText(),/Complete first/);
+      assert.match(await page.locator('#exerciseLearning').innerText(),/Required knowledge/);
+      assert.equal(await page.getByRole('link',{name:'Read this exercise in Danish ↗',exact:true}).getAttribute('href'),item.notion_url);
+      if(item.id==='windows-login-events')await page.screenshot({path:'guacvm-evidence/exercises-windows-login.png',fullPage:true});
+      await page.goBack();await page.locator('#exerciseContent h1').filter({hasText:'CyberLab exercises'}).waitFor();
+    }
     await table.getByRole('link',{name:'Juice Shop',exact:true}).click();
     await page.locator('#exerciseList').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.getElementById('exerciseContent').getAttribute('aria-busy')==='false');
