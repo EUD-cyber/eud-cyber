@@ -1,4 +1,6 @@
-# Build a visual HMI across network zones
+# OT-003.03 · Build a visual HMI across network zones
+
+**Exercise code:** OT-003.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

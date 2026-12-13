@@ -1,4 +1,6 @@
-# PCAP investigation: access control
+# LOG-007.04 · PCAP investigation: access control
+
+**Exercise code:** LOG-007.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

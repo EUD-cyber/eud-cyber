@@ -1,4 +1,6 @@
-# Network change with acceptance tests and rollback
+# NETSEC-007.03 · Network change with acceptance tests and rollback
+
+**Exercise code:** NETSEC-007.03 · **Difficulty:** 03 — Medium.
 
 ## Purpose
 

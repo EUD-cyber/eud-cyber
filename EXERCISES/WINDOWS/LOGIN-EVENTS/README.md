@@ -1,6 +1,8 @@
-# Find successful and failed Windows logons
+# LOG-015.01 · Find successful and failed Windows logons
 
-**Difficulty:** Beginner. This is an independently selectable exercise; complete its explicit prerequisites first.
+**Exercise code:** LOG-015.01 · **Difficulty:** 01 — Easy.
+
+This is an independently selectable exercise; complete its explicit prerequisites first.
 
 ## Purpose
 

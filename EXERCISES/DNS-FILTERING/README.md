@@ -1,4 +1,6 @@
-# DNS filtering and firewall policy
+# NETSEC-003.03 · DNS filtering and firewall policy
+
+**Exercise code:** NETSEC-003.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

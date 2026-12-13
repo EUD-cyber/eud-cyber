@@ -11,6 +11,21 @@ version or its curriculum/progression metadata missing.
   technical identifiers, prerequisites, evidence requirements and cleanup.
 - Add/update the entry in `metadata.json`: stable `id`, English `title`, Danish
   `title_da`, `notion_url`, category, placement and complete progression.
+- Give each exercise exactly one human-readable `exercise_code`, such as
+  `APPSEC-002.03`: primary area, a three-digit permanent number (001-999), then
+  a dot and difficulty 01-05. Prefixes: APPSEC (web/application), NETSEC
+  (networks), OFFSEC (offensive), DEFSEC (hardening), LOG (analysis/detection/
+  response), IAM (identity), DATA (data/recovery), GRC and OT. Choose the main
+  practical element when several paths apply; do not generate one code per path
+  or equate the prefix with official Hx/subject placement. Allocate the next
+  unused number within the area, keep existing numbers, and never renumber or
+  reuse retired numbers. Difficulty is 01 Easy, 02 Easy / medium, 03 Medium,
+  04 Medium / hard, 05 Hard. Match the metadata `difficulty`, English heading/
+  code line, and Danish Notion title, `Opgavekode` property and code/level line.
+  Keep the code at the start of `summary` so deployed portal search finds it.
+  Keep the descriptive internal `id` and existing paths/Notion IDs stable.
+  Do not silently change a published code when reassessing difficulty; report
+  the proposed change and retain old-reference traceability when it is approved.
 - Choose `placement: "curriculum"` with justified Hx/subject/goal pairs, or
   `placement: "extra"` with an English `placement_reason` and empty `curriculum`.
   Do not force a subject or goal onto an enrichment exercise. Extra exercises

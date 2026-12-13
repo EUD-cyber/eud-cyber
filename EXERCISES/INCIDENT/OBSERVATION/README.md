@@ -1,4 +1,6 @@
-# Observe and report a known security event
+# LOG-012.02 · Observe and report a known security event
+
+**Exercise code:** LOG-012.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Purpose
 

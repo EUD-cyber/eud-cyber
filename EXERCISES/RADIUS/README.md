@@ -1,4 +1,6 @@
-# RADIUS and LDAP
+# IAM-001.03 · RADIUS and LDAP
+
+**Exercise code:** IAM-001.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

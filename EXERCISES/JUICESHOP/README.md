@@ -1,4 +1,6 @@
-# Juice Shop — use the upstream exercises
+# APPSEC-001.01 · Juice Shop — use the upstream exercises
+
+**Exercise code:** APPSEC-001.01 · **Difficulty:** 01 — Easy.
 
 ## Lab requirements
 

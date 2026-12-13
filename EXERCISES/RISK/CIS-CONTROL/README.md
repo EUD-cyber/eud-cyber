@@ -1,4 +1,6 @@
-# Assess a risk and verify one hardening control
+# GRC-002.03 · Assess a risk and verify one hardening control
+
+**Exercise code:** GRC-002.03 · **Difficulty:** 03 — Medium.
 
 ## Purpose
 

@@ -1,4 +1,6 @@
-# Explore a programmable OpenPLC runtime
+# OT-006.05 · Explore a programmable OpenPLC runtime
+
+**Exercise code:** OT-006.05 · **Difficulty:** 05 — Hard.
 
 ## Lab requirements
 

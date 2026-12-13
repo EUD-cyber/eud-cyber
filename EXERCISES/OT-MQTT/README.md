@@ -1,4 +1,6 @@
-# Publish OT telemetry to an IT MQTT broker
+# OT-004.03 · Publish OT telemetry to an IT MQTT broker
+
+**Exercise code:** OT-004.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

@@ -1,4 +1,6 @@
-# PCAP investigation: plaintext authentication
+# LOG-005.01 · PCAP investigation: plaintext authentication
+
+**Exercise code:** LOG-005.01 · **Difficulty:** 01 — Easy.
 
 ## Lab requirements
 

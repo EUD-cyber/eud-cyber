@@ -1,4 +1,6 @@
-# Asset inventory and CIA impact
+# GRC-001.01 · Asset inventory and CIA impact
+
+**Exercise code:** GRC-001.01 · **Difficulty:** 01 — Easy.
 
 ## Purpose
 

@@ -1,6 +1,8 @@
-# Trace Windows logons from the endpoint to Wazuh
+# LOG-016.03 · Trace Windows logons from the endpoint to Wazuh
 
-**Difficulty:** Intermediate. This is an independently selectable exercise; complete its explicit prerequisites first.
+**Exercise code:** LOG-016.03 · **Difficulty:** 03 — Medium.
+
+This is an independently selectable exercise; complete its explicit prerequisites first.
 
 ## Purpose
 

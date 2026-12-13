@@ -1,4 +1,6 @@
-# Network segmentation
+# NETSEC-002.02 · Network segmentation
+
+**Exercise code:** NETSEC-002.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

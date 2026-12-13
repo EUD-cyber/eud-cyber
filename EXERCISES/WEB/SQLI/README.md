@@ -1,4 +1,6 @@
-# Juice Shop: investigate SQL injection
+# APPSEC-007.03 · Juice Shop: investigate SQL injection
+
+**Exercise code:** APPSEC-007.03 · **Difficulty:** 03 — Medium.
 
 ## Purpose
 

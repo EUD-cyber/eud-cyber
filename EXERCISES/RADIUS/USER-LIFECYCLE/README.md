@@ -1,4 +1,6 @@
-# LDAP user lifecycle through RADIUS
+# IAM-002.03 · LDAP user lifecycle through RADIUS
+
+**Exercise code:** IAM-002.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

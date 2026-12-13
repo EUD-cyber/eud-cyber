@@ -1,4 +1,6 @@
-# Kali — password recovery
+# OFFSEC-001.02 · Kali — password recovery
+
+**Exercise code:** OFFSEC-001.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

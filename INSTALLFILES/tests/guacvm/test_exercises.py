@@ -246,7 +246,16 @@ class ExerciseTests(unittest.TestCase):
             meta['pages']['EXERCISES/TASK/README.md']['lab_requirements']=requirements
             block='## Lab requirements\n\n- '+requirements['en'][0]+'\n\n'
             (target/'EXERCISES/TASK/README.md').write_text('# Task\n\n'+block+'## CyberLab preparation\n\n'+preparation,encoding='utf-8')
+            file.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError,'exercise code'):validator.validate(target)
+            task=meta['pages']['EXERCISES/TASK/README.md']
+            task.update(exercise_code='DEFSEC-001.01',difficulty='Easy',summary='DEFSEC-001.01 · Synthetic task')
+            doc=target/'EXERCISES/TASK/README.md'
+            doc.write_text('# Task\n\n**Exercise code:** DEFSEC-001.01\n\n'+block+'## CyberLab preparation\n\n'+preparation,encoding='utf-8')
             file.write_text(json.dumps(meta));self.assertEqual(len(validator.validate(target)),2)
+            task['difficulty']='Hard';file.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError,'difficulty differ'):validator.validate(target)
+            task['difficulty']='Easy';file.write_text(json.dumps(meta))
             requirements['da']=[];file.write_text(json.dumps(meta))
             with self.assertRaisesRegex(ValueError,'lab requirements'):validator.validate(target)
             requirements['da']=['Ubuntu-test-VM og adgang via gæstekonsol.'];file.write_text(json.dumps(meta))

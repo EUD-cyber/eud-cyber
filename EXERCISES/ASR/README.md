@@ -1,4 +1,6 @@
-# Optional Windows ASR / WMI
+# DEFSEC-002.04 · Optional Windows ASR / WMI
+
+**Exercise code:** DEFSEC-002.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

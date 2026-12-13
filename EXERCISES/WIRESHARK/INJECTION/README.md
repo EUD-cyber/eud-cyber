@@ -1,4 +1,6 @@
-# PCAP investigation: injection attempts
+# LOG-006.02 · PCAP investigation: injection attempts
+
+**Exercise code:** LOG-006.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

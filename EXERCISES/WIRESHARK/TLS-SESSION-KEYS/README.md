@@ -1,4 +1,6 @@
-# TLS analysis with session keys
+# NETSEC-006.04 · TLS analysis with session keys
+
+**Exercise code:** NETSEC-006.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

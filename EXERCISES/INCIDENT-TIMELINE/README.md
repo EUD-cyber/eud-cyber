@@ -1,4 +1,6 @@
-# Correlate a lab incident timeline
+# LOG-011.04 · Correlate a lab incident timeline
+
+**Exercise code:** LOG-011.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

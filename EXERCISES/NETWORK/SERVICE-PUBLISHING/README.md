@@ -1,4 +1,6 @@
-# Publish a service with a zone policy
+# NETSEC-005.03 · Publish a service with a zone policy
+
+**Exercise code:** NETSEC-005.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

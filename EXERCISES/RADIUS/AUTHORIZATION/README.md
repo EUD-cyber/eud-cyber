@@ -1,4 +1,6 @@
-# Authentication versus authorization
+# IAM-003.04 · Authentication versus authorization
+
+**Exercise code:** IAM-003.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

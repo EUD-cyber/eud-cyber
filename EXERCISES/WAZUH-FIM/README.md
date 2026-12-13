@@ -1,4 +1,6 @@
-# Wazuh file integrity monitoring
+# LOG-010.04 · Wazuh file integrity monitoring
+
+**Exercise code:** LOG-010.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

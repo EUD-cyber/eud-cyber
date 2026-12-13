@@ -1,4 +1,6 @@
-# Wazuh — SSH authentication-volume detector
+# LOG-001.05 · Wazuh — SSH authentication-volume detector
+
+**Exercise code:** LOG-001.05 · **Difficulty:** 05 — Hard.
 
 ## Lab requirements
 

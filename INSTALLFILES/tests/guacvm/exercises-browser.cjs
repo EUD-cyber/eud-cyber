@@ -53,6 +53,9 @@ const server=http.createServer(async(req,res)=>{
     assert.equal(await table.getByRole('link',{name:'Apache TLS and mTLS: before and after client import',exact:true}).count(),1);
     assert.equal(await table.locator('a').filter({hasText:'Design and verify a small backup'}).count(),1);
     assert.equal(await table.getByRole('link',{name:'Juice Shop',exact:true}).count(),1);
+    assert.equal(await table.getByRole('columnheader',{name:'Code',exact:true}).count(),1);
+    const exampleCode=metadata['EXERCISES/JUICESHOP/README.md'].exercise_code;
+    assert.equal(await table.getByRole('cell',{name:exampleCode,exact:true}).count(),1);
     // Both path tables render the agreed areas; path links open original tasks.
     const pathNames=['Networks and network security','Offensive security','Web and application security','Defensive security and hardening','Log analysis, detection and incident response','Identity and access management','Data security and recovery','GRC, risk and security management','OT and IoT security'];
     const focus=page.locator('#exerciseContent table').nth(1);
@@ -105,6 +108,13 @@ const server=http.createServer(async(req,res)=>{
     assert.equal(await page.locator('#exerciseList').innerText(),'No exercises match your search.');
     await page.locator('#exerciseSearch').fill('');
     assert.equal(await page.locator('#exerciseList').isVisible(),false);
+    await page.locator('#exerciseSearch').fill(exampleCode);
+    assert.equal(await page.locator('#exerciseList a').count(),1);
+    await page.locator('#exerciseList a').click();
+    await page.locator('#exerciseContent h1').filter({hasText:exampleCode}).waitFor();
+    assert.match(await page.locator('#exerciseContent h1').innerText(),new RegExp(exampleCode.replace('.','\\.')));
+    assert.match(await page.locator('#exerciseContent').innerText(),new RegExp('Exercise code: '+exampleCode.replace('.','\\.')));
+    await page.locator('#exerciseSearch').fill('');
     await page.locator('#exercisePlacement').selectOption('extra');
     assert.equal(await page.locator('#exerciseList a').count(),1);
     await page.locator('#exercisePlacement').selectOption('');

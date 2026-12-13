@@ -1,4 +1,6 @@
-# ARP observation and controlled manipulation
+# NETSEC-004.03 · ARP observation and controlled manipulation
+
+**Exercise code:** NETSEC-004.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

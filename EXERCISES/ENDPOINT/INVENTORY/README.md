@@ -1,4 +1,6 @@
-# Endpoint inventory and update baseline
+# DEFSEC-004.01 · Endpoint inventory and update baseline
+
+**Exercise code:** DEFSEC-004.01 · **Difficulty:** 01 — Easy.
 
 ## Purpose
 

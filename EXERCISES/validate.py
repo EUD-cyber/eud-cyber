@@ -43,6 +43,8 @@ def validate(root=ROOT):
     metadata=json.loads((root/'EXERCISES/metadata.json').read_text(encoding='utf-8'))
     pages=[dict(path=p.relative_to(root).as_posix()) for p in (root/'EXERCISES').rglob('README.md')]
     annotate(pages,metadata,strict=True)
+    codes=set()
+    levels={'01':'Easy','02':'Easy / medium','03':'Medium','04':'Medium / hard','05':'Hard'}
     for path,item in metadata['pages'].items():
         if path==HOME:continue
         if not isinstance(item.get('title_da'),str) or not item['title_da'].strip():
@@ -66,6 +68,15 @@ def validate(root=ROOT):
             raise ValueError('README lab requirements and publication metadata differ: '+path)
         if content.index('## Lab requirements\n')>content.index('## CyberLab preparation\n'):
             raise ValueError('Place lab requirements before detailed preparation: '+path)
+        code=item.get('exercise_code')
+        if not isinstance(code,str) or not re.fullmatch(r'(APPSEC|NETSEC|OFFSEC|DEFSEC|LOG|IAM|DATA|GRC|OT)-[0-9]{3}\.0[1-5]',code) or code.split('-')[1].startswith('000.'):
+            raise ValueError('Missing or invalid exercise code: '+path)
+        if code in codes:raise ValueError('Duplicate exercise code: '+code)
+        codes.add(code)
+        if item.get('difficulty')!=levels[code.rsplit('.',1)[1]]:
+            raise ValueError('Exercise code and difficulty differ: '+path)
+        if '**Exercise code:** '+code not in content or not item.get('summary','').startswith(code+' · '):
+            raise ValueError('Exercise code must be visible and searchable: '+path)
     validate_learning_paths(metadata, (root/HOME).read_text(encoding='utf-8'))
     return pages
 

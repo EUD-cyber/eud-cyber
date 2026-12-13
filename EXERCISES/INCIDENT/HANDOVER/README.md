@@ -1,4 +1,6 @@
-# Escalation, specialist handover and lessons learned
+# LOG-014.05 · Escalation, specialist handover and lessons learned
+
+**Exercise code:** LOG-014.05 · **Difficulty:** 05 — Hard.
 
 ## Purpose
 

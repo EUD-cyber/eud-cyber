@@ -1,4 +1,6 @@
-# Build a container SBOM and assess vulnerability findings
+# APPSEC-004.03 · Build a container SBOM and assess vulnerability findings
+
+**Exercise code:** APPSEC-004.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

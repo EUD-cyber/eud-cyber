@@ -1,4 +1,6 @@
-# BYOD risk, compliance and staff guidance
+# DEFSEC-006.03 · BYOD risk, compliance and staff guidance
+
+**Exercise code:** DEFSEC-006.03 · **Difficulty:** 03 — Medium.
 
 ## Purpose
 

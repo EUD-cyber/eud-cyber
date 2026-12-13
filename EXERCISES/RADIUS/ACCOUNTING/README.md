@@ -1,6 +1,8 @@
-# Trace a simulated session with RADIUS accounting
+# IAM-004.03 · Trace a simulated session with RADIUS accounting
 
-**Difficulty:** Intermediate. This is an independently selectable exercise; complete its explicit prerequisites first.
+**Exercise code:** IAM-004.03 · **Difficulty:** 03 — Medium.
+
+This is an independently selectable exercise; complete its explicit prerequisites first.
 
 ## Purpose
 

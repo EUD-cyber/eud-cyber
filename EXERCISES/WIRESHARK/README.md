@@ -1,4 +1,6 @@
-# Wireshark — offline and live
+# NETSEC-001.01 · Wireshark — offline and live
+
+**Exercise code:** NETSEC-001.01 · **Difficulty:** 01 — Easy.
 
 ## Lab requirements
 

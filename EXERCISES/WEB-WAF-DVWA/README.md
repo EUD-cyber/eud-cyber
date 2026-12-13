@@ -1,4 +1,6 @@
-# WAF comparison and DVWA
+# APPSEC-002.03 · WAF comparison and DVWA
+
+**Exercise code:** APPSEC-002.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

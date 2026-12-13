@@ -1,4 +1,6 @@
-# Scoped ZAP findings and WAF comparison
+# APPSEC-010.04 · Scoped ZAP findings and WAF comparison
+
+**Exercise code:** APPSEC-010.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Purpose
 

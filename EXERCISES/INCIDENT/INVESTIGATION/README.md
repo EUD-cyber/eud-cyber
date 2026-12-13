@@ -1,4 +1,6 @@
-# Investigate, contain and verify recovery
+# LOG-013.04 · Investigate, contain and verify recovery
+
+**Exercise code:** LOG-013.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Purpose
 
