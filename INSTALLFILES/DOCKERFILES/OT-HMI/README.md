@@ -67,7 +67,7 @@ assume Compose console output is already ingested into Wazuh.
 Students configure collection, develop/test rules and compare normal and changed
 behavior. A write, a stop or a missing heartbeat is evidence, not proof of a hack.
 Stopping the observer host itself requires a separate monitoring point; it cannot
-report its own failure reliably. See the [visual process/detection exercise](../../../EXERCISES/OT-VISUAL-PROCESS/README.md).
+report its own failure reliably. See the [visual process/detection exercise](../../../EXERCISES/PATH/OT/OT-007.05/README.md).
 
 ## Configuration and cleanup
 

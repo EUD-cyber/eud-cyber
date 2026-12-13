@@ -46,80 +46,84 @@ filters; learning paths below suggest a progression through the same library.
 
 | Code | Exercise | Focus |
 |---|---|---|
-| APPSEC-001.01 | [Juice Shop](JUICESHOP/README.md) | Investigate web vulnerabilities through controlled challenge requests |
-| APPSEC-002.03 | [WAF and DVWA](WEB-WAF-DVWA/README.md) | Compare normal and malicious requests through a web application firewall |
-| OFFSEC-001.02 | [Kali password recovery](KALI-PASSWORD/README.md) | Recover a training archive password and verify the result |
-| NETSEC-001.01 | [Wireshark: offline and live](WIRESHARK/README.md) | Capture lab traffic and interpret protocols and TCP streams |
-| LOG-001.05 | [Wazuh SSH anomaly detection](WAZUH-SSH/README.md) | Compare SSH activity with anomaly findings and source logs |
-| NETSEC-002.02 | [Network segmentation](NETWORK/README.md) | Verify segmentation and allowed or rejected traffic across zones |
-| LOG-002.03 | [Suricata IDS](SURICATA/README.md) | Correlate controlled lab traffic with IDS alerts |
-| IAM-001.03 | [RADIUS and LDAP](RADIUS/README.md) | Test RADIUS authentication and diagnose LDAP or shared-secret failures |
-| DEFSEC-001.04 | [IPS helper](IPS/README.md) | Verify whether an inline control blocks the selected lab traffic |
-| OFFSEC-002.04 | [MrNobody scenarios](MRNOBODY/README.md) | Correlate a bounded attack scenario with endpoint and network evidence |
-| LOG-003.03 | [T-Pot telemetry](TPOT/README.md) | Compare controlled lab contacts with honeypot telemetry |
-| OFFSEC-003.04 | [Optional GVM / OpenVAS](OPENVAS/README.md) | Assess vulnerability findings against the actual target and service |
-| DEFSEC-002.04 | [Optional Windows ASR / WMI](ASR/README.md) | Test an optional Windows protection policy and verify its effect |
-| OT-001.02 | [OT: water tank](OT-WATER-TANK/README.md) | Observe Modbus control changes and the simulated water-tank response |
-| OT-002.03 | [OT: cooling loop](OT-COOLING/README.md) | Compare manual and automatic cooling control and alarms |
-| OT-003.03 | [OT: visual HMI](OT-HMI/README.md) | Build a cross-zone FUXA HMI |
-| OT-004.03 | [OT: MQTT telemetry](OT-MQTT/README.md) | Publish/subscribe across LAN2 and LAN3 |
-| OT-005.04 | [OT: Node-RED flow](OT-NODERED/README.md) | Parse telemetry and route alarm messages |
-| OT-006.05 | [OT: OpenPLC extension](OT-OPENPLC/README.md) | Supply and validate an Editor project |
-| LOG-004.02 | [Wazuh: trace the log chain](WAZUH-LOG-CHAIN/README.md) | Prove local events arrive before interpreting alerts |
-| APPSEC-003.02 | [Juice Shop: DevTools and web proxy](WEB-PROXY/README.md) | Inspect requests, sessions and scanner findings |
-| APPSEC-004.03 | [Container SBOM and vulnerability triage](SBOM/README.md) | Compare inventories and assess actual applicability |
-| DEFSEC-003.02 | [Linux least privilege](LINUX-PRIVILEGES/README.md) | Validate narrow permissions and rejected actions |
-| OT-007.05 | [OT: visual process and student-built detection](OT-VISUAL-PROCESS/README.md) | Observe operation, interruptions and build your own Wazuh detection |
-| LOG-005.01 | [PCAP: Plaintext authentication](WIRESHARK/PLAINTEXT/README.md) | Identify plaintext authentication evidence and its limits |
-| LOG-006.02 | [PCAP: Injection attempts](WIRESHARK/INJECTION/README.md) | Investigate injection attempts in recorded web traffic |
-| LOG-007.04 | [PCAP: Access control](WIRESHARK/ACCESS-CONTROL/README.md) | Assess access-control evidence in recorded requests and responses |
-| LOG-008.02 | [PCAP: Misconfiguration and probing](WIRESHARK/MISCONFIGURATION/README.md) | Investigate misconfiguration and probing in recorded traffic |
-| LOG-009.02 | [PCAP: Network scanning](WIRESHARK/SCANNING/README.md) | Identify network scanning patterns in a saved capture |
-| LOG-010.04 | [Wazuh file integrity monitoring](WAZUH-FIM/README.md) | Trace file changes and build a narrowly scoped detection |
-| LOG-011.04 | [Correlate a lab incident timeline](INCIDENT-TIMELINE/README.md) | Connect scanning, web, SSH and sudo evidence across sensors |
-| NETSEC-003.03 | [DNS filtering and firewall policy](DNS-FILTERING/README.md) | Compare name resolution with connection enforcement |
-| NETSEC-004.03 | [ARP observation and controlled manipulation](NETWORK/ARP/README.md) | Observe neighbor changes and validate a limited mitigation |
-| NETSEC-005.03 | [Publish a service with a zone policy](NETWORK/SERVICE-PUBLISHING/README.md) | Validate NAT and a least-access traffic matrix |
-| IAM-002.03 | [LDAP user lifecycle through RADIUS](RADIUS/USER-LIFECYCLE/README.md) | Create, test and disable an exercise identity |
-| IAM-003.04 | [Authentication versus authorization](RADIUS/AUTHORIZATION/README.md) | Prove which operations an authenticated identity may perform |
-| APPSEC-005.04 | [Juice Shop business logic and role enforcement](JUICESHOP/BUSINESS-LOGIC/README.md) | Investigate payment, quantity and registration decisions |
-| APPSEC-006.03 | [Java dependency vulnerability triage](JAVA-DEPENDENCIES/README.md) | Assess a saved report and compare a fresh dependency scan |
-| NETSEC-006.04 | [TLS analysis with session keys](WIRESHARK/TLS-SESSION-KEYS/README.md) | Compare encrypted metadata and authorized decrypted content |
-| NETSEC-009.03 | [Apache TLS and mTLS: before and after client import](WIRESHARK/TLS-MTLS/README.md) | Compare encrypted handshakes and validate client identity before and after import |
-| DATA-001.02 | [Design and verify a small backup](BACKUP/PLAN/README.md) | Define backup scope, recovery targets and a verifiable backup plan |
-| DATA-002.03 | [Restore data and test the result](BACKUP/RESTORE/README.md) | Restore selected data and verify the recovered result |
-| DATA-003.04 | [Recovery plan and continuity tabletop](BACKUP/RECOVERY-PLAN/README.md) | Document recovery priorities and test a continuity plan |
-| GRC-001.01 | [Asset inventory and CIA impact](RISK/ASSETS-CIA/README.md) | Identify assets and assess confidentiality, integrity and availability |
-| GRC-002.03 | [Assess a risk and verify one hardening control](RISK/CIS-CONTROL/README.md) | Assess a risk and verify a selected hardening control |
-| GRC-003.04 | [Prioritise security improvements for management](RISK/PRIORITISATION/README.md) | Prioritise security improvements and explain their business value |
-| NETSEC-007.03 | [Network change with acceptance tests and rollback](NETWORK/CHANGE/README.md) | Apply a network change with acceptance checks and rollback |
-| NETSEC-008.04 | [Evidence-based network security audit](NETWORK/AUDIT/README.md) | Assess network security using configuration and traffic evidence |
-| APPSEC-007.03 | [Juice Shop: investigate SQL injection](WEB/SQLI/README.md) | Investigate SQL injection through requests and responses |
-| APPSEC-008.03 | [Juice Shop: input, output and browser execution](WEB/XSS/README.md) | Trace untrusted input into browser execution |
-| APPSEC-009.03 | [Juice Shop: session and token boundaries](WEB/SESSIONS/README.md) | Investigate session handling and token boundaries |
-| APPSEC-010.04 | [Scoped ZAP findings and WAF comparison](WEB/ZAP-WAF/README.md) | Compare scoped scanner findings with WAF behavior |
-| APPSEC-011.05 | [Security design and error-handling review](WEB/SECURE-DESIGN/README.md) | Review application security design and error handling |
-| DEFSEC-004.01 | [Endpoint inventory and update baseline](ENDPOINT/INVENTORY/README.md) | Inventory endpoints and assess their update baseline |
-| DEFSEC-005.03 | [Verify an endpoint policy with positive and negative tests](ENDPOINT/POLICY/README.md) | Verify an endpoint policy with accepted and rejected actions |
-| DEFSEC-006.03 | [BYOD risk, compliance and staff guidance](ENDPOINT/BYOD/README.md) | Assess BYOD risks and write staff guidance |
-| LOG-012.02 | [Observe and report a known security event](INCIDENT/OBSERVATION/README.md) | Observe and report a known security event |
-| LOG-013.04 | [Investigate, contain and verify recovery](INCIDENT/INVESTIGATION/README.md) | Investigate an incident, contain it and verify recovery |
-| LOG-014.05 | [Escalation, specialist handover and lessons learned](INCIDENT/HANDOVER/README.md) | Prepare escalation, specialist handover and lessons learned |
-| GRC-004.01 | [Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | Compare control ownership and available security evidence across IaaS, PaaS and SaaS. |
-| GRC-005.03 | [Record a risk, control and evidence in a GRC tool](GRC/RISK-REGISTER/README.md) | Use CISO Assistant to link an asset, risk scenario, applied control and review evidence. |
-| DEFSEC-007.03 | [Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md) | Measure a recurring permission error, implement a preventive creation step and verify its limits. |
-| LOG-015.01 | [Find successful and failed Windows logons](WINDOWS/LOGIN-EVENTS/README.md) | Generate a small controlled login baseline and analyse Security events by named XML fields. |
-| IAM-004.03 | [Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md) | Send real Start, Interim-Update and Stop packets and distinguish accounting from authentication. |
-| APPSEC-012.03 | [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | Replay one owned authenticated request before and after password change, and verify identity rather than HTTP status alone. |
-| DATA-004.05 | [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) | Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions. |
-| LOG-016.03 | [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps. |
-| NETSEC-010.02 | [OSPF: from Hello to adjacency](WIRESHARK/OSPF/HELLO/README.md) | Separate OSPF from normal traffic and reconstruct neighbor discovery and database exchange. |
-| NETSEC-011.03 | [OSPF: audit MD5 authentication](WIRESHARK/OSPF/MD5/README.md) | Compare unauthenticated, accepted MD5 and rejected MD5 exchanges; report authentication limits. |
-| NETSEC-012.03 | [OSPF: diagnose area, mask and subnet faults](WIRESHARK/OSPF/FAULTS/README.md) | Diagnose three failed adjacencies from packet evidence and propose one change per fault. |
-| NETSEC-013.04 | [OSPF: trace LSA types 1–5 across areas](WIRESHARK/OSPF/LSA/README.md) | Associate each LSA with its origin, area scope and purpose using two capture points. |
-| NETSEC-014.05 | [OSPF: compare stub, NSSA and totally NSSA](WIRESHARK/OSPF/AREAS/README.md) | Compare normal, stub, totally stub, NSSA and totally NSSA; trace Type 7 to Type 5. |
+| APPSEC-001.01 | [Juice Shop](PATH/APPSEC/APPSEC-001.01/README.md) | Investigate web vulnerabilities through controlled challenge requests |
+| APPSEC-002.03 | [WAF and DVWA](PATH/APPSEC/APPSEC-002.03/README.md) | Compare normal and malicious requests through a web application firewall |
+| OFFSEC-001.02 | [Kali password recovery](PATH/OFFSEC/OFFSEC-001.02/README.md) | Recover a training archive password and verify the result |
+| NETSEC-001.01 | [Wireshark: offline and live](PATH/NETSEC/NETSEC-001.01/README.md) | Capture lab traffic and interpret protocols and TCP streams |
+| LOG-001.05 | [Wazuh SSH anomaly detection](PATH/LOG/LOG-001.05/README.md) | Compare SSH activity with anomaly findings and source logs |
+| NETSEC-002.02 | [Network segmentation](PATH/NETSEC/NETSEC-002.02/README.md) | Verify segmentation and allowed or rejected traffic across zones |
+| LOG-002.03 | [Suricata IDS](PATH/LOG/LOG-002.03/README.md) | Correlate controlled lab traffic with IDS alerts |
+| IAM-001.03 | [RADIUS and LDAP](PATH/IAM/IAM-001.03/README.md) | Test RADIUS authentication and diagnose LDAP or shared-secret failures |
+| DEFSEC-001.04 | [IPS helper](PATH/DEFSEC/DEFSEC-001.04/README.md) | Verify whether an inline control blocks the selected lab traffic |
+| OFFSEC-002.04 | [MrNobody scenarios](PATH/OFFSEC/OFFSEC-002.04/README.md) | Correlate a bounded attack scenario with endpoint and network evidence |
+| LOG-003.03 | [T-Pot telemetry](PATH/LOG/LOG-003.03/README.md) | Compare controlled lab contacts with honeypot telemetry |
+| OFFSEC-003.04 | [Optional GVM / OpenVAS](PATH/OFFSEC/OFFSEC-003.04/README.md) | Assess vulnerability findings against the actual target and service |
+| DEFSEC-002.04 | [Optional Windows ASR / WMI](PATH/DEFSEC/DEFSEC-002.04/README.md) | Test an optional Windows protection policy and verify its effect |
+| OT-001.02 | [OT: water tank](PATH/OT/OT-001.02/README.md) | Observe Modbus control changes and the simulated water-tank response |
+| OT-002.03 | [OT: cooling loop](PATH/OT/OT-002.03/README.md) | Compare manual and automatic cooling control and alarms |
+| OT-003.03 | [OT: visual HMI](PATH/OT/OT-003.03/README.md) | Build a cross-zone FUXA HMI |
+| OT-004.03 | [OT: MQTT telemetry](PATH/OT/OT-004.03/README.md) | Publish/subscribe across LAN2 and LAN3 |
+| OT-005.04 | [OT: Node-RED flow](PATH/OT/OT-005.04/README.md) | Parse telemetry and route alarm messages |
+| OT-006.05 | [OT: OpenPLC extension](PATH/OT/OT-006.05/README.md) | Supply and validate an Editor project |
+| LOG-004.02 | [Wazuh: trace the log chain](PATH/LOG/LOG-004.02/README.md) | Prove local events arrive before interpreting alerts |
+| APPSEC-003.02 | [Juice Shop: DevTools and web proxy](PATH/APPSEC/APPSEC-003.02/README.md) | Inspect requests, sessions and scanner findings |
+| APPSEC-004.03 | [Container SBOM and vulnerability triage](PATH/APPSEC/APPSEC-004.03/README.md) | Compare inventories and assess actual applicability |
+| DEFSEC-003.02 | [Linux least privilege](PATH/DEFSEC/DEFSEC-003.02/README.md) | Validate narrow permissions and rejected actions |
+| OT-007.05 | [OT: visual process and student-built detection](PATH/OT/OT-007.05/README.md) | Observe operation, interruptions and build your own Wazuh detection |
+| LOG-005.01 | [PCAP: Plaintext authentication](PATH/LOG/LOG-005.01/README.md) | Identify plaintext authentication evidence and its limits |
+| LOG-006.02 | [PCAP: Injection attempts](PATH/LOG/LOG-006.02/README.md) | Investigate injection attempts in recorded web traffic |
+| LOG-007.04 | [PCAP: Access control](PATH/LOG/LOG-007.04/README.md) | Assess access-control evidence in recorded requests and responses |
+| LOG-008.02 | [PCAP: Misconfiguration and probing](PATH/LOG/LOG-008.02/README.md) | Investigate misconfiguration and probing in recorded traffic |
+| LOG-009.02 | [PCAP: Network scanning](PATH/LOG/LOG-009.02/README.md) | Identify network scanning patterns in a saved capture |
+| LOG-010.04 | [Wazuh file integrity monitoring](PATH/LOG/LOG-010.04/README.md) | Trace file changes and build a narrowly scoped detection |
+| LOG-011.04 | [Correlate a lab incident timeline](PATH/LOG/LOG-011.04/README.md) | Connect scanning, web, SSH and sudo evidence across sensors |
+| NETSEC-003.03 | [DNS filtering and firewall policy](PATH/NETSEC/NETSEC-003.03/README.md) | Compare name resolution with connection enforcement |
+| NETSEC-004.03 | [ARP observation and controlled manipulation](PATH/NETSEC/NETSEC-004.03/README.md) | Observe neighbor changes and validate a limited mitigation |
+| NETSEC-005.03 | [Publish a service with a zone policy](PATH/NETSEC/NETSEC-005.03/README.md) | Validate NAT and a least-access traffic matrix |
+| IAM-002.03 | [LDAP user lifecycle through RADIUS](PATH/IAM/IAM-002.03/README.md) | Create, test and disable an exercise identity |
+| IAM-003.04 | [Authentication versus authorization](PATH/IAM/IAM-003.04/README.md) | Prove which operations an authenticated identity may perform |
+| APPSEC-005.04 | [Juice Shop business logic and role enforcement](PATH/APPSEC/APPSEC-005.04/README.md) | Investigate payment, quantity and registration decisions |
+| APPSEC-006.03 | [Java dependency vulnerability triage](PATH/APPSEC/APPSEC-006.03/README.md) | Assess a saved report and compare a fresh dependency scan |
+| NETSEC-006.04 | [TLS analysis with session keys](PATH/NETSEC/NETSEC-006.04/README.md) | Compare encrypted metadata and authorized decrypted content |
+| NETSEC-009.03 | [Apache TLS and mTLS: before and after client import](PATH/NETSEC/NETSEC-009.03/README.md) | Compare encrypted handshakes and validate client identity before and after import |
+| DATA-001.02 | [Design and verify a small backup](PATH/DATA/DATA-001.02/README.md) | Define backup scope, recovery targets and a verifiable backup plan |
+| DATA-002.03 | [Restore data and test the result](PATH/DATA/DATA-002.03/README.md) | Restore selected data and verify the recovered result |
+| DATA-003.04 | [Recovery plan and continuity tabletop](PATH/DATA/DATA-003.04/README.md) | Document recovery priorities and test a continuity plan |
+| GRC-001.01 | [Asset inventory and CIA impact](PATH/GRC/GRC-001.01/README.md) | Identify assets and assess confidentiality, integrity and availability |
+| GRC-002.03 | [Assess a risk and verify one hardening control](PATH/GRC/GRC-002.03/README.md) | Assess a risk and verify a selected hardening control |
+| GRC-003.04 | [Prioritise security improvements for management](PATH/GRC/GRC-003.04/README.md) | Prioritise security improvements and explain their business value |
+| NETSEC-007.03 | [Network change with acceptance tests and rollback](PATH/NETSEC/NETSEC-007.03/README.md) | Apply a network change with acceptance checks and rollback |
+| NETSEC-008.04 | [Evidence-based network security audit](PATH/NETSEC/NETSEC-008.04/README.md) | Assess network security using configuration and traffic evidence |
+| APPSEC-007.03 | [Juice Shop: investigate SQL injection](PATH/APPSEC/APPSEC-007.03/README.md) | Investigate SQL injection through requests and responses |
+| APPSEC-008.03 | [Juice Shop: input, output and browser execution](PATH/APPSEC/APPSEC-008.03/README.md) | Trace untrusted input into browser execution |
+| APPSEC-009.03 | [Juice Shop: session and token boundaries](PATH/APPSEC/APPSEC-009.03/README.md) | Investigate session handling and token boundaries |
+| APPSEC-010.04 | [Scoped ZAP findings and WAF comparison](PATH/APPSEC/APPSEC-010.04/README.md) | Compare scoped scanner findings with WAF behavior |
+| APPSEC-011.05 | [Security design and error-handling review](PATH/APPSEC/APPSEC-011.05/README.md) | Review application security design and error handling |
+| DEFSEC-004.01 | [Endpoint inventory and update baseline](PATH/DEFSEC/DEFSEC-004.01/README.md) | Inventory endpoints and assess their update baseline |
+| DEFSEC-005.03 | [Verify an endpoint policy with positive and negative tests](PATH/DEFSEC/DEFSEC-005.03/README.md) | Verify an endpoint policy with accepted and rejected actions |
+| DEFSEC-006.03 | [BYOD risk, compliance and staff guidance](PATH/DEFSEC/DEFSEC-006.03/README.md) | Assess BYOD risks and write staff guidance |
+| LOG-012.02 | [Observe and report a known security event](PATH/LOG/LOG-012.02/README.md) | Observe and report a known security event |
+| LOG-013.04 | [Investigate, contain and verify recovery](PATH/LOG/LOG-013.04/README.md) | Investigate an incident, contain it and verify recovery |
+| LOG-014.05 | [Escalation, specialist handover and lessons learned](PATH/LOG/LOG-014.05/README.md) | Prepare escalation, specialist handover and lessons learned |
+| GRC-004.01 | [Cloud security: responsibility and evidence](PATH/GRC/GRC-004.01/README.md) | Compare control ownership and available security evidence across IaaS, PaaS and SaaS. |
+| GRC-005.03 | [Record a risk, control and evidence in a GRC tool](PATH/GRC/GRC-005.03/README.md) | Use CISO Assistant to link an asset, risk scenario, applied control and review evidence. |
+| DEFSEC-007.03 | [Replace repeated permission fixes with a preventive export control](PATH/DEFSEC/DEFSEC-007.03/README.md) | Measure a recurring permission error, implement a preventive creation step and verify its limits. |
+| LOG-015.01 | [Find successful and failed Windows logons](PATH/LOG/LOG-015.01/README.md) | Generate a small controlled login baseline and analyse Security events by named XML fields. |
+| IAM-004.03 | [Trace a simulated session with RADIUS accounting](PATH/IAM/IAM-004.03/README.md) | Send real Start, Interim-Update and Stop packets and distinguish accounting from authentication. |
+| APPSEC-012.03 | [Does an old token survive a password change?](PATH/APPSEC/APPSEC-012.03/README.md) | Replay one owned authenticated request before and after password change, and verify identity rather than HTTP status alone. |
+| DATA-004.05 | [Assess a data breach and rehearse the response](PATH/DATA/DATA-004.05/README.md) | Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions. |
+| LOG-016.03 | [Trace Windows logons from the endpoint to Wazuh](PATH/LOG/LOG-016.03/README.md) | Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps. |
+| NETSEC-010.02 | [OSPF: from Hello to adjacency](PATH/NETSEC/NETSEC-010.02/README.md) | Separate OSPF from normal traffic and reconstruct neighbor discovery and database exchange. |
+| NETSEC-011.03 | [OSPF: audit MD5 authentication](PATH/NETSEC/NETSEC-011.03/README.md) | Compare unauthenticated, accepted MD5 and rejected MD5 exchanges; report authentication limits. |
+| NETSEC-012.03 | [OSPF: diagnose area, mask and subnet faults](PATH/NETSEC/NETSEC-012.03/README.md) | Diagnose three failed adjacencies from packet evidence and propose one change per fault. |
+| NETSEC-013.04 | [OSPF: trace LSA types 1–5 across areas](PATH/NETSEC/NETSEC-013.04/README.md) | Associate each LSA with its origin, area scope and purpose using two capture points. |
+| NETSEC-014.05 | [OSPF: compare stub, NSSA and totally NSSA](PATH/NETSEC/NETSEC-014.05/README.md) | Compare normal, stub, totally stub, NSSA and totally NSSA; trace Type 7 to Type 5. |
 
 ## Learning paths
+
+Browse the [path folders and plans](PATH/index.md). Each path has an `index.md`,
+a `plan.md`, and its primary exercises in permanent code folders. Shared tasks
+link to their canonical folder rather than duplicating content.
 
 Choose one of the nine subject areas below. Each path suggests a progression
 through separate exercises, and every exercise keeps its own folder, preparation,
@@ -156,15 +160,15 @@ area. Optional services and hardware must be prepared explicitly.
 
 | Path | Foundation | Applied work | Advanced work |
 |---|---|---|---|
-| Networks and network security | NETSEC-002.02 [Segmentation](NETWORK/README.md)<br>NETSEC-001.01 [Wireshark introduction](WIRESHARK/README.md) <br>NETSEC-010.02 [OSPF Hello and adjacency](WIRESHARK/OSPF/HELLO/README.md) | NETSEC-004.03 [ARP](NETWORK/ARP/README.md)<br>NETSEC-003.03 [DNS and firewall](DNS-FILTERING/README.md)<br>NETSEC-005.03 [Publish a service](NETWORK/SERVICE-PUBLISHING/README.md)<br>NETSEC-006.04 [TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>NETSEC-009.03 [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) <br>NETSEC-011.03 [OSPF MD5 audit](WIRESHARK/OSPF/MD5/README.md)<br>NETSEC-012.03 [OSPF adjacency faults](WIRESHARK/OSPF/FAULTS/README.md) | NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md) <br>NETSEC-013.04 [OSPF LSA types 1–5](WIRESHARK/OSPF/LSA/README.md)<br>NETSEC-014.05 [OSPF area comparison — extra](WIRESHARK/OSPF/AREAS/README.md) |
-| Offensive security | APPSEC-001.01 [Juice Shop introduction](JUICESHOP/README.md)<br>APPSEC-003.02 [DevTools and proxy](WEB-PROXY/README.md)<br>OFFSEC-001.02 [Password recovery](KALI-PASSWORD/README.md) | LOG-009.02 [Scanning evidence in a PCAP](WIRESHARK/SCANNING/README.md)<br>APPSEC-007.03 [SQL injection](WEB/SQLI/README.md)<br>APPSEC-008.03 [Browser execution](WEB/XSS/README.md)<br>APPSEC-005.04 [Business logic](JUICESHOP/BUSINESS-LOGIC/README.md) | OFFSEC-003.04 [Optional GVM assessment](OPENVAS/README.md)<br>OFFSEC-002.04 [Bounded attack and evidence scenarios](MRNOBODY/README.md) |
-| Web and application security | APPSEC-001.01 [Juice Shop introduction](JUICESHOP/README.md)<br>APPSEC-003.02 [DevTools and proxy](WEB-PROXY/README.md)<br>APPSEC-009.03 [Sessions and tokens](WEB/SESSIONS/README.md) | APPSEC-007.03 [SQL injection](WEB/SQLI/README.md)<br>APPSEC-008.03 [Browser execution](WEB/XSS/README.md)<br>APPSEC-005.04 [Business logic](JUICESHOP/BUSINESS-LOGIC/README.md)<br>APPSEC-002.03 [WAF and DVWA](WEB-WAF-DVWA/README.md)<br>APPSEC-012.03 [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | APPSEC-010.04 [ZAP and WAF comparison](WEB/ZAP-WAF/README.md)<br>APPSEC-004.03 [Container SBOM](SBOM/README.md)<br>APPSEC-006.03 [Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>APPSEC-011.05 [Security design review](WEB/SECURE-DESIGN/README.md) |
-| Defensive security and hardening | DEFSEC-004.01 [Endpoint inventory and updates](ENDPOINT/INVENTORY/README.md)<br>DEFSEC-003.02 [Least privilege](LINUX-PRIVILEGES/README.md)<br>NETSEC-002.02 [Segmentation](NETWORK/README.md)<br>GRC-004.01 [Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | DEFSEC-005.03 [Endpoint policy verification](ENDPOINT/POLICY/README.md)<br>DEFSEC-002.04 [Optional Windows ASR](ASR/README.md)<br>NETSEC-003.03 [DNS and firewall](DNS-FILTERING/README.md)<br>APPSEC-004.03 [Container SBOM](SBOM/README.md)<br>APPSEC-006.03 [Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>DEFSEC-007.03 [Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md)<br>LOG-016.03 [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | DEFSEC-001.04 [Inline blocking](IPS/README.md)<br>NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md)<br>DEFSEC-006.03 [BYOD risk and guidance](ENDPOINT/BYOD/README.md) |
-| Log analysis, detection and incident response | NETSEC-001.01 [Wireshark introduction](WIRESHARK/README.md)<br>LOG-004.02 [Verify the log chain](WAZUH-LOG-CHAIN/README.md)<br>LOG-012.02 [Observe and report](INCIDENT/OBSERVATION/README.md)<br>LOG-015.01 [Find successful and failed Windows logons](WINDOWS/LOGIN-EVENTS/README.md) | LOG-005.01 [Plaintext evidence](WIRESHARK/PLAINTEXT/README.md)<br>LOG-009.02 [Scanning evidence](WIRESHARK/SCANNING/README.md)<br>LOG-006.02 [Injection evidence](WIRESHARK/INJECTION/README.md)<br>LOG-007.04 [Access-control evidence](WIRESHARK/ACCESS-CONTROL/README.md)<br>LOG-008.02 [Misconfiguration evidence](WIRESHARK/MISCONFIGURATION/README.md)<br>LOG-002.03 [Suricata IDS](SURICATA/README.md)<br>LOG-001.05 [SSH anomalies](WAZUH-SSH/README.md)<br>LOG-010.04 [File integrity](WAZUH-FIM/README.md)<br>LOG-003.03 [Honeypot telemetry](TPOT/README.md)<br>IAM-004.03 [Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md)<br>LOG-016.03 [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | OFFSEC-002.04 [Bounded scenarios](MRNOBODY/README.md)<br>LOG-011.04 [Correlate a timeline](INCIDENT-TIMELINE/README.md)<br>LOG-013.04 [Investigate and contain](INCIDENT/INVESTIGATION/README.md)<br>LOG-014.05 [Escalation and handover](INCIDENT/HANDOVER/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
-| Identity and access management | IAM-001.03 [RADIUS and LDAP](RADIUS/README.md)<br>DEFSEC-003.02 [Least privilege](LINUX-PRIVILEGES/README.md) | IAM-002.03 [User lifecycle](RADIUS/USER-LIFECYCLE/README.md)<br>IAM-003.04 [Authentication vs authorization](RADIUS/AUTHORIZATION/README.md)<br>IAM-004.03 [Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md)<br>APPSEC-012.03 [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | NETSEC-009.03 [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md)<br>APPSEC-009.03 [Sessions and tokens](WEB/SESSIONS/README.md) |
-| Data security and recovery | DATA-001.02 [Backup plan](BACKUP/PLAN/README.md)<br>GRC-001.01 [Assets and CIA](RISK/ASSETS-CIA/README.md) | DATA-002.03 [Restore and verify](BACKUP/RESTORE/README.md)<br>LOG-005.01 [Plaintext exposure](WIRESHARK/PLAINTEXT/README.md)<br>NETSEC-006.04 [TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>NETSEC-009.03 [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) | DATA-003.04 [Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
-| GRC, risk and security management | GRC-001.01 [Assets and CIA](RISK/ASSETS-CIA/README.md)<br>GRC-004.01 [Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | GRC-002.03 [Risk and CIS control](RISK/CIS-CONTROL/README.md)<br>GRC-003.04 [Prioritise improvements](RISK/PRIORITISATION/README.md)<br>DEFSEC-006.03 [BYOD risk and guidance](ENDPOINT/BYOD/README.md)<br>GRC-005.03 [Record a risk, control and evidence in a GRC tool](GRC/RISK-REGISTER/README.md)<br>DEFSEC-007.03 [Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md) | NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md)<br>DATA-003.04 [Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md)<br>LOG-014.05 [Escalation and lessons learned](INCIDENT/HANDOVER/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
-| OT and IoT security | OT-001.02 [Water tank](OT-WATER-TANK/README.md)<br>OT-002.03 [Cooling control](OT-COOLING/README.md)<br>OT-004.03 [MQTT telemetry](OT-MQTT/README.md) | OT-003.03 [Visual HMI](OT-HMI/README.md)<br>OT-005.04 [Node-RED](OT-NODERED/README.md) | OT-006.05 [Optional OpenPLC project](OT-OPENPLC/README.md)<br>OT-007.05 [Visual process and detection](OT-VISUAL-PROCESS/README.md) |
+| Networks and network security | NETSEC-002.02 [Segmentation](PATH/NETSEC/NETSEC-002.02/README.md)<br>NETSEC-001.01 [Wireshark introduction](PATH/NETSEC/NETSEC-001.01/README.md) <br>NETSEC-010.02 [OSPF Hello and adjacency](PATH/NETSEC/NETSEC-010.02/README.md) | NETSEC-004.03 [ARP](PATH/NETSEC/NETSEC-004.03/README.md)<br>NETSEC-003.03 [DNS and firewall](PATH/NETSEC/NETSEC-003.03/README.md)<br>NETSEC-005.03 [Publish a service](PATH/NETSEC/NETSEC-005.03/README.md)<br>NETSEC-006.04 [TLS session secrets](PATH/NETSEC/NETSEC-006.04/README.md)<br>NETSEC-009.03 [Apache TLS and mTLS](PATH/NETSEC/NETSEC-009.03/README.md) <br>NETSEC-011.03 [OSPF MD5 audit](PATH/NETSEC/NETSEC-011.03/README.md)<br>NETSEC-012.03 [OSPF adjacency faults](PATH/NETSEC/NETSEC-012.03/README.md) | NETSEC-007.03 [Change and rollback](PATH/NETSEC/NETSEC-007.03/README.md)<br>NETSEC-008.04 [Network audit](PATH/NETSEC/NETSEC-008.04/README.md) <br>NETSEC-013.04 [OSPF LSA types 1–5](PATH/NETSEC/NETSEC-013.04/README.md)<br>NETSEC-014.05 [OSPF area comparison — extra](PATH/NETSEC/NETSEC-014.05/README.md) |
+| Offensive security | APPSEC-001.01 [Juice Shop introduction](PATH/APPSEC/APPSEC-001.01/README.md)<br>APPSEC-003.02 [DevTools and proxy](PATH/APPSEC/APPSEC-003.02/README.md)<br>OFFSEC-001.02 [Password recovery](PATH/OFFSEC/OFFSEC-001.02/README.md) | LOG-009.02 [Scanning evidence in a PCAP](PATH/LOG/LOG-009.02/README.md)<br>APPSEC-007.03 [SQL injection](PATH/APPSEC/APPSEC-007.03/README.md)<br>APPSEC-008.03 [Browser execution](PATH/APPSEC/APPSEC-008.03/README.md)<br>APPSEC-005.04 [Business logic](PATH/APPSEC/APPSEC-005.04/README.md) | OFFSEC-003.04 [Optional GVM assessment](PATH/OFFSEC/OFFSEC-003.04/README.md)<br>OFFSEC-002.04 [Bounded attack and evidence scenarios](PATH/OFFSEC/OFFSEC-002.04/README.md) |
+| Web and application security | APPSEC-001.01 [Juice Shop introduction](PATH/APPSEC/APPSEC-001.01/README.md)<br>APPSEC-003.02 [DevTools and proxy](PATH/APPSEC/APPSEC-003.02/README.md)<br>APPSEC-009.03 [Sessions and tokens](PATH/APPSEC/APPSEC-009.03/README.md) | APPSEC-007.03 [SQL injection](PATH/APPSEC/APPSEC-007.03/README.md)<br>APPSEC-008.03 [Browser execution](PATH/APPSEC/APPSEC-008.03/README.md)<br>APPSEC-005.04 [Business logic](PATH/APPSEC/APPSEC-005.04/README.md)<br>APPSEC-002.03 [WAF and DVWA](PATH/APPSEC/APPSEC-002.03/README.md)<br>APPSEC-012.03 [Does an old token survive a password change?](PATH/APPSEC/APPSEC-012.03/README.md) | APPSEC-010.04 [ZAP and WAF comparison](PATH/APPSEC/APPSEC-010.04/README.md)<br>APPSEC-004.03 [Container SBOM](PATH/APPSEC/APPSEC-004.03/README.md)<br>APPSEC-006.03 [Java dependency triage](PATH/APPSEC/APPSEC-006.03/README.md)<br>APPSEC-011.05 [Security design review](PATH/APPSEC/APPSEC-011.05/README.md) |
+| Defensive security and hardening | DEFSEC-004.01 [Endpoint inventory and updates](PATH/DEFSEC/DEFSEC-004.01/README.md)<br>DEFSEC-003.02 [Least privilege](PATH/DEFSEC/DEFSEC-003.02/README.md)<br>NETSEC-002.02 [Segmentation](PATH/NETSEC/NETSEC-002.02/README.md)<br>GRC-004.01 [Cloud security: responsibility and evidence](PATH/GRC/GRC-004.01/README.md) | DEFSEC-005.03 [Endpoint policy verification](PATH/DEFSEC/DEFSEC-005.03/README.md)<br>DEFSEC-002.04 [Optional Windows ASR](PATH/DEFSEC/DEFSEC-002.04/README.md)<br>NETSEC-003.03 [DNS and firewall](PATH/NETSEC/NETSEC-003.03/README.md)<br>APPSEC-004.03 [Container SBOM](PATH/APPSEC/APPSEC-004.03/README.md)<br>APPSEC-006.03 [Java dependency triage](PATH/APPSEC/APPSEC-006.03/README.md)<br>DEFSEC-007.03 [Replace repeated permission fixes with a preventive export control](PATH/DEFSEC/DEFSEC-007.03/README.md)<br>LOG-016.03 [Trace Windows logons from the endpoint to Wazuh](PATH/LOG/LOG-016.03/README.md) | DEFSEC-001.04 [Inline blocking](PATH/DEFSEC/DEFSEC-001.04/README.md)<br>NETSEC-007.03 [Change and rollback](PATH/NETSEC/NETSEC-007.03/README.md)<br>NETSEC-008.04 [Network audit](PATH/NETSEC/NETSEC-008.04/README.md)<br>DEFSEC-006.03 [BYOD risk and guidance](PATH/DEFSEC/DEFSEC-006.03/README.md) |
+| Log analysis, detection and incident response | NETSEC-001.01 [Wireshark introduction](PATH/NETSEC/NETSEC-001.01/README.md)<br>LOG-004.02 [Verify the log chain](PATH/LOG/LOG-004.02/README.md)<br>LOG-012.02 [Observe and report](PATH/LOG/LOG-012.02/README.md)<br>LOG-015.01 [Find successful and failed Windows logons](PATH/LOG/LOG-015.01/README.md) | LOG-005.01 [Plaintext evidence](PATH/LOG/LOG-005.01/README.md)<br>LOG-009.02 [Scanning evidence](PATH/LOG/LOG-009.02/README.md)<br>LOG-006.02 [Injection evidence](PATH/LOG/LOG-006.02/README.md)<br>LOG-007.04 [Access-control evidence](PATH/LOG/LOG-007.04/README.md)<br>LOG-008.02 [Misconfiguration evidence](PATH/LOG/LOG-008.02/README.md)<br>LOG-002.03 [Suricata IDS](PATH/LOG/LOG-002.03/README.md)<br>LOG-001.05 [SSH anomalies](PATH/LOG/LOG-001.05/README.md)<br>LOG-010.04 [File integrity](PATH/LOG/LOG-010.04/README.md)<br>LOG-003.03 [Honeypot telemetry](PATH/LOG/LOG-003.03/README.md)<br>IAM-004.03 [Trace a simulated session with RADIUS accounting](PATH/IAM/IAM-004.03/README.md)<br>LOG-016.03 [Trace Windows logons from the endpoint to Wazuh](PATH/LOG/LOG-016.03/README.md) | OFFSEC-002.04 [Bounded scenarios](PATH/OFFSEC/OFFSEC-002.04/README.md)<br>LOG-011.04 [Correlate a timeline](PATH/LOG/LOG-011.04/README.md)<br>LOG-013.04 [Investigate and contain](PATH/LOG/LOG-013.04/README.md)<br>LOG-014.05 [Escalation and handover](PATH/LOG/LOG-014.05/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](PATH/DATA/DATA-004.05/README.md) |
+| Identity and access management | IAM-001.03 [RADIUS and LDAP](PATH/IAM/IAM-001.03/README.md)<br>DEFSEC-003.02 [Least privilege](PATH/DEFSEC/DEFSEC-003.02/README.md) | IAM-002.03 [User lifecycle](PATH/IAM/IAM-002.03/README.md)<br>IAM-003.04 [Authentication vs authorization](PATH/IAM/IAM-003.04/README.md)<br>IAM-004.03 [Trace a simulated session with RADIUS accounting](PATH/IAM/IAM-004.03/README.md)<br>APPSEC-012.03 [Does an old token survive a password change?](PATH/APPSEC/APPSEC-012.03/README.md) | NETSEC-009.03 [Apache TLS and mTLS](PATH/NETSEC/NETSEC-009.03/README.md)<br>APPSEC-009.03 [Sessions and tokens](PATH/APPSEC/APPSEC-009.03/README.md) |
+| Data security and recovery | DATA-001.02 [Backup plan](PATH/DATA/DATA-001.02/README.md)<br>GRC-001.01 [Assets and CIA](PATH/GRC/GRC-001.01/README.md) | DATA-002.03 [Restore and verify](PATH/DATA/DATA-002.03/README.md)<br>LOG-005.01 [Plaintext exposure](PATH/LOG/LOG-005.01/README.md)<br>NETSEC-006.04 [TLS session secrets](PATH/NETSEC/NETSEC-006.04/README.md)<br>NETSEC-009.03 [Apache TLS and mTLS](PATH/NETSEC/NETSEC-009.03/README.md) | DATA-003.04 [Recovery and continuity](PATH/DATA/DATA-003.04/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](PATH/DATA/DATA-004.05/README.md) |
+| GRC, risk and security management | GRC-001.01 [Assets and CIA](PATH/GRC/GRC-001.01/README.md)<br>GRC-004.01 [Cloud security: responsibility and evidence](PATH/GRC/GRC-004.01/README.md) | GRC-002.03 [Risk and CIS control](PATH/GRC/GRC-002.03/README.md)<br>GRC-003.04 [Prioritise improvements](PATH/GRC/GRC-003.04/README.md)<br>DEFSEC-006.03 [BYOD risk and guidance](PATH/DEFSEC/DEFSEC-006.03/README.md)<br>GRC-005.03 [Record a risk, control and evidence in a GRC tool](PATH/GRC/GRC-005.03/README.md)<br>DEFSEC-007.03 [Replace repeated permission fixes with a preventive export control](PATH/DEFSEC/DEFSEC-007.03/README.md) | NETSEC-007.03 [Change and rollback](PATH/NETSEC/NETSEC-007.03/README.md)<br>NETSEC-008.04 [Network audit](PATH/NETSEC/NETSEC-008.04/README.md)<br>DATA-003.04 [Recovery and continuity](PATH/DATA/DATA-003.04/README.md)<br>LOG-014.05 [Escalation and lessons learned](PATH/LOG/LOG-014.05/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](PATH/DATA/DATA-004.05/README.md) |
+| OT and IoT security | OT-001.02 [Water tank](PATH/OT/OT-001.02/README.md)<br>OT-002.03 [Cooling control](PATH/OT/OT-002.03/README.md)<br>OT-004.03 [MQTT telemetry](PATH/OT/OT-004.03/README.md) | OT-003.03 [Visual HMI](PATH/OT/OT-003.03/README.md)<br>OT-005.04 [Node-RED](PATH/OT/OT-005.04/README.md) | OT-006.05 [Optional OpenPLC project](PATH/OT/OT-006.05/README.md)<br>OT-007.05 [Visual process and detection](PATH/OT/OT-007.05/README.md) |
 
 Foundation/applied/advanced describe the suggested learning sequence, not H3/H4/H5
 placement or difficulty certification. Use the actual course/subject filters for
@@ -212,7 +216,7 @@ and a [Danish Notion counterpart](https://www.notion.so/434b5effe0a881318c5ff0c2
 
 ## Maintain this library
 
-Add an English `EXERCISES/<topic>/README.md` (nested subtopics are supported)
+Add an English `EXERCISES/PATH/<primary-area>/<exercise-code>/README.md` (nested subtopics are supported)
 and publish the matching Danish Notion student page. Follow [AGENTS.md](AGENTS.md)
 and complete metadata/progression before publication. Run `python EXERCISES/validate.py`.
 The portal discovers content without frontend edits; see the
@@ -220,7 +224,7 @@ The portal discovers content without frontend edits; see the
 
 ## Sources and further development
 
-The [Wireshark protocol analysis roadmap](../INSTALLFILES/docs/roadmap/wireshark-protocol-analysis.md)
+The [Wireshark protocol analysis roadmap](../EXERCISES/PATH/NETSEC/plan.md)
 plans additional standalone capture tasks for HTTPS/TLS, DHCP, DNS, TCP,
 ARP/ICMP, QUIC/HTTP3 and IPv6, building on the OSPF analysis exercises. Planned
 topics are not completed student exercises. Subjects and official goals guide

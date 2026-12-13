@@ -1,6 +1,6 @@
 # TLS / mTLS student files
 
-Use the [complete exercise](../../../EXERCISES/WIRESHARK/TLS-MTLS/README.md).
+Use the [complete exercise](../../../EXERCISES/PATH/NETSEC/NETSEC-009.03/README.md).
 The [Apache Compose server](../../DOCKERFILES/TLS-MTLS/README.md) is deliberately
 kept under DOCKERFILES.
 

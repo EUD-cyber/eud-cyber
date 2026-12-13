@@ -21,8 +21,8 @@ const server=http.createServer(async(req,res)=>{
     if(p==='EXERCISES/NEW/README.md')markdown='# Newly published exercise\n\nUpdated automatically.';
     else if(p==='EXERCISES/UNSAFE/README.md')markdown='# Untrusted\n\n<script>window.pwned=1</script><img src="https://tracker.invalid/image" onerror="window.pwned=1"><iframe srcdoc="x"></iframe><form><input name="exerciseSearch"></form>\n\n[Bad](javascript:alert(1))\n\n[Malformed](http://[)\n\n```html\n<script>example only</script>\n```';
     else markdown=fs.readFileSync(path.join(root,p),'utf8');
-    if(p==='EXERCISES/SBOM/README.md')await new Promise(r=>setTimeout(r,80));
-    if(delay&&p==='EXERCISES/OT-WATER-TANK/README.md')await new Promise(r=>setTimeout(r,350));
+    if(p==='EXERCISES/PATH/APPSEC/APPSEC-004.03/README.md')await new Promise(r=>setTimeout(r,80));
+    if(delay&&p==='EXERCISES/PATH/OT/OT-001.02/README.md')await new Promise(r=>setTimeout(r,350));
     res.end(JSON.stringify({path:p,revision,markdown,fetchedAt:1796650000,stale,source:'https://github.com/EUD-cyber/eud-cyber/blob/'+revision+'/'+p}));return;
   }
   const file=path.join(web,url.pathname==='/'?'index.html':url.pathname);
@@ -54,7 +54,7 @@ const server=http.createServer(async(req,res)=>{
     assert.equal(await table.locator('a').filter({hasText:'Design and verify a small backup'}).count(),1);
     assert.equal(await table.getByRole('link',{name:'Juice Shop',exact:true}).count(),1);
     assert.equal(await table.getByRole('columnheader',{name:'Code',exact:true}).count(),1);
-    const exampleCode=metadata['EXERCISES/JUICESHOP/README.md'].exercise_code;
+    const exampleCode=metadata['EXERCISES/PATH/APPSEC/APPSEC-001.01/README.md'].exercise_code;
     assert.equal(await table.getByRole('cell',{name:exampleCode,exact:true}).count(),1);
     // Both path tables render the agreed areas; path links open original tasks.
     const pathNames=['Networks and network security','Offensive security','Web and application security','Defensive security and hardening','Log analysis, detection and incident response','Identity and access management','Data security and recovery','GRC, risk and security management','OT and IoT security'];
@@ -172,7 +172,7 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#exerciseSearch').fill('');
     const link=page.locator('#exerciseContent a').filter({hasText:'visual HMI'});await link.click();
     await page.locator('#exerciseContent h1').filter({hasText:'Build a visual HMI'}).waitFor();
-    assert.match(page.url(),/OT-HMI/);
+    assert.match(page.url(),/OT-003\.03/);
     await page.goBack();await page.locator('#exerciseContent h1').filter({hasText:'Observe and control'}).waitFor();
     await page.locator('#exerciseCategory').selectOption('OT / ICS');
     assert.equal(await page.locator('#exerciseList a').count(),Object.values(metadata).filter(p=>p.category==='OT / ICS').length);
