@@ -35,6 +35,10 @@ version or its curriculum/progression metadata missing.
   For an authorised move, update relative links, Git URLs, metadata/progression,
   tests/workflow paths, all path indexes and Notion Git references together.
   Preserve old-reference traceability in `EXERCISES/path-migrations.json`.
+  A Git folder migration does not call for redesigning Notion. Keep its existing
+  path overview, database views, filters and canonical exercise pages; update
+  Git properties/body links and source revisions. Change Notion navigation only
+  when the user explicitly requests that separate change.
   Do not silently change a published code when reassessing difficulty; report
   the proposed change and retain old-reference traceability when it is approved.
 - Choose `placement: "curriculum"` with justified Hx/subject/goal pairs, or

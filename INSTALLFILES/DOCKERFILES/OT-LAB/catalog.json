@@ -41,7 +41,7 @@
       "source": "INSTALLFILES/DOCKERFILES/OT-HMI/README.md",
       "target": "OT-HMI/README.md",
       "size": 4064,
-      "sha256": "4a22bc8e57afd68ca0ee67833cca5d0c8ae19ac3a4a599c344b2cd8c88ef76e5",
+      "sha256": "87fa47451e4d8d31483e8187caf0b3f2a62498e1c27fcb05e36a0500ec320cfa",
       "roles": [
         "app"
       ]
