@@ -113,12 +113,17 @@ filters; learning paths below suggest a progression through the same library.
 | APPSEC-012.03 | [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | Replay one owned authenticated request before and after password change, and verify identity rather than HTTP status alone. |
 | DATA-004.05 | [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) | Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions. |
 | LOG-016.03 | [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps. |
+| NETSEC-010.02 | [OSPF: from Hello to adjacency](WIRESHARK/OSPF/HELLO/README.md) | Separate OSPF from normal traffic and reconstruct neighbor discovery and database exchange. |
+| NETSEC-011.03 | [OSPF: audit MD5 authentication](WIRESHARK/OSPF/MD5/README.md) | Compare unauthenticated, accepted MD5 and rejected MD5 exchanges; report authentication limits. |
+| NETSEC-012.03 | [OSPF: diagnose area, mask and subnet faults](WIRESHARK/OSPF/FAULTS/README.md) | Diagnose three failed adjacencies from packet evidence and propose one change per fault. |
+| NETSEC-013.04 | [OSPF: trace LSA types 1–5 across areas](WIRESHARK/OSPF/LSA/README.md) | Associate each LSA with its origin, area scope and purpose using two capture points. |
+| NETSEC-014.05 | [OSPF: compare stub, NSSA and totally NSSA](WIRESHARK/OSPF/AREAS/README.md) | Compare normal, stub, totally stub, NSSA and totally NSSA; trace Type 7 to Type 5. |
 
 ## Learning paths
 
 Choose one of the nine subject areas below. Each path suggests a progression
 through separate exercises, and every exercise keeps its own folder, preparation,
-tasks, evidence and cleanup. The 67 current exercises all appear in at least one
+tasks, evidence and cleanup. The 72 current exercises all appear in at least one
 path. Some appear in several areas because the same practical task trains more
 than one skill. These are recommended routes, not mandatory bundles or completion
 records. The [Danish learning-path overview in Notion](https://www.notion.so/435b5effe0a881ac8629cffc63710562)
@@ -128,7 +133,7 @@ provides access to the Danish material.
 
 | Learning path | What you practise |
 |---|---|
-| Networks and network security | Understand traffic, verify segmentation and firewall policy, inspect packets, compare TLS/mTLS, and validate changes. |
+| Networks and network security | Understand traffic, verify segmentation and firewall policy, inspect packets and OSPF adjacency/LSAs, compare TLS/mTLS, and validate changes. |
 | Offensive security | Investigate authorised lab targets, recognise scanning, test selected weaknesses, and document evidence and limits. |
 | Web and application security | Inspect HTTP, test input/session/role boundaries, assess dependencies, and compare application behaviour with WAF findings. |
 | Defensive security and hardening | Establish endpoint baselines, apply least privilege and protection policies, and verify that controls actually work. |
@@ -151,7 +156,7 @@ area. Optional services and hardware must be prepared explicitly.
 
 | Path | Foundation | Applied work | Advanced work |
 |---|---|---|---|
-| Networks and network security | NETSEC-002.02 [Segmentation](NETWORK/README.md)<br>NETSEC-001.01 [Wireshark introduction](WIRESHARK/README.md) | NETSEC-004.03 [ARP](NETWORK/ARP/README.md)<br>NETSEC-003.03 [DNS and firewall](DNS-FILTERING/README.md)<br>NETSEC-005.03 [Publish a service](NETWORK/SERVICE-PUBLISHING/README.md)<br>NETSEC-006.04 [TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>NETSEC-009.03 [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) | NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md) |
+| Networks and network security | NETSEC-002.02 [Segmentation](NETWORK/README.md)<br>NETSEC-001.01 [Wireshark introduction](WIRESHARK/README.md) <br>NETSEC-010.02 [OSPF Hello and adjacency](WIRESHARK/OSPF/HELLO/README.md) | NETSEC-004.03 [ARP](NETWORK/ARP/README.md)<br>NETSEC-003.03 [DNS and firewall](DNS-FILTERING/README.md)<br>NETSEC-005.03 [Publish a service](NETWORK/SERVICE-PUBLISHING/README.md)<br>NETSEC-006.04 [TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>NETSEC-009.03 [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) <br>NETSEC-011.03 [OSPF MD5 audit](WIRESHARK/OSPF/MD5/README.md)<br>NETSEC-012.03 [OSPF adjacency faults](WIRESHARK/OSPF/FAULTS/README.md) | NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md) <br>NETSEC-013.04 [OSPF LSA types 1–5](WIRESHARK/OSPF/LSA/README.md)<br>NETSEC-014.05 [OSPF area comparison — extra](WIRESHARK/OSPF/AREAS/README.md) |
 | Offensive security | APPSEC-001.01 [Juice Shop introduction](JUICESHOP/README.md)<br>APPSEC-003.02 [DevTools and proxy](WEB-PROXY/README.md)<br>OFFSEC-001.02 [Password recovery](KALI-PASSWORD/README.md) | LOG-009.02 [Scanning evidence in a PCAP](WIRESHARK/SCANNING/README.md)<br>APPSEC-007.03 [SQL injection](WEB/SQLI/README.md)<br>APPSEC-008.03 [Browser execution](WEB/XSS/README.md)<br>APPSEC-005.04 [Business logic](JUICESHOP/BUSINESS-LOGIC/README.md) | OFFSEC-003.04 [Optional GVM assessment](OPENVAS/README.md)<br>OFFSEC-002.04 [Bounded attack and evidence scenarios](MRNOBODY/README.md) |
 | Web and application security | APPSEC-001.01 [Juice Shop introduction](JUICESHOP/README.md)<br>APPSEC-003.02 [DevTools and proxy](WEB-PROXY/README.md)<br>APPSEC-009.03 [Sessions and tokens](WEB/SESSIONS/README.md) | APPSEC-007.03 [SQL injection](WEB/SQLI/README.md)<br>APPSEC-008.03 [Browser execution](WEB/XSS/README.md)<br>APPSEC-005.04 [Business logic](JUICESHOP/BUSINESS-LOGIC/README.md)<br>APPSEC-002.03 [WAF and DVWA](WEB-WAF-DVWA/README.md)<br>APPSEC-012.03 [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | APPSEC-010.04 [ZAP and WAF comparison](WEB/ZAP-WAF/README.md)<br>APPSEC-004.03 [Container SBOM](SBOM/README.md)<br>APPSEC-006.03 [Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>APPSEC-011.05 [Security design review](WEB/SECURE-DESIGN/README.md) |
 | Defensive security and hardening | DEFSEC-004.01 [Endpoint inventory and updates](ENDPOINT/INVENTORY/README.md)<br>DEFSEC-003.02 [Least privilege](LINUX-PRIVILEGES/README.md)<br>NETSEC-002.02 [Segmentation](NETWORK/README.md)<br>GRC-004.01 [Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | DEFSEC-005.03 [Endpoint policy verification](ENDPOINT/POLICY/README.md)<br>DEFSEC-002.04 [Optional Windows ASR](ASR/README.md)<br>NETSEC-003.03 [DNS and firewall](DNS-FILTERING/README.md)<br>APPSEC-004.03 [Container SBOM](SBOM/README.md)<br>APPSEC-006.03 [Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>DEFSEC-007.03 [Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md)<br>LOG-016.03 [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | DEFSEC-001.04 [Inline blocking](IPS/README.md)<br>NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md)<br>DEFSEC-006.03 [BYOD risk and guidance](ENDPOINT/BYOD/README.md) |
@@ -214,6 +219,12 @@ The portal discovers content without frontend edits; see the
 [authoring and sync guide](../INSTALLFILES/docs/exercises-portal.md).
 
 ## Sources and further development
+
+The [Wireshark protocol analysis roadmap](../INSTALLFILES/docs/roadmap/wireshark-protocol-analysis.md)
+plans additional standalone capture tasks for HTTPS/TLS, DHCP, DNS, TCP,
+ARP/ICMP, QUIC/HTTP3 and IPv6, building on the OSPF analysis exercises. Planned
+topics are not completed student exercises. Subjects and official goals guide
+selection; tasks without a direct match remain extra exercises in their path.
 
 The [IU coverage roadmap](../INSTALLFILES/docs/iu-exercise-coverage.md) tracks the
 remaining source areas and the work needed to bring all course tasks into this

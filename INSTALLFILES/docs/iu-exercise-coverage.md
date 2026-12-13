@@ -2,9 +2,11 @@
 
 ## Goal and scope
 
-Bring every exercise in [Alexandra Instituttet's IU course](https://github.com/alexandrainst/IU-kursus)
-into the CyberLab exercise programme over time, with an English student page and
-explicit prerequisites. This is a staged adaptation, not a claim that every
+Use [Alexandra Instituttet's IU course](https://github.com/alexandrainst/IU-kursus)
+as an optional source of examples for the CyberLab exercise programme, with an
+English student page and explicit prerequisites. Subjects and official learning
+objectives take priority; reproducing every IU task is not a completion target.
+This inventory supports staged adaptation, not a claim that every
 source task has already been extracted, implemented or lab-tested. The Notion
 Exercises roadmap tracks delivery and later H3/H4/H5 curriculum review.
 

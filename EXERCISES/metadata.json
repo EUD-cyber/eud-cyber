@@ -4468,6 +4468,286 @@
         ]
       },
       "exercise_code": "LOG-016.03"
+    },
+    "EXERCISES/WIRESHARK/OSPF/HELLO/README.md": {
+      "title": "OSPF: from Hello to adjacency",
+      "category": "Network security",
+      "summary": "NETSEC-010.02 · Separate OSPF from normal traffic and reconstruct neighbor discovery and database exchange.",
+      "difficulty": "Easy / medium",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1",
+          "goals": [
+            5,
+            8
+          ],
+          "coverage": "Label an observed topology, explain ABR availability and propose neighbor-down monitoring with explicit packet-evidence limits."
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1",
+          "goals": [
+            5,
+            8
+          ],
+          "coverage": "Label an observed topology, explain ABR availability and propose neighbor-down monitoring with explicit packet-evidence limits."
+        }
+      ],
+      "id": "ospf-hello",
+      "title_da": "OSPF: fra Hello til naboskab",
+      "progression": {
+        "knowledge": [
+          "IPv4 subnetting, router/interface addresses, and basic Wireshark display filters."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/WIRESHARK/README.md"
+        ],
+        "next": [
+          "EXERCISES/WIRESHARK/OSPF/MD5/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/435b5effe0a88155ba70c01ec26a3930",
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Components and tools\n\nUse Kali desktop Wireshark for saved files, with no live target or mirror. Check\n`wireshark --version`, `curl --version` and `python3 --version`. If Wireshark is\nmissing on Kali, install with `sudo apt update` then `sudo apt install wireshark`.\nOn an existing Windows computer, use the official Wireshark installer; Npcap is\nonly needed for live capture, not opening these files. Do not install a Windows\nVM solely for this offline task. Keep router regeneration on a separate Linux VM.\n\n### Download and ready check\n\nRun the following on Kali. A teacher may provide the same files on USB instead.\nFor a repeatable class, replace `main` in the URL with the reviewed Git commit.\nThe hash check detects a damaged/mismatched download; it is not a trusted digital\nsignature. Use a fresh folder or keep prior files from the same revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nOpen the required file in Wireshark and confirm nonzero packets, valid IPv4/OSPF\nand normal HTTP/TLS/ICMP/DNS traffic. Set TCP checksum validation aside if the\ncapture reflects checksum offload; do not label it an attack without evidence.\nNo CyberLab data/OOBM change, live target, service start or private-key import is\nneeded. Optional regeneration is documented in the OSPF Compose README.\n\n### Reset\n\nPreserve original downloads and hashes; save notes/screenshots separately. Close\nthe offline files when finished. If you chose regeneration, its script tears\ndown its own isolated Compose project; follow its README if interrupted.",
+        "da": "### Komponenter og værktøjer\n\nBrug Kali desktop-Wireshark til gemte filer uden live-mål eller spejlport.\nKontrollér `wireshark --version`, `curl --version` og `python3 --version`.\nMangler Wireshark på Kali, kør `sudo apt update` og `sudo apt install wireshark`.\nPå en eksisterende Windows-computer bruges den officielle Wireshark-installation;\nNpcap kræves kun til liveoptagelse, ikke åbning af filerne. Installér ikke en\nWindows-VM alene til offlineopgaven. Routergendannelse køres på separat Linux-VM.\n\n### Download og klarkontrol\n\nKør dette på Kali. Læreren kan også udlevere de samme filer på USB. Erstat `main`\ni URL med den gennemgåede Git-revision for et gentageligt hold. Hashkontrollen\nopdager beskadiget/forkert download; den er ikke en betroet digital signatur.\nBrug en ny mappe, eller behold kun tidligere filer fra samme revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nÅbn den krævede fil i Wireshark og kontrollér pakker, gyldig IPv4/OSPF og normal\nHTTP/TLS/ICMP/DNS. Vær opmærksom på checksum offload før TCP-checksumfejl udpeges\nsom angreb. Der kræves ingen ændring i CyberLabs data-/OOBM-net, live-mål,\ntjenestestart eller privat nøgle. Valgfri gendannelse beskrives i OSPF Compose-README.\n\n### Oprydning\n\nBehold originale downloads og hashes, og gem noter/skærmbilleder separat. Luk\nofflinefilerne. Har du valgt gendannelse, fjerner scriptet sit eget isolerede\nCompose-projekt; følg dets README ved en afbrudt kørsel."
+      },
+      "lab_requirements": {
+        "en": [
+          "Kali01/02 with desktop Wireshark; alternatively an existing Windows/Linux computer with Wireshark for offline files.",
+          "No live router, Wazuh, Windows VM, SONiC or capture mirror is required. Optional regeneration needs a separate Linux VM with Docker Compose, Python 3 and TShark."
+        ],
+        "da": [
+          "Kali01/02 med desktop-Wireshark; alternativt en eksisterende Windows-/Linux-computer med Wireshark til offlinefiler.",
+          "Ingen live-router, Wazuh, Windows-VM, SONiC eller spejlport kræves. Valgfri gendannelse kræver en separat Linux-VM med Docker Compose, Python 3 og TShark."
+        ]
+      },
+      "exercise_code": "NETSEC-010.02"
+    },
+    "EXERCISES/WIRESHARK/OSPF/MD5/README.md": {
+      "title": "OSPF: audit MD5 authentication",
+      "category": "Network security",
+      "summary": "NETSEC-011.03 · Compare unauthenticated, accepted MD5 and rejected MD5 exchanges; report authentication limits.",
+      "difficulty": "Medium",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Audit accepted/rejected routing authentication from paired captures, document control evidence/limits and propose monitoring and retest."
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Audit accepted/rejected routing authentication from paired captures, document control evidence/limits and propose monitoring and retest."
+        },
+        {
+          "stage": "H5",
+          "subject": "Network Security 3",
+          "goals": [
+            5
+          ],
+          "coverage": "Write a bounded routing-authentication audit with control expectation, frame evidence, findings, impact, recommendations and retest. This is partial audit practice, not a complete infrastructure audit."
+        }
+      ],
+      "id": "ospf-md5",
+      "title_da": "OSPF: kontrollér MD5-autentifikation",
+      "progression": {
+        "knowledge": [
+          "IPv4 subnetting, router/interface addresses, and basic Wireshark display filters.",
+          "OSPF Hello, Router ID, area, DR/BDR and database exchange, from experience or the recommended Hello exercise."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/WIRESHARK/OSPF/HELLO/README.md"
+        ],
+        "next": [
+          "EXERCISES/WIRESHARK/OSPF/FAULTS/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/435b5effe0a881a5901af8f7dc568b43",
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Components and tools\n\nUse Kali desktop Wireshark for saved files, with no live target or mirror. Check\n`wireshark --version`, `curl --version` and `python3 --version`. If Wireshark is\nmissing on Kali, install with `sudo apt update` then `sudo apt install wireshark`.\nOn an existing Windows computer, use the official Wireshark installer; Npcap is\nonly needed for live capture, not opening these files. Do not install a Windows\nVM solely for this offline task. Keep router regeneration on a separate Linux VM.\n\n### Download and ready check\n\nRun the following on Kali. A teacher may provide the same files on USB instead.\nFor a repeatable class, replace `main` in the URL with the reviewed Git commit.\nThe hash check detects a damaged/mismatched download; it is not a trusted digital\nsignature. Use a fresh folder or keep prior files from the same revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng 02-branch.pcapng 03-branch.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nOpen the required file in Wireshark and confirm nonzero packets, valid IPv4/OSPF\nand normal HTTP/TLS/ICMP/DNS traffic. Set TCP checksum validation aside if the\ncapture reflects checksum offload; do not label it an attack without evidence.\nNo CyberLab data/OOBM change, live target, service start or private-key import is\nneeded. Optional regeneration is documented in the OSPF Compose README.\n\n### Reset\n\nPreserve original downloads and hashes; save notes/screenshots separately. Close\nthe offline files when finished. If you chose regeneration, its script tears\ndown its own isolated Compose project; follow its README if interrupted.",
+        "da": "### Komponenter og værktøjer\n\nBrug Kali desktop-Wireshark til gemte filer uden live-mål eller spejlport.\nKontrollér `wireshark --version`, `curl --version` og `python3 --version`.\nMangler Wireshark på Kali, kør `sudo apt update` og `sudo apt install wireshark`.\nPå en eksisterende Windows-computer bruges den officielle Wireshark-installation;\nNpcap kræves kun til liveoptagelse, ikke åbning af filerne. Installér ikke en\nWindows-VM alene til offlineopgaven. Routergendannelse køres på separat Linux-VM.\n\n### Download og klarkontrol\n\nKør dette på Kali. Læreren kan også udlevere de samme filer på USB. Erstat `main`\ni URL med den gennemgåede Git-revision for et gentageligt hold. Hashkontrollen\nopdager beskadiget/forkert download; den er ikke en betroet digital signatur.\nBrug en ny mappe, eller behold kun tidligere filer fra samme revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng 02-branch.pcapng 03-branch.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nÅbn den krævede fil i Wireshark og kontrollér pakker, gyldig IPv4/OSPF og normal\nHTTP/TLS/ICMP/DNS. Vær opmærksom på checksum offload før TCP-checksumfejl udpeges\nsom angreb. Der kræves ingen ændring i CyberLabs data-/OOBM-net, live-mål,\ntjenestestart eller privat nøgle. Valgfri gendannelse beskrives i OSPF Compose-README.\n\n### Oprydning\n\nBehold originale downloads og hashes, og gem noter/skærmbilleder separat. Luk\nofflinefilerne. Har du valgt gendannelse, fjerner scriptet sit eget isolerede\nCompose-projekt; følg dets README ved en afbrudt kørsel."
+      },
+      "lab_requirements": {
+        "en": [
+          "Kali01/02 with desktop Wireshark; alternatively an existing Windows/Linux computer with Wireshark for offline files.",
+          "No live router, Wazuh, Windows VM, SONiC or capture mirror is required. Optional regeneration needs a separate Linux VM with Docker Compose, Python 3 and TShark."
+        ],
+        "da": [
+          "Kali01/02 med desktop-Wireshark; alternativt en eksisterende Windows-/Linux-computer med Wireshark til offlinefiler.",
+          "Ingen live-router, Wazuh, Windows-VM, SONiC eller spejlport kræves. Valgfri gendannelse kræver en separat Linux-VM med Docker Compose, Python 3 og TShark."
+        ]
+      },
+      "exercise_code": "NETSEC-011.03"
+    },
+    "EXERCISES/WIRESHARK/OSPF/FAULTS/README.md": {
+      "title": "OSPF: diagnose area, mask and subnet faults",
+      "category": "Network security",
+      "summary": "NETSEC-012.03 · Diagnose three failed adjacencies from packet evidence and propose one change per fault.",
+      "difficulty": "Medium",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Diagnose failed neighbor exchanges, propose progress monitoring and distinguish packet observations from router log/state verification."
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1",
+          "goals": [
+            5
+          ],
+          "coverage": "Diagnose failed neighbor exchanges, propose progress monitoring and distinguish packet observations from router log/state verification."
+        }
+      ],
+      "id": "ospf-faults",
+      "title_da": "OSPF: find fejl i area, maske og subnet",
+      "progression": {
+        "knowledge": [
+          "IPv4 subnetting, router/interface addresses, and basic Wireshark display filters.",
+          "OSPF Hello, Router ID, area, DR/BDR and database exchange, from experience or the recommended Hello exercise."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/WIRESHARK/OSPF/HELLO/README.md"
+        ],
+        "next": [
+          "EXERCISES/WIRESHARK/OSPF/LSA/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/435b5effe0a88191b0bfe64a4e30f141",
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Components and tools\n\nUse Kali desktop Wireshark for saved files, with no live target or mirror. Check\n`wireshark --version`, `curl --version` and `python3 --version`. If Wireshark is\nmissing on Kali, install with `sudo apt update` then `sudo apt install wireshark`.\nOn an existing Windows computer, use the official Wireshark installer; Npcap is\nonly needed for live capture, not opening these files. Do not install a Windows\nVM solely for this offline task. Keep router regeneration on a separate Linux VM.\n\n### Download and ready check\n\nRun the following on Kali. A teacher may provide the same files on USB instead.\nFor a repeatable class, replace `main` in the URL with the reviewed Git commit.\nThe hash check detects a damaged/mismatched download; it is not a trusted digital\nsignature. Use a fresh folder or keep prior files from the same revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng 04-branch.pcapng 05-branch.pcapng 06-branch.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nOpen the required file in Wireshark and confirm nonzero packets, valid IPv4/OSPF\nand normal HTTP/TLS/ICMP/DNS traffic. Set TCP checksum validation aside if the\ncapture reflects checksum offload; do not label it an attack without evidence.\nNo CyberLab data/OOBM change, live target, service start or private-key import is\nneeded. Optional regeneration is documented in the OSPF Compose README.\n\n### Reset\n\nPreserve original downloads and hashes; save notes/screenshots separately. Close\nthe offline files when finished. If you chose regeneration, its script tears\ndown its own isolated Compose project; follow its README if interrupted.",
+        "da": "### Komponenter og værktøjer\n\nBrug Kali desktop-Wireshark til gemte filer uden live-mål eller spejlport.\nKontrollér `wireshark --version`, `curl --version` og `python3 --version`.\nMangler Wireshark på Kali, kør `sudo apt update` og `sudo apt install wireshark`.\nPå en eksisterende Windows-computer bruges den officielle Wireshark-installation;\nNpcap kræves kun til liveoptagelse, ikke åbning af filerne. Installér ikke en\nWindows-VM alene til offlineopgaven. Routergendannelse køres på separat Linux-VM.\n\n### Download og klarkontrol\n\nKør dette på Kali. Læreren kan også udlevere de samme filer på USB. Erstat `main`\ni URL med den gennemgåede Git-revision for et gentageligt hold. Hashkontrollen\nopdager beskadiget/forkert download; den er ikke en betroet digital signatur.\nBrug en ny mappe, eller behold kun tidligere filer fra samme revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng 04-branch.pcapng 05-branch.pcapng 06-branch.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nÅbn den krævede fil i Wireshark og kontrollér pakker, gyldig IPv4/OSPF og normal\nHTTP/TLS/ICMP/DNS. Vær opmærksom på checksum offload før TCP-checksumfejl udpeges\nsom angreb. Der kræves ingen ændring i CyberLabs data-/OOBM-net, live-mål,\ntjenestestart eller privat nøgle. Valgfri gendannelse beskrives i OSPF Compose-README.\n\n### Oprydning\n\nBehold originale downloads og hashes, og gem noter/skærmbilleder separat. Luk\nofflinefilerne. Har du valgt gendannelse, fjerner scriptet sit eget isolerede\nCompose-projekt; følg dets README ved en afbrudt kørsel."
+      },
+      "lab_requirements": {
+        "en": [
+          "Kali01/02 with desktop Wireshark; alternatively an existing Windows/Linux computer with Wireshark for offline files.",
+          "No live router, Wazuh, Windows VM, SONiC or capture mirror is required. Optional regeneration needs a separate Linux VM with Docker Compose, Python 3 and TShark."
+        ],
+        "da": [
+          "Kali01/02 med desktop-Wireshark; alternativt en eksisterende Windows-/Linux-computer med Wireshark til offlinefiler.",
+          "Ingen live-router, Wazuh, Windows-VM, SONiC eller spejlport kræves. Valgfri gendannelse kræver en separat Linux-VM med Docker Compose, Python 3 og TShark."
+        ]
+      },
+      "exercise_code": "NETSEC-012.03"
+    },
+    "EXERCISES/WIRESHARK/OSPF/LSA/README.md": {
+      "title": "OSPF: trace LSA types 1–5 across areas",
+      "category": "Network security",
+      "summary": "NETSEC-013.04 · Associate each LSA with its origin, area scope and purpose using two capture points.",
+      "difficulty": "Medium / hard",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Network Security 1",
+          "goals": [
+            5,
+            8
+          ],
+          "coverage": "Interpret an area/ABR/ASBR topology with routing-information exposure and propose bounded monitoring for unexpected external prefixes."
+        },
+        {
+          "stage": "H4",
+          "subject": "Network Security 1",
+          "goals": [
+            5,
+            8
+          ],
+          "coverage": "Interpret an area/ABR/ASBR topology with routing-information exposure and propose bounded monitoring for unexpected external prefixes."
+        }
+      ],
+      "id": "ospf-lsa",
+      "title_da": "OSPF: følg LSA-type 1–5 mellem områder",
+      "progression": {
+        "knowledge": [
+          "IPv4 subnetting, router/interface addresses, and basic Wireshark display filters.",
+          "OSPF Hello, Router ID, area, DR/BDR and database exchange, from experience or the recommended Hello exercise."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/WIRESHARK/OSPF/HELLO/README.md"
+        ],
+        "next": [
+          "EXERCISES/WIRESHARK/OSPF/AREAS/README.md"
+        ]
+      },
+      "notion_url": "https://www.notion.so/435b5effe0a88195b50cdf8bb9d2f4f5",
+      "placement": "curriculum",
+      "preparation": {
+        "en": "### Components and tools\n\nUse Kali desktop Wireshark for saved files, with no live target or mirror. Check\n`wireshark --version`, `curl --version` and `python3 --version`. If Wireshark is\nmissing on Kali, install with `sudo apt update` then `sudo apt install wireshark`.\nOn an existing Windows computer, use the official Wireshark installer; Npcap is\nonly needed for live capture, not opening these files. Do not install a Windows\nVM solely for this offline task. Keep router regeneration on a separate Linux VM.\n\n### Download and ready check\n\nRun the following on Kali. A teacher may provide the same files on USB instead.\nFor a repeatable class, replace `main` in the URL with the reviewed Git commit.\nThe hash check detects a damaged/mismatched download; it is not a trusted digital\nsignature. Use a fresh folder or keep prior files from the same revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng 01-backbone.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nOpen the required file in Wireshark and confirm nonzero packets, valid IPv4/OSPF\nand normal HTTP/TLS/ICMP/DNS traffic. Set TCP checksum validation aside if the\ncapture reflects checksum offload; do not label it an attack without evidence.\nNo CyberLab data/OOBM change, live target, service start or private-key import is\nneeded. Optional regeneration is documented in the OSPF Compose README.\n\n### Reset\n\nPreserve original downloads and hashes; save notes/screenshots separately. Close\nthe offline files when finished. If you chose regeneration, its script tears\ndown its own isolated Compose project; follow its README if interrupted.",
+        "da": "### Komponenter og værktøjer\n\nBrug Kali desktop-Wireshark til gemte filer uden live-mål eller spejlport.\nKontrollér `wireshark --version`, `curl --version` og `python3 --version`.\nMangler Wireshark på Kali, kør `sudo apt update` og `sudo apt install wireshark`.\nPå en eksisterende Windows-computer bruges den officielle Wireshark-installation;\nNpcap kræves kun til liveoptagelse, ikke åbning af filerne. Installér ikke en\nWindows-VM alene til offlineopgaven. Routergendannelse køres på separat Linux-VM.\n\n### Download og klarkontrol\n\nKør dette på Kali. Læreren kan også udlevere de samme filer på USB. Erstat `main`\ni URL med den gennemgåede Git-revision for et gentageligt hold. Hashkontrollen\nopdager beskadiget/forkert download; den er ikke en betroet digital signatur.\nBrug en ny mappe, eller behold kun tidligere filer fra samme revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng 01-backbone.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nÅbn den krævede fil i Wireshark og kontrollér pakker, gyldig IPv4/OSPF og normal\nHTTP/TLS/ICMP/DNS. Vær opmærksom på checksum offload før TCP-checksumfejl udpeges\nsom angreb. Der kræves ingen ændring i CyberLabs data-/OOBM-net, live-mål,\ntjenestestart eller privat nøgle. Valgfri gendannelse beskrives i OSPF Compose-README.\n\n### Oprydning\n\nBehold originale downloads og hashes, og gem noter/skærmbilleder separat. Luk\nofflinefilerne. Har du valgt gendannelse, fjerner scriptet sit eget isolerede\nCompose-projekt; følg dets README ved en afbrudt kørsel."
+      },
+      "lab_requirements": {
+        "en": [
+          "Kali01/02 with desktop Wireshark; alternatively an existing Windows/Linux computer with Wireshark for offline files.",
+          "No live router, Wazuh, Windows VM, SONiC or capture mirror is required. Optional regeneration needs a separate Linux VM with Docker Compose, Python 3 and TShark."
+        ],
+        "da": [
+          "Kali01/02 med desktop-Wireshark; alternativt en eksisterende Windows-/Linux-computer med Wireshark til offlinefiler.",
+          "Ingen live-router, Wazuh, Windows-VM, SONiC eller spejlport kræves. Valgfri gendannelse kræver en separat Linux-VM med Docker Compose, Python 3 og TShark."
+        ]
+      },
+      "exercise_code": "NETSEC-013.04"
+    },
+    "EXERCISES/WIRESHARK/OSPF/AREAS/README.md": {
+      "title": "OSPF: compare stub, NSSA and totally NSSA",
+      "category": "Network security",
+      "summary": "NETSEC-014.05 · Compare normal, stub, totally stub, NSSA and totally NSSA; trace Type 7 to Type 5.",
+      "difficulty": "Hard",
+      "objectives": [],
+      "curriculum": [],
+      "id": "ospf-areas",
+      "title_da": "OSPF: sammenlign stub, NSSA og totally NSSA",
+      "progression": {
+        "knowledge": [
+          "IPv4 subnetting, router/interface addresses, and basic Wireshark display filters.",
+          "OSPF Hello, Router ID, area, DR/BDR and database exchange, from experience or the recommended Hello exercise.",
+          "OSPF LSA types 1–5, ABR/ASBR roles and a routing table; use the recommended LSA exercise if needed."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/WIRESHARK/OSPF/HELLO/README.md",
+          "EXERCISES/WIRESHARK/OSPF/LSA/README.md"
+        ],
+        "next": []
+      },
+      "notion_url": "https://www.notion.so/435b5effe0a881caa258deaa977a74e1",
+      "placement": "extra",
+      "preparation": {
+        "en": "### Components and tools\n\nUse Kali desktop Wireshark for saved files, with no live target or mirror. Check\n`wireshark --version`, `curl --version` and `python3 --version`. If Wireshark is\nmissing on Kali, install with `sudo apt update` then `sudo apt install wireshark`.\nOn an existing Windows computer, use the official Wireshark installer; Npcap is\nonly needed for live capture, not opening these files. Do not install a Windows\nVM solely for this offline task. Keep router regeneration on a separate Linux VM.\n\n### Download and ready check\n\nRun the following on Kali. A teacher may provide the same files on USB instead.\nFor a repeatable class, replace `main` in the URL with the reviewed Git commit.\nThe hash check detects a damaged/mismatched download; it is not a trusted digital\nsignature. Use a fresh folder or keep prior files from the same revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng 01-backbone.pcapng 07-branch.pcapng 07-backbone.pcapng 08-branch.pcapng 08-backbone.pcapng 09-branch.pcapng 09-backbone.pcapng 10-branch.pcapng 10-backbone.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nOpen the required file in Wireshark and confirm nonzero packets, valid IPv4/OSPF\nand normal HTTP/TLS/ICMP/DNS traffic. Set TCP checksum validation aside if the\ncapture reflects checksum offload; do not label it an attack without evidence.\nNo CyberLab data/OOBM change, live target, service start or private-key import is\nneeded. Optional regeneration is documented in the OSPF Compose README.\n\n### Reset\n\nPreserve original downloads and hashes; save notes/screenshots separately. Close\nthe offline files when finished. If you chose regeneration, its script tears\ndown its own isolated Compose project; follow its README if interrupted.",
+        "da": "### Komponenter og værktøjer\n\nBrug Kali desktop-Wireshark til gemte filer uden live-mål eller spejlport.\nKontrollér `wireshark --version`, `curl --version` og `python3 --version`.\nMangler Wireshark på Kali, kør `sudo apt update` og `sudo apt install wireshark`.\nPå en eksisterende Windows-computer bruges den officielle Wireshark-installation;\nNpcap kræves kun til liveoptagelse, ikke åbning af filerne. Installér ikke en\nWindows-VM alene til offlineopgaven. Routergendannelse køres på separat Linux-VM.\n\n### Download og klarkontrol\n\nKør dette på Kali. Læreren kan også udlevere de samme filer på USB. Erstat `main`\ni URL med den gennemgåede Git-revision for et gentageligt hold. Hashkontrollen\nopdager beskadiget/forkert download; den er ikke en betroet digital signatur.\nBrug en ny mappe, eller behold kun tidligere filer fra samme revision.\n\n```bash\nmkdir -p ~/cyberlab-ospf && cd ~/cyberlab-ospf\nbase=https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/TESTFILES/OSPF-PACKET-WIRESHARK\ncurl -fL --retry 3 \"$base/manifest.json\" -o manifest.json\nfor file in 01-branch.pcapng 01-backbone.pcapng 07-branch.pcapng 07-backbone.pcapng 08-branch.pcapng 08-backbone.pcapng 09-branch.pcapng 09-backbone.pcapng 10-branch.pcapng 10-backbone.pcapng; do\n  curl -fL --retry 3 \"$base/$file\" -o \"$file\" || exit 1\ndone\npython3 - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\nmanifest=json.loads(Path('manifest.json').read_text())\nentries={item['file']:item for item in manifest['captures']}\nfor path in sorted(Path('.').glob('*.pcapng')):\n    assert path.name in entries, path.name\n    assert hashlib.sha256(path.read_bytes()).hexdigest()==entries[path.name]['sha256'], path.name\n    print('SHA256 OK', path.name)\nPY\n```\n\nÅbn den krævede fil i Wireshark og kontrollér pakker, gyldig IPv4/OSPF og normal\nHTTP/TLS/ICMP/DNS. Vær opmærksom på checksum offload før TCP-checksumfejl udpeges\nsom angreb. Der kræves ingen ændring i CyberLabs data-/OOBM-net, live-mål,\ntjenestestart eller privat nøgle. Valgfri gendannelse beskrives i OSPF Compose-README.\n\n### Oprydning\n\nBehold originale downloads og hashes, og gem noter/skærmbilleder separat. Luk\nofflinefilerne. Har du valgt gendannelse, fjerner scriptet sit eget isolerede\nCompose-projekt; følg dets README ved en afbrudt kørsel."
+      },
+      "lab_requirements": {
+        "en": [
+          "Kali01/02 with desktop Wireshark; alternatively an existing Windows/Linux computer with Wireshark for offline files.",
+          "No live router, Wazuh, Windows VM, SONiC or capture mirror is required. Optional regeneration needs a separate Linux VM with Docker Compose, Python 3 and TShark."
+        ],
+        "da": [
+          "Kali01/02 med desktop-Wireshark; alternativt en eksisterende Windows-/Linux-computer med Wireshark til offlinefiler.",
+          "Ingen live-router, Wazuh, Windows-VM, SONiC eller spejlport kræves. Valgfri gendannelse kræver en separat Linux-VM med Docker Compose, Python 3 og TShark."
+        ]
+      },
+      "exercise_code": "NETSEC-014.05",
+      "placement_reason": "Advanced OSPF area-policy and LSA-translation analysis is routing enrichment; the current security curriculum does not directly require this standalone design comparison."
     }
   },
   "curriculum_catalog": {

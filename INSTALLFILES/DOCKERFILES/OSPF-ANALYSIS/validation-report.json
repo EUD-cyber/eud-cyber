@@ -1,0 +1,246 @@
+[
+  {
+    "case": 1,
+    "kind": "normal",
+    "frames": 5905,
+    "ospf_frames": 114,
+    "packet_types": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lsa_types_in_updates": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "background": {
+      "http": 498,
+      "tls": 664,
+      "tcp": 5436,
+      "icmp": 166,
+      "dns": 166,
+      "arp": 11
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         29.628s            6.372s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n3.3.3.3         100 Full/Backup     19.207s            7.118s 10.210.10.3     eth1:10.210.10.1                     0     0     0\n4.4.4.4           0 Full/DROther    18.206s            7.247s 10.210.10.4     eth1:10.210.10.1                     0     0     0\n\n"
+  },
+  {
+    "case": 2,
+    "kind": "md5",
+    "frames": 4697,
+    "ospf_frames": 98,
+    "packet_types": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lsa_types_in_updates": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "background": {
+      "http": 396,
+      "tls": 528,
+      "tcp": 4309,
+      "icmp": 132,
+      "dns": 132,
+      "arp": 15
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         29.666s            6.333s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n3.3.3.3         100 Full/Backup     19.220s            7.113s 10.210.10.3     eth1:10.210.10.1                     0     0     0\n4.4.4.4           0 Full/DROther    18.220s            7.247s 10.210.10.4     eth1:10.210.10.1                     0     0     0\n\n"
+  },
+  {
+    "case": 3,
+    "kind": "bad-key",
+    "frames": 4764,
+    "ospf_frames": 40,
+    "packet_types": [
+      1
+    ],
+    "lsa_types_in_updates": [],
+    "background": {
+      "http": 408,
+      "tls": 544,
+      "tcp": 4440,
+      "icmp": 136,
+      "dns": 136,
+      "arp": 2
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         30.953s            7.046s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n\n"
+  },
+  {
+    "case": 4,
+    "kind": "bad-area",
+    "frames": 4690,
+    "ospf_frames": 40,
+    "packet_types": [
+      1
+    ],
+    "lsa_types_in_updates": [],
+    "background": {
+      "http": 402,
+      "tls": 536,
+      "tcp": 4370,
+      "icmp": 134,
+      "dns": 134,
+      "arp": 2
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         30.880s            7.120s 10.210.0.2      eth1:10.210.0.1                      0     0     0\n\n"
+  },
+  {
+    "case": 5,
+    "kind": "bad-mask",
+    "frames": 4700,
+    "ospf_frames": 40,
+    "packet_types": [
+      1
+    ],
+    "lsa_types_in_updates": [],
+    "background": {
+      "http": 402,
+      "tls": 536,
+      "tcp": 4380,
+      "icmp": 134,
+      "dns": 134,
+      "arp": 2
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         31.005s            6.994s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n\n"
+  },
+  {
+    "case": 6,
+    "kind": "bad-subnet",
+    "frames": 4700,
+    "ospf_frames": 40,
+    "packet_types": [
+      1
+    ],
+    "lsa_types_in_updates": [],
+    "background": {
+      "http": 402,
+      "tls": 536,
+      "tcp": 4381,
+      "icmp": 134,
+      "dns": 134,
+      "arp": 2
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         30.993s            7.007s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n\n"
+  },
+  {
+    "case": 7,
+    "kind": "stub",
+    "frames": 6382,
+    "ospf_frames": 117,
+    "packet_types": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lsa_types_in_updates": [
+      1,
+      2,
+      3
+    ],
+    "background": {
+      "http": 540,
+      "tls": 720,
+      "tcp": 5881,
+      "icmp": 180,
+      "dns": 180,
+      "arp": 11
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         34.133s            7.867s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n3.3.3.3         100 Full/Backup     18.469s            6.864s 10.210.10.3     eth1:10.210.10.1                     0     0     0\n4.4.4.4           0 Full/DROther    22.469s            6.995s 10.210.10.4     eth1:10.210.10.1                     0     0     0\n\n"
+  },
+  {
+    "case": 8,
+    "kind": "totally-stub",
+    "frames": 5903,
+    "ospf_frames": 113,
+    "packet_types": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lsa_types_in_updates": [
+      1,
+      2,
+      3
+    ],
+    "background": {
+      "http": 498,
+      "tls": 664,
+      "tcp": 5435,
+      "icmp": 166,
+      "dns": 166,
+      "arp": 11
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         29.918s            6.081s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n3.3.3.3         100 Full/Backup     19.226s            7.111s 10.210.10.3     eth1:10.210.10.1                     0     0     0\n4.4.4.4           0 Full/DROther    18.226s            7.241s 10.210.10.4     eth1:10.210.10.1                     0     0     0\n\n"
+  },
+  {
+    "case": 9,
+    "kind": "nssa",
+    "frames": 5910,
+    "ospf_frames": 121,
+    "packet_types": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lsa_types_in_updates": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "background": {
+      "http": 498,
+      "tls": 664,
+      "tcp": 5432,
+      "icmp": 166,
+      "dns": 166,
+      "arp": 13
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         30.059s            7.941s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n3.3.3.3         100 Full/Backup     19.259s            7.080s 10.210.10.3     eth1:10.210.10.1                     0     0     0\n4.4.4.4           0 Full/DROther    18.260s            7.216s 10.210.10.4     eth1:10.210.10.1                     0     0     0\n\n"
+  },
+  {
+    "case": 10,
+    "kind": "totally-nssa",
+    "frames": 5961,
+    "ospf_frames": 115,
+    "packet_types": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lsa_types_in_updates": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "background": {
+      "http": 504,
+      "tls": 672,
+      "tcp": 5485,
+      "icmp": 168,
+      "dns": 168,
+      "arp": 13
+    },
+    "r1_neighbors": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n2.2.2.2         100 Full/DR         30.090s            7.910s 10.210.0.2      eth0:10.210.0.1                      0     0     0\n3.3.3.3         100 Full/Backup     19.208s            7.126s 10.210.10.3     eth1:10.210.10.1                     0     0     0\n4.4.4.4           0 Full/DROther    18.208s            7.256s 10.210.10.4     eth1:10.210.10.1                     0     0     0\n\n"
+  }
+]

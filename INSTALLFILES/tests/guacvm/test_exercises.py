@@ -160,7 +160,10 @@ class ExerciseTests(unittest.TestCase):
         for name,item in metadata['pages'].items():
             self.assertEqual(item['objectives'],[])  # Legacy unscoped goals remain unused.
             if name=='EXERCISES/README.md':continue
-            self.assertTrue(item['curriculum'],name)
+            if item.get('placement')=='extra':
+                self.assertEqual(item['curriculum'],[],name)
+                self.assertTrue(item.get('placement_reason'),name)
+            else:self.assertTrue(item['curriculum'],name)
             self.assertEqual(len({(t['stage'],t['subject']) for t in item['curriculum']}),len(item['curriculum']))
             for tag in item['curriculum']:
                 self.assertIn(tag['stage'],('H3','H4','H5'))
