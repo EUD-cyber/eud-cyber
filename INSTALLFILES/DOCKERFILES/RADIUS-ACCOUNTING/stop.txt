@@ -1,0 +1,9 @@
+User-Name = "accounting-student"
+NAS-IP-Address = 192.0.2.10
+NAS-Port = 1
+Acct-Session-Id = "cyberlab-session-001"
+Acct-Status-Type = Stop
+Acct-Session-Time = 60
+Acct-Input-Octets = 2000
+Acct-Output-Octets = 4000
+Acct-Terminate-Cause = User-Request

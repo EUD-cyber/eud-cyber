@@ -9,6 +9,10 @@ on:
       - 'INSTALLFILES/tests/tls_mtls/**'
       - 'INSTALLFILES/DOCKERFILES/TLS-MTLS/**'
       - 'INSTALLFILES/TESTFILES/TLS-MTLS/**'
+      - 'INSTALLFILES/DOCKERFILES/RADIUS-ACCOUNTING/**'
+      - 'INSTALLFILES/TESTFILES/PROACTIVE-CONTROL/**'
+      - 'INSTALLFILES/TESTFILES/WINDOWS-LOGIN/**'
+      - 'INSTALLFILES/tests/exercise_assets/**'
       - 'EXERCISES/**'
       - '.github/workflows/guacvm-connections.yml'
 permissions:
@@ -46,6 +50,10 @@ jobs:
       - run: python INSTALLFILES/tests/guacvm/test_capture_api.py
       - run: python INSTALLFILES/tests/guacvm/test_exercises.py
       - run: python EXERCISES/validate.py
+      - name: Preventive file control and isolated RADIUS accounting
+        run: |
+          python -m unittest discover -s INSTALLFILES/tests/exercise_assets -v
+          bash INSTALLFILES/tests/exercise_assets/radius-accounting-acceptance.sh
       - name: TLS client identity and session-key regression
         run: |
           pip install cryptography

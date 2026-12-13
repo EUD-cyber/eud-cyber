@@ -3345,6 +3345,366 @@
         "da": "### Nødvendige komponenter og netværk\n\nBrug Kali01/02 som klient med Python 3.10+ og desktop-Wireshark samt AppSrv01 med fungerende Docker Engine og Compose v2 som Apache-server. Brug AppSrvs data-IP (standard 192.168.2.25), ikke Proxmox- eller GuacVM-management. Tillad kun labklientens kildenet til TCP8443/8444 i den relevante OPNsense-zonepolitik. SONiC, Wazuh og portalens capture-viewer kræves ikke. Administrativ SSH/filoverførsel er adskilt fra HTTPS-dataflowet.\n\n### Opsætning før start\n\nHent både INSTALLFILES/DOCKERFILES/TLS-MTLS og INSTALLFILES/TESTFILES/TLS-MTLS fra samme gennemgåede Git-revision på AppSrv; hent TESTFILES/TLS-MTLS på Kali. Byg manuelt, kør cert-init-profilen én gang, kontrollér httpd -t og start kun apache som beskrevet nedenfor. Imagehentning/build kræver internet. Kopiér kun runtime/export til klienten; kopiér aldrig CA'ens signeringsnøgle eller servernøglen. En deployet VM betyder ikke en kørende tjeneste.\n\n### Klarkontrol og gendannelse\n\nKontrollér docker compose ps, faktisk server-IP, klientens rute og et TLS HTTP200 på port 8444. mTLS på 8443 skal fejle før import af klientidentiteten og lykkes bagefter. Start optagelsen på Kalis interface til dette dataflow før forespørgslerne. Stop Compose-projektet, fjern Wiresharks keylog-indstilling og stop eventuel spejling bagefter. Arkivér kun egne klientidentiteter/keylogs/optagelser for at gentage; bevar din originale optagelse til sammenligning."
       },
       "notion_url": "https://www.notion.so/434b5effe0a881da9d61eea2a6af94bd"
+    },
+    "EXERCISES/CLOUD/SHARED-RESPONSIBILITY/README.md": {
+      "id": "cloud-security-transparency",
+      "title": "Cloud security: responsibility and evidence",
+      "title_da": "Cloud-sikkerhed: ansvar og dokumentation",
+      "category": "Cloud security",
+      "summary": "Compare control ownership and available security evidence across IaaS, PaaS and SaaS.",
+      "difficulty": "Beginner",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            3
+          ],
+          "coverage": "Explain cloud security transparency using a responsibility matrix, evidence requests and explicit visibility limits for three service models."
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            3
+          ],
+          "coverage": "Explain cloud security transparency using a responsibility matrix, evidence requests and explicit visibility limits for three service models."
+        }
+      ],
+      "placement": "curriculum",
+      "notion_url": "https://www.notion.so/435b5effe0a8817f80efc94c940e90f0",
+      "progression": {
+        "knowledge": [
+          "Basic accounts, access control, operating systems and backups."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/RISK/ASSETS-CIA/README.md"
+        ],
+        "next": [
+          "EXERCISES/GRC/RISK-REGISTER/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse GuacVM/Kali or a school workstation with a browser and a text editor/spreadsheet. This is a document exercise: no cloud subscription, payment card, VM deployment or production account is required. Internet access is only for the official source below.\n\n### Setup before starting\n\nCreate a private evidence folder and an empty responsibility matrix. Read the three fictional service descriptions in this page. Open the official shared-responsibility reference; record its URL and access date. Do not upload student or real business data to a cloud service.\n\n### Ready check and reset\n\nCheck that you can save and reopen the matrix and distinguish the three service models. If internet is unavailable, the instructor must supply a dated reference copy. Save your submission and close the documents; no services or cloud resources need cleanup.",
+        "da": "### Krævede komponenter og netværk\n\nBrug GuacVM/Kali eller en skolecomputer med browser og tekstbehandler/regneark. Dette er en dokumentopgave: der kræves ikke cloudabonnement, betalingskort, VM-installation eller produktionskonto. Internet bruges kun til den officielle kilde nedenfor.\n\n### Opsætning før start\n\nOpret en privat afleveringsmappe og en tom ansvarsmatrix. Læs sidens tre fiktive servicebeskrivelser. Åbn den officielle kilde om delt ansvar, og notér URL og besøgsdato. Upload ikke elevdata eller rigtige virksomhedsdata til en cloudtjeneste.\n\n### Klarhedstjek og nulstilling\n\nKontrollér, at du kan gemme og genåbne matrixen og skelne mellem de tre servicemodeller. Uden internet skal underviseren levere en dateret kildekopi. Gem afleveringen og luk dokumenterne; der er ingen tjenester eller cloudressourcer at rydde op."
+      }
+    },
+    "EXERCISES/GRC/RISK-REGISTER/README.md": {
+      "id": "grc-risk-register",
+      "title": "Record a risk, control and evidence in a GRC tool",
+      "title_da": "Registrér risiko, kontrol og dokumentation i et GRC-værktøj",
+      "category": "GRC",
+      "summary": "Use CISO Assistant to link an asset, risk scenario, applied control and review evidence.",
+      "difficulty": "Intermediate",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Use a real GRC tool to record risk assessment, control ownership, implementation evidence and residual risk; a spreadsheet alone does not satisfy this task."
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            4
+          ],
+          "coverage": "Use a real GRC tool to record risk assessment, control ownership, implementation evidence and residual risk; a spreadsheet alone does not satisfy this task."
+        }
+      ],
+      "placement": "curriculum",
+      "notion_url": "https://www.notion.so/435b5effe0a88197a581d2b6ba5ced6c",
+      "progression": {
+        "knowledge": [
+          "Risk statements, likelihood/impact, control ownership and residual risk."
+        ],
+        "required": [
+          "EXERCISES/RISK/ASSETS-CIA/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/CLOUD/SHARED-RESPONSIBILITY/README.md"
+        ],
+        "next": [
+          "EXERCISES/RISK/PRIORITISATION/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse Kali/GuacVM with a browser plus an instructor-prepared CISO Assistant Community instance on a dedicated Ubuntu guest. That guest, Docker, the GRC application and an authorised student account are extra prerequisites; they are not installed by CyberLab. No paid cloud service is needed.\n\n### Setup before starting\n\nThe administrator follows the complete GRC-LAB setup below, reviews the upstream revision, starts the containers and provides a class domain/workspace with risk/control/evidence edit permission. Use the documented SSH tunnel and https://localhost:8443 rather than an internet-exposed instance. Record the version and actual object labels.\n\n### Ready check and reset\n\nLog in as the student, create and reopen a disposable record in your own class scope, then remove it. If this fails, stop and resolve preparation; a spreadsheet is not a substitute for this tool exercise. Export your evidence before deleting your own exercise objects. Stop a dedicated instance only with the administrator's agreement.",
+        "da": "### Krævede komponenter og netværk\n\nBrug Kali/GuacVM med browser og en underviserklargjort CISO Assistant Community på en særskilt Ubuntu-VM. VM'en, Docker, GRC-applikationen og en godkendt elevkonto er ekstra forudsætninger; CyberLab installerer dem ikke. Der kræves ikke en betalt cloudtjeneste.\n\n### Opsætning før start\n\nAdministratoren følger den fulde GRC-LAB-opsætning nedenfor, gennemgår upstream-revisionen, starter containerne og giver et klasseområde med redigeringsret til risici, kontroller og dokumentation. Brug den beskrevne SSH-tunnel og https://localhost:8443 frem for en interneteksponeret installation. Notér version og de faktiske objektnavne.\n\n### Klarhedstjek og nulstilling\n\nLog ind som elev, opret og genåbn en midlertidig post i dit eget klasseområde, og fjern den igen. Hvis det fejler, skal forberedelsen rettes; et regneark erstatter ikke værktøjsopgaven. Eksportér dokumentationen før sletning af dine egne øvelsesobjekter. Stop kun en særskilt installation efter aftale med administratoren."
+      }
+    },
+    "EXERCISES/DEFENCE/PROACTIVE-CONTROL/README.md": {
+      "id": "proactive-export-control",
+      "title": "Replace repeated permission fixes with a preventive export control",
+      "title_da": "Erstat gentagne rettighedsrettelser med en forebyggende eksportkontrol",
+      "category": "Defensive security",
+      "summary": "Measure a recurring permission error, implement a preventive creation step and verify its limits.",
+      "difficulty": "Intermediate",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            7
+          ],
+          "coverage": "Measure repeated synthetic export-permission failures, replace reactive repair with a preventive process, and record acceptance checks, ownership and residual risk."
+        },
+        {
+          "stage": "H4",
+          "subject": "Information and Cybersecurity 3",
+          "goals": [
+            7
+          ],
+          "coverage": "Measure repeated synthetic export-permission failures, replace reactive repair with a preventive process, and record acceptance checks, ownership and residual risk."
+        }
+      ],
+      "placement": "curriculum",
+      "notion_url": "https://www.notion.so/435b5effe0a881c0ae0dd7cc44166c57",
+      "progression": {
+        "knowledge": [
+          "Linux file modes, umask, Python basics and a before/after test."
+        ],
+        "required": [
+          "EXERCISES/LINUX-PRIVILEGES/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/RISK/CIS-CONTROL/README.md"
+        ],
+        "next": [
+          "EXERCISES/RISK/PRIORITISATION/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse one assigned Ubuntu AppSrv01/VulnSrv guest and GuacVM/Kali for terminal access. Python 3, stat and curl are required; check python3 --version and stat --version. Use only a newly created private training directory. No production exports, scheduler or new VM is needed.\n\n### Setup before starting\n\nDownload the reviewed export_training.py file using the commands below. Inspect it before execution. Work as your normal guest user, not root or the Proxmox administrator. The script creates only synthetic content and refuses to overwrite an existing path.\n\n### Ready check and reset\n\nConfirm pwd and hostname, create the private directory and record its original umask. Confirm a fresh synthetic export is created and its mode can be read. Preserve evidence and remove only the named files you created; restore the shell's original umask.",
+        "da": "### Krævede komponenter og netværk\n\nBrug én tildelt Ubuntu AppSrv01/VulnSrv og GuacVM/Kali til terminaladgang. Python 3, stat og curl kræves; kontrollér python3 --version og stat --version. Brug kun en ny privat øvelsesmappe. Der kræves ikke produktionseksporter, planlagte jobs eller en ny VM.\n\n### Opsætning før start\n\nHent den gennemgåede export_training.py med kommandoerne nedenfor. Læs filen før kørsel. Arbejd som almindelig bruger i gæste-VM'en, ikke som root eller Proxmox-administrator. Scriptet opretter kun syntetisk indhold og nægter at overskrive en eksisterende sti.\n\n### Klarhedstjek og nulstilling\n\nKontrollér pwd og hostname, opret den private mappe og notér den oprindelige umask. Kontrollér, at en ny syntetisk eksport kan oprettes, og at dens rettigheder kan læses. Gem dokumentationen og fjern kun de navngivne filer, du oprettede; gendan shellens oprindelige umask."
+      }
+    },
+    "EXERCISES/WINDOWS/LOGIN-EVENTS/README.md": {
+      "id": "windows-login-events",
+      "title": "Find successful and failed Windows logons",
+      "title_da": "Find vellykkede og fejlede Windows-login",
+      "category": "Log analysis",
+      "summary": "Generate a small controlled login baseline and analyse Security events by named XML fields.",
+      "difficulty": "Beginner",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Generate and analyse local endpoint logon events, distinguishing user, outcome, logon type and time. This foundation task does not itself demonstrate an EDR/SIEM deployment."
+        }
+      ],
+      "placement": "curriculum",
+      "notion_url": "https://www.notion.so/435b5effe0a88152af5ac00d98f809cf",
+      "progression": {
+        "knowledge": [
+          "Basic Windows users, PowerShell and event timestamps."
+        ],
+        "required": [],
+        "recommended": [],
+        "next": [
+          "EXERCISES/WINDOWS/WAZUH-LOGIN/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nAn instructor-supplied disposable Windows 11 Pro or Windows Server VM, local administrator access, Windows PowerShell 5.1 (64-bit) and Event Viewer are required. Windows is not included in the standard CyberLab installer; use a legally supplied/evaluation image approved by the school. Do not run these commands on your everyday PC, a domain controller or a shared managed endpoint. Wazuh is not needed for this exercise.\n\n### Setup before starting\n\nTake a VM snapshot. Keep the existing administrator session open, record time and inspect the local account-lockout policy with net accounts. Use a fresh private folder, back up audit policy and create only the temporary local account described below. Do not override domain policy; a managed VM requires the instructor to provide an appropriate test environment.\n\n### Ready check and reset\n\nVerify that auditing success/failure for the Logon subcategory is enabled and Security events can be read. Use only two deliberate password failures when the account-lockout threshold permits them; otherwise agree a smaller test. Save evidence, close the test user's shell, remove only that account and restore the saved audit policy or the snapshot.",
+        "da": "### Krævede komponenter og netværk\n\nDer kræves en underviserleveret, disponibel Windows 11 Pro- eller Windows Server-VM, lokal administratoradgang, Windows PowerShell 5.1 (64-bit) og Event Viewer. Windows følger ikke med CyberLabs standardinstallation; brug et lovligt skole-/evalueringsimage. Kør ikke kommandoerne på din almindelige PC, en domænecontroller eller en fælles administreret enhed. Wazuh er ikke nødvendigt i denne opgave.\n\n### Opsætning før start\n\nTag et VM-snapshot. Behold den eksisterende administratorsession åben, notér tidspunkt og kontrollér den lokale kontolåsningspolitik med net accounts. Brug en ny privat mappe, sikkerhedskopiér auditpolitikken og opret kun den midlertidige lokale konto nedenfor. Omgå ikke domænepolitik; underviseren skal levere et egnet testmiljø, hvis VM'en er centralt administreret.\n\n### Klarhedstjek og nulstilling\n\nKontrollér, at succes/fejl for underkategorien Logon logges, og at Security-loggen kan læses. Brug kun to bevidste kodeordsfejl, hvis låsningstærsklen tillader det; aftal ellers en mindre test. Gem dokumentationen, luk testbrugerens shell, fjern kun den konto og gendan den gemte auditpolitik eller snapshottet."
+      }
+    },
+    "EXERCISES/RADIUS/ACCOUNTING/README.md": {
+      "id": "radius-accounting-session",
+      "title": "Trace a simulated session with RADIUS accounting",
+      "title_da": "Følg en simuleret session med RADIUS accounting",
+      "category": "Identity and access",
+      "summary": "Send real Start, Interim-Update and Stop packets and distinguish accounting from authentication.",
+      "difficulty": "Intermediate",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Explain and demonstrate the accounting/audit part of AAA through accepted accounting packets, persisted records and a wrong-secret negative test; no switch NAC or legal compliance certification is claimed."
+        },
+        {
+          "stage": "H4",
+          "subject": "Data Security 1",
+          "goals": [
+            2
+          ],
+          "coverage": "Explain and demonstrate the accounting/audit part of AAA through accepted accounting packets, persisted records and a wrong-secret negative test; no switch NAC or legal compliance certification is claimed."
+        }
+      ],
+      "placement": "curriculum",
+      "notion_url": "https://www.notion.so/435b5effe0a881cb95b5fb911b42beca",
+      "progression": {
+        "knowledge": [
+          "RADIUS client/server roles, shared secrets, UDP and the AAA distinction."
+        ],
+        "required": [
+          "EXERCISES/RADIUS/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/RADIUS/AUTHORIZATION/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse an assigned Ubuntu AppSrv01/VulnSrv guest with Docker Engine, the Compose plugin, Git and OpenSSL. Check those tools before starting; install missing tools through the school's approved Ubuntu setup. The separate accounting project uses an internal Docker network, publishes no host ports and does not change the existing RADIUS/LDAP stack. No physical switch or 802.1X client is required.\n\n### Setup before starting\n\nRetrieve the complete RADIUS-ACCOUNTING directory using its setup guide below, inspect Dockerfile/Compose/configurations, generate a fresh private .env secret, build and start radius with --wait. Keep all relative input/configuration files together. Do not copy the open client-range setting into the existing host-exposed server.\n\n### Ready check and reset\n\nCheck compose ps, send one Start and prove an Accounting-Response plus its persisted detail record before interpreting session data. The supplied NAS and duration/counters are simulated; no real user connection is created. Save sanitised evidence, then compose down from your own project directory. Keep logs private and do not delete shared volumes.",
+        "da": "### Krævede komponenter og netværk\n\nBrug en tildelt Ubuntu AppSrv01/VulnSrv med Docker Engine, Compose-plugin, Git og OpenSSL. Kontrollér værktøjerne før start; installér mangler efter skolens godkendte Ubuntu-opsætning. Det særskilte accounting-projekt bruger et internt Docker-net, offentliggør ingen værtsporte og ændrer ikke eksisterende RADIUS/LDAP. Der kræves ikke fysisk switch eller 802.1X-klient.\n\n### Opsætning før start\n\nHent hele RADIUS-ACCOUNTING-mappen efter opsætningen nedenfor, læs Dockerfile/Compose/konfigurationer, generér en ny privat .env-hemmelighed, og byg/start radius med --wait. Behold relative input- og konfigurationsfiler samlet. Kopiér ikke det åbne klientinterval til den eksisterende værtseksponerede server.\n\n### Klarhedstjek og nulstilling\n\nKontrollér compose ps, send en Start, og påvis Accounting-Response samt gemt detail-post før fortolkning af sessionsdata. Den medfølgende NAS og varighed/tællere er simulerede; der oprettes ikke en rigtig brugerforbindelse. Gem renset dokumentation, og kør compose down fra din projektmappe. Hold logs private, og slet ikke fælles volumener."
+      }
+    },
+    "EXERCISES/WEB/TOKEN-REVOCATION/README.md": {
+      "id": "token-after-password-change",
+      "title": "Does an old token survive a password change?",
+      "title_da": "Virker et gammelt token efter kodeordsskift?",
+      "category": "Web security",
+      "summary": "Replay one owned authenticated request before and after password change, and verify identity rather than HTTP status alone.",
+      "difficulty": "Intermediate",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H3",
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            5
+          ],
+          "coverage": "Use a scoped web proxy to test session revocation after a password change and document actual authenticated response data, expiry and remediation limits."
+        },
+        {
+          "stage": "H4",
+          "subject": "Application Security 1",
+          "goals": [
+            1,
+            5
+          ],
+          "coverage": "Use a scoped web proxy to test session revocation after a password change and document actual authenticated response data, expiry and remediation limits."
+        },
+        {
+          "stage": "H5",
+          "subject": "Application Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Use a scoped web proxy to test session revocation after a password change and document actual authenticated response data, expiry and remediation limits."
+        }
+      ],
+      "placement": "curriculum",
+      "notion_url": "https://www.notion.so/435b5effe0a88190b5dbc79c2e8d0fa2",
+      "progression": {
+        "knowledge": [
+          "HTTP, bearer tokens, authentication, browser sessions and proxy replay."
+        ],
+        "required": [
+          "EXERCISES/WEB-PROXY/README.md"
+        ],
+        "recommended": [
+          "EXERCISES/WEB/SESSIONS/README.md"
+        ],
+        "next": [
+          "EXERCISES/WEB/SECURE-DESIGN/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse Kali with Burp Suite or ZAP and the existing Juice Shop stack on VulnSrv01/02 through its data-network address, normally http://192.168.1.20:3010 or http://192.168.2.21:3010. Complete the DevTools/proxy prerequisite. No public target or other student's account is permitted. Browser/proxy tools and the running application must be checked explicitly.\n\n### Setup before starting\n\nFollow the Juice Shop guide's complete download/start instructions if /opt/juiceshop is absent. On the chosen server run sudo docker compose up -d and sudo docker compose ps from that project. Record its version. Create one synthetic training account and verify that this version supports changing its password. Use the proxy browser or configure the browser's proxy as in the prerequisite.\n\n### Ready check and reset\n\nOpen a protected account-related request in the proxy, replay it unchanged and prove the response identifies your user. Without its token the request must no longer return the same authenticated identity. Resolve a public endpoint, stale cookie or nonworking baseline before proceeding. Keep tokens only in the private proxy session, then log out, discard that session and undo only your proxy settings.",
+        "da": "### Krævede komponenter og netværk\n\nBrug Kali med Burp Suite eller ZAP og eksisterende Juice Shop på VulnSrv01/02 via datanetadressen, normalt http://192.168.1.20:3010 eller http://192.168.2.21:3010. Gennemfør DevTools/proxy-opgaven først. Brug ikke offentlige mål eller andres konti. Browser/proxy og den kørende applikation skal kontrolleres eksplicit.\n\n### Opsætning før start\n\nFølg Juice Shop-vejledningens fulde hente-/starttrin, hvis /opt/juiceshop mangler. Kør sudo docker compose up -d og sudo docker compose ps i projektmappen på valgt server. Notér versionen. Opret én syntetisk testkonto, og kontrollér, at versionen understøtter kodeordsskift. Brug proxybrowseren, eller indstil browserens proxy som i forudsætningsopgaven.\n\n### Klarhedstjek og nulstilling\n\nFind en beskyttet kontorelateret forespørgsel i proxyen, gentag den uændret, og påvis at svaret identificerer din bruger. Uden token må samme autentificerede identitet ikke returneres. Ret offentligt endpoint, gammel cookie eller forkert baseline før fortsættelse. Behold tokens kun i den private proxysession; log derefter ud, kassér sessionen og fjern kun dine proxyindstillinger."
+      }
+    },
+    "EXERCISES/DATA/BREACH-CASE/README.md": {
+      "id": "data-breach-tabletop",
+      "title": "Assess a data breach and rehearse the response",
+      "title_da": "Vurdér et databrud og afprøv håndteringen",
+      "category": "Data security",
+      "summary": "Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions.",
+      "difficulty": "Advanced",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Data Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Analyse synthetic breach evidence, assess GDPR/bookkeeping obligations and HIPAA applicability, and implement a tabletop decision record and response policy. No real notification or technical containment is performed."
+        }
+      ],
+      "placement": "curriculum",
+      "notion_url": "https://www.notion.so/435b5effe0a88134b4ecd2376d765152",
+      "progression": {
+        "knowledge": [
+          "Data classification, incident timelines, risk to individuals and escalation."
+        ],
+        "required": [],
+        "recommended": [
+          "EXERCISES/RISK/ASSETS-CIA/README.md",
+          "EXERCISES/INCIDENT/OBSERVATION/README.md"
+        ],
+        "next": [
+          "EXERCISES/INCIDENT/HANDOVER/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse GuacVM/Kali or a school workstation with a browser, text editor and spreadsheet. This is a tabletop exercise with entirely fictional evidence included below. No attack, real personal data, cloud account or regulator submission is needed. Internet access is required for current official legal guidance, or the instructor supplies dated copies.\n\n### Setup before starting\n\nCreate private timeline, decision-log and applicability-matrix documents. Assign incident coordinator, technical investigator and privacy/business-owner roles among peers; one student can perform the roles sequentially. Record source URLs, access dates and the difference between case facts and unknowns. Read the full timeline before deciding what happened.\n\n### Ready check and reset\n\nConfirm that the case is synthetic and your team can distinguish exposed data, observed retrieval and unproven further use. Validate legal assertions against the official sources instead of treating all regimes as automatically applicable. Save the exercise decision log and close the files; send no messages or notifications to real people or authorities.",
+        "da": "### Krævede komponenter og netværk\n\nBrug GuacVM/Kali eller en skolecomputer med browser, tekstbehandler og regneark. Dette er en tabletop-opgave med udelukkende fiktiv dokumentation nedenfor. Der kræves ikke angreb, rigtige persondata, cloudkonto eller myndighedsindberetning. Internet kræves til aktuel officiel vejledning, eller underviseren leverer daterede kopier.\n\n### Opsætning før start\n\nOpret private dokumenter til tidslinje, beslutningslog og relevansmatrix. Fordel roller som hændelseskoordinator, teknisk undersøger og privatlivs-/forretningsejer; én elev kan tage rollerne på skift. Notér kilde-URL'er, besøgsdatoer og forskellen på casefakta og ubekendte. Læs hele tidslinjen før konklusion.\n\n### Klarhedstjek og nulstilling\n\nBekræft, at casen er syntetisk, og at I kan skelne mellem eksponering, observeret hentning og ukendt videre brug. Kontrollér juridiske udsagn i officielle kilder frem for at antage, at alle regelsæt gælder. Gem beslutningsloggen og luk filerne; send ingen beskeder eller indberetninger til rigtige personer eller myndigheder."
+      }
+    },
+    "EXERCISES/WINDOWS/WAZUH-LOGIN/README.md": {
+      "id": "windows-logon-wazuh",
+      "title": "Trace Windows logons from the endpoint to Wazuh",
+      "title_da": "Følg Windows-login fra endpoint til Wazuh",
+      "category": "Log analysis",
+      "summary": "Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps.",
+      "difficulty": "Intermediate",
+      "objectives": [],
+      "curriculum": [
+        {
+          "stage": "H5",
+          "subject": "Endpoint Security 3",
+          "goals": [
+            2
+          ],
+          "coverage": "Correlate endpoint logon records with SIEM documents and diagnose generation, collection and indexing gaps without claiming every collected event is an alert."
+        },
+        {
+          "stage": "H5",
+          "subject": "Detection and Response 2",
+          "goals": [
+            1
+          ],
+          "coverage": "Correlate endpoint logon records with SIEM documents and diagnose generation, collection and indexing gaps without claiming every collected event is an alert."
+        }
+      ],
+      "placement": "curriculum",
+      "notion_url": "https://www.notion.so/435b5effe0a881dd91cde252f55de8e1",
+      "progression": {
+        "knowledge": [
+          "Windows Security records, Wazuh agents, UTC and basic network troubleshooting."
+        ],
+        "required": [
+          "EXERCISES/WINDOWS/LOGIN-EVENTS/README.md",
+          "EXERCISES/WAZUH-LOG-CHAIN/README.md"
+        ],
+        "recommended": [],
+        "next": [
+          "EXERCISES/INCIDENT-TIMELINE/README.md"
+        ]
+      },
+      "preparation": {
+        "en": "### Required components and network\n\nUse the disposable Windows VM from the Windows-logon exercise, Wazuh and Kali/GuacVM. Complete both preceding exercises first. A compatible Windows Wazuh agent and an enrolment-authorised account are required and are not installed automatically. Use the actual Wazuh data-network IP (default 192.168.2.20); allow only the installed manager's agent/enrolment ports, normally TCP1514/1515, through OPNsense. Preserve OOBM access.\n\n### Setup before starting\n\nRecord Wazuh/agent versions and use the installed dashboard's Deploy new agent wizard for Windows and the actual manager address. Review and run its generated administrator PowerShell installation/enrolment command on the Windows VM, not the host. Record the real service name and agent identity; start the agent. Back up ossec.conf and inspect the existing Security/eventchannel input before adding or editing anything.\n\n### Ready check and reset\n\nCheck connected status, UTC clocks, agent runtime logs and the locally generated 4624/4625 baseline. Recreate the temporary account/audit setup from the first exercise if it was retired. A connected agent is not proof of collection. Restore only your temporary input changes, restart the actual service and remove the test account/restore audit policy when finished; retain a shared agent unless told otherwise.",
+        "da": "### Krævede komponenter og netværk\n\nBrug den disponible Windows-VM fra loginopgaven samt Wazuh og Kali/GuacVM. Gennemfør begge forudsætningsopgaver først. En kompatibel Windows-Wazuh-agent og en konto med tilmeldingsret kræves og installeres ikke automatisk. Brug Wazuhs faktiske datanet-IP (standard 192.168.2.20); tillad kun managerens agent-/tilmeldingsporte, normalt TCP1514/1515, gennem OPNsense. Bevar OOBM-adgang.\n\n### Opsætning før start\n\nNotér Wazuh-/agentversion, og brug den installerede dashboards Deploy new agent-guide til Windows med den faktiske manageradresse. Gennemgå og kør dens genererede PowerShell-installations-/tilmeldingskommando som administrator på Windows-VM'en, ikke værten. Notér faktisk tjenestenavn og agentidentitet; start agenten. Sikkerhedskopiér ossec.conf, og gennemgå eksisterende Security/eventchannel-input før ændringer.\n\n### Klarhedstjek og nulstilling\n\nKontrollér forbindelsesstatus, UTC-ure, agentens driftslog og de lokale 4624/4625-poster. Genskab første opgaves testkonto/auditopsætning, hvis de blev fjernet. En tilsluttet agent beviser ikke indsamling. Gendan kun dine midlertidige inputændringer, genstart den faktiske tjeneste, og fjern testkonto/gendan auditpolitik til sidst; behold en fælles agent, medmindre andet aftales."
+      }
     }
   },
   "curriculum_catalog": {
