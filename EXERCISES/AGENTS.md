@@ -79,6 +79,10 @@ version or its curriculum/progression metadata missing.
   combinations, prerequisites and links to preceding/following Danish exercises.
   Update both versions together and record the source Git revision. Do not call
   content lab-tested unless an actual run supports that status.
+  New Danish exercise rows start with `Kontrolleret: "Nej"`. The user chooses
+  `"Ja"` after personally verifying an exercise. Preserve this manual field
+  during synchronization; never mark it Ja or clear an existing Ja automatically.
+  Report when a changed exercise may need renewed review.
 - Run `python EXERCISES/validate.py` and the Exercises API/browser tests for
   metadata or presentation changes. CI requires metadata for every README.
 - Keep English Git as the technical source; Notion is the Danish counterpart.

@@ -92,6 +92,12 @@ it belongs to a path. Theory/wiki links are deferred until the user asks for the
 rejects missing membership, invalid exclusions and broken local path links.
 See `EXERCISES/AGENTS.md` for the mandatory publication checklist.
 
+The Danish Notion database also has a manual `Kontrolleret` select property:
+`Nej` / `Ja`. New exercises start at `Nej`; the user chooses `Ja` after verifying
+the task. Preserve existing choices during publication/synchronization and do
+not infer human verification from CI or a published page. Report a need for
+renewed review when an exercise changes materially.
+
 ## Portal and sync
 
 Main course (Hx) and Subject filters match the same curriculum entry. Search
