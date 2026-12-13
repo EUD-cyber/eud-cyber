@@ -8,7 +8,14 @@ cd "$WORK"
 export COMPOSE_PROJECT_NAME="accounting-ci-$$"
 export RADIUS_LAB_SECRET
 RADIUS_LAB_SECRET=$(openssl rand -hex 24)
-cleanup() { docker compose down -v --remove-orphans; }
+cleanup() {
+    result=$?
+    if [ "$result" -ne 0 ]; then
+        docker compose logs --no-color radius 2>&1 | sed "s/${RADIUS_LAB_SECRET}/[redacted]/g" || true
+    fi
+    docker compose down -v --remove-orphans
+    return "$result"
+}
 trap cleanup EXIT
 docker compose config --quiet
 docker compose up --build -d --wait radius
