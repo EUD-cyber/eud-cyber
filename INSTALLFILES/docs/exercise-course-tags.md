@@ -65,6 +65,14 @@ enforce enrollment/access.
 
 ## Learning-path maintenance
 
+Each exercise also has one `exercise_code`, for example `APPSEC-002.03`.
+The prefix is its primary learning area, 002 is the permanent per-area number
+(001-999), and .03 is difficulty. Levels are 01 Easy, 02 Easy / medium,
+03 Medium, 04 Medium / hard and 05 Hard. Keep one code across all path memberships
+and language versions. The English heading/code line, metadata `summary` prefix
+and Danish Notion title/`Opgavekode` property must agree. Numbering is independent
+of Hx and official subject/goal placement. Do not silently renumber existing tasks.
+
 Every exercise must publish short `lab_requirements.en` / `lab_requirements.da`
 bullet arrays. Render them as **Lab requirements** before detailed CyberLab
 preparation in Git and **Labkrav** on its Danish Notion page. List only the actual

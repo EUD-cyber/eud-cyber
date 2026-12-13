@@ -1,4 +1,6 @@
-# Inspect telemetry with Node-RED
+# OT-005.04 · Inspect telemetry with Node-RED
+
+**Exercise code:** OT-005.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

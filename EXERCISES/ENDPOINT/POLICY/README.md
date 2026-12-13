@@ -1,4 +1,6 @@
-# Verify an endpoint policy with positive and negative tests
+# DEFSEC-005.03 · Verify an endpoint policy with positive and negative tests
+
+**Exercise code:** DEFSEC-005.03 · **Difficulty:** 03 — Medium.
 
 ## Purpose
 

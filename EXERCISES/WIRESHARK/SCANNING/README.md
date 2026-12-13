@@ -1,4 +1,6 @@
-# PCAP investigation: network scanning
+# LOG-009.02 · PCAP investigation: network scanning
+
+**Exercise code:** LOG-009.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

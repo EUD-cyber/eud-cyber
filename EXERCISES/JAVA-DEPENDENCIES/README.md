@@ -1,4 +1,6 @@
-# Java dependency vulnerability triage
+# APPSEC-006.03 · Java dependency vulnerability triage
+
+**Exercise code:** APPSEC-006.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

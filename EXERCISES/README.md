@@ -16,6 +16,19 @@ that exercise's own README with preparation, tasks, evidence and cleanup.
 Course/subject placement is attached to each exercise; choosing a path does
 not replace it or mean that every task in the area is required for your course.
 
+## Exercise codes
+
+Use the same code in Git, Guacamole and Danish Notion, for example
+**APPSEC-002.03**: APPSEC is the primary subject area, 002 is the permanent
+exercise number within that area (001–999), and .03 is the suggested difficulty.
+One exercise keeps one code even when it belongs to several learning paths.
+
+Difficulty: **01 Easy · 02 Easy / medium · 03 Medium · 04 Medium / hard · 05 Hard**.
+The area prefixes are APPSEC, NETSEC, OFFSEC, DEFSEC, LOG, IAM, DATA, GRC and OT.
+These are learning-area labels, independent of Hx and official subject/goal tags.
+Search the code in Guacamole or the Notion Opgavekode column. Difficulty is an
+instructional estimate, not a curriculum level or instructor verification.
+
 ## Exercise library
 
 Each exercise has its own folder and README. Open it for requirements, setup/download commands, tasks and cleanup. New README pages are automatically discovered by the GuacVM Exercises tab; the Git repository is the content source.
@@ -31,75 +44,75 @@ Focus describes the practical skill or investigation in each exercise. Main cour
 (Hx) and subject placement are separate metadata, available through the portal
 filters; learning paths below suggest a progression through the same library.
 
-| Exercise | Focus |
-|---|---|
-| [Juice Shop](JUICESHOP/README.md) | Investigate web vulnerabilities through controlled challenge requests |
-| [WAF and DVWA](WEB-WAF-DVWA/README.md) | Compare normal and malicious requests through a web application firewall |
-| [Kali password recovery](KALI-PASSWORD/README.md) | Recover a training archive password and verify the result |
-| [Wireshark: offline and live](WIRESHARK/README.md) | Capture lab traffic and interpret protocols and TCP streams |
-| [Wazuh SSH anomaly detection](WAZUH-SSH/README.md) | Compare SSH activity with anomaly findings and source logs |
-| [Network segmentation](NETWORK/README.md) | Verify segmentation and allowed or rejected traffic across zones |
-| [Suricata IDS](SURICATA/README.md) | Correlate controlled lab traffic with IDS alerts |
-| [RADIUS and LDAP](RADIUS/README.md) | Test RADIUS authentication and diagnose LDAP or shared-secret failures |
-| [IPS helper](IPS/README.md) | Verify whether an inline control blocks the selected lab traffic |
-| [MrNobody scenarios](MRNOBODY/README.md) | Correlate a bounded attack scenario with endpoint and network evidence |
-| [T-Pot telemetry](TPOT/README.md) | Compare controlled lab contacts with honeypot telemetry |
-| [Optional GVM / OpenVAS](OPENVAS/README.md) | Assess vulnerability findings against the actual target and service |
-| [Optional Windows ASR / WMI](ASR/README.md) | Test an optional Windows protection policy and verify its effect |
-| [OT: water tank](OT-WATER-TANK/README.md) | Observe Modbus control changes and the simulated water-tank response |
-| [OT: cooling loop](OT-COOLING/README.md) | Compare manual and automatic cooling control and alarms |
-| [OT: visual HMI](OT-HMI/README.md) | Build a cross-zone FUXA HMI |
-| [OT: MQTT telemetry](OT-MQTT/README.md) | Publish/subscribe across LAN2 and LAN3 |
-| [OT: Node-RED flow](OT-NODERED/README.md) | Parse telemetry and route alarm messages |
-| [OT: OpenPLC extension](OT-OPENPLC/README.md) | Supply and validate an Editor project |
-| [Wazuh: trace the log chain](WAZUH-LOG-CHAIN/README.md) | Prove local events arrive before interpreting alerts |
-| [Juice Shop: DevTools and web proxy](WEB-PROXY/README.md) | Inspect requests, sessions and scanner findings |
-| [Container SBOM and vulnerability triage](SBOM/README.md) | Compare inventories and assess actual applicability |
-| [Linux least privilege](LINUX-PRIVILEGES/README.md) | Validate narrow permissions and rejected actions |
-| [OT: visual process and student-built detection](OT-VISUAL-PROCESS/README.md) | Observe operation, interruptions and build your own Wazuh detection |
-| [PCAP: Plaintext authentication](WIRESHARK/PLAINTEXT/README.md) | Identify plaintext authentication evidence and its limits |
-| [PCAP: Injection attempts](WIRESHARK/INJECTION/README.md) | Investigate injection attempts in recorded web traffic |
-| [PCAP: Access control](WIRESHARK/ACCESS-CONTROL/README.md) | Assess access-control evidence in recorded requests and responses |
-| [PCAP: Misconfiguration and probing](WIRESHARK/MISCONFIGURATION/README.md) | Investigate misconfiguration and probing in recorded traffic |
-| [PCAP: Network scanning](WIRESHARK/SCANNING/README.md) | Identify network scanning patterns in a saved capture |
-| [Wazuh file integrity monitoring](WAZUH-FIM/README.md) | Trace file changes and build a narrowly scoped detection |
-| [Correlate a lab incident timeline](INCIDENT-TIMELINE/README.md) | Connect scanning, web, SSH and sudo evidence across sensors |
-| [DNS filtering and firewall policy](DNS-FILTERING/README.md) | Compare name resolution with connection enforcement |
-| [ARP observation and controlled manipulation](NETWORK/ARP/README.md) | Observe neighbor changes and validate a limited mitigation |
-| [Publish a service with a zone policy](NETWORK/SERVICE-PUBLISHING/README.md) | Validate NAT and a least-access traffic matrix |
-| [LDAP user lifecycle through RADIUS](RADIUS/USER-LIFECYCLE/README.md) | Create, test and disable an exercise identity |
-| [Authentication versus authorization](RADIUS/AUTHORIZATION/README.md) | Prove which operations an authenticated identity may perform |
-| [Juice Shop business logic and role enforcement](JUICESHOP/BUSINESS-LOGIC/README.md) | Investigate payment, quantity and registration decisions |
-| [Java dependency vulnerability triage](JAVA-DEPENDENCIES/README.md) | Assess a saved report and compare a fresh dependency scan |
-| [TLS analysis with session keys](WIRESHARK/TLS-SESSION-KEYS/README.md) | Compare encrypted metadata and authorized decrypted content |
-| [Apache TLS and mTLS: before and after client import](WIRESHARK/TLS-MTLS/README.md) | Compare encrypted handshakes and validate client identity before and after import |
-| [Design and verify a small backup](BACKUP/PLAN/README.md) | Define backup scope, recovery targets and a verifiable backup plan |
-| [Restore data and test the result](BACKUP/RESTORE/README.md) | Restore selected data and verify the recovered result |
-| [Recovery plan and continuity tabletop](BACKUP/RECOVERY-PLAN/README.md) | Document recovery priorities and test a continuity plan |
-| [Asset inventory and CIA impact](RISK/ASSETS-CIA/README.md) | Identify assets and assess confidentiality, integrity and availability |
-| [Assess a risk and verify one hardening control](RISK/CIS-CONTROL/README.md) | Assess a risk and verify a selected hardening control |
-| [Prioritise security improvements for management](RISK/PRIORITISATION/README.md) | Prioritise security improvements and explain their business value |
-| [Network change with acceptance tests and rollback](NETWORK/CHANGE/README.md) | Apply a network change with acceptance checks and rollback |
-| [Evidence-based network security audit](NETWORK/AUDIT/README.md) | Assess network security using configuration and traffic evidence |
-| [Juice Shop: investigate SQL injection](WEB/SQLI/README.md) | Investigate SQL injection through requests and responses |
-| [Juice Shop: input, output and browser execution](WEB/XSS/README.md) | Trace untrusted input into browser execution |
-| [Juice Shop: session and token boundaries](WEB/SESSIONS/README.md) | Investigate session handling and token boundaries |
-| [Scoped ZAP findings and WAF comparison](WEB/ZAP-WAF/README.md) | Compare scoped scanner findings with WAF behavior |
-| [Security design and error-handling review](WEB/SECURE-DESIGN/README.md) | Review application security design and error handling |
-| [Endpoint inventory and update baseline](ENDPOINT/INVENTORY/README.md) | Inventory endpoints and assess their update baseline |
-| [Verify an endpoint policy with positive and negative tests](ENDPOINT/POLICY/README.md) | Verify an endpoint policy with accepted and rejected actions |
-| [BYOD risk, compliance and staff guidance](ENDPOINT/BYOD/README.md) | Assess BYOD risks and write staff guidance |
-| [Observe and report a known security event](INCIDENT/OBSERVATION/README.md) | Observe and report a known security event |
-| [Investigate, contain and verify recovery](INCIDENT/INVESTIGATION/README.md) | Investigate an incident, contain it and verify recovery |
-| [Escalation, specialist handover and lessons learned](INCIDENT/HANDOVER/README.md) | Prepare escalation, specialist handover and lessons learned |
-| [Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | Compare control ownership and available security evidence across IaaS, PaaS and SaaS. |
-| [Record a risk, control and evidence in a GRC tool](GRC/RISK-REGISTER/README.md) | Use CISO Assistant to link an asset, risk scenario, applied control and review evidence. |
-| [Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md) | Measure a recurring permission error, implement a preventive creation step and verify its limits. |
-| [Find successful and failed Windows logons](WINDOWS/LOGIN-EVENTS/README.md) | Generate a small controlled login baseline and analyse Security events by named XML fields. |
-| [Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md) | Send real Start, Interim-Update and Stop packets and distinguish accounting from authentication. |
-| [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | Replay one owned authenticated request before and after password change, and verify identity rather than HTTP status alone. |
-| [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) | Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions. |
-| [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps. |
+| Code | Exercise | Focus |
+|---|---|---|
+| APPSEC-001.01 | [Juice Shop](JUICESHOP/README.md) | Investigate web vulnerabilities through controlled challenge requests |
+| APPSEC-002.03 | [WAF and DVWA](WEB-WAF-DVWA/README.md) | Compare normal and malicious requests through a web application firewall |
+| OFFSEC-001.02 | [Kali password recovery](KALI-PASSWORD/README.md) | Recover a training archive password and verify the result |
+| NETSEC-001.01 | [Wireshark: offline and live](WIRESHARK/README.md) | Capture lab traffic and interpret protocols and TCP streams |
+| LOG-001.05 | [Wazuh SSH anomaly detection](WAZUH-SSH/README.md) | Compare SSH activity with anomaly findings and source logs |
+| NETSEC-002.02 | [Network segmentation](NETWORK/README.md) | Verify segmentation and allowed or rejected traffic across zones |
+| LOG-002.03 | [Suricata IDS](SURICATA/README.md) | Correlate controlled lab traffic with IDS alerts |
+| IAM-001.03 | [RADIUS and LDAP](RADIUS/README.md) | Test RADIUS authentication and diagnose LDAP or shared-secret failures |
+| DEFSEC-001.04 | [IPS helper](IPS/README.md) | Verify whether an inline control blocks the selected lab traffic |
+| OFFSEC-002.04 | [MrNobody scenarios](MRNOBODY/README.md) | Correlate a bounded attack scenario with endpoint and network evidence |
+| LOG-003.03 | [T-Pot telemetry](TPOT/README.md) | Compare controlled lab contacts with honeypot telemetry |
+| OFFSEC-003.04 | [Optional GVM / OpenVAS](OPENVAS/README.md) | Assess vulnerability findings against the actual target and service |
+| DEFSEC-002.04 | [Optional Windows ASR / WMI](ASR/README.md) | Test an optional Windows protection policy and verify its effect |
+| OT-001.02 | [OT: water tank](OT-WATER-TANK/README.md) | Observe Modbus control changes and the simulated water-tank response |
+| OT-002.03 | [OT: cooling loop](OT-COOLING/README.md) | Compare manual and automatic cooling control and alarms |
+| OT-003.03 | [OT: visual HMI](OT-HMI/README.md) | Build a cross-zone FUXA HMI |
+| OT-004.03 | [OT: MQTT telemetry](OT-MQTT/README.md) | Publish/subscribe across LAN2 and LAN3 |
+| OT-005.04 | [OT: Node-RED flow](OT-NODERED/README.md) | Parse telemetry and route alarm messages |
+| OT-006.05 | [OT: OpenPLC extension](OT-OPENPLC/README.md) | Supply and validate an Editor project |
+| LOG-004.02 | [Wazuh: trace the log chain](WAZUH-LOG-CHAIN/README.md) | Prove local events arrive before interpreting alerts |
+| APPSEC-003.02 | [Juice Shop: DevTools and web proxy](WEB-PROXY/README.md) | Inspect requests, sessions and scanner findings |
+| APPSEC-004.03 | [Container SBOM and vulnerability triage](SBOM/README.md) | Compare inventories and assess actual applicability |
+| DEFSEC-003.02 | [Linux least privilege](LINUX-PRIVILEGES/README.md) | Validate narrow permissions and rejected actions |
+| OT-007.05 | [OT: visual process and student-built detection](OT-VISUAL-PROCESS/README.md) | Observe operation, interruptions and build your own Wazuh detection |
+| LOG-005.01 | [PCAP: Plaintext authentication](WIRESHARK/PLAINTEXT/README.md) | Identify plaintext authentication evidence and its limits |
+| LOG-006.02 | [PCAP: Injection attempts](WIRESHARK/INJECTION/README.md) | Investigate injection attempts in recorded web traffic |
+| LOG-007.04 | [PCAP: Access control](WIRESHARK/ACCESS-CONTROL/README.md) | Assess access-control evidence in recorded requests and responses |
+| LOG-008.02 | [PCAP: Misconfiguration and probing](WIRESHARK/MISCONFIGURATION/README.md) | Investigate misconfiguration and probing in recorded traffic |
+| LOG-009.02 | [PCAP: Network scanning](WIRESHARK/SCANNING/README.md) | Identify network scanning patterns in a saved capture |
+| LOG-010.04 | [Wazuh file integrity monitoring](WAZUH-FIM/README.md) | Trace file changes and build a narrowly scoped detection |
+| LOG-011.04 | [Correlate a lab incident timeline](INCIDENT-TIMELINE/README.md) | Connect scanning, web, SSH and sudo evidence across sensors |
+| NETSEC-003.03 | [DNS filtering and firewall policy](DNS-FILTERING/README.md) | Compare name resolution with connection enforcement |
+| NETSEC-004.03 | [ARP observation and controlled manipulation](NETWORK/ARP/README.md) | Observe neighbor changes and validate a limited mitigation |
+| NETSEC-005.03 | [Publish a service with a zone policy](NETWORK/SERVICE-PUBLISHING/README.md) | Validate NAT and a least-access traffic matrix |
+| IAM-002.03 | [LDAP user lifecycle through RADIUS](RADIUS/USER-LIFECYCLE/README.md) | Create, test and disable an exercise identity |
+| IAM-003.04 | [Authentication versus authorization](RADIUS/AUTHORIZATION/README.md) | Prove which operations an authenticated identity may perform |
+| APPSEC-005.04 | [Juice Shop business logic and role enforcement](JUICESHOP/BUSINESS-LOGIC/README.md) | Investigate payment, quantity and registration decisions |
+| APPSEC-006.03 | [Java dependency vulnerability triage](JAVA-DEPENDENCIES/README.md) | Assess a saved report and compare a fresh dependency scan |
+| NETSEC-006.04 | [TLS analysis with session keys](WIRESHARK/TLS-SESSION-KEYS/README.md) | Compare encrypted metadata and authorized decrypted content |
+| NETSEC-009.03 | [Apache TLS and mTLS: before and after client import](WIRESHARK/TLS-MTLS/README.md) | Compare encrypted handshakes and validate client identity before and after import |
+| DATA-001.02 | [Design and verify a small backup](BACKUP/PLAN/README.md) | Define backup scope, recovery targets and a verifiable backup plan |
+| DATA-002.03 | [Restore data and test the result](BACKUP/RESTORE/README.md) | Restore selected data and verify the recovered result |
+| DATA-003.04 | [Recovery plan and continuity tabletop](BACKUP/RECOVERY-PLAN/README.md) | Document recovery priorities and test a continuity plan |
+| GRC-001.01 | [Asset inventory and CIA impact](RISK/ASSETS-CIA/README.md) | Identify assets and assess confidentiality, integrity and availability |
+| GRC-002.03 | [Assess a risk and verify one hardening control](RISK/CIS-CONTROL/README.md) | Assess a risk and verify a selected hardening control |
+| GRC-003.04 | [Prioritise security improvements for management](RISK/PRIORITISATION/README.md) | Prioritise security improvements and explain their business value |
+| NETSEC-007.03 | [Network change with acceptance tests and rollback](NETWORK/CHANGE/README.md) | Apply a network change with acceptance checks and rollback |
+| NETSEC-008.04 | [Evidence-based network security audit](NETWORK/AUDIT/README.md) | Assess network security using configuration and traffic evidence |
+| APPSEC-007.03 | [Juice Shop: investigate SQL injection](WEB/SQLI/README.md) | Investigate SQL injection through requests and responses |
+| APPSEC-008.03 | [Juice Shop: input, output and browser execution](WEB/XSS/README.md) | Trace untrusted input into browser execution |
+| APPSEC-009.03 | [Juice Shop: session and token boundaries](WEB/SESSIONS/README.md) | Investigate session handling and token boundaries |
+| APPSEC-010.04 | [Scoped ZAP findings and WAF comparison](WEB/ZAP-WAF/README.md) | Compare scoped scanner findings with WAF behavior |
+| APPSEC-011.05 | [Security design and error-handling review](WEB/SECURE-DESIGN/README.md) | Review application security design and error handling |
+| DEFSEC-004.01 | [Endpoint inventory and update baseline](ENDPOINT/INVENTORY/README.md) | Inventory endpoints and assess their update baseline |
+| DEFSEC-005.03 | [Verify an endpoint policy with positive and negative tests](ENDPOINT/POLICY/README.md) | Verify an endpoint policy with accepted and rejected actions |
+| DEFSEC-006.03 | [BYOD risk, compliance and staff guidance](ENDPOINT/BYOD/README.md) | Assess BYOD risks and write staff guidance |
+| LOG-012.02 | [Observe and report a known security event](INCIDENT/OBSERVATION/README.md) | Observe and report a known security event |
+| LOG-013.04 | [Investigate, contain and verify recovery](INCIDENT/INVESTIGATION/README.md) | Investigate an incident, contain it and verify recovery |
+| LOG-014.05 | [Escalation, specialist handover and lessons learned](INCIDENT/HANDOVER/README.md) | Prepare escalation, specialist handover and lessons learned |
+| GRC-004.01 | [Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | Compare control ownership and available security evidence across IaaS, PaaS and SaaS. |
+| GRC-005.03 | [Record a risk, control and evidence in a GRC tool](GRC/RISK-REGISTER/README.md) | Use CISO Assistant to link an asset, risk scenario, applied control and review evidence. |
+| DEFSEC-007.03 | [Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md) | Measure a recurring permission error, implement a preventive creation step and verify its limits. |
+| LOG-015.01 | [Find successful and failed Windows logons](WINDOWS/LOGIN-EVENTS/README.md) | Generate a small controlled login baseline and analyse Security events by named XML fields. |
+| IAM-004.03 | [Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md) | Send real Start, Interim-Update and Stop packets and distinguish accounting from authentication. |
+| APPSEC-012.03 | [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | Replay one owned authenticated request before and after password change, and verify identity rather than HTTP status alone. |
+| DATA-004.05 | [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) | Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions. |
+| LOG-016.03 | [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps. |
 
 ## Learning paths
 
@@ -138,15 +151,15 @@ area. Optional services and hardware must be prepared explicitly.
 
 | Path | Foundation | Applied work | Advanced work |
 |---|---|---|---|
-| Networks and network security | [Segmentation](NETWORK/README.md)<br>[Wireshark introduction](WIRESHARK/README.md) | [ARP](NETWORK/ARP/README.md)<br>[DNS and firewall](DNS-FILTERING/README.md)<br>[Publish a service](NETWORK/SERVICE-PUBLISHING/README.md)<br>[TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>[Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) | [Change and rollback](NETWORK/CHANGE/README.md)<br>[Network audit](NETWORK/AUDIT/README.md) |
-| Offensive security | [Juice Shop introduction](JUICESHOP/README.md)<br>[DevTools and proxy](WEB-PROXY/README.md)<br>[Password recovery](KALI-PASSWORD/README.md) | [Scanning evidence in a PCAP](WIRESHARK/SCANNING/README.md)<br>[SQL injection](WEB/SQLI/README.md)<br>[Browser execution](WEB/XSS/README.md)<br>[Business logic](JUICESHOP/BUSINESS-LOGIC/README.md) | [Optional GVM assessment](OPENVAS/README.md)<br>[Bounded attack and evidence scenarios](MRNOBODY/README.md) |
-| Web and application security | [Juice Shop introduction](JUICESHOP/README.md)<br>[DevTools and proxy](WEB-PROXY/README.md)<br>[Sessions and tokens](WEB/SESSIONS/README.md) | [SQL injection](WEB/SQLI/README.md)<br>[Browser execution](WEB/XSS/README.md)<br>[Business logic](JUICESHOP/BUSINESS-LOGIC/README.md)<br>[WAF and DVWA](WEB-WAF-DVWA/README.md)<br>[Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | [ZAP and WAF comparison](WEB/ZAP-WAF/README.md)<br>[Container SBOM](SBOM/README.md)<br>[Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>[Security design review](WEB/SECURE-DESIGN/README.md) |
-| Defensive security and hardening | [Endpoint inventory and updates](ENDPOINT/INVENTORY/README.md)<br>[Least privilege](LINUX-PRIVILEGES/README.md)<br>[Segmentation](NETWORK/README.md)<br>[Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | [Endpoint policy verification](ENDPOINT/POLICY/README.md)<br>[Optional Windows ASR](ASR/README.md)<br>[DNS and firewall](DNS-FILTERING/README.md)<br>[Container SBOM](SBOM/README.md)<br>[Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>[Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md)<br>[Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | [Inline blocking](IPS/README.md)<br>[Change and rollback](NETWORK/CHANGE/README.md)<br>[Network audit](NETWORK/AUDIT/README.md)<br>[BYOD risk and guidance](ENDPOINT/BYOD/README.md) |
-| Log analysis, detection and incident response | [Wireshark introduction](WIRESHARK/README.md)<br>[Verify the log chain](WAZUH-LOG-CHAIN/README.md)<br>[Observe and report](INCIDENT/OBSERVATION/README.md)<br>[Find successful and failed Windows logons](WINDOWS/LOGIN-EVENTS/README.md) | [Plaintext evidence](WIRESHARK/PLAINTEXT/README.md)<br>[Scanning evidence](WIRESHARK/SCANNING/README.md)<br>[Injection evidence](WIRESHARK/INJECTION/README.md)<br>[Access-control evidence](WIRESHARK/ACCESS-CONTROL/README.md)<br>[Misconfiguration evidence](WIRESHARK/MISCONFIGURATION/README.md)<br>[Suricata IDS](SURICATA/README.md)<br>[SSH anomalies](WAZUH-SSH/README.md)<br>[File integrity](WAZUH-FIM/README.md)<br>[Honeypot telemetry](TPOT/README.md)<br>[Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md)<br>[Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | [Bounded scenarios](MRNOBODY/README.md)<br>[Correlate a timeline](INCIDENT-TIMELINE/README.md)<br>[Investigate and contain](INCIDENT/INVESTIGATION/README.md)<br>[Escalation and handover](INCIDENT/HANDOVER/README.md)<br>[Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
-| Identity and access management | [RADIUS and LDAP](RADIUS/README.md)<br>[Least privilege](LINUX-PRIVILEGES/README.md) | [User lifecycle](RADIUS/USER-LIFECYCLE/README.md)<br>[Authentication vs authorization](RADIUS/AUTHORIZATION/README.md)<br>[Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md)<br>[Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md)<br>[Sessions and tokens](WEB/SESSIONS/README.md) |
-| Data security and recovery | [Backup plan](BACKUP/PLAN/README.md)<br>[Assets and CIA](RISK/ASSETS-CIA/README.md) | [Restore and verify](BACKUP/RESTORE/README.md)<br>[Plaintext exposure](WIRESHARK/PLAINTEXT/README.md)<br>[TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>[Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) | [Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md)<br>[Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
-| GRC, risk and security management | [Assets and CIA](RISK/ASSETS-CIA/README.md)<br>[Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | [Risk and CIS control](RISK/CIS-CONTROL/README.md)<br>[Prioritise improvements](RISK/PRIORITISATION/README.md)<br>[BYOD risk and guidance](ENDPOINT/BYOD/README.md)<br>[Record a risk, control and evidence in a GRC tool](GRC/RISK-REGISTER/README.md)<br>[Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md) | [Change and rollback](NETWORK/CHANGE/README.md)<br>[Network audit](NETWORK/AUDIT/README.md)<br>[Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md)<br>[Escalation and lessons learned](INCIDENT/HANDOVER/README.md)<br>[Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
-| OT and IoT security | [Water tank](OT-WATER-TANK/README.md)<br>[Cooling control](OT-COOLING/README.md)<br>[MQTT telemetry](OT-MQTT/README.md) | [Visual HMI](OT-HMI/README.md)<br>[Node-RED](OT-NODERED/README.md) | [Optional OpenPLC project](OT-OPENPLC/README.md)<br>[Visual process and detection](OT-VISUAL-PROCESS/README.md) |
+| Networks and network security | NETSEC-002.02 [Segmentation](NETWORK/README.md)<br>NETSEC-001.01 [Wireshark introduction](WIRESHARK/README.md) | NETSEC-004.03 [ARP](NETWORK/ARP/README.md)<br>NETSEC-003.03 [DNS and firewall](DNS-FILTERING/README.md)<br>NETSEC-005.03 [Publish a service](NETWORK/SERVICE-PUBLISHING/README.md)<br>NETSEC-006.04 [TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>NETSEC-009.03 [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) | NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md) |
+| Offensive security | APPSEC-001.01 [Juice Shop introduction](JUICESHOP/README.md)<br>APPSEC-003.02 [DevTools and proxy](WEB-PROXY/README.md)<br>OFFSEC-001.02 [Password recovery](KALI-PASSWORD/README.md) | LOG-009.02 [Scanning evidence in a PCAP](WIRESHARK/SCANNING/README.md)<br>APPSEC-007.03 [SQL injection](WEB/SQLI/README.md)<br>APPSEC-008.03 [Browser execution](WEB/XSS/README.md)<br>APPSEC-005.04 [Business logic](JUICESHOP/BUSINESS-LOGIC/README.md) | OFFSEC-003.04 [Optional GVM assessment](OPENVAS/README.md)<br>OFFSEC-002.04 [Bounded attack and evidence scenarios](MRNOBODY/README.md) |
+| Web and application security | APPSEC-001.01 [Juice Shop introduction](JUICESHOP/README.md)<br>APPSEC-003.02 [DevTools and proxy](WEB-PROXY/README.md)<br>APPSEC-009.03 [Sessions and tokens](WEB/SESSIONS/README.md) | APPSEC-007.03 [SQL injection](WEB/SQLI/README.md)<br>APPSEC-008.03 [Browser execution](WEB/XSS/README.md)<br>APPSEC-005.04 [Business logic](JUICESHOP/BUSINESS-LOGIC/README.md)<br>APPSEC-002.03 [WAF and DVWA](WEB-WAF-DVWA/README.md)<br>APPSEC-012.03 [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | APPSEC-010.04 [ZAP and WAF comparison](WEB/ZAP-WAF/README.md)<br>APPSEC-004.03 [Container SBOM](SBOM/README.md)<br>APPSEC-006.03 [Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>APPSEC-011.05 [Security design review](WEB/SECURE-DESIGN/README.md) |
+| Defensive security and hardening | DEFSEC-004.01 [Endpoint inventory and updates](ENDPOINT/INVENTORY/README.md)<br>DEFSEC-003.02 [Least privilege](LINUX-PRIVILEGES/README.md)<br>NETSEC-002.02 [Segmentation](NETWORK/README.md)<br>GRC-004.01 [Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | DEFSEC-005.03 [Endpoint policy verification](ENDPOINT/POLICY/README.md)<br>DEFSEC-002.04 [Optional Windows ASR](ASR/README.md)<br>NETSEC-003.03 [DNS and firewall](DNS-FILTERING/README.md)<br>APPSEC-004.03 [Container SBOM](SBOM/README.md)<br>APPSEC-006.03 [Java dependency triage](JAVA-DEPENDENCIES/README.md)<br>DEFSEC-007.03 [Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md)<br>LOG-016.03 [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | DEFSEC-001.04 [Inline blocking](IPS/README.md)<br>NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md)<br>DEFSEC-006.03 [BYOD risk and guidance](ENDPOINT/BYOD/README.md) |
+| Log analysis, detection and incident response | NETSEC-001.01 [Wireshark introduction](WIRESHARK/README.md)<br>LOG-004.02 [Verify the log chain](WAZUH-LOG-CHAIN/README.md)<br>LOG-012.02 [Observe and report](INCIDENT/OBSERVATION/README.md)<br>LOG-015.01 [Find successful and failed Windows logons](WINDOWS/LOGIN-EVENTS/README.md) | LOG-005.01 [Plaintext evidence](WIRESHARK/PLAINTEXT/README.md)<br>LOG-009.02 [Scanning evidence](WIRESHARK/SCANNING/README.md)<br>LOG-006.02 [Injection evidence](WIRESHARK/INJECTION/README.md)<br>LOG-007.04 [Access-control evidence](WIRESHARK/ACCESS-CONTROL/README.md)<br>LOG-008.02 [Misconfiguration evidence](WIRESHARK/MISCONFIGURATION/README.md)<br>LOG-002.03 [Suricata IDS](SURICATA/README.md)<br>LOG-001.05 [SSH anomalies](WAZUH-SSH/README.md)<br>LOG-010.04 [File integrity](WAZUH-FIM/README.md)<br>LOG-003.03 [Honeypot telemetry](TPOT/README.md)<br>IAM-004.03 [Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md)<br>LOG-016.03 [Trace Windows logons from the endpoint to Wazuh](WINDOWS/WAZUH-LOGIN/README.md) | OFFSEC-002.04 [Bounded scenarios](MRNOBODY/README.md)<br>LOG-011.04 [Correlate a timeline](INCIDENT-TIMELINE/README.md)<br>LOG-013.04 [Investigate and contain](INCIDENT/INVESTIGATION/README.md)<br>LOG-014.05 [Escalation and handover](INCIDENT/HANDOVER/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
+| Identity and access management | IAM-001.03 [RADIUS and LDAP](RADIUS/README.md)<br>DEFSEC-003.02 [Least privilege](LINUX-PRIVILEGES/README.md) | IAM-002.03 [User lifecycle](RADIUS/USER-LIFECYCLE/README.md)<br>IAM-003.04 [Authentication vs authorization](RADIUS/AUTHORIZATION/README.md)<br>IAM-004.03 [Trace a simulated session with RADIUS accounting](RADIUS/ACCOUNTING/README.md)<br>APPSEC-012.03 [Does an old token survive a password change?](WEB/TOKEN-REVOCATION/README.md) | NETSEC-009.03 [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md)<br>APPSEC-009.03 [Sessions and tokens](WEB/SESSIONS/README.md) |
+| Data security and recovery | DATA-001.02 [Backup plan](BACKUP/PLAN/README.md)<br>GRC-001.01 [Assets and CIA](RISK/ASSETS-CIA/README.md) | DATA-002.03 [Restore and verify](BACKUP/RESTORE/README.md)<br>LOG-005.01 [Plaintext exposure](WIRESHARK/PLAINTEXT/README.md)<br>NETSEC-006.04 [TLS session secrets](WIRESHARK/TLS-SESSION-KEYS/README.md)<br>NETSEC-009.03 [Apache TLS and mTLS](WIRESHARK/TLS-MTLS/README.md) | DATA-003.04 [Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
+| GRC, risk and security management | GRC-001.01 [Assets and CIA](RISK/ASSETS-CIA/README.md)<br>GRC-004.01 [Cloud security: responsibility and evidence](CLOUD/SHARED-RESPONSIBILITY/README.md) | GRC-002.03 [Risk and CIS control](RISK/CIS-CONTROL/README.md)<br>GRC-003.04 [Prioritise improvements](RISK/PRIORITISATION/README.md)<br>DEFSEC-006.03 [BYOD risk and guidance](ENDPOINT/BYOD/README.md)<br>GRC-005.03 [Record a risk, control and evidence in a GRC tool](GRC/RISK-REGISTER/README.md)<br>DEFSEC-007.03 [Replace repeated permission fixes with a preventive export control](DEFENCE/PROACTIVE-CONTROL/README.md) | NETSEC-007.03 [Change and rollback](NETWORK/CHANGE/README.md)<br>NETSEC-008.04 [Network audit](NETWORK/AUDIT/README.md)<br>DATA-003.04 [Recovery and continuity](BACKUP/RECOVERY-PLAN/README.md)<br>LOG-014.05 [Escalation and lessons learned](INCIDENT/HANDOVER/README.md)<br>DATA-004.05 [Assess a data breach and rehearse the response](DATA/BREACH-CASE/README.md) |
+| OT and IoT security | OT-001.02 [Water tank](OT-WATER-TANK/README.md)<br>OT-002.03 [Cooling control](OT-COOLING/README.md)<br>OT-004.03 [MQTT telemetry](OT-MQTT/README.md) | OT-003.03 [Visual HMI](OT-HMI/README.md)<br>OT-005.04 [Node-RED](OT-NODERED/README.md) | OT-006.05 [Optional OpenPLC project](OT-OPENPLC/README.md)<br>OT-007.05 [Visual process and detection](OT-VISUAL-PROCESS/README.md) |
 
 Foundation/applied/advanced describe the suggested learning sequence, not H3/H4/H5
 placement or difficulty certification. Use the actual course/subject filters for

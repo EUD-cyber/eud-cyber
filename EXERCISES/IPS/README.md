@@ -1,4 +1,6 @@
-# IPS helper
+# DEFSEC-001.04 · IPS helper
+
+**Exercise code:** DEFSEC-001.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

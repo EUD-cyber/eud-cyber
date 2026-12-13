@@ -1,4 +1,6 @@
-# Apache TLS and mTLS: client identity before and after import
+# NETSEC-009.03 · Apache TLS and mTLS: client identity before and after import
+
+**Exercise code:** NETSEC-009.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

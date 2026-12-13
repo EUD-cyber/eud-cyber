@@ -1,4 +1,6 @@
-# Restore data and test the result
+# DATA-002.03 · Restore data and test the result
+
+**Exercise code:** DATA-002.03 · **Difficulty:** 03 — Medium.
 
 ## Purpose
 

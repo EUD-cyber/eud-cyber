@@ -1,4 +1,6 @@
-# MrNobody scenarios
+# OFFSEC-002.04 · MrNobody scenarios
+
+**Exercise code:** OFFSEC-002.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

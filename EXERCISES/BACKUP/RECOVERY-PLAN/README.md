@@ -1,4 +1,6 @@
-# Recovery plan and continuity tabletop
+# DATA-003.04 · Recovery plan and continuity tabletop
+
+**Exercise code:** DATA-003.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Purpose
 

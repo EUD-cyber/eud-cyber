@@ -1,4 +1,6 @@
-# Cooling loop: manual control, load and alarms
+# OT-002.03 · Cooling loop: manual control, load and alarms
+
+**Exercise code:** OT-002.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

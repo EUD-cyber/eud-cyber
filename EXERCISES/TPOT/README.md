@@ -1,4 +1,6 @@
-# T-Pot telemetry
+# LOG-003.03 · T-Pot telemetry
+
+**Exercise code:** LOG-003.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

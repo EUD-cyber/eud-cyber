@@ -1,4 +1,6 @@
-# Suricata IDS
+# LOG-002.03 · Suricata IDS
+
+**Exercise code:** LOG-002.03 · **Difficulty:** 03 — Medium.
 
 ## Lab requirements
 

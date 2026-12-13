@@ -1,4 +1,6 @@
-# Least privilege: a constrained Linux maintenance action
+# DEFSEC-003.02 · Least privilege: a constrained Linux maintenance action
+
+**Exercise code:** DEFSEC-003.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

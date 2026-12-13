@@ -1,4 +1,6 @@
-# Evidence-based network security audit
+# NETSEC-008.04 · Evidence-based network security audit
+
+**Exercise code:** NETSEC-008.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Purpose
 

@@ -1,4 +1,6 @@
-# Security design and error-handling review
+# APPSEC-011.05 · Security design and error-handling review
+
+**Exercise code:** APPSEC-011.05 · **Difficulty:** 05 — Hard.
 
 ## Purpose
 

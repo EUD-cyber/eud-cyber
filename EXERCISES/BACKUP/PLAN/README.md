@@ -1,4 +1,6 @@
-# Design and verify a small backup
+# DATA-001.02 · Design and verify a small backup
+
+**Exercise code:** DATA-001.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Purpose
 

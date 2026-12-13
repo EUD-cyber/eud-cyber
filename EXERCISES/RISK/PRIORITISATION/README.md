@@ -1,4 +1,6 @@
-# Prioritise security improvements for management
+# GRC-003.04 · Prioritise security improvements for management
+
+**Exercise code:** GRC-003.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Purpose
 

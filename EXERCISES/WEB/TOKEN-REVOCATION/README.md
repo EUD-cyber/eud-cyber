@@ -1,6 +1,8 @@
-# Does an old token survive a password change?
+# APPSEC-012.03 · Does an old token survive a password change?
 
-**Difficulty:** Intermediate. This is an independently selectable exercise; complete its explicit prerequisites first.
+**Exercise code:** APPSEC-012.03 · **Difficulty:** 03 — Medium.
+
+This is an independently selectable exercise; complete its explicit prerequisites first.
 
 ## Purpose
 

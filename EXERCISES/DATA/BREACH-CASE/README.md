@@ -1,6 +1,8 @@
-# Assess a data breach and rehearse the response
+# DATA-004.05 · Assess a data breach and rehearse the response
 
-**Difficulty:** Advanced. This is an independently selectable exercise; complete its explicit prerequisites first.
+**Exercise code:** DATA-004.05 · **Difficulty:** 05 — Hard.
+
+This is an independently selectable exercise; complete its explicit prerequisites first.
 
 ## Purpose
 

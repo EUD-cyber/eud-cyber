@@ -1,6 +1,8 @@
-# Cloud security: responsibility and evidence
+# GRC-004.01 · Cloud security: responsibility and evidence
 
-**Difficulty:** Beginner. This is an independently selectable exercise; complete its explicit prerequisites first.
+**Exercise code:** GRC-004.01 · **Difficulty:** 01 — Easy.
+
+This is an independently selectable exercise; complete its explicit prerequisites first.
 
 ## Purpose
 

@@ -1,4 +1,6 @@
-# Juice Shop: input, output and browser execution
+# APPSEC-008.03 · Juice Shop: input, output and browser execution
+
+**Exercise code:** APPSEC-008.03 · **Difficulty:** 03 — Medium.
 
 ## Purpose
 

@@ -1,4 +1,6 @@
-# Visual OT process, interruptions and student-built detection
+# OT-007.05 · Visual OT process, interruptions and student-built detection
+
+**Exercise code:** OT-007.05 · **Difficulty:** 05 — Hard.
 
 ## Lab requirements
 

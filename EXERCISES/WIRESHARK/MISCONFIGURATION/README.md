@@ -1,4 +1,6 @@
-# PCAP investigation: information exposure and probing
+# LOG-008.02 · PCAP investigation: information exposure and probing
+
+**Exercise code:** LOG-008.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

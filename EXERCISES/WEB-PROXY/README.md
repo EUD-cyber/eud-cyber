@@ -1,4 +1,6 @@
-# Inspect Juice Shop with DevTools and a web proxy
+# APPSEC-003.02 · Inspect Juice Shop with DevTools and a web proxy
+
+**Exercise code:** APPSEC-003.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

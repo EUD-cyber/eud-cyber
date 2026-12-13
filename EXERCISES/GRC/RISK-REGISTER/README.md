@@ -1,6 +1,8 @@
-# Record a risk, control and evidence in a GRC tool
+# GRC-005.03 · Record a risk, control and evidence in a GRC tool
 
-**Difficulty:** Intermediate. This is an independently selectable exercise; complete its explicit prerequisites first.
+**Exercise code:** GRC-005.03 · **Difficulty:** 03 — Medium.
+
+This is an independently selectable exercise; complete its explicit prerequisites first.
 
 ## Purpose
 

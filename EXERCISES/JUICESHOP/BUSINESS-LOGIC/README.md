@@ -1,4 +1,6 @@
-# Juice Shop business logic and role enforcement
+# APPSEC-005.04 · Juice Shop business logic and role enforcement
+
+**Exercise code:** APPSEC-005.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

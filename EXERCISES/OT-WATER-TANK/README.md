@@ -1,4 +1,6 @@
-# Observe and control a water tank with Modbus TCP
+# OT-001.02 · Observe and control a water tank with Modbus TCP
+
+**Exercise code:** OT-001.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

@@ -1,4 +1,6 @@
-# Optional GVM / OpenVAS
+# OFFSEC-003.04 · Optional GVM / OpenVAS
+
+**Exercise code:** OFFSEC-003.04 · **Difficulty:** 04 — Medium / hard.
 
 ## Lab requirements
 

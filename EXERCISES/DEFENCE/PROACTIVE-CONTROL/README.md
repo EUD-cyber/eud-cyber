@@ -1,6 +1,8 @@
-# Replace repeated permission fixes with a preventive export control
+# DEFSEC-007.03 · Replace repeated permission fixes with a preventive export control
 
-**Difficulty:** Intermediate. This is an independently selectable exercise; complete its explicit prerequisites first.
+**Exercise code:** DEFSEC-007.03 · **Difficulty:** 03 — Medium.
+
+This is an independently selectable exercise; complete its explicit prerequisites first.
 
 ## Purpose
 

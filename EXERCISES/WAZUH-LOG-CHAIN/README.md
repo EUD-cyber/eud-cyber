@@ -1,4 +1,6 @@
-# Follow one event from Ubuntu to Wazuh
+# LOG-004.02 · Follow one event from Ubuntu to Wazuh
+
+**Exercise code:** LOG-004.02 · **Difficulty:** 02 — Easy / medium.
 
 ## Lab requirements
 

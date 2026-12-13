@@ -1,4 +1,6 @@
-# Juice Shop: session and token boundaries
+# APPSEC-009.03 · Juice Shop: session and token boundaries
+
+**Exercise code:** APPSEC-009.03 · **Difficulty:** 03 — Medium.
 
 ## Purpose
 

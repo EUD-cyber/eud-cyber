@@ -4,8 +4,8 @@
     "EXERCISES/JUICESHOP/README.md": {
       "title": "Juice Shop",
       "category": "Web security",
-      "summary": "Investigate web vulnerabilities through controlled challenge requests",
-      "difficulty": "",
+      "summary": "APPSEC-001.01 · Investigate web vulnerabilities through controlled challenge requests",
+      "difficulty": "Easy",
       "objectives": [],
       "curriculum": [
         {
@@ -72,13 +72,14 @@
           "Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose og start Juice Shop. Proxyopgaver kræver også Burp Suite eller ZAP; white-box-gennemgang kræver matchende kildekode."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-001.01"
     },
     "EXERCISES/WEB-WAF-DVWA/README.md": {
       "title": "WAF and DVWA",
       "category": "Web security",
-      "summary": "Compare normal and malicious requests through a web application firewall",
-      "difficulty": "",
+      "summary": "APPSEC-002.03 · Compare normal and malicious requests through a web application firewall",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -165,13 +166,14 @@
           "Kali01/02; VulnSrv01/02 med valgt Juice Shop/WAF- eller DVWA-projekt. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose, start valgt projekt og kontrollér WAF-logs. Installér ZAP til ZAP-opgaven; brug den angivne proxy til øvrige tests."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-002.03"
     },
     "EXERCISES/KALI-PASSWORD/README.md": {
       "title": "Kali password recovery",
       "category": "Investigation",
-      "summary": "Recover a training archive password and verify the result",
-      "difficulty": "",
+      "summary": "OFFSEC-001.02 · Recover a training archive password and verify the result",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -232,13 +234,14 @@
           "Kali01/02 med John/zip2john og øvelsens ZIP-filer.",
           "Der kræves ikke en aktiv mål-VM, Wazuh eller netværkssensor."
         ]
-      }
+      },
+      "exercise_code": "OFFSEC-001.02"
     },
     "EXERCISES/WIRESHARK/README.md": {
       "title": "Wireshark: offline and live",
       "category": "Networks",
-      "summary": "Capture lab traffic and interpret protocols and TCP streams",
-      "difficulty": "",
+      "summary": "NETSEC-001.01 · Capture lab traffic and interpret protocols and TCP streams",
+      "difficulty": "Easy",
       "objectives": [],
       "curriculum": [
         {
@@ -303,13 +306,14 @@
           "Kali01/02 med desktop-Wireshark og øvelsens pakkefil til offlinearbejde.",
           "Valgfri livefangst kræver et labmål. Portalvisning kræver desuden GuacVM med Wireshark og SONiC/MIRROR; almindelig OVS alene giver ikke den visning."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-001.01"
     },
     "EXERCISES/WAZUH-SSH/README.md": {
       "title": "Wazuh SSH anomaly detection",
       "category": "Detection",
-      "summary": "Compare SSH activity with anomaly findings and source logs",
-      "difficulty": "",
+      "summary": "LOG-001.05 · Compare SSH activity with anomaly findings and source logs",
+      "difficulty": "Hard",
       "objectives": [],
       "curriculum": [
         {
@@ -408,13 +412,14 @@
           "Wazuh; VulnSrv01 (Ubuntu); Kali01 eller MrNobody som testklient. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Installér/tilmeld en kompatibel Wazuh-agent på VulnSrv01. SSH-anomaliopgaven kræver desuden sin detektor-/pluginopsætning."
         ]
-      }
+      },
+      "exercise_code": "LOG-001.05"
     },
     "EXERCISES/NETWORK/README.md": {
       "title": "Network segmentation",
       "category": "Networks",
-      "summary": "Verify segmentation and allowed or rejected traffic across zones",
-      "difficulty": "",
+      "summary": "NETSEC-002.02 · Verify segmentation and allowed or rejected traffic across zones",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -484,13 +489,14 @@
           "Kali01 på LAN1; AppSrv01 eller valgt VulnSrv på LAN2. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør øvelsens tjeneste/politik. LAN3-udvidelser kræver også OT-SRV01 og OPNsense-LAN3-gateway; ARP kræver to endpoints på samme VLAN."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-002.02"
     },
     "EXERCISES/SURICATA/README.md": {
       "title": "Suricata IDS",
       "category": "Detection",
-      "summary": "Correlate controlled lab traffic with IDS alerts",
-      "difficulty": "",
+      "summary": "LOG-002.03 · Correlate controlled lab traffic with IDS alerts",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -560,13 +566,14 @@
           "Kali01/02; valgt privat mål-VM; AppSrv01/Suricata eller eksplicit konfigureret OPNsense-sensor. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Konfigurér faktisk trafikindsigt. IPS kræver desuden en inline-blokeringsvej; passiv spejling er utilstrækkelig."
         ]
-      }
+      },
+      "exercise_code": "LOG-002.03"
     },
     "EXERCISES/RADIUS/README.md": {
       "title": "RADIUS and LDAP",
       "category": "Networks",
-      "summary": "Test RADIUS authentication and diagnose LDAP or shared-secret failures",
-      "difficulty": "",
+      "summary": "IAM-001.03 · Test RADIUS authentication and diagnose LDAP or shared-secret failures",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -630,13 +637,14 @@
           "AppSrv01 med RADIUS/LDAP-projektet i Docker/Compose; OPNsense som konfigureret testklient. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Start RADIUS/LDAP og opret testbrugere. Kali med ldap-utils/freeradius-utils er valgfrit til CLI-tests."
         ]
-      }
+      },
+      "exercise_code": "IAM-001.03"
     },
     "EXERCISES/IPS/README.md": {
       "title": "IPS helper",
       "category": "Detection",
-      "summary": "Verify whether an inline control blocks the selected lab traffic",
-      "difficulty": "",
+      "summary": "DEFSEC-001.04 · Verify whether an inline control blocks the selected lab traffic",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -685,13 +693,14 @@
           "Kali01/02; valgt privat mål-VM; AppSrv01/Suricata eller eksplicit konfigureret OPNsense-sensor. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Konfigurér faktisk trafikindsigt. IPS kræver desuden en inline-blokeringsvej; passiv spejling er utilstrækkelig."
         ]
-      }
+      },
+      "exercise_code": "DEFSEC-001.04"
     },
     "EXERCISES/MRNOBODY/README.md": {
       "title": "MrNobody scenarios",
       "category": "Detection",
-      "summary": "Correlate a bounded attack scenario with endpoint and network evidence",
-      "difficulty": "",
+      "summary": "OFFSEC-002.04 · Correlate a bounded attack scenario with endpoint and network evidence",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -784,13 +793,14 @@
           "MrNobody; de mål-VM’er, som det valgte scenarie kræver. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør scenariets modtager/tjeneste. Tilføj Wazuh med agenter og/eller Suricata, når scenariet sammenligner deres detektioner."
         ]
-      }
+      },
+      "exercise_code": "OFFSEC-002.04"
     },
     "EXERCISES/TPOT/README.md": {
       "title": "T-Pot telemetry",
       "category": "Detection",
-      "summary": "Compare controlled lab contacts with honeypot telemetry",
-      "difficulty": "",
+      "summary": "LOG-003.03 · Compare controlled lab contacts with honeypot telemetry",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -863,13 +873,14 @@
           "T-Pot01; Kali01/02. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Installér/start den valgfrie T-Pot-installation med brugerflade og honeypots før test."
         ]
-      }
+      },
+      "exercise_code": "LOG-003.03"
     },
     "EXERCISES/OPENVAS/README.md": {
       "title": "Optional GVM / OpenVAS",
       "category": "Detection",
-      "summary": "Assess vulnerability findings against the actual target and service",
-      "difficulty": "",
+      "summary": "OFFSEC-003.04 · Assess vulnerability findings against the actual target and service",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -948,13 +959,14 @@
           "Disponibel Kali-VM/klon med manuelt installeret GVM/OpenVAS; tildelt privat mål-VM. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Sørg for tilstrækkelige ressourcer og fungerende scannerfeeds. GVM/OpenVAS installeres ikke som standard."
         ]
-      }
+      },
+      "exercise_code": "OFFSEC-003.04"
     },
     "EXERCISES/ASR/README.md": {
       "title": "Optional Windows ASR / WMI",
       "category": "Detection",
-      "summary": "Test an optional Windows protection policy and verify its effect",
-      "difficulty": "",
+      "summary": "DEFSEC-002.04 · Test an optional Windows protection policy and verify its effect",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -1001,13 +1013,14 @@
           "Installér først en kompatibel Windows-klient eller Windows Server-VM i labbet; Windows er ikke installeret som standard.",
           "Klargør Defender/ASR-understøttelse, lokal administratoradgang, snapshot/gendannelse og ASR-WMI-testscriptet."
         ]
-      }
+      },
+      "exercise_code": "DEFSEC-002.04"
     },
     "EXERCISES/OT-WATER-TANK/README.md": {
       "title": "OT: water tank",
       "category": "OT / ICS",
-      "summary": "Observe Modbus control changes and the simulated water-tank response",
-      "difficulty": "",
+      "summary": "OT-001.02 · Observe Modbus control changes and the simulated water-tank response",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1081,13 +1094,14 @@
           "Klargør OPNsense-LAN3-gateway og Docker/Compose. Start denne øvelses OT-projekter manuelt; se opsætningen nedenfor.",
           "Tanksimulator og Modbus-klient."
         ]
-      }
+      },
+      "exercise_code": "OT-001.02"
     },
     "EXERCISES/OT-COOLING/README.md": {
       "title": "OT: cooling loop",
       "category": "OT / ICS",
-      "summary": "Compare manual and automatic cooling control and alarms",
-      "difficulty": "",
+      "summary": "OT-002.03 · Compare manual and automatic cooling control and alarms",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1154,13 +1168,14 @@
           "Klargør OPNsense-LAN3-gateway og Docker/Compose. Start denne øvelses OT-projekter manuelt; se opsætningen nedenfor.",
           "Kølesimulator og Modbus-klient."
         ]
-      }
+      },
+      "exercise_code": "OT-002.03"
     },
     "EXERCISES/OT-HMI/README.md": {
       "title": "OT: visual HMI",
       "category": "OT / ICS",
-      "summary": "Build a cross-zone FUXA HMI",
-      "difficulty": "",
+      "summary": "OT-003.03 · Build a cross-zone FUXA HMI",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1243,13 +1258,14 @@
           "Klargør OPNsense-LAN3-gateway og Docker/Compose. Start denne øvelses OT-projekter manuelt; se opsætningen nedenfor.",
           "Tank-/kølesimulator og FUXA på AppSrv01."
         ]
-      }
+      },
+      "exercise_code": "OT-003.03"
     },
     "EXERCISES/OT-MQTT/README.md": {
       "title": "OT: MQTT telemetry",
       "category": "OT / ICS",
-      "summary": "Publish/subscribe across LAN2 and LAN3",
-      "difficulty": "",
+      "summary": "OT-004.03 · Publish/subscribe across LAN2 and LAN3",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1318,13 +1334,14 @@
           "Klargør OPNsense-LAN3-gateway og Docker/Compose. Start denne øvelses OT-projekter manuelt; se opsætningen nedenfor.",
           "Simulator samt MQTT-broker/værktøjer på AppSrv01."
         ]
-      }
+      },
+      "exercise_code": "OT-004.03"
     },
     "EXERCISES/OT-NODERED/README.md": {
       "title": "OT: Node-RED flow",
       "category": "OT / ICS",
-      "summary": "Parse telemetry and route alarm messages",
-      "difficulty": "",
+      "summary": "OT-005.04 · Parse telemetry and route alarm messages",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -1389,13 +1406,14 @@
           "Klargør OPNsense-LAN3-gateway og Docker/Compose. Start denne øvelses OT-projekter manuelt; se opsætningen nedenfor.",
           "Simulator, MQTT-broker og Node-RED på AppSrv01."
         ]
-      }
+      },
+      "exercise_code": "OT-005.04"
     },
     "EXERCISES/OT-OPENPLC/README.md": {
       "title": "OT: OpenPLC extension",
       "category": "OT / ICS",
-      "summary": "Supply and validate an Editor project",
-      "difficulty": "",
+      "summary": "OT-006.05 · Supply and validate an Editor project",
+      "difficulty": "Hard",
       "objectives": [],
       "curriculum": [
         {
@@ -1460,7 +1478,8 @@
           "Klargør OPNsense-LAN3-gateway og Docker/Compose. Start denne øvelses OT-projekter manuelt; se opsætningen nedenfor.",
           "OpenPLC-projekt/runtime på OT-SRV01 samt kompatibel Editor og elevbygget projekt."
         ]
-      }
+      },
+      "exercise_code": "OT-006.05"
     },
     "EXERCISES/README.md": {
       "title": "Overview",
@@ -1473,8 +1492,8 @@
     "EXERCISES/WAZUH-LOG-CHAIN/README.md": {
       "title": "Wazuh: trace the log chain",
       "category": "Detection",
-      "summary": "Prove local events arrive before interpreting alerts",
-      "difficulty": "",
+      "summary": "LOG-004.02 · Prove local events arrive before interpreting alerts",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1538,13 +1557,14 @@
           "Wazuh; VulnSrv01 (Ubuntu); Kali01 eller MrNobody som testklient. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Installér/tilmeld en kompatibel Wazuh-agent på VulnSrv01. SSH-anomaliopgaven kræver desuden sin detektor-/pluginopsætning."
         ]
-      }
+      },
+      "exercise_code": "LOG-004.02"
     },
     "EXERCISES/WEB-PROXY/README.md": {
       "title": "Juice Shop: DevTools and web proxy",
       "category": "Web security",
-      "summary": "Inspect requests, sessions and scanner findings",
-      "difficulty": "",
+      "summary": "APPSEC-003.02 · Inspect requests, sessions and scanner findings",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1609,13 +1629,14 @@
           "Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose og start Juice Shop. Proxyopgaver kræver også Burp Suite eller ZAP; white-box-gennemgang kræver matchende kildekode."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-003.02"
     },
     "EXERCISES/SBOM/README.md": {
       "title": "Container SBOM and vulnerability triage",
       "category": "Supply chain",
-      "summary": "Compare inventories and assess actual applicability",
-      "difficulty": "",
+      "summary": "APPSEC-004.03 · Compare inventories and assess actual applicability",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1662,13 +1683,14 @@
           "AppSrv01/VulnSrv med Ubuntu, Docker og det præcise øvelsesimage.",
           "Installér Syft og Grype manuelt; klargør sårbarhedsfeeds. Kørende måltjeneste og Wazuh kræves ikke."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-004.03"
     },
     "EXERCISES/LINUX-PRIVILEGES/README.md": {
       "title": "Linux least privilege",
       "category": "Host security",
-      "summary": "Validate narrow permissions and rejected actions",
-      "difficulty": "",
+      "summary": "DEFSEC-003.02 · Validate narrow permissions and rejected actions",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1731,13 +1753,14 @@
           "Én tildelt Ubuntu-VM: AppSrv01 eller VulnSrv02; adgang via GuacVM/gæstekonsol.",
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh."
         ]
-      }
+      },
+      "exercise_code": "DEFSEC-003.02"
     },
     "EXERCISES/OT-VISUAL-PROCESS/README.md": {
       "title": "OT: visual process and student-built detection",
       "category": "OT / ICS",
-      "summary": "Observe operation, interruptions and build your own Wazuh detection",
-      "difficulty": "",
+      "summary": "OT-007.05 · Observe operation, interruptions and build your own Wazuh detection",
+      "difficulty": "Hard",
       "objectives": [],
       "curriculum": [
         {
@@ -1799,13 +1822,14 @@
           "Klargør OPNsense-LAN3-gateway og Docker/Compose. Start denne øvelses OT-projekter manuelt; se opsætningen nedenfor.",
           "OT-proces-/HMI-projekt samt Wazuh og tilmeldt agent/loginput til detektion."
         ]
-      }
+      },
+      "exercise_code": "OT-007.05"
     },
     "EXERCISES/WIRESHARK/PLAINTEXT/README.md": {
       "title": "PCAP: Plaintext authentication",
       "category": "Packet investigation",
-      "summary": "Identify plaintext authentication evidence and its limits",
-      "difficulty": "",
+      "summary": "LOG-005.01 · Identify plaintext authentication evidence and its limits",
+      "difficulty": "Easy",
       "objectives": [],
       "curriculum": [
         {
@@ -1868,13 +1892,14 @@
           "Kali01/02 med desktop-Wireshark og øvelsens pakkefil til offlinearbejde.",
           "Valgfri livefangst kræver et labmål. Portalvisning kræver desuden GuacVM med Wireshark og SONiC/MIRROR; almindelig OVS alene giver ikke den visning."
         ]
-      }
+      },
+      "exercise_code": "LOG-005.01"
     },
     "EXERCISES/WIRESHARK/INJECTION/README.md": {
       "title": "PCAP: Injection attempts",
       "category": "Packet investigation",
-      "summary": "Investigate injection attempts in recorded web traffic",
-      "difficulty": "",
+      "summary": "LOG-006.02 · Investigate injection attempts in recorded web traffic",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -1943,13 +1968,14 @@
           "Kali01/02 med desktop-Wireshark og øvelsens pakkefil til offlinearbejde.",
           "Valgfri livefangst kræver et labmål. Portalvisning kræver desuden GuacVM med Wireshark og SONiC/MIRROR; almindelig OVS alene giver ikke den visning."
         ]
-      }
+      },
+      "exercise_code": "LOG-006.02"
     },
     "EXERCISES/WIRESHARK/ACCESS-CONTROL/README.md": {
       "title": "PCAP: Access control",
       "category": "Packet investigation",
-      "summary": "Assess access-control evidence in recorded requests and responses",
-      "difficulty": "",
+      "summary": "LOG-007.04 · Assess access-control evidence in recorded requests and responses",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -2040,13 +2066,14 @@
           "Kali01/02 med desktop-Wireshark og øvelsens pakkefil til offlinearbejde.",
           "Valgfri livefangst kræver et labmål. Portalvisning kræver desuden GuacVM med Wireshark og SONiC/MIRROR; almindelig OVS alene giver ikke den visning."
         ]
-      }
+      },
+      "exercise_code": "LOG-007.04"
     },
     "EXERCISES/WIRESHARK/MISCONFIGURATION/README.md": {
       "title": "PCAP: Misconfiguration and probing",
       "category": "Packet investigation",
-      "summary": "Investigate misconfiguration and probing in recorded traffic",
-      "difficulty": "",
+      "summary": "LOG-008.02 · Investigate misconfiguration and probing in recorded traffic",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2111,13 +2138,14 @@
           "Kali01/02 med desktop-Wireshark og øvelsens pakkefil til offlinearbejde.",
           "Valgfri livefangst kræver et labmål. Portalvisning kræver desuden GuacVM med Wireshark og SONiC/MIRROR; almindelig OVS alene giver ikke den visning."
         ]
-      }
+      },
+      "exercise_code": "LOG-008.02"
     },
     "EXERCISES/WIRESHARK/SCANNING/README.md": {
       "title": "PCAP: Network scanning",
       "category": "Packet investigation",
-      "summary": "Identify network scanning patterns in a saved capture",
-      "difficulty": "",
+      "summary": "LOG-009.02 · Identify network scanning patterns in a saved capture",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2166,13 +2194,14 @@
           "Kali01/02 med desktop-Wireshark og øvelsens pakkefil til offlinearbejde.",
           "Valgfri livefangst kræver et labmål. Portalvisning kræver desuden GuacVM med Wireshark og SONiC/MIRROR; almindelig OVS alene giver ikke den visning."
         ]
-      }
+      },
+      "exercise_code": "LOG-009.02"
     },
     "EXERCISES/WAZUH-FIM/README.md": {
       "title": "Wazuh file integrity monitoring",
       "category": "Detection",
-      "summary": "Trace file changes and build a narrowly scoped detection",
-      "difficulty": "",
+      "summary": "LOG-010.04 · Trace file changes and build a narrowly scoped detection",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -2253,13 +2282,14 @@
           "Wazuh; VulnSrv01 eller OT-SRV01 (Ubuntu) med tilmeldt agent og særskilt testmappe. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Konfigurér FIM og øvelsesreglen manuelt. Hav forudsætningsopgavens logkædemiljø klar til dens klarhedstjek."
         ]
-      }
+      },
+      "exercise_code": "LOG-010.04"
     },
     "EXERCISES/INCIDENT-TIMELINE/README.md": {
       "title": "Correlate a lab incident timeline",
       "category": "Investigation",
-      "summary": "Connect scanning, web, SSH and sudo evidence across sensors",
-      "difficulty": "",
+      "summary": "LOG-011.04 · Connect scanning, web, SSH and sudo evidence across sensors",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -2320,13 +2350,14 @@
           "Wazuh; Kali01 eller MrNobody; VulnSrv01 med SSH, webtjeneste/adgangslog og tilmeldt agent. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Wireshark på Kali til pakker. Valgfri IDS-dokumentation kræver AppSrv01/Suricata og et konfigureret fangstpunkt."
         ]
-      }
+      },
+      "exercise_code": "LOG-011.04"
     },
     "EXERCISES/DNS-FILTERING/README.md": {
       "title": "DNS filtering and firewall policy",
       "category": "Networks",
-      "summary": "Compare name resolution with connection enforcement",
-      "difficulty": "",
+      "summary": "NETSEC-003.03 · Compare name resolution with connection enforcement",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2375,13 +2406,14 @@
           "Kali01 på LAN1; AppSrv01 eller valgt VulnSrv på LAN2. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør øvelsens tjeneste/politik. LAN3-udvidelser kræver også OT-SRV01 og OPNsense-LAN3-gateway; ARP kræver to endpoints på samme VLAN."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-003.03"
     },
     "EXERCISES/NETWORK/ARP/README.md": {
       "title": "ARP observation and controlled manipulation",
       "category": "Networks",
-      "summary": "Observe neighbor changes and validate a limited mitigation",
-      "difficulty": "",
+      "summary": "NETSEC-004.03 · Observe neighbor changes and validate a limited mitigation",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2445,13 +2477,14 @@
           "Kali01 på LAN1; AppSrv01 eller valgt VulnSrv på LAN2. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør øvelsens tjeneste/politik. LAN3-udvidelser kræver også OT-SRV01 og OPNsense-LAN3-gateway; ARP kræver to endpoints på samme VLAN."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-004.03"
     },
     "EXERCISES/NETWORK/SERVICE-PUBLISHING/README.md": {
       "title": "Publish a service with a zone policy",
       "category": "Networks",
-      "summary": "Validate NAT and a least-access traffic matrix",
-      "difficulty": "",
+      "summary": "NETSEC-005.03 · Validate NAT and a least-access traffic matrix",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2516,13 +2549,14 @@
           "Kali01 på LAN1; AppSrv01 eller valgt VulnSrv på LAN2. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør øvelsens tjeneste/politik. LAN3-udvidelser kræver også OT-SRV01 og OPNsense-LAN3-gateway; ARP kræver to endpoints på samme VLAN."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-005.03"
     },
     "EXERCISES/RADIUS/USER-LIFECYCLE/README.md": {
       "title": "LDAP user lifecycle through RADIUS",
       "category": "Networks",
-      "summary": "Create, test and disable an exercise identity",
-      "difficulty": "",
+      "summary": "IAM-002.03 · Create, test and disable an exercise identity",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2585,13 +2619,14 @@
           "AppSrv01 med RADIUS/LDAP-projektet i Docker/Compose; OPNsense som konfigureret testklient. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Start RADIUS/LDAP og opret testbrugere. Kali med ldap-utils/freeradius-utils er valgfrit til CLI-tests."
         ]
-      }
+      },
+      "exercise_code": "IAM-002.03"
     },
     "EXERCISES/RADIUS/AUTHORIZATION/README.md": {
       "title": "Authentication versus authorization",
       "category": "Networks",
-      "summary": "Prove which operations an authenticated identity may perform",
-      "difficulty": "",
+      "summary": "IAM-003.04 · Prove which operations an authenticated identity may perform",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -2672,13 +2707,14 @@
           "AppSrv01 med RADIUS/LDAP-projektet i Docker/Compose; OPNsense som konfigureret testklient. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Start RADIUS/LDAP og opret testbrugere. Kali med ldap-utils/freeradius-utils er valgfrit til CLI-tests."
         ]
-      }
+      },
+      "exercise_code": "IAM-003.04"
     },
     "EXERCISES/JUICESHOP/BUSINESS-LOGIC/README.md": {
       "title": "Juice Shop business logic and role enforcement",
       "category": "Web security",
-      "summary": "Investigate payment, quantity and registration decisions",
-      "difficulty": "",
+      "summary": "APPSEC-005.04 · Investigate payment, quantity and registration decisions",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -2749,13 +2785,14 @@
           "Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose og start Juice Shop. Proxyopgaver kræver også Burp Suite eller ZAP; white-box-gennemgang kræver matchende kildekode."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-005.04"
     },
     "EXERCISES/JAVA-DEPENDENCIES/README.md": {
       "title": "Java dependency vulnerability triage",
       "category": "Supply chain",
-      "summary": "Assess a saved report and compare a fresh dependency scan",
-      "difficulty": "",
+      "summary": "APPSEC-006.03 · Assess a saved report and compare a fresh dependency scan",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2820,13 +2857,14 @@
           "Kali/Ubuntu-arbejdsstation med browser, arkivværktøjer og medfølgende JAR/rapport.",
           "Ny scanning er valgfri og kræver kompatibel Java-runtime, Dependency-Check og tilhørende feed-/API-opsætning."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-006.03"
     },
     "EXERCISES/WIRESHARK/TLS-SESSION-KEYS/README.md": {
       "title": "TLS analysis with session keys",
       "category": "Networks",
-      "summary": "Compare encrypted metadata and authorized decrypted content",
-      "difficulty": "",
+      "summary": "NETSEC-006.04 · Compare encrypted metadata and authorized decrypted content",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -2891,15 +2929,16 @@
           "Kali01/02 med Wireshark og en browser med sessionsnøglelog; AppSrv01/VulnSrv med kørende HTTPS-tjeneste.",
           "OPNsense; OVS eller SONiC med de nødvendige lab-LAN. Fang på klienten; valgfri portalvisning kræver GuacVM med Wireshark og SONiC/MIRROR."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-006.04"
     },
     "EXERCISES/BACKUP/PLAN/README.md": {
       "id": "backup-plan",
       "title": "Design and verify a small backup",
       "title_da": "Planlæg og verificér en lille backup",
       "category": "Backup and recovery",
-      "summary": "Define backup scope, recovery targets and a verifiable backup plan",
-      "difficulty": "",
+      "summary": "DATA-001.02 · Define backup scope, recovery targets and a verifiable backup plan",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2938,15 +2977,16 @@
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh.",
           "Python 3, tar og sha256sum; privat backup-/dokumentationsmappe."
         ]
-      }
+      },
+      "exercise_code": "DATA-001.02"
     },
     "EXERCISES/BACKUP/RESTORE/README.md": {
       "id": "backup-restore",
       "title": "Restore data and test the result",
       "title_da": "Gendan data og kontrollér resultatet",
       "category": "Backup and recovery",
-      "summary": "Restore selected data and verify the recovered result",
-      "difficulty": "",
+      "summary": "DATA-002.03 · Restore selected data and verify the recovered result",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -2988,15 +3028,16 @@
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh.",
           "Backup-/manifestfiler fra forudsætningsopgaven og ny tom gendannelsesmappe."
         ]
-      }
+      },
+      "exercise_code": "DATA-002.03"
     },
     "EXERCISES/BACKUP/RECOVERY-PLAN/README.md": {
       "id": "backup-recovery-plan",
       "title": "Recovery plan and continuity tabletop",
       "title_da": "Beredskabsplan og øvelse i fortsat drift",
       "category": "Backup and recovery",
-      "summary": "Document recovery priorities and test a continuity plan",
-      "difficulty": "",
+      "summary": "DATA-003.04 · Document recovery priorities and test a continuity plan",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -3052,15 +3093,16 @@
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh.",
           "Tidligere backup, gendannelsestider og en fiktiv hændelsescase."
         ]
-      }
+      },
+      "exercise_code": "DATA-003.04"
     },
     "EXERCISES/RISK/ASSETS-CIA/README.md": {
       "id": "risk-assets-cia",
       "title": "Asset inventory and CIA impact",
       "title_da": "Assetoversigt og CIA-konsekvenser",
       "category": "Risk and governance",
-      "summary": "Identify assets and assess confidentiality, integrity and availability",
-      "difficulty": "",
+      "summary": "GRC-001.01 · Identify assets and assess confidentiality, integrity and availability",
+      "difficulty": "Easy",
       "objectives": [],
       "curriculum": [
         {
@@ -3105,15 +3147,16 @@
           "Kali01 på LAN1; AppSrv01 eller valgt VulnSrv på LAN2. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør øvelsens tjeneste/politik. LAN3-udvidelser kræver også OT-SRV01 og OPNsense-LAN3-gateway; ARP kræver to endpoints på samme VLAN."
         ]
-      }
+      },
+      "exercise_code": "GRC-001.01"
     },
     "EXERCISES/RISK/CIS-CONTROL/README.md": {
       "id": "risk-cis-control",
       "title": "Assess a risk and verify one hardening control",
       "title_da": "Vurdér en risiko og verificér én hardeningkontrol",
       "category": "Risk and governance",
-      "summary": "Assess a risk and verify a selected hardening control",
-      "difficulty": "",
+      "summary": "GRC-002.03 · Assess a risk and verify a selected hardening control",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -3161,15 +3204,16 @@
           "Én tildelt Ubuntu-VM: AppSrv01 eller VulnSrv02; adgang via GuacVM/gæstekonsol.",
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh."
         ]
-      }
+      },
+      "exercise_code": "GRC-002.03"
     },
     "EXERCISES/RISK/PRIORITISATION/README.md": {
       "id": "risk-prioritisation",
       "title": "Prioritise security improvements for management",
       "title_da": "Prioritér sikkerhedsforbedringer til ledelsen",
       "category": "Risk and governance",
-      "summary": "Prioritise security improvements and explain their business value",
-      "difficulty": "",
+      "summary": "GRC-003.04 · Prioritise security improvements and explain their business value",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -3216,15 +3260,16 @@
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh.",
           "Risikopost og gemte dependency-/SBOM-fund eller underviserleverede rapporter."
         ]
-      }
+      },
+      "exercise_code": "GRC-003.04"
     },
     "EXERCISES/NETWORK/CHANGE/README.md": {
       "id": "network-change",
       "title": "Network change with acceptance tests and rollback",
       "title_da": "Netværksændring med accepttest og rollback",
       "category": "Networks",
-      "summary": "Apply a network change with acceptance checks and rollback",
-      "difficulty": "",
+      "summary": "NETSEC-007.03 · Apply a network change with acceptance checks and rollback",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -3263,15 +3308,16 @@
           "Kali01 på LAN1; AppSrv01 eller valgt VulnSrv på LAN2. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør øvelsens tjeneste/politik. LAN3-udvidelser kræver også OT-SRV01 og OPNsense-LAN3-gateway; ARP kræver to endpoints på samme VLAN."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-007.03"
     },
     "EXERCISES/NETWORK/AUDIT/README.md": {
       "id": "network-audit",
       "title": "Evidence-based network security audit",
       "title_da": "Evidensbaseret sikkerhedsaudit af netværket",
       "category": "Networks",
-      "summary": "Assess network security using configuration and traffic evidence",
-      "difficulty": "",
+      "summary": "NETSEC-008.04 · Assess network security using configuration and traffic evidence",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -3309,15 +3355,16 @@
           "Kali01 på LAN1; AppSrv01 eller valgt VulnSrv på LAN2. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør øvelsens tjeneste/politik. LAN3-udvidelser kræver også OT-SRV01 og OPNsense-LAN3-gateway; ARP kræver to endpoints på samme VLAN."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-008.04"
     },
     "EXERCISES/WEB/SQLI/README.md": {
       "id": "web-sqli",
       "title": "Juice Shop: investigate SQL injection",
       "title_da": "Juice Shop – undersøg SQL-injektion",
       "category": "Web security",
-      "summary": "Investigate SQL injection through requests and responses",
-      "difficulty": "",
+      "summary": "APPSEC-007.03 · Investigate SQL injection through requests and responses",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -3357,15 +3404,16 @@
           "Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose og start Juice Shop. Proxyopgaver kræver også Burp Suite eller ZAP; white-box-gennemgang kræver matchende kildekode."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-007.03"
     },
     "EXERCISES/WEB/XSS/README.md": {
       "id": "web-xss",
       "title": "Juice Shop: input, output and browser execution",
       "title_da": "Juice Shop – input, output og browserudførelse",
       "category": "Web security",
-      "summary": "Trace untrusted input into browser execution",
-      "difficulty": "",
+      "summary": "APPSEC-008.03 · Trace untrusted input into browser execution",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -3403,15 +3451,16 @@
           "Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose og start Juice Shop. Proxyopgaver kræver også Burp Suite eller ZAP; white-box-gennemgang kræver matchende kildekode."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-008.03"
     },
     "EXERCISES/WEB/SESSIONS/README.md": {
       "id": "web-sessions",
       "title": "Juice Shop: session and token boundaries",
       "title_da": "Juice Shop – sessioner og tokengrænser",
       "category": "Web security",
-      "summary": "Investigate session handling and token boundaries",
-      "difficulty": "",
+      "summary": "APPSEC-009.03 · Investigate session handling and token boundaries",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -3457,15 +3506,16 @@
           "Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose og start Juice Shop. Proxyopgaver kræver også Burp Suite eller ZAP; white-box-gennemgang kræver matchende kildekode."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-009.03"
     },
     "EXERCISES/WEB/ZAP-WAF/README.md": {
       "id": "web-zap-waf",
       "title": "Scoped ZAP findings and WAF comparison",
       "title_da": "Afgrænsede ZAP-fund og WAF-sammenligning",
       "category": "Web security",
-      "summary": "Compare scoped scanner findings with WAF behavior",
-      "difficulty": "",
+      "summary": "APPSEC-010.04 · Compare scoped scanner findings with WAF behavior",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -3512,15 +3562,16 @@
           "Kali01/02; VulnSrv01/02 med valgt Juice Shop/WAF- eller DVWA-projekt. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose, start valgt projekt og kontrollér WAF-logs. Installér ZAP til ZAP-opgaven; brug den angivne proxy til øvrige tests."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-010.04"
     },
     "EXERCISES/WEB/SECURE-DESIGN/README.md": {
       "id": "web-secure-design",
       "title": "Security design and error-handling review",
       "title_da": "Sikkerhedsdesign og review af fejlhåndtering",
       "category": "Web security",
-      "summary": "Review application security design and error handling",
-      "difficulty": "",
+      "summary": "APPSEC-011.05 · Review application security design and error handling",
+      "difficulty": "Hard",
       "objectives": [],
       "curriculum": [
         {
@@ -3559,15 +3610,16 @@
           "Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose og start Juice Shop. Proxyopgaver kræver også Burp Suite eller ZAP; white-box-gennemgang kræver matchende kildekode."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-011.05"
     },
     "EXERCISES/ENDPOINT/INVENTORY/README.md": {
       "id": "endpoint-inventory",
       "title": "Endpoint inventory and update baseline",
       "title_da": "Endpointinventar og opdateringsbaseline",
       "category": "Endpoint security",
-      "summary": "Inventory endpoints and assess their update baseline",
-      "difficulty": "",
+      "summary": "DEFSEC-004.01 · Inventory endpoints and assess their update baseline",
+      "difficulty": "Easy",
       "objectives": [],
       "curriculum": [
         {
@@ -3605,15 +3657,16 @@
           "Én tildelt Ubuntu-VM: AppSrv01 eller VulnSrv02; adgang via GuacVM/gæstekonsol.",
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh."
         ]
-      }
+      },
+      "exercise_code": "DEFSEC-004.01"
     },
     "EXERCISES/ENDPOINT/POLICY/README.md": {
       "id": "endpoint-policy",
       "title": "Verify an endpoint policy with positive and negative tests",
       "title_da": "Verificér endpointpolitik med positive og negative test",
       "category": "Endpoint security",
-      "summary": "Verify an endpoint policy with accepted and rejected actions",
-      "difficulty": "",
+      "summary": "DEFSEC-005.03 · Verify an endpoint policy with accepted and rejected actions",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -3656,15 +3709,16 @@
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh.",
           "Særskilt bruger uden administratorrettigheder og underviserens fiktive endpointpolitik."
         ]
-      }
+      },
+      "exercise_code": "DEFSEC-005.03"
     },
     "EXERCISES/ENDPOINT/BYOD/README.md": {
       "id": "endpoint-byod",
       "title": "BYOD risk, compliance and staff guidance",
       "title_da": "BYOD-risiko, compliance og medarbejdervejledning",
       "category": "Endpoint security",
-      "summary": "Assess BYOD risks and write staff guidance",
-      "difficulty": "",
+      "summary": "DEFSEC-006.03 · Assess BYOD risks and write staff guidance",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -3711,15 +3765,16 @@
           "Kali01 på LAN1; AppSrv01 eller valgt VulnSrv på LAN2. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør øvelsens tjeneste/politik. LAN3-udvidelser kræver også OT-SRV01 og OPNsense-LAN3-gateway; ARP kræver to endpoints på samme VLAN."
         ]
-      }
+      },
+      "exercise_code": "DEFSEC-006.03"
     },
     "EXERCISES/INCIDENT/OBSERVATION/README.md": {
       "id": "incident-observation",
       "title": "Observe and report a known security event",
       "title_da": "Observer og rapportér en kendt sikkerhedshændelse",
       "category": "Incident response",
-      "summary": "Observe and report a known security event",
-      "difficulty": "",
+      "summary": "LOG-012.02 · Observe and report a known security event",
+      "difficulty": "Easy / medium",
       "objectives": [],
       "curriculum": [
         {
@@ -3766,15 +3821,16 @@
           "Wazuh; VulnSrv01 med tilmeldt agent; Kali01. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør den kontrollerede hændelse og krævet tidligere dokumentation. Undersøgelse kræver en reversibel begrænsningsregel; overdragelse kræver hændelses-/tidslinjeposter."
         ]
-      }
+      },
+      "exercise_code": "LOG-012.02"
     },
     "EXERCISES/INCIDENT/INVESTIGATION/README.md": {
       "id": "incident-investigation",
       "title": "Investigate, contain and verify recovery",
       "title_da": "Undersøg, begræns og verificér genopretning",
       "category": "Incident response",
-      "summary": "Investigate an incident, contain it and verify recovery",
-      "difficulty": "",
+      "summary": "LOG-013.04 · Investigate an incident, contain it and verify recovery",
+      "difficulty": "Medium / hard",
       "objectives": [],
       "curriculum": [
         {
@@ -3830,15 +3886,16 @@
           "Wazuh; VulnSrv01 med tilmeldt agent; Kali01. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør den kontrollerede hændelse og krævet tidligere dokumentation. Undersøgelse kræver en reversibel begrænsningsregel; overdragelse kræver hændelses-/tidslinjeposter."
         ]
-      }
+      },
+      "exercise_code": "LOG-013.04"
     },
     "EXERCISES/INCIDENT/HANDOVER/README.md": {
       "id": "incident-handover",
       "title": "Escalation, specialist handover and lessons learned",
       "title_da": "Eskalering, specialisthandover og læring",
       "category": "Incident response",
-      "summary": "Prepare escalation, specialist handover and lessons learned",
-      "difficulty": "",
+      "summary": "LOG-014.05 · Prepare escalation, specialist handover and lessons learned",
+      "difficulty": "Hard",
       "objectives": [],
       "curriculum": [
         {
@@ -3885,15 +3942,16 @@
           "Wazuh; VulnSrv01 med tilmeldt agent; Kali01. OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør den kontrollerede hændelse og krævet tidligere dokumentation. Undersøgelse kræver en reversibel begrænsningsregel; overdragelse kræver hændelses-/tidslinjeposter."
         ]
-      }
+      },
+      "exercise_code": "LOG-014.05"
     },
     "EXERCISES/WIRESHARK/TLS-MTLS/README.md": {
       "title": "Apache TLS and mTLS: before and after client import",
       "title_da": "Apache TLS og mTLS: før og efter klientimport",
       "id": "wireshark-apache-tls-mtls",
       "category": "Networks",
-      "summary": "Compare TLS and mTLS handshakes and validate client identity before and after import",
-      "difficulty": "",
+      "summary": "NETSEC-009.03 · Compare TLS and mTLS handshakes and validate client identity before and after import",
+      "difficulty": "Medium",
       "objectives": [],
       "placement": "curriculum",
       "curriculum": [
@@ -3958,15 +4016,16 @@
           "Kali01/02 med Python og Wireshark; AppSrv01 med Docker/Compose og TLS-MTLS-projektet.",
           "OPNsense; OVS eller SONiC med de nødvendige lab-LAN. Start Apache og generér labcertifikaterne. SONiC-spejling, Wazuh og Windows kræves ikke."
         ]
-      }
+      },
+      "exercise_code": "NETSEC-009.03"
     },
     "EXERCISES/CLOUD/SHARED-RESPONSIBILITY/README.md": {
       "id": "cloud-security-transparency",
       "title": "Cloud security: responsibility and evidence",
       "title_da": "Cloud-sikkerhed: ansvar og dokumentation",
       "category": "Cloud security",
-      "summary": "Compare control ownership and available security evidence across IaaS, PaaS and SaaS.",
-      "difficulty": "Beginner",
+      "summary": "GRC-004.01 · Compare control ownership and available security evidence across IaaS, PaaS and SaaS.",
+      "difficulty": "Easy",
       "objectives": [],
       "curriculum": [
         {
@@ -4013,15 +4072,16 @@
           "Kali/GuacVM eller skolecomputer med browser og tekstbehandler/regneark.",
           "Dokument-/tabletopopgave: Der kræves ikke ekstra lab-VM, Windows-installation eller cloudabonnement."
         ]
-      }
+      },
+      "exercise_code": "GRC-004.01"
     },
     "EXERCISES/GRC/RISK-REGISTER/README.md": {
       "id": "grc-risk-register",
       "title": "Record a risk, control and evidence in a GRC tool",
       "title_da": "Registrér risiko, kontrol og dokumentation i et GRC-værktøj",
       "category": "GRC",
-      "summary": "Use CISO Assistant to link an asset, risk scenario, applied control and review evidence.",
-      "difficulty": "Intermediate",
+      "summary": "GRC-005.03 · Use CISO Assistant to link an asset, risk scenario, applied control and review evidence.",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -4070,15 +4130,16 @@
           "Kali/GuacVM-browser; særskilt Ubuntu-VM med Docker/Compose og CISO Assistant Community.",
           "Installér/start CISO Assistant manuelt og klargør elevkonto/område. GRC-installationen følger ikke med standardlabbet."
         ]
-      }
+      },
+      "exercise_code": "GRC-005.03"
     },
     "EXERCISES/DEFENCE/PROACTIVE-CONTROL/README.md": {
       "id": "proactive-export-control",
       "title": "Replace repeated permission fixes with a preventive export control",
       "title_da": "Erstat gentagne rettighedsrettelser med en forebyggende eksportkontrol",
       "category": "Defensive security",
-      "summary": "Measure a recurring permission error, implement a preventive creation step and verify its limits.",
-      "difficulty": "Intermediate",
+      "summary": "DEFSEC-007.03 · Measure a recurring permission error, implement a preventive creation step and verify its limits.",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -4129,15 +4190,16 @@
           "Klargør øvelsesfiler, konti eller tidligere dokumentation som angivet nedenfor. Disse Linux-opgaver kræver ikke Windows-VM eller Wazuh.",
           "Python 3, stat, curl og hjælpescriptet export_training.py."
         ]
-      }
+      },
+      "exercise_code": "DEFSEC-007.03"
     },
     "EXERCISES/WINDOWS/LOGIN-EVENTS/README.md": {
       "id": "windows-login-events",
       "title": "Find successful and failed Windows logons",
       "title_da": "Find vellykkede og fejlede Windows-login",
       "category": "Log analysis",
-      "summary": "Generate a small controlled login baseline and analyse Security events by named XML fields.",
-      "difficulty": "Beginner",
+      "summary": "LOG-015.01 · Generate a small controlled login baseline and analyse Security events by named XML fields.",
+      "difficulty": "Easy",
       "objectives": [],
       "curriculum": [
         {
@@ -4174,15 +4236,16 @@
           "Installér først Windows 11 Pro eller Windows Server som VM i labbet; Windows er ikke installeret som standard.",
           "Klargør lokal administratoradgang, snapshot, Windows PowerShell og Event Viewer. Wazuh kræves ikke til denne lokale logopgave."
         ]
-      }
+      },
+      "exercise_code": "LOG-015.01"
     },
     "EXERCISES/RADIUS/ACCOUNTING/README.md": {
       "id": "radius-accounting-session",
       "title": "Trace a simulated session with RADIUS accounting",
       "title_da": "Følg en simuleret session med RADIUS accounting",
       "category": "Identity and access",
-      "summary": "Send real Start, Interim-Update and Stop packets and distinguish accounting from authentication.",
-      "difficulty": "Intermediate",
+      "summary": "IAM-004.03 · Send real Start, Interim-Update and Stop packets and distinguish accounting from authentication.",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -4229,15 +4292,16 @@
           "AppSrv01 eller VulnSrv (Ubuntu) med Docker/Compose, Git og OpenSSL; RADIUS-ACCOUNTING-projektet.",
           "Start særskilt RADIUS-server og simuleret NAS på deres interne Docker-net. Fysisk switch, Wazuh og offentlig værtsport kræves ikke."
         ]
-      }
+      },
+      "exercise_code": "IAM-004.03"
     },
     "EXERCISES/WEB/TOKEN-REVOCATION/README.md": {
       "id": "token-after-password-change",
       "title": "Does an old token survive a password change?",
       "title_da": "Virker et gammelt token efter kodeordsskift?",
       "category": "Web security",
-      "summary": "Replay one owned authenticated request before and after password change, and verify identity rather than HTTP status alone.",
-      "difficulty": "Intermediate",
+      "summary": "APPSEC-012.03 · Replay one owned authenticated request before and after password change, and verify identity rather than HTTP status alone.",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -4296,15 +4360,16 @@
           "Kali01/02; VulnSrv01/02 (Juice Shop). OPNsense; OVS eller SONiC med de nødvendige lab-LAN.",
           "Klargør Docker/Compose og start Juice Shop. Proxyopgaver kræver også Burp Suite eller ZAP; white-box-gennemgang kræver matchende kildekode."
         ]
-      }
+      },
+      "exercise_code": "APPSEC-012.03"
     },
     "EXERCISES/DATA/BREACH-CASE/README.md": {
       "id": "data-breach-tabletop",
       "title": "Assess a data breach and rehearse the response",
       "title_da": "Vurdér et databrud og afprøv håndteringen",
       "category": "Data security",
-      "summary": "Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions.",
-      "difficulty": "Advanced",
+      "summary": "DATA-004.05 · Analyse a fictional export exposure, assess applicable obligations and rehearse containment and communication decisions.",
+      "difficulty": "Hard",
       "objectives": [],
       "curriculum": [
         {
@@ -4344,15 +4409,16 @@
           "Kali/GuacVM eller skolecomputer med browser og tekstbehandler/regneark.",
           "Dokument-/tabletopopgave: Der kræves ikke ekstra lab-VM, Windows-installation eller cloudabonnement."
         ]
-      }
+      },
+      "exercise_code": "DATA-004.05"
     },
     "EXERCISES/WINDOWS/WAZUH-LOGIN/README.md": {
       "id": "windows-logon-wazuh",
       "title": "Trace Windows logons from the endpoint to Wazuh",
       "title_da": "Følg Windows-login fra endpoint til Wazuh",
       "category": "Log analysis",
-      "summary": "Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps.",
-      "difficulty": "Intermediate",
+      "summary": "LOG-016.03 · Correlate local Windows Security records with actual Wazuh documents and diagnose collection gaps.",
+      "difficulty": "Medium",
       "objectives": [],
       "curriculum": [
         {
@@ -4400,7 +4466,8 @@
           "Installér først en Windows 11 Pro-/Windows Server-VM i labbet, eller genbrug VM’en installeret til forudsætningsopgaven. Windows er ikke installeret som standard.",
           "Wazuh; Kali/GuacVM. OPNsense; OVS eller SONiC med de nødvendige lab-LAN. Installér/tilmeld kompatibel Windows-Wazuh-agent og gennemfør de foregående logopgaver."
         ]
-      }
+      },
+      "exercise_code": "LOG-016.03"
     }
   },
   "curriculum_catalog": {
