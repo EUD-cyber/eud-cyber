@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-from installer_menu import VMS, SINGLE_VMS, sonic_hardware, assignment, positive_integer, disk_gib, summary
+from installer_menu import VMS, SINGLE_VMS, sonic_hardware, android_hardware, assignment, positive_integer, disk_gib, summary
 from MRNOBODY.single_vm_host import inspect_host
 
 
@@ -39,7 +39,12 @@ def single_environment(choice, profiles, environ=None):
         raise ValueError('Wireshark-valget gælder kun GuacVM og skal være med/uden.')
     if (vm[0] == "MRNOBODY" and choice.get("role") not in {"master", "agent", "standalone"}) or (vm[0] != "MRNOBODY" and choice.get("role") is not None):
         raise ValueError("Ugyldigt rollevalg.")
-    row = sonic_hardware(environ, vm[0]) if vm[0].startswith("SONIC") else next(row for row in profiles[choice["profile"]]["rows"] if row["tag"] == vm[0])
+    if vm[0].startswith('SONIC'):
+        row = sonic_hardware(environ, vm[0])
+    elif vm[0] == "ANDROID01":
+        row = profiles[choice["profile"]].get("android_hardware") or android_hardware(environ)
+    else:
+        row = next(row for row in profiles[choice["profile"]]["rows"] if row["tag"] == vm[0])
     env = dict(os.environ if environ is None else environ)
     for _, prefix, _, _, _ in SINGLE_VMS:
         for kind in ("CPU", "MEM", "HDD"):
@@ -56,6 +61,8 @@ def single_environment(choice, profiles, environ=None):
     # Every newly created Single OPNsense includes the LAN3/OT gateway, even
     # when OT-SRV01 will be installed afterwards in a separate menu action.
     env["CYBERLAB_OT_ENABLED"] = "1" if vm[0] == "OPNSENSE" else "0"
+    env["CYBERLAB_MOBILE_ENABLED"] = "1" if vm[0] in {"OPNSENSE", "ANDROID01"} else "0"
+    env.pop("ANDROID01_BRIDGE", None)
     env.pop("SONIC_RESERVED_VMIDS", None)
     env.pop("SONIC_NEW_SWITCH", None)
     env.pop("SONIC_MANAGEMENT_IP", None)
@@ -107,14 +114,25 @@ def detect_single_network(vm, lab, env, *, state_root=None, run=subprocess.run):
         raise ValueError('Switchens ejerskabsfil findes, men standardswitchen mangler. Ingen VM oprettet.')
     current_plan = load_plan()
     recorded_plan = data.get('port_plan')
-    # Adding OT-SRV01 assigns a previously reserved VLAN300 cable; no guest
-    # VLAN/port changes are needed. Accept exactly the previous plan too.
+    # Accept earlier reserved-slot plans for unrelated endpoints. Mobile roles
+    # still require the complete current VLAN400 plan below.
+    current_pre_ot = [dict(row) for row in current_plan]
+    for row in current_pre_ot:
+        if row.get('role') == 'OTSRV01':
+            for key in ('role', 'nic', 'variable'): row.pop(key)
     previous_plan = [dict(row) for row in current_plan]
-    ot_port = next(row for row in previous_plan if row.get('role') == 'OTSRV01')
+    for row in previous_plan:
+        if row.get('vlan') == 400:
+            row['vlan'] = 100
+            for key in ('role','nic','variable'): row.pop(key, None)
+    pre_ot_plan = [dict(row) for row in previous_plan]
+    ot_port = next(row for row in pre_ot_plan if row.get('role') == 'OTSRV01')
     for key in ('role', 'nic', 'variable'): ot_port.pop(key)
-    if data.get('topology') != 'single-20-v1' or data.get('ready') is not True or recorded_plan not in (current_plan, previous_plan):
+    if data.get('topology') != 'single-20-v1' or data.get('ready') is not True or recorded_plan not in (current_plan, current_pre_ot, previous_plan, pre_ot_plan):
         raise ValueError('Standardswitchen har ikke den færdige 20-port/VLAN-plan. Ingen VM oprettet.')
-    bridges = set(endpoint_bridges(lab, vm[0]).values())
+    if env.get('CYBERLAB_MOBILE_ENABLED') == '1' and recorded_plan != current_plan:
+        raise ValueError('Switch lacks VLAN400. Use a fresh lab/switch for the mobile sprint; no existing switch upgraded.')
+    bridges = set(endpoint_bridges(lab, vm[0], mobile=env.get('CYBERLAB_MOBILE_ENABLED') == '1').values())
     for config in switch_ports.VM_CONFIGS.glob('*.conf'):
         for line in config.read_text().splitlines():
             if re.match(r'net[0-9]+: ', line) and switch_ports.bridge_of(line.split(': ',1)[1]) in bridges and config.stem != str(owner):
@@ -138,15 +156,21 @@ def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
         sys.path.insert(0, str(ROOT / 'SONIC'))
         from big_network import endpoint_bridges
         bridges = {bridge for bridge in bridges if not re.fullmatch(r'lab[0-9]+_lan[0-9]+', bridge)}
-        bridges.update(endpoint_bridges(lab, vm[0]).values())
+        bridges.update(endpoint_bridges(lab, vm[0], mobile=env.get('CYBERLAB_MOBILE_ENABLED') == '1').values())
     if vm[0] in {"OPNSENSE", "GUACVM"}:
         bridges.add(env.get("BRIDGE", ""))
     if (vm[0] == 'OTSRV01' or (vm[0] == 'OPNSENSE' and env.get('CYBERLAB_OT_ENABLED') == '1')) and env.get('CYBERLAB_NETWORK_MODE') != 'sonic':
         # These selected installers can prepare their missing LAN3 bridge.
         bridges.discard(f'lab{lab}_lan3')
+    if vm[0] == 'OPNSENSE' and env.get('CYBERLAB_MOBILE_ENABLED') == '1' and env.get('CYBERLAB_NETWORK_MODE') != 'sonic':
+        bridges.discard(f'lab{lab}_lan4')
     if not bridges <= set(inventory["bridges"]):
         raise ValueError("Labbet mangler bridges: " + ", ".join(sorted(bridges - set(inventory["bridges"]))))
-    for key, available in (("LVM", "disk_storages"), ("LOCAL", "snippet_storages")):
+    storage_checks = [("LVM", "disk_storages")]
+    if vm[0] != 'ANDROID01':
+        storage_checks.append(("LOCAL", "snippet_storages"))
+    # Android has no cloud-init snippet; its installer checks ISO storage itself.
+    for key, available in storage_checks:
         if env.get(key) not in inventory[available]:
             raise ValueError("Den valgte storage er ikke tilgængelig: " + key)
     result = run(["pvesh", "get", "/cluster/resources", "--type", "vm", "--output-format", "json"],
@@ -172,6 +196,9 @@ def execute_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
     scripts.append(vm[3])
     prepare_lan3 = (vm[0] == 'OPNSENSE' and env.get('CYBERLAB_OT_ENABLED') == '1'
                     and env.get('CYBERLAB_NETWORK_MODE', 'ovs') == 'ovs')
+    prepare_lan4 = (vm[0] == 'OPNSENSE' and env.get('CYBERLAB_MOBILE_ENABLED') == '1'
+                    and env.get('CYBERLAB_NETWORK_MODE', 'ovs') == 'ovs')
+    lan4_helper = root / 'MOBILE/network.py'
     lan3_helper = root / 'OT-SRV01/lan3.py'
     # Validate the complete per-VM plan before starting configuration.
     for script in scripts:
@@ -179,6 +206,8 @@ def execute_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
             raise ValueError("Mangler installationsfil: " + script)
     if prepare_lan3 and not lan3_helper.is_file():
         raise ValueError('Mangler installationsfil: OT-SRV01/lan3.py')
+    if prepare_lan4 and not lan4_helper.is_file():
+        raise ValueError('Mangler installationsfil: MOBILE/network.py')
     (root / "LOGS").mkdir(exist_ok=True)
     for script in scripts:
         if prepare_lan3 and script == vm[3]:
@@ -186,6 +215,8 @@ def execute_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
             # isolated bridge, before the installer creates net4 on it.
             run([sys.executable, str(lan3_helper), '--lab', str(lab), '--apply'],
                 cwd=root, env=env, check=True)
+        if prepare_lan4 and script == vm[3]:
+            run([sys.executable, str(lan4_helper), 'bridge', '--lab', str(lab), '--apply'], cwd=root, env=env, check=True)
         run(["bash", str(root / script), str(lab)], cwd=root, env=env, check=True)
 
 
@@ -197,7 +228,7 @@ def install_single_vm(choice, profiles, read=input, write=print):
         write(f"Single VM: {vm[2]} / {choice['profile']} | {summary(row)}")
         if vm[0].startswith("SONIC"):
             env.update(configure_switch(read, write))
-            write('20 dataporte, VLAN 100/200/300; separat OOBM på net0.')
+            write('20 dataporte, VLAN 100/200/300/400; separat OOBM på net0.')
             write("Single VM creates only the switch/cables; connect endpoint VMs manually.")
         lab = None
         if choice.get("role") != "master":
@@ -218,7 +249,10 @@ def install_single_vm(choice, profiles, read=input, write=print):
             install_single_master(choice["role"], environ=env, lab=lab)
             return
         execute_lab_vm(vm, lab, env)
-        write(f"{vm[2]} / {choice['profile']} er installeret i lab{lab}.")
+        if vm[0] == 'ANDROID01':
+            write(f'Android VM oprettet i lab{lab}; færdiggør og test Android i Proxmox Console. Se ANDROID01/README.md.')
+        else:
+            write(f"{vm[2]} / {choice['profile']} er installeret i lab{lab}.")
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         write(f"Single VM-installation stoppet: {exc}")
     except (EOFError, KeyboardInterrupt):
