@@ -106,7 +106,8 @@ Record the lab number, OVS/SONiC mode, Proxmox version, CPU model and VMID.
 6. Confirm a LAN1 client cannot initiate a connection to LAN4. The generated
    rules precede the older data-zone allow-any rules. Stateful replies remain
    allowed for explicitly permitted flows.
-7. Restart Android and check DHCP again. If installed on disk, detach the ISO
+7. Leave Android USB/wireless debugging disabled; the installer does not enable
+   or forward ADB. Restart Android and check DHCP again. If installed on disk, detach the ISO
    and confirm the desktop and settings survive another reboot.
 8. For SONiC, confirm VLAN400 has Ethernet52 and Ethernet56 as untagged members,
    and the VM's Proxmox VLAN Tag field is empty. Existing VLAN100/200/300 traffic

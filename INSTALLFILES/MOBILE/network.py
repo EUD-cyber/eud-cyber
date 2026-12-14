@@ -53,9 +53,7 @@ def add_lan4(path, lab):
         raise ValueError('LAN4/opt4 already exists; no configuration changed')
     if root.find('dnsmasq') is not None or root.find('dhcpd/opt4') is not None:
         raise ValueError('Existing DHCP configuration; refusing to replace it')
-    fields(ET.SubElement(interfaces, 'opt4'), dict(enable='1', if_='vtnet5'))
-    interface = interfaces.find('opt4')
-    interface.find('if_').tag = 'if'
+    interface = fields(ET.SubElement(interfaces, 'opt4'), {'enable': '1', 'if': 'vtnet5'})
     fields(interface, dict(descr='LAN4/Mobile', ipaddr='192.168.4.1', subnet='24'))
 
     # OPNsense 25.7 Dnsmasq model 1.0.8. DHCP only: Unbound keeps DNS port 53.

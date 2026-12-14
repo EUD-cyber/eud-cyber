@@ -40,7 +40,7 @@ def android_hardware(environ=None):
     if not (1 <= cpu <= 32 and 2048 <= memory <= 131072 and 16 <= size <= 1024 and size == int(size)):
         raise ValueError('Android requires 1..32 vCPU, 2048..131072 MiB RAM and an integer disk size of 16..1024 GiB')
     return dict(tag='ANDROID01', name='Android01 (LAN4)', base=False, cpu=cpu,
-                memory_mib=memory, disk_gib=size,
+                memory_mib=memory, disk_gib=size, disk_total=True,
                 settings={'ANDROID01_CPU':str(cpu), 'ANDROID01_MEM':str(memory), 'ANDROID01_HDD':disk})
 
 
@@ -119,7 +119,8 @@ def fmt(value):
 
 
 def summary(value):
-    return f'{value["cpu"]} vCPU | {fmt(value["memory_mib"] / 1024)} GiB RAM | +{fmt(value["disk_gib"])} GiB disk'
+    prefix = '' if value.get('disk_total') else '+'
+    return f'{value["cpu"]} vCPU | {fmt(value["memory_mib"] / 1024)} GiB RAM | {prefix}{fmt(value["disk_gib"])} GiB disk'
 
 
 def validate_selection(value):

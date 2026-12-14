@@ -97,7 +97,7 @@ Creating a switch does not move any existing endpoint VM.
 
 ## Student-created VMs
 
-For a VM created manually in Proxmox, choose one of the six spare cables in
+For a VM created manually in Proxmox, choose one of the four spare cables in
 the table for the desired VLAN. Leave Proxmox's VLAN Tag empty: the switch adds
 untagged ingress traffic to the access VLAN. One endpoint NIC per cable; never
 attach several endpoints to one cable or move the OOBM NIC. Configure the guest's
@@ -114,7 +114,7 @@ choose **Add new switch** and enter a free 172.20.0.x OOBM host address. Known
 standard VM addresses, .0/.1/.2/.255 and the primary .201 address are rejected.
 The installer chooses an unused switch number/name and a free cluster VMID in
 x901..x999 (lab1: 1901..1999). Both choices create 20 empty data cables and leave
-existing endpoints alone. Additional switches use their own 100/200/300 access
+existing endpoints alone. Additional switches use their own 100/200/300/400 access
 VLANs; inter-switch links/trunks must be connected and configured manually.
 
 Primary lab1 names remain `lab1-sonicsw01`, `SW-LAN1` and `SW_LAN1_EthN` for

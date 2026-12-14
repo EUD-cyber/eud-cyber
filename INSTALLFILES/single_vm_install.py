@@ -166,7 +166,11 @@ def check_lab_vm(vm, lab, env, *, root=ROOT, run=subprocess.run):
         bridges.discard(f'lab{lab}_lan4')
     if not bridges <= set(inventory["bridges"]):
         raise ValueError("Labbet mangler bridges: " + ", ".join(sorted(bridges - set(inventory["bridges"]))))
-    for key, available in (("LVM", "disk_storages"), ("LOCAL", "snippet_storages")):
+    storage_checks = [("LVM", "disk_storages")]
+    if vm[0] != 'ANDROID01':
+        storage_checks.append(("LOCAL", "snippet_storages"))
+    # Android has no cloud-init snippet; its installer checks ISO storage itself.
+    for key, available in storage_checks:
         if env.get(key) not in inventory[available]:
             raise ValueError("Den valgte storage er ikke tilgængelig: " + key)
     result = run(["pvesh", "get", "/cluster/resources", "--type", "vm", "--output-format", "json"],
