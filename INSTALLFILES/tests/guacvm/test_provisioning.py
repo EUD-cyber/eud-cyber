@@ -78,7 +78,15 @@ class ManifestTests(unittest.TestCase):
         for vm in renderer.VMS:
             source=(ROOT/vm[3]).read_text(encoding='utf-8')
             profile=next(p for p in plan['profiles'] if p['component']==vm[0])
-            self.assertIn(profile['host'],source if vm[0]!='OPNSENSE' else (ROOT/'OPNSENSE/generate_config.sh').read_text(encoding='utf-8'))
+            if vm[0]=='OPNSENSE':
+                source=(ROOT/'OPNSENSE/generate_config.sh').read_text(encoding='utf-8')
+            elif vm[0]=='ANDROID01':
+                # Its address is assigned by gateway DHCP. Sprint 1 access is
+                # Proxmox Console, so do not invent a guest VNC/SSH service.
+                source=(ROOT/'MOBILE/network.py').read_text(encoding='utf-8')
+                self.assertEqual(profile['connections'],[])
+                self.assertFalse(any(r['component']=='ANDROID01' for r in records))
+            self.assertIn(profile['host'],source)
 
     def test_rendered_manifest_includes_base_and_only_selected_options_per_lab(self):
         source=(ROOT/'GUACVM/GUACVM_userdata.yaml').read_text(encoding='utf-8')
@@ -91,7 +99,7 @@ class ManifestTests(unittest.TestCase):
                 self.assertEqual(set(plan['components']),set(selected));self.assertEqual(plan['lab'],lab)
                 self.assertEqual(f['permissions'],'0600')
                 self.assertNotIn('__GUACVM_',rendered)
-                self.assertEqual({r['component'] for r in connections(plan)},set(selected))
+                self.assertEqual({r['component'] for r in connections(plan)},set(selected)-{'ANDROID01'})
 
     def test_single_guacvm_uses_only_actual_same_lab_inventory(self):
         sonic = renderer.inventory_components([dict(name='lab1-sonicsw01'), dict(name='lab2-sonicsw01')], 1)
