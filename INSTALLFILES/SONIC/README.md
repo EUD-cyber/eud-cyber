@@ -1,7 +1,7 @@
 # SONiC PoC: one switch, 20 access ports
 
 Big -> SONiC installs **one switch per lab**, with 20 data NICs, access VLANs
-100 (LAN1), 200 (LAN2) and 300 (LAN3), plus separate OOBM management on net0/eth0.
+100 (LAN1), 200 (LAN2), 300 (LAN3) and reserved 400 (LAN4/mobile), plus separate OOBM management on net0/eth0.
 Normal OVS remains available. Mini keeps Normal OVS. At defaults this adds
 A fixed 4 vCPU, default 4 GiB RAM and a 16 GiB total switch disk per lab. All switch image/VM/
 serial bootstrap work runs inside the existing tmux worker before endpoint VMs.
@@ -72,8 +72,8 @@ a freshly provisioned switch; do not silently apply a changed plan to live labs.
 | 11 | Ethernet40 | SW_LAN1_Eth40 | 200 | APPSRV01 net0 |
 | 12 | Ethernet44 | SW_LAN1_Eth44 | 200 | MRNOBODY net2 |
 | 13 | Ethernet48 | SW_LAN1_Eth48 | 300 | OPNSENSE net4 |
-| 14 | Ethernet52 | SW_LAN1_Eth52 | 100 | Student / spare |
-| 15 | Ethernet56 | SW_LAN1_Eth56 | 100 | Student / spare |
+| 14 | Ethernet52 | SW_LAN1_Eth52 | 400 | OPNSENSE net5 (mobile foundation enabled) |
+| 15 | Ethernet56 | SW_LAN1_Eth56 | 400 | ANDROID01 net0 (Single sprint 1) |
 | 16 | Ethernet60 | SW_LAN1_Eth60 | 100 | Student / spare |
 | 17 | Ethernet64 | SW_LAN1_Eth64 | 200 | Student / spare |
 | 18 | Ethernet68 | SW_LAN1_Eth68 | 200 | Student / spare |
@@ -276,3 +276,13 @@ terms. Preserve license/copyright notices and meet the component-specific
 obligations when redistributing images or modified copies. See the repository's
 [third-party notices](../../THIRD-PARTY-NOTICES.md) for upstream links, attribution
 and redistribution guidance. CyberLab is an independent integration.
+
+## Mobile sprint 1: VLAN400
+
+New switch plans reserve ports 14/15 for the LAN4 firewall and Android cable.
+The other fixed endpoint ports and MIRROR Ethernet80 stay unchanged. These are
+untagged access ports; leave the Proxmox endpoint VLAN Tag empty. Android is
+Single VM only pending live acceptance; see the [mobile setup guide](../ANDROID01/README.md).
+A previous switch plan remains valid for unrelated Single endpoints, but
+mobile provisioning rejects it rather than changing two live ports. Use a
+fresh switch/lab for the mobile sprint.
