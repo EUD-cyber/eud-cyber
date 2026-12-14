@@ -153,6 +153,52 @@ class MobileTests(unittest.TestCase):
         for env in ({'ANDROID01_ISO_URL':'https://example.test'}, {'ANDROID01_ISO_URL':'file:///etc/passwd','ANDROID01_ISO_SHA256':'0'*64}):
             with self.assertRaises(ValueError):android.image_settings(env)
 
+    def test_download_progress_and_cached_verification_are_distinct(self):
+        data=b'ISO progress fixture'
+        digest=hashlib.sha256(data).hexdigest()
+        response=io.BytesIO(data)
+        response.headers={'Content-Length':str(len(data))}
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'android.iso'
+            output=io.StringIO()
+            with patch('sys.stdout',output):
+                android.cache_iso(path,'https://example.test/a',digest,opener=lambda *a,**k:response)
+            log=output.getvalue()
+            self.assertIn('ISO download: 0.0%',log)
+            self.assertIn('ISO download: 100.0%',log)
+            self.assertLess(log.index('Download complete; checking ISO SHA256'),log.index('ISO SHA256 verified.'))
+            output=io.StringIO()
+            with patch('sys.stdout',output):
+                android.cache_iso(path,'https://example.test/a',digest,opener=Mock(side_effect=AssertionError('cached file')))
+            self.assertIn('Checking cached ISO SHA256',output.getvalue())
+            self.assertNotIn('ISO download:',output.getvalue())
+            path.unlink()
+            response=io.BytesIO(data)
+            response.headers={'Content-Length':str(len(data)+1)}
+            with patch('sys.stdout',io.StringIO()),self.assertRaisesRegex(ValueError,'advertised size'):
+                android.cache_iso(path,'https://example.test/a',digest,opener=lambda *a,**k:response)
+            self.assertEqual(list(Path(tmp).iterdir()),[])
+
+    def test_progress_throttles_and_omits_percentage_when_server_omits_size(self):
+        now=[0.0]
+        write=Mock()
+        progress=android.Progress('ISO download',100*1024**2,write=write,clock=lambda:now[0])
+        now[0]=1
+        progress.update(10*1024**2)
+        self.assertEqual(write.call_count,1)
+        now[0]=10
+        progress.update(50*1024**2)
+        self.assertIn('50.0%',write.call_args.args[0])
+        self.assertIn('5.0 MiB/s',write.call_args.args[0])
+        self.assertIn('ETA 00:00:10',write.call_args.args[0])
+        self.assertTrue(write.call_args.kwargs['flush'])
+        unknown=android.Progress('ISO download',write=write,clock=lambda:now[0])
+        now[0]=20
+        unknown.update(50*1024**2)
+        self.assertIn('50.0 MiB',write.call_args.args[0])
+        self.assertNotIn('%',write.call_args.args[0])
+        self.assertNotIn('ETA',write.call_args.args[0])
+
     def test_vm_creation_requires_lan4_gateway_and_uses_one_nic_no_oobm_or_adb(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls=[]
