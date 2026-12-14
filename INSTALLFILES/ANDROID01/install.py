@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 from urllib.parse import urlparse
 
@@ -37,39 +38,91 @@ def image_settings(env):
     return url, digest.lower()
 
 
-def sha256(path):
+def duration(seconds):
+    seconds = max(0, int(seconds))
+    return f'{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}'
+
+
+class Progress:
+    """Line-oriented, flushed output also works in installer logs and no TTY."""
+    def __init__(self, label, total=None, *, write=print, clock=time.monotonic):
+        self.label, self.total, self.write, self.clock = label, total, write, clock
+        self.started = self.last = clock()
+        self.update(0, force=True)
+
+    def update(self, done, *, force=False):
+        now = self.clock()
+        if not force and now - self.last < 5:
+            return
+        self.last = now
+        elapsed = max(0, now - self.started)
+        rate = done / elapsed if elapsed > 0 else 0
+        size = f'{done / 1024**2:.1f} MiB'
+        eta = ''
+        if self.total:
+            size = f'{min(100, 100 * done / self.total):.1f}% | {size} / {self.total / 1024**2:.1f} MiB'
+            if rate:
+                eta = ' | ETA ' + duration(max(0, self.total - done) / rate)
+        self.write(f'{self.label}: {size} | {rate / 1024**2:.1f} MiB/s | elapsed {duration(elapsed)}{eta}', flush=True)
+
+
+def sha256(path, *, progress=None):
     result = hashlib.sha256()
+    done = 0
     with path.open('rb') as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b''):
             result.update(chunk)
+            done += len(chunk)
+            if progress:
+                progress.update(done)
+    if progress:
+        progress.update(done, force=True)
     return result.hexdigest()
+
+
+def verify_iso(path, digest, *, cached=False):
+    print('Checking cached ISO SHA256...' if cached else 'Download complete; checking ISO SHA256...', flush=True)
+    valid = sha256(path, progress=Progress('ISO checksum', path.stat().st_size)) == digest
+    if valid:
+        print('ISO SHA256 verified.', flush=True)
+    return valid
 
 
 def cache_iso(path, url, digest, *, opener=urllib.request.urlopen):
     path = Path(path)
     if path.exists():
-        if not path.is_file() or sha256(path) != digest:
+        if not path.is_file() or not verify_iso(path, digest, cached=True):
             raise ValueError(f'ISO cache checksum mismatch: {path}; inspect/remove this file and retry')
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix='.android-', suffix='.part', dir=path.parent)
     try:
         size = 0
+        print('Connecting to Android ISO server (network read timeout: 60 seconds)...', flush=True)
         with os.fdopen(fd, 'wb') as stream, opener(url, timeout=60) as response:
+            header = getattr(response, 'headers', {}).get('Content-Length', '')
+            total = int(header) if str(header).isdigit() and int(header) > 0 else None
+            if total and total > 8 * 1024**3:
+                raise ValueError('ISO exceeds the 8 GiB download limit')
+            progress = Progress('ISO download', total)
             while True:
-                chunk = response.read(1024 * 1024)
+                chunk = response.read(256 * 1024)
                 if not chunk:
                     break
                 size += len(chunk)
                 if size > 8 * 1024**3:
                     raise ValueError('ISO exceeds the 8 GiB download limit')
                 stream.write(chunk)
-        if not size or sha256(Path(temporary)) != digest:
+                progress.update(size)
+            progress.update(size, force=True)
+        if total is not None and size != total:
+            raise ValueError('ISO download ended before the advertised size; no VM created')
+        if not size or not verify_iso(Path(temporary), digest):
             raise ValueError('Downloaded ISO failed SHA256 verification; no VM created')
         os.chmod(temporary, 0o644)
         # Do not overwrite another process's cache entry.
         if path.exists():
-            if sha256(path) != digest:
+            if not verify_iso(path, digest, cached=True):
                 raise ValueError('ISO cache changed during download')
         else:
             os.replace(temporary, path)
@@ -142,7 +195,7 @@ def create(lab, env, *, run=subprocess.run, download=cache_iso):
     before = inventory(run)
     if any(str(g.get('name', '')).lower().startswith(name) for g in before):
         raise ValueError('Android01 already exists; no duplicate created')
-    print('Downloading/checking the Android ISO (approximately 2 GiB)...', flush=True)
+    print('Preparing Android ISO (download or verified cache)...', flush=True)
     download(iso_path, url, digest)
     # Revalidate after the long download, before the first VM write.
     check_network(lab, bridge, mode, run)

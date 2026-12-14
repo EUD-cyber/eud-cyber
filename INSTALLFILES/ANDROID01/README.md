@@ -164,8 +164,16 @@ Pinned SHA256:
 735cb962ec6bd92b62eb82a812831a38d79a0dfdf12b7973d2d0f7ab001ba68e
 ```
 
-The cache lives in the selected ISO storage and is checked on reuse. For a
-local CyberRepo mirror, export **both** `ANDROID01_ISO_URL` and
+The cache lives in the selected ISO storage and is checked on reuse. During a
+download, the installer prints progress approximately every five seconds:
+downloaded MiB, total size/percentage when supplied by the server, average
+speed, elapsed time and estimated remaining time. It then displays a separate
+SHA256 verification stage. Cached ISOs show checksum progress without being
+downloaded again. Servers without Content-Length show bytes/speed rather than
+an invented percentage or ETA. A blocked network read may take up to 60 seconds
+to time out.
+
+For a local CyberRepo mirror, export **both** `ANDROID01_ISO_URL` and
 `ANDROID01_ISO_SHA256` before starting the installer. Preserve upstream license
 and source obligations when redistributing images; this repository contains
 the integration code, not the OS image.
