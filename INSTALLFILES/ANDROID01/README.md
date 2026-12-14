@@ -120,17 +120,23 @@ specific inter-zone rules later when a particular exercise requires them.
 
 ## 4. Observe packets
 
-**OVS:** on the Proxmox node, capture only the selected isolated bridge:
+**OVS:** on the Proxmox node, capture the Android VM's net0 TAP interface.
+Replace `1001` with the Android VMID printed by the installer:
 
 ```bash
 # Install tcpdump first if it is unavailable on the host.
-tcpdump -ni lab1_lan4 -s 0 -w /tmp/lab1-android01.pcap
+ANDROID_VMID=1001
+ip link show "tap${ANDROID_VMID}i0"
+tcpdump -ni "tap${ANDROID_VMID}i0" -s 0 -w /tmp/lab1-android01.pcap
 ```
 
 Stop with Ctrl+C after renewing Ethernet or opening a website. Download that
 file through your usual administration connection and open it in Wireshark.
-Replace `lab1` when testing a different lab. Capture files are local evidence;
-they are not committed automatically.
+Replace the output filename's lab number when testing another lab. Capture on
+the TAP sees traffic entering/leaving this VM. The OVS bridge's own internal
+interface does not reliably expose switched unicast traffic, so capturing only
+`lab1_lan4` is insufficient. Capture files are local evidence; they are not
+committed automatically.
 
 **SONiC:** use the existing Guacamole **Packet Capture** feature to mirror the
 Android cable `Ethernet56`, or the firewall LAN4 cable `Ethernet52`. Android
