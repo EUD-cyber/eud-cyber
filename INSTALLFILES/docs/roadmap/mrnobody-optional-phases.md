@@ -1,5 +1,21 @@
 # MrNobody incremental roadmap
 
+## Active direction
+
+Prioritise operation and defensive validation of MrNobody Standalone in an
+individual lab. The next expansion candidates are:
+
+1. Verify fresh installation and updates in Proxmox, including service and
+   portal readiness and preservation of existing scenarios and reports.
+2. Make run results and cleanup status easier to review. Show timestamps,
+   failures and the evidence available for each run.
+3. Use benign fixtures for Wazuh and Wireshark validation. Correlate a local
+   report with endpoint logs, sensor events and a packet capture where available.
+
+Master development is parked, including central campaign control, remote
+execution, multi-agent orchestration and Master-specific receiver extensions.
+The sections below retain the status and context of earlier work.
+
 ## P06 Live Lab Sprint 1
 
 Implemented as an explicit standalone opt-in: one verified generated P06 fixture
@@ -14,12 +30,12 @@ Periodic transfers, P11 beaconing and campaign integration remain future work.
 This is a descriptive backlog. Nothing here registers phases, installs scripts,
 adds presets or enables execution.
 
-## Milestones
+## Earlier milestones
 
 1. Remove P12–P18 from the active product. Keep P01–P11, including P08, P09 and
    P10. Preserve user scenarios, schedules and reports. Verify install and migration.
-2. **Separate next task: investigate P09.** It is currently reported as failing.
-   Its worker/payload is unchanged here. Mocked tests do not establish a real fix.
+2. Verify previously reported failures separately in the lab. Keep confirmed
+   lab results distinct from mocked tests.
 3. Stabilize target evidence for the remaining product before expanding scope.
 4. Consider one optional capability at a time. There is no commitment to all seven
    and no executable placeholder registration.
@@ -41,7 +57,7 @@ prerequisites, offline tests, authorized lab validation, installation/migration 
 and evidence acceptance criteria. This removal introduces or modifies no offensive
 payloads. Plans here cannot be selected or executed by CLI, GUI or a campaign.
 
-## Master receiver og redigerbare phase-standarder
+## Parkeret spor: Master Receiver og redigerbare phase-standarder
 
 Receiver Dashboard V1 er read-only. Master-destinationsforslag er nu tilføjet
 til det eksisterende P06 exfiltration destination IPv4-felt under Full Incident
@@ -65,14 +81,14 @@ startup-konfiguration i `/etc/mrnobody/deployment.conf`.
   destination, ikke at forbindelsen eller P06-overførslen virker. Bekræft en
   kompatibel lokal modtager før eksekvering; ingen automatisk start sker her.
 
-## Efterfølgende sprints
+## Parkerede Master-sprints
 
 - P06: periodiske syntetiske overførsler til Master Receiver med korrekt
   protokol, autentifikation og evidens. Implementeres ikke i destinationssprintet.
 - P11 Live Lab Sprint 1: opt-in HTTP(S)-beacons fra Slave-agenten til konfigureret
   Master er implementeret i standalone P11 med fast ACK, grænser og Receiver-evidens.
   Se [guide og afgrænsning](../mrnobody-p11-live-lab.md). DNS/persistence bevares.
-  Full Campaign Live Lab og fjernstart/stop fra Master er fortsat kommende arbejde.
+  Full Campaign Live Lab fra Master og fjernstart/stop er parkeret.
   Brug aldrig Master som DNS-resolver implicit.
 
 Krav der fortsat gælder for kommende destinationsfelter:
@@ -91,7 +107,5 @@ Krav der fortsat gælder for kommende destinationsfelter:
 - Forslaget må aldrig tvinge en forbindelse, ændre attack-scope eller bruge Master
   som attack-target uden brugerens bevidste valg. Vis adressernes rolle tydeligt,
   og kræv bevidst valg før eksekvering mod Master.
-- Fjernstart/stop fra Master af både individuelle attacks og hele scenarier
-  på én eller flere Slaves/Agents
-  forbliver et roadmapkrav via Agent-initieret polling. Ingen fjernstart/stop
-  eller ændring af eksisterende Campaign Control i Receiver Dashboard V1.
+- Fjernstart/stop fra Master af individuelle attacks og hele scenarier på én
+  eller flere Slaves/Agents hører til det parkerede Master-spor.
