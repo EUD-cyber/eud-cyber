@@ -126,6 +126,47 @@ endpoint MACs arrive over one monitor cable, so normal MAC learning is unsuitabl
 Missing peers produce a drop-only transport. Neither timer starts source mirroring.
 Timer recovery is within roughly 10 seconds after the relevant VM/container is up.
 
+### First boot stopped by a registry rate limit
+
+The pinned Wireshark image pull retries temporary registry/rate-limit and network
+errors up to five times, with 5/10/20/40-second delays and one shared 30-minute
+download budget. Authentication errors and missing image manifests fail directly;
+the installer never substitutes an unpinned tag. Docker output is printed after
+each attempt. A failed pull keeps the VM available for inspection and does not
+mark capture installation ready.
+
+If an older installer stopped with `retry-after` or `toomanyrequests` in
+`/var/log/cloud-init-output.log`, keep the VM. After the fix is merged, update
+only the capture runtime inside GuacVM and rerun its existing bootstrap:
+
+```bash
+curl -fL --retry 5 -o /tmp/cyberlab-capture-runtime.py \
+  https://raw.githubusercontent.com/EUD-cyber/eud-cyber/main/INSTALLFILES/GUACVM/capture/runtime.py
+python3 -m py_compile /tmp/cyberlab-capture-runtime.py
+sudo install -m 0644 /tmp/cyberlab-capture-runtime.py /opt/guacamole/capture/runtime.py
+sudo python3 /opt/cyberlab-capture/bootstrap.py
+```
+
+Stop if any command fails. The bootstrap checks the capture API and Wireshark
+GUI before returning successfully. Once it succeeds, verify the portal, then:
+
+```bash
+sudo touch /var/lib/cyberlab-guac-ready
+sudo poweroff
+```
+
+If the host installer has already timed out, finish the snapshot/start steps
+on Proxmox after `qm status 1001` reports `stopped` (use the actual GuacVM ID):
+
+```bash
+qm snapshot 1001 First_snapshot --description "Clean baseline after capture recovery"
+qm start 1001
+```
+
+The original cloud-init error remains in its historical status/log. Do not run
+`cloud-init clean` or repeat the entire first-boot script: that would rerun unrelated
+provisioning. Recovery reuses the existing database, capture identity and files.
+
 ## Existing lab / manual prototype
 
 Run the host commands from `INSTALLFILES` on the node hosting both VMs, as root.

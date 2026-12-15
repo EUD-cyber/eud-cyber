@@ -40,6 +40,38 @@ def read_json(*args):
     return json.loads(run(*args).stdout)
 
 
+def pull_image():
+    """Retry temporary registry failures within the existing 30-minute budget."""
+    command = ['docker', 'compose', '-f', str(ROOT/'compose.json'), 'pull']
+    deadline = time.monotonic() + 1800
+    transient = ('retry-after', 'toomanyrequests', 'too many requests',
+                 '429 too many requests', 'status code 429', 'status: 429',
+                 '502 bad gateway', '503 service unavailable',
+                 '504 gateway timeout', 'connection reset', 'unexpected eof',
+                 'i/o timeout', 'tls handshake timeout', 'temporary failure',
+                 'connection timed out', 'context deadline exceeded')
+    for attempt in range(1, 6):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError('Wireshark image download exceeded 30 minutes')
+        print(f'Pulling pinned Wireshark image (attempt {attempt}/5)...', flush=True)
+        result = subprocess.run(command, text=True, capture_output=True, timeout=remaining)
+        if result.stdout:
+            print(result.stdout, end='' if result.stdout.endswith('\n') else '\n', flush=True)
+        if result.stderr:
+            print(result.stderr, end='' if result.stderr.endswith('\n') else '\n', file=sys.stderr, flush=True)
+        if result.returncode == 0:
+            return
+        detail = ((result.stdout or '') + (result.stderr or '')).lower()
+        delay = 5 * 2 ** (attempt - 1)
+        if attempt == 5 or not any(marker in detail for marker in transient):
+            raise subprocess.CalledProcessError(result.returncode, command)
+        if time.monotonic() + delay >= deadline:
+            raise TimeoutError('Wireshark image download exceeded 30 minutes')
+        print(f'Temporary registry failure; retrying Wireshark download in {delay}s.', flush=True)
+        time.sleep(delay)
+
+
 def validate(config):
     if config.get('version') != 1 or type(config.get('lab')) is not int or not 1 <= config['lab'] <= 16:
         raise ValueError('Invalid capture lab configuration')
@@ -179,7 +211,7 @@ def install(config):
     os.chown(prefs, 1000, 1000)
     image = json.loads((ROOT/'image.json').read_text())['image']
     (ROOT/'compose.json').write_text(json.dumps(compose(image), indent=2)+'\n')
-    subprocess.run(['docker', 'compose', '-f', str(ROOT/'compose.json'), 'pull'], check=True, timeout=1800)
+    pull_image()
     run('docker', 'compose', '-f', ROOT/'compose.json', 'up', '-d')
     unit_dir = Path('/etc/systemd/system')
     # Run outside the NAT helper's read-only mount namespace. Never relax the
