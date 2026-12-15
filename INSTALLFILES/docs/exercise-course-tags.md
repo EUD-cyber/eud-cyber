@@ -39,8 +39,8 @@ Do not change an ID when only its title changes.
   `curriculum`. Each tag has `stage`, English `subject`, integer `goals`
   scoped to that exact pair, and an English `coverage` explanation.
 - `placement: "extra"`: empty `curriculum` and an English `placement_reason`.
-  Enrichment such as a future mobile experiment need not claim an unsupported
-  Hx, subject or goal. Display it under **Extra exercises / Ekstra opgaver**.
+  Use this placement for enrichment without a justified curriculum match.
+  Display it under **Extra exercises / Ekstra opgaver**.
 - The legacy unscoped `objectives` array remains empty.
 - All exercises, including extras, require a Danish Notion student page.
 
