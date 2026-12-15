@@ -1,8 +1,0 @@
-{
-  "version": 1,
-  "component": "ANDROID01",
-  "name": "Android01",
-  "host": "192.168.4.40",
-  "category": "Mobile",
-  "connections": []
-}

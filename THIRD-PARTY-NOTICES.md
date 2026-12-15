@@ -1,33 +1,8 @@
-# Third-party software used by CyberLab integrations
+# Third-party software used by the switch and capture integration
 
 This document records upstream attribution and license references. It does not
 replace upstream licenses or assign one license to the complete CyberLab project
 or to every component of a SONiC VM image.
-
-## Android / Bliss OS disk preparation
-
-The Android installer downloads the pinned Bliss OS 16.9.7 FOSS ISO separately
-from the [upstream distribution](https://sourceforge.net/projects/blissos-x86/).
-The image includes Android/AOSP, Linux and other separately licensed components;
-its complete image must not be assigned a single blanket license. Vendor ISO,
-system image and notice files are preserved in the generated Android directory.
-
-CyberLab modifies the **plaintext init script inside the generated initrd** to
-bind its bootstrap init fragment and require ADB authentication during early
-boot. The original notices in that script remain intact. The modified script
-is available as source inside the generated initrd (gzip + CPIO); the patch and
-reproducible builder are in `INSTALLFILES/ANDROID01/disk_image.py`, and the added
-guest script is `INSTALLFILES/ANDROID01/guest_boot.sh`. The upstream installer
-source is [BlissRoms-x86/bootable_newinstaller](https://github.com/BlissRoms-x86/bootable_newinstaller).
-These integration changes are identified in the generated recipe manifest.
-
-The UEFI fallback loader is generated with the node's packaged GNU GRUB tools.
-Retain the applicable GRUB, Linux, Android and other component licenses and meet
-corresponding-source/source-offer obligations when redistributing a prepared
-disk or VM export. The Git repository distributes integration code; it does not
-include the vendor ISO, generated OS disks or node credentials. The ordinary
-Proxmox `qm vncproxy` command supplies the console transport without embedding
-Proxmox source/binaries or distributing Proxmox credentials to students.
 
 ## SONiC
 

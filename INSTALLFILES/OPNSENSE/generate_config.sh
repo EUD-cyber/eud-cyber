@@ -282,9 +282,5 @@ if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic || "${CYBERLAB_OT_ENABLED:-0}" ==
   python3 "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/big_network.py" opnsense "$OUTFILE"
 fi
 
-if [[ "${CYBERLAB_MOBILE_ENABLED:-0}" == 1 ]]; then
-  python3 "$(dirname -- "${BASH_SOURCE[0]}")/../MOBILE/network.py" opnsense --lab "$LAB" --file "$OUTFILE"
-fi
-
 echo "✔ OPNsense config generated for lab $LAB"
 echo "  → $OUTFILE"

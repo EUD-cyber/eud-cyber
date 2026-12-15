@@ -25,11 +25,11 @@ def load_plan():
         raise ValueError('Expected version 1 port plan with 20 ports')
     roles = set()
     for number, row in enumerate(rows, 1):
-        if row.get('port') != number or row.get('ethernet') != f'Ethernet{4*(number-1)}' or row.get('vlan') not in (100,200,300,400):
+        if row.get('port') != number or row.get('ethernet') != f'Ethernet{4*(number-1)}' or row.get('vlan') not in (100,200,300):
             raise ValueError('Invalid SONiC port plan')
         if row.get('role'):
             pair = (row['role'], row.get('nic'))
-            if pair in roles or not re.fullmatch(r'net(?:[0-9]|[12][0-9]|3[01])', str(row.get('nic',''))) or row.get('variable') not in ('BRIDGE','BRIDGE2','LAN_BRIDGE','LAN_BRIDGE1','LAN3_BRIDGE','LAN4_BRIDGE'):
+            if pair in roles or not re.fullmatch(r'net(?:[0-9]|[12][0-9]|3[01])', str(row.get('nic',''))) or row.get('variable') not in ('BRIDGE','BRIDGE2','LAN_BRIDGE','LAN_BRIDGE1','LAN3_BRIDGE'):
                 raise ValueError('Duplicate role/NIC or invalid bridge variable')
             roles.add(pair)
     return rows
@@ -141,13 +141,13 @@ def clean_config(original, lan=1, address=None, *, capture=False, components=Non
         data['admin_status'] = 'up' if port in enabled else 'down'
     if selected is not None:
         for row in plan:
-            if row.get('role') in selected and (row['vlan'] != 400 or 'ANDROID01' in selected):
+            if row.get('role') in selected:
                 ports[row['ethernet']]['description']=f'{row["role"]} / {row["nic"]}'
     if capture:
         ports['Ethernet80']['description'] = 'MIRROR - reserved for packet capture'
     config['MGMT_PORT'] = {'eth0': {'admin_status': 'up', 'alias': 'Management0'}}
     config['MGMT_INTERFACE'] = {f'eth0|{settings["address"]}/24': {}}
-    config['VLAN'] = {f'Vlan{vlan}': {'vlanid': str(vlan)} for vlan in (100,200,300,400)}
+    config['VLAN'] = {f'Vlan{vlan}': {'vlanid': str(vlan)} for vlan in (100,200,300)}
     config['VLAN_MEMBER'] = {f'Vlan{row["vlan"]}|{row["ethernet"]}': {'tagging_mode': 'untagged'} for row in plan}
     return config
 
