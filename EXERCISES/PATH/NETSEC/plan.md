@@ -48,10 +48,8 @@ before developing a task that relies on it, and propose the corresponding lab
 update. Windows is not installed by default; declare manual installation when
 an eventual exercise actually depends on a Windows client or server.
 
-The mobile lab remains a later capability track. Do not silently add mobile/MDM
-requirements to these offline tasks. The previously discussed next-eight
-exercise batch remains pending the user's explicit go-ahead. This roadmap is
-planning authority only; it does not authorise implementing every candidate.
+The previously discussed next-eight exercise batch awaits the user's go-ahead.
+Use this roadmap to select and scope candidates for future exercise work.
 
 No new exercise codes are reserved for these candidates. Allocate the next
 permanent area number only when creating the actual exercise. No deadline,
