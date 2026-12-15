@@ -27,21 +27,7 @@ OPTIONS = [vm[0] for vm in VMS if not vm[4]]
 # Single-only components are deliberately absent from Big/Mini lab selection.
 SINGLE_VMS = VMS + [
     ("SONIC", "SONIC", "SONiC switch (20 ports)", "SONIC/SONIC_installer.sh", False),
-    ("ANDROID01", "ANDROID01", "Android01 (LAN4 + OOBM, ZTD)", "ANDROID01/ANDROID01_installer.sh", False),
 ]
-
-
-def android_hardware(environ=None):
-    env = os.environ if environ is None else environ
-    cpu = positive_integer(env.get('ANDROID01_CPU', '2'), 'ANDROID01_CPU')
-    memory = positive_integer(env.get('ANDROID01_MEM', '4096'), 'ANDROID01_MEM')
-    disk = env.get('ANDROID01_HDD', '32G')
-    size = disk_gib(disk, 'ANDROID01_HDD')
-    if not (1 <= cpu <= 32 and 2048 <= memory <= 131072 and 16 <= size <= 1024 and size == int(size)):
-        raise ValueError('Android requires 1..32 vCPU, 2048..131072 MiB RAM and an integer disk size of 16..1024 GiB')
-    return dict(tag='ANDROID01', name='Android01 (LAN4)', base=False, cpu=cpu,
-                memory_mib=memory, disk_gib=size, disk_total=True,
-                settings={'ANDROID01_CPU':str(cpu), 'ANDROID01_MEM':str(memory), 'ANDROID01_HDD':disk})
 
 
 def sonic_hardware(environ=None, tag="SONIC"):
@@ -101,7 +87,7 @@ def hardware(root, profile, environ=None):
                          memory_mib=memory, disk_gib=disk_gib(values["HDD"], prefix + "_HDD"),
                          settings={prefix + "_" + kind: values[kind] for kind in ("CPU", "MEM", "HDD")
                                    if environ.get(prefix + "_" + kind)}))
-    return dict(profile=profile, rows=rows, switch_hardware=sonic_hardware(environ), android_hardware=android_hardware(environ))
+    return dict(profile=profile, rows=rows, switch_hardware=sonic_hardware(environ))
 
 
 def totals(rows, selected=(), labs=1, base_only=False, *, network_mode='ovs', switch_hardware=None):
@@ -119,8 +105,7 @@ def fmt(value):
 
 
 def summary(value):
-    prefix = '' if value.get('disk_total') else '+'
-    return f'{value["cpu"]} vCPU | {fmt(value["memory_mib"] / 1024)} GiB RAM | {prefix}{fmt(value["disk_gib"])} GiB disk'
+    return f'{value["cpu"]} vCPU | {fmt(value["memory_mib"] / 1024)} GiB RAM | +{fmt(value["disk_gib"])} GiB disk'
 
 
 def validate_selection(value):
@@ -267,10 +252,10 @@ class Menu:
             vm = SINGLE_VMS[self.vm_cursor]
             self.text(screen, 3, "Single VM - " + vm[2])
             for index, profile in enumerate(("Big", "Mini")):
-                row = self.profiles[profile].get("android_hardware", android_hardware({})) if vm[0] == "ANDROID01" else next(row for row in self.profiles[profile]["rows"] if row["tag"] == vm[0])
+                row = next(row for row in self.profiles[profile]["rows"] if row["tag"] == vm[0])
                 self.text(screen, 5 + index, profile + ": " + summary(row), profile == self.single_profile)
             self.text(screen, 9, "Samme CPU, RAM og diskvariabler som Big/Mini-labbet.")
-            self.text(screen, 10, "Android ZTD: disk, LAN4, OOBM og VNC til Guacamole." if vm[0] == "ANDROID01" else "Disk er udvidelse af image-disken (+GiB).")
+            self.text(screen, 10, "Disk er udvidelse af image-disken (+GiB).")
             self.text(screen, 12, "Næste: " + ("Master / Slave / Standalone" if vm[0] == "MRNOBODY" else "labnummer [1]"))
             if vm[0] == 'GUACVM':
                 self.text(screen, 14, "GuacVM: " + ("med Wireshark / eksisterende SONiC" if self.guac_wireshark else "uden Wireshark"))

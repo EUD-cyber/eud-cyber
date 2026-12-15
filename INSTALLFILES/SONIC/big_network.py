@@ -30,12 +30,11 @@ def identity(lab, lan=1, address=None):
     return result
 
 
-def endpoint_bridges(lab, role, *, mobile=False):
+def endpoint_bridges(lab, role):
     if role not in ENDPOINTS:
         raise ValueError('Unknown SONiC endpoint role: ' + role)
     return {variable: identity(lab, lan)['name'] + f'_Eth{number}'
-            for variable, (lan, number) in ENDPOINTS[role].items()
-            if mobile or variable != 'LAN4_BRIDGE'}
+            for variable, (lan, number) in ENDPOINTS[role].items()}
 
 
 def add_lan3(path):
@@ -208,7 +207,7 @@ def prepare(labs, count=20):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
-    bridge=sub.add_parser('bridges');bridge.add_argument('lab',type=int);bridge.add_argument('role');bridge.add_argument('--mobile',action='store_true')
+    bridge=sub.add_parser('bridges');bridge.add_argument('lab',type=int);bridge.add_argument('role')
     xml=sub.add_parser('opnsense');xml.add_argument('file',type=Path)
     sub.add_parser('validate')
     host=sub.add_parser('prepare');host.add_argument('--labs',type=int,required=True)
@@ -221,7 +220,7 @@ def main():
                 and int(disk[:-1])>=16 and count==20):
             raise ValueError('SONiC uses fixed 4 vCPU; requires RAM 2048..131072 MiB, disk >=16G, exactly 20 ports')
     elif args.command=='bridges':
-        for key,value in endpoint_bridges(args.lab,args.role,mobile=args.mobile).items(): print(key+'='+value)
+        for key,value in endpoint_bridges(args.lab,args.role).items(): print(key+'='+value)
     elif args.command=='opnsense': add_lan3(args.file)
     else:
         if not hasattr(os,'geteuid') or os.geteuid()!=0:

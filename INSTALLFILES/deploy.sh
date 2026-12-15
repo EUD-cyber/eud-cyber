@@ -146,12 +146,7 @@ done
 export GUACVM_COMPONENTS
 GUACVM_COMPONENTS="$(IFS=,; printf '%s' "${components[*]}")"
 # Derive this flag from this invocation, never an old tmux environment.
-# Sprint-1 opt-in prepares only the mobile network, not an Android component.
-# Android stays Single-only until console/network acceptance in a real lab.
-export CYBERLAB_MOBILE_ENABLED="${CYBERLAB_MOBILE_ENABLED:-0}"
-[[ "$CYBERLAB_MOBILE_ENABLED" == 0 || "$CYBERLAB_MOBILE_ENABLED" == 1 ]] || die "CYBERLAB_MOBILE_ENABLED must be 0 or 1."
 export CYBERLAB_OT_ENABLED=0
-if [[ "$CYBERLAB_MOBILE_ENABLED" == 1 ]]; then export CYBERLAB_OT_ENABLED=1; fi
 if [[ -n "${selected[OTSRV01]:-}" ]]; then export CYBERLAB_OT_ENABLED=1; fi
 
 if [[ -n "${selected[MRNOBODY]:-}" ]]; then
@@ -193,9 +188,6 @@ done
 
 # Validate the complete plan before writing logs/configuration or running setup.
 missing=()
-if [[ "$CYBERLAB_MOBILE_ENABLED" == 1 ]]; then
-    [[ -s MOBILE/network.py ]] || missing+=(MOBILE/network.py)
-fi
 if [[ "$CYBERLAB_OT_ENABLED" == 1 ]]; then
     for script in OT-SRV01/lan3.py OT-SRV01/prepare_userdata.py OT-SRV01/register_connection.py OT-SRV01/OT-SRV01_userdata.yaml OT-SRV01/connections.json SONIC/big_network.py SONIC/guest_config.py SONIC/switch_ports.py SONIC/port-plan.json; do
         [[ -s "$script" ]] || missing+=("$script")
@@ -284,7 +276,6 @@ for ((lab = 1; lab <= LABCOUNT; lab++)); do
     bash open-vswitch.sh "$lab"
     if [[ "$CYBERLAB_OT_ENABLED" == 1 && "$CYBERLAB_NETWORK_MODE" == ovs ]]; then
         python3 OT-SRV01/lan3.py --lab "$lab" --apply
-        if [[ "$CYBERLAB_MOBILE_ENABLED" == 1 ]]; then python3 MOBILE/network.py bridge --lab "$lab" --apply; fi
     fi
 done
 bash open-vswitch-last.sh
@@ -320,7 +311,7 @@ done
 # An existing tmux server may retain old environment values. Pass the settings
 # selected by install.sh explicitly, clearing stale values when they are unset.
 settings=(SPEC LABCOUNT GUACVM_COMPONENTS LINUX_IMG KALI_IMG OPNSENSE_IMG_URL
-          CYBERLAB_OT_ENABLED CYBERLAB_MOBILE_ENABLED
+          CYBERLAB_OT_ENABLED
           CYBERLAB_NETWORK_MODE SONIC_RESERVED_VMIDS SONIC_IMAGE SONIC_IMAGE_SHA256 SONIC_PORTS SONIC_NEW_SWITCH SONIC_MANAGEMENT_IP
           UBUNTU2604_IMG UBUNTU2604_SHA256 WAZUH_BOOT_TIMEOUT
           WAZUH_ML_ENABLED WAZUH_ML_TARGET_HOST
