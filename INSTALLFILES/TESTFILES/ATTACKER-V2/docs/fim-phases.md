@@ -17,70 +17,38 @@ does not establish attacker intent or identify the user or process responsible.
 Only files generated under the current user's `mrnobody-fim-lab/files` are
 changed. There are no network actions or administrator steps in the phase itself.
 
-## Prepare the endpoint
+## Run a phase locally
 
-From the folder containing `fim-phase.py`, run `python3 fim-phase.py init` on
-Linux or `py -3 fim-phase.py init` in Windows PowerShell. Use the absolute
-`watch_path` from the output to configure Wazuh FIM on that endpoint. Add an entry
-inside its existing `<syscheck>` block, using the installed agent version's
-[configuration reference](https://documentation.wazuh.com/current/user-manual/reference/ossec-conf/syscheck.html).
-Use the printed path in place of `WATCH_PATH`:
-
-```xml
-<directories realtime="yes" check_all="yes">WATCH_PATH</directories>
-```
-
-Common local configuration locations are `/var/ossec/etc/ossec.conf` on Linux
-and `C:\Program Files (x86)\ossec-agent\ossec.conf` on Windows. The instructor
-can use central agent configuration instead. Follow the normal administrator
-procedure for applying configuration, restart the affected agent if required,
-and verify that it returns to Active. Confirm that file creation events are
-enabled in the manager if using FIM-01. Use the path only for synthetic files.
-See [Wazuh real-time directory monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/basic-settings.html).
-
-## Run and collect evidence
-
-On Linux, use the commands below. On Windows PowerShell, replace `python3` with
-`py -3`. Start with either phase and substitute the ID printed by `prepare`:
+From the folder containing `fim-phase.py`, use `python3` on Linux or replace it
+with `py -3` in Windows PowerShell. Run `init` once and use its `watch_path` as
+an input to the student's separate Wazuh FIM setup. The script does not read or
+change Wazuh configuration or query the manager. See the
+[Wazuh FIM documentation](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/).
 
 ```text
+python3 fim-phase.py init
 python3 fim-phase.py prepare FIM-01
 python3 fim-phase.py run RUN_ID
-python3 fim-phase.py verify RUN_ID --agent-id AGENT_ID --alerts alerts.ndjson
 python3 fim-phase.py cleanup RUN_ID
 ```
 
-1. After `prepare`, check Wazuh File Integrity Monitoring for the baseline file
-   with that run ID before executing `run`. If FIM started after preparation,
-   wait for the initial inventory to show the file. Compare the endpoint and
-   dashboard clocks if event timestamps disagree. FIM-02 must have a known
-   baseline before it removes its fixture.
-2. After `run`, find the expected events in the Wazuh dashboard by agent, time
-   and file path. Record each event type, rule ID, alert ID and available
-   SHA-256 values. Compare them with the phase JSON. `completed` means the script
-   made its local file changes. Wazuh evidence is a separate result.
-3. Save the original alert JSON for the run as one JSON document, a JSON array,
-   or NDJSON (one complete JSON object per line). A search response with
-   `hits.hits` and `_source` is also accepted. Use the full alert fields,
-   including `timestamp`, `agent.id`, `id`, `rule.level`, `syscheck.path`,
-   `syscheck.event`, and the relevant `syscheck.sha256_before`/`sha256_after`.
-   Use the Wazuh agent ID with leading zeros if present. Export only the relevant
-   alerts, up to 4 MiB. A dashboard CSV table omits evidence fields.
-4. `verify` returns exit 0 only when all expected events have matching alert
-   records. Exit 2 means some Wazuh evidence is missing. Recheck the agent,
-   baseline, time and original Wazuh fields. `matched` describes the supplied
-   export, so the instructor should check provenance in Wazuh before crediting it.
-5. After saving the evidence, `cleanup` removes that run's remaining synthetic
-   files. Cleanup events may appear in Wazuh. The JSON run record remains under
-   `mrnobody-fim-lab/runs`. Prepare a new run to repeat a phase. If the process was
-   forcibly killed, confirm the PID in the run's `.lock` is no longer active
-   before removing that lock and cleaning up its files.
+Substitute `FIM-02` to prepare a deletion run and use the ID printed by `prepare`.
+Before `run`, allow the monitored endpoint to establish its baseline for the
+prepared file. Run the file actions once per ID. The JSON result records local
+paths, UTC timestamps, operations and available hashes under
+`mrnobody-fim-lab/runs`. `completed` means the file operations ran successfully.
+Students investigate their alerts in Wazuh separately.
+
+Use `cleanup` after saving the results. It removes only that run's unchanged
+synthetic fixtures and retains the JSON record. Prepare a new run to repeat a
+phase. If the process was forcibly killed, confirm the PID in the run's `.lock`
+is inactive before removing the lock and cleaning up its files.
 
 ## Scenario integration contract
 
-The local JSON result has `schema_version`, `phase_id`, `run_id`, `endpoint`,
-`mitre_attack`, `status`, UTC times, and actions with expected Wazuh event types,
-paths and file hashes. `prepare` and `run` are separate so a future defensive
-scenario can wait for FIM baseline confirmation. `verify` produces an independent
-evidence result for the same run ID. These commands are local and available
-individually. Scenario runner and Master integration are outside this release.
+The JSON result has `schema_version`, `phase_id`, `run_id`, `endpoint`,
+`mitre_attack`, `status`, UTC times, and actions with expected event types,
+paths and hashes. The preparation and execution steps are separate so a future
+local defensive scenario can wait until the baseline is ready. This release
+runs the phases individually. A student exercise and scenario integration are
+follow-up work.

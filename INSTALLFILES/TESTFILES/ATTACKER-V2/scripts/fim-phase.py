@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate and verify local, synthetic file integrity events."""
+"""Generate local, synthetic file integrity events."""
 
 import argparse
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -20,7 +20,6 @@ PHASES = {
     'FIM-02': ('File Deletion', 'T1070.004', ('deleted',)),
 }
 FILES = {'modified': 'inventory', 'added': 'adjustment', 'deleted': 'fixture'}
-ALERT_LIMIT = 4 * 1024 * 1024
 
 
 def now():
@@ -171,79 +170,15 @@ class Workspace:
         return {'run_id': run_id, 'files_removed': True, 'report': str(self.state_path(run_id))}
 
 
-def alerts(path):
-    with path.open('rb') as stream:
-        raw = stream.read(ALERT_LIMIT + 1)
-    if len(raw) > ALERT_LIMIT:
-        raise ValueError('Export a smaller Wazuh alert slice (maximum 4 MiB).')
-    text = raw.decode('utf-8-sig').strip()
-    if not text:
-        return []
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
-        data = [json.loads(line) for line in text.splitlines() if line.strip()]
-    if isinstance(data, dict):
-        data = data.get('hits', {}).get('hits', [data])
-    if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
-        raise ValueError('Use Wazuh alert JSON or NDJSON.')
-    return data
-
-
-def alert_path(path):
-    # Read a Windows alert export from Linux as well as on its source endpoint.
-    if re.match(r'^[A-Za-z]:[\\/]', path):
-        return path.replace('\\', '/').casefold()
-    return path
-
-
-def verify(state, agent, records):
-    if state['status'] != 'completed':
-        raise ValueError('Run the phase successfully before verifying Wazuh evidence.')
-    results = []
-    for action in state['actions']:
-        identifiers = set()
-        expected_time = datetime.fromisoformat(action['timestamp']) - timedelta(seconds=1)
-        for item in records:
-            row = item.get('_source', item)
-            fim = row.get('syscheck', {})
-            if str(row.get('agent', {}).get('id', '')) != agent or fim.get('event') != action['event']:
-                continue
-            path = fim.get('path')
-            if not isinstance(path, str) or alert_path(path) != alert_path(action['path']):
-                continue
-            try:
-                timestamp = (row.get('timestamp') or row['@timestamp']).replace('Z', '+00:00')
-                timestamp = re.sub(r'([+-]\d{2})(\d{2})$', r'\1:\2', timestamp)
-                collected_at = datetime.fromisoformat(timestamp)
-                if collected_at < expected_time or int(row['rule']['level']) <= 0:
-                    continue
-            except (KeyError, TypeError, ValueError):
-                continue
-            hashes = {key: action[key] for key in ('sha256_before', 'sha256_after') if key in action}
-            if any(str(fim.get(key, '')).lower() != value for key, value in hashes.items()):
-                continue
-            alert_id = row.get('id') or item.get('_id')
-            if alert_id is not None:
-                identifiers.add(str(alert_id))
-        results.append({'event': action['event'], 'path': action['path'], 'alert_ids': sorted(identifiers)})
-    return dict(schema_version=1, phase_id=state['phase_id'], run_id=state['run_id'],
-                mitre_attack=state['mitre_attack'], agent_id=agent, evidence=results,
-                status='matched' if all(row['alert_ids'] for row in results) else 'evidence_missing')
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('init')
     prepare = commands.add_parser('prepare')
     prepare.add_argument('phase', choices=PHASES)
-    for name in ('run', 'verify', 'cleanup'):
+    for name in ('run', 'cleanup'):
         command = commands.add_parser(name)
         command.add_argument('run_id')
-        if name == 'verify':
-            command.add_argument('--agent-id', required=True)
-            command.add_argument('--alerts', type=Path, required=True)
     args = parser.parse_args()
     try:
         workspace = Workspace(Path.home())
@@ -251,14 +186,12 @@ def main():
             result = {'watch_path': str(workspace.files)}
         elif args.command == 'prepare':
             result = workspace.prepare(args.phase)
-        elif args.command == 'verify':
-            result = verify(workspace.load(args.run_id), args.agent_id, alerts(args.alerts))
         else:
             result = getattr(workspace, args.command)(args.run_id)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+    except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f'FIM phase: {error}\n')
     print(json.dumps(result, indent=2))
-    return 2 if result.get('status') == 'evidence_missing' else 0
+    return 0
 
 
 if __name__ == '__main__':

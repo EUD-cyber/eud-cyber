@@ -13,6 +13,8 @@ individual lab. The next expansion candidates are:
    report with endpoint logs, sensor events and a packet capture where available.
    [Standalone FIM phases](../../TESTFILES/ATTACKER-V2/docs/fim-phases.md) start
    with stored data changes and file deletion on Linux and Windows.
+   A later student exercise should explain how to configure Wazuh FIM, establish
+   the baseline, run the two phases and document the findings in Wazuh.
 
 Master development is parked, including central campaign control, remote
 execution, multi-agent orchestration and Master-specific receiver extensions.
