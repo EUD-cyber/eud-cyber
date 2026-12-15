@@ -268,6 +268,14 @@ write_files:
         "scripts/run-phase.sh" \
         "$INSTALL_DIR/scripts/run-phase.sh"
 
+      download_file \
+          "scripts/fim-phase.py" \
+          "$INSTALL_DIR/scripts/fim-phase.py"
+
+      download_file \
+          "docs/fim-phases.md" \
+          "$INSTALL_DIR/docs/fim-phases.md"
+
       # ------------------------------------------------------
       # ORCHESTRATOR
       # ------------------------------------------------------

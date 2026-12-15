@@ -14,6 +14,15 @@ defaults:
   run:
     working-directory: INSTALLFILES
 jobs:
+  fim-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Verify the local file integrity phases on Windows
+        run: python tests/mrnobody/fim_phases.py -v
   validate:
     runs-on: ubuntu-latest
     steps:
@@ -95,6 +104,8 @@ jobs:
         run: |
           bash TESTFILES/ATTACKER-V2/tools/build-manifest.sh
           git diff --exit-code -- TESTFILES/ATTACKER-V2/update-manifest.txt
+      - name: Verify local file integrity phases and their run records
+        run: python tests/mrnobody/fim_phases.py -v
       - name: Verify P06 standalone validation, dispatch and receiver evidence offline
         run: |
           python tests/mrnobody/p06_default.py -v
