@@ -100,6 +100,9 @@ def manifest(lab,components,role='standalone'):
     for vm in VMS:
         if vm[0] not in chosen: continue
         profile=json.loads((ROOT/Path(vm[3]).parent/'connections.json').read_text(encoding='utf-8'))
+        if vm[0]=='ANDROID01':
+            from ANDROID01.register_connection import profile as android_profile
+            profile=android_profile(lab)
         if profile.get('component')!=vm[0]: raise ValueError('VM connection profile component mismatch')
         profiles.append(profile)
     result=dict(version=1,lab=lab,components=chosen,mrnobodyRole=role,profiles=profiles)

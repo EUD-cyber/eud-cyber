@@ -250,7 +250,7 @@ def install_single_vm(choice, profiles, read=input, write=print):
             return
         execute_lab_vm(vm, lab, env)
         if vm[0] == 'ANDROID01':
-            write(f'Android VM oprettet i lab{lab}; færdiggør og test Android i Proxmox Console. Se ANDROID01/README.md.')
+            write(f'Android-installeren afsluttet i lab{lab}. Se ZTD-/Live-status ovenfor og ANDROID01/README.md.')
         else:
             write(f"{vm[2]} / {choice['profile']} er installeret i lab{lab}.")
     except (ValueError, OSError, subprocess.SubprocessError) as exc:

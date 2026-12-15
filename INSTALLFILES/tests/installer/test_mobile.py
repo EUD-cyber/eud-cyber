@@ -199,7 +199,7 @@ class MobileTests(unittest.TestCase):
         self.assertNotIn('%',write.call_args.args[0])
         self.assertNotIn('ETA',write.call_args.args[0])
 
-    def test_vm_creation_requires_lan4_gateway_and_uses_one_nic_no_oobm_or_adb(self):
+    def test_explicit_live_mode_keeps_the_single_nic_evaluation_workflow(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls=[]
             downloaded=[]
@@ -215,7 +215,7 @@ class MobileTests(unittest.TestCase):
                     return SimpleNamespace(stdout='net4: virtio,bridge=lab1_lan3\nnet5: virtio,bridge=lab1_lan4\n')
                 return SimpleNamespace(stdout='')
             with patch.object(android,'check_mac'):
-                vmid=android.create(1,{},run=run,download=lambda *a:downloaded.append(a))
+                vmid=android.create(1,{'ANDROID01_MODE':'live'},run=run,download=lambda *a:downloaded.append(a))
             self.assertEqual(vmid,1001)
             self.assertEqual(len(downloaded),1)
             create=next(c for c in calls if c[:2]==['qm','create'])

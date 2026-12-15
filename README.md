@@ -202,7 +202,7 @@ The installer supports **1–16 labs** and displays estimated total vCPU, RAM, a
 
 Single OPNsense includes LAN3/OT (`192.168.3.1/24`) in both Big and Mini: a separate OVS bridge, or Ethernet48/VLAN300 when the lab has a ready primary SONiC switch. It prepares the gateway before a later Single OT-SRV01 installation, using the existing WAN prompts and lab firewall/NAT policy. See the [LAN3/OT installation guide](INSTALLFILES/OT-SRV01/README.md).
 
-**Mobile sprint 1:** Single VM also offers **Android01 on LAN4** (`192.168.4.0/24`). Newly created Single OPNsense includes its LAN4 gateway, DHCP and isolation rules. For a fresh full test lab, set `CYBERLAB_MOBILE_ENABLED=1` before running the installer to prepare that network, then add Android through Single VM. New SONiC switches reserve Ethernet52/Ethernet56 in VLAN400. Android remains absent from Big/Mini component selection until its Single VM live test passes. The VM boots a verified Bliss OS ISO; finish Android setup in Proxmox Console. See the [mobile sprint and live test guide](INSTALLFILES/ANDROID01/README.md).
+**Android ZTD (Single VM):** Android01 installs automatically on disk with permanent software graphics, LAN4 (`192.168.4.40`) and OOBM (`172.20.0.40`). A managed OOBM VNC relay registers **Android01 GUI** in Connections, so students need no Proxmox account. New Single OPNsense supplies LAN4; fresh full test labs can prepare it with `CYBERLAB_MOBILE_ENABLED=1`. Android remains Single-only pending target-lab acceptance before Big/Mini selection is added. See the [installation, console architecture and acceptance guide](INSTALLFILES/ANDROID01/README.md).
 
 ```text
 CyberLab Installer
