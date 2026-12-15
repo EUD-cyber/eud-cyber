@@ -39,7 +39,7 @@ jobs:
       - name: Check installer syntax without running installers
         run: |
           python -m compileall -q installer_menu.py single_vm_install.py MOBILE ANDROID01 MRNOBODY SONIC CAPTURE GUACVM/capture tests/installer
-          for file in ../install.sh deploy.sh */*_installer.sh OT-SRV01/ot-srv01_install.sh GUACVM/GUACVM_ip.sh OPNSENSE/generate_config.sh; do bash -n "$file"; done
+          for file in ../install.sh deploy.sh */*_installer.sh ANDROID01/guest_boot.sh OT-SRV01/ot-srv01_install.sh GUACVM/GUACVM_ip.sh OPNSENSE/generate_config.sh; do bash -n "$file"; done
       - name: Verify menus, hardware profiles, roles and isolated VM creation
         run: |
           python -m unittest discover -s tests/installer -v

@@ -10,11 +10,14 @@ import sys
 import tempfile
 import time
 import urllib.request
+import uuid
+import shutil
 from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from MOBILE.network import android_mac
 from installer_menu import android_hardware
+from ANDROID01 import console_proxy, disk_image, health, register_connection
 
 ISO_NAME = 'Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso'
 ISO_URL = 'https://downloads.sourceforge.net/project/blissos-x86/Official/BlissOS16/FOSS/Generic/' + ISO_NAME
@@ -167,16 +170,80 @@ def check_mac(mac, configs=Path('/etc/pve/qemu-server')):
             raise ValueError(f'Android MAC is already attached in {path.name}, including snapshots')
 
 
+def prepare_tools(run=subprocess.run):
+    if all(shutil.which(name) for name in disk_image.DEPENDENCIES):
+        return
+    print('Preparing Android disk builder dependencies...', flush=True)
+    run(['apt-get', 'update'], check=True, timeout=300)
+    run(['apt-get', 'install', '-y', '--no-install-recommends', 'qemu-utils',
+         'gdisk', 'dosfstools', 'e2fsprogs', 'xorriso', 'grub-efi-amd64-bin'],
+        check=True, timeout=600, env=dict(os.environ, DEBIAN_FRONTEND='noninteractive'))
+    if not all(shutil.which(name) for name in disk_image.DEPENDENCIES):
+        raise ValueError('Android disk builder tools are still missing')
+
+
+def console_probe(state, run=subprocess.run):
+    item = console_proxy.identity(state['lab'])
+    # The probe originates inside this lab's isolated management namespace.
+    script = ('import socket; s=socket.create_connection(("172.20.0.240",5900),timeout=10); '
+              'assert s.recv(12).startswith(b"RFB "); s.close()')
+    deadline=time.monotonic()+30
+    while True:
+        try:
+            command(['ip','netns','exec',item['namespace'],'python3','-c',script], run)
+            return
+        except subprocess.SubprocessError:
+            if time.monotonic()>=deadline:
+                raise
+            time.sleep(1)
+
+
+def finish_ztd(state, env, run=subprocess.run):
+    vmid, lab = state['vmid'], state['lab']
+    state['guest'] = health.wait_ready(vmid, timeout=int(env.get('ANDROID01_BOOT_TIMEOUT', '600')))
+    console_proxy.install(state)
+    console_probe(state, run)
+    print('Android: shutting down for a clean baseline snapshot...', flush=True)
+    try:
+        health.query(Path(f'/run/qemu-server/{vmid}.serial0'), 'reboot -p', timeout=2)
+    except (OSError, TimeoutError):
+        pass  # The serial stream closes as the guest powers off.
+    deadline = time.monotonic()+120
+    while time.monotonic() < deadline:
+        if command(['qm','status',str(vmid)], run) == 'status: stopped':
+            break
+        time.sleep(2)
+    else:
+        raise RuntimeError('Android did not shut down cleanly; no baseline snapshot made')
+    command(['qm','snapshot',str(vmid),'First_snapshot','--description',
+             'Android ZTD disk installation; initial setup completed; powered-off baseline'], run)
+    command(['qm','start',str(vmid)], run)
+    state['guest'] = health.wait_ready(vmid, timeout=int(env.get('ANDROID01_BOOT_TIMEOUT', '600')))
+    console_probe(state, run)
+    state['ready'] = True
+    console_proxy.atomic(console_proxy.STATE/f'lab{lab}.json', state)
+    state['registration'] = register_connection.register(lab, run=run)
+    console_proxy.atomic(console_proxy.STATE/f'lab{lab}.json', state)
+    print('Android ZTD complete: installed disk, reboot, LAN4, OOBM and managed VNC ready.', flush=True)
+
+
 def create(lab, env, *, run=subprocess.run, download=cache_iso):
     mac = android_mac(lab)
     hardware = android_hardware(env)
     url, digest = image_settings(env)
+    mode = env.get('ANDROID01_MODE', 'ztd')
+    if mode not in ('ztd', 'live'):
+        raise ValueError('ANDROID01_MODE must be ztd or live')
+    if mode == 'ztd' and digest != ISO_SHA256:
+        raise ValueError('The ZTD recipe requires the pinned Bliss ISO checksum; custom images need live mode')
+    if mode == 'ztd' and not 60 <= int(env.get('ANDROID01_BOOT_TIMEOUT','600')) <= 3600:
+        raise ValueError('ANDROID01_BOOT_TIMEOUT must be 60..3600 seconds')
     disk_storage, iso_storage = env.get('LVM', 'local-lvm'), env.get('LOCAL', 'local')
     if any(not re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]*', value) for value in (disk_storage, iso_storage)):
         raise ValueError('Invalid Proxmox storage name')
     bridge = env.get('ANDROID01_BRIDGE', f'lab{lab}_lan4')
-    mode = env.get('CYBERLAB_NETWORK_MODE', 'ovs')
-    if mode not in ('ovs', 'sonic'):
+    network_mode = env.get('CYBERLAB_NETWORK_MODE', 'ovs')
+    if network_mode not in ('ovs', 'sonic'):
         raise ValueError('Unknown lab topology')
     if not re.fullmatch(r'(?:lab[1-9][0-9]?_lan4|(?:SW_LAN1|L[1-9][0-9]?_SW1)_Eth56)', bridge):
         raise ValueError('Invalid Android LAN4 bridge')
@@ -189,17 +256,32 @@ def create(lab, env, *, run=subprocess.run, download=cache_iso):
     iso_path = Path(command(['pvesm', 'path', volume], run))
     if not iso_path.is_absolute() or iso_path.name != filename:
         raise ValueError('Unexpected ISO storage path')
-    check_network(lab, bridge, mode, run)
+    check_network(lab, bridge, network_mode, run)
     check_mac(mac)
+    management_mac = f'02:cb:04:01:00:{lab:02x}'
+    if mode == 'ztd':
+        command(['ovs-vsctl','br-exists',f'lab{lab}_oobm'], run)
+        check_mac(management_mac)
+        if (console_proxy.STATE/f'lab{lab}.json').exists():
+            raise ValueError('This lab already has Android ZTD ownership state; inspect the retained VM/state first')
     name = f'lab{lab}-android01'
     before = inventory(run)
     if any(str(g.get('name', '')).lower().startswith(name) for g in before):
         raise ValueError('Android01 already exists; no duplicate created')
     print('Preparing Android ISO (download or verified cache)...', flush=True)
     download(iso_path, url, digest)
+    prepared = None
+    if mode == 'ztd':
+        prepare_tools(run)
+        size = int(hardware['disk_gib'])
+        plan = disk_image.recipe(digest, size)
+        cache_key = hashlib.sha256(json.dumps(plan,sort_keys=True).encode()).hexdigest()[:24]
+        prepared = disk_image.build(iso_path, iso_path.parent/'cyberlab-android-cache'/f'{cache_key}.qcow2', digest, size)
     # Revalidate after the long download, before the first VM write.
-    check_network(lab, bridge, mode, run)
+    check_network(lab, bridge, network_mode, run)
     check_mac(mac)
+    if mode == 'ztd':
+        check_mac(management_mac)
     guests = inventory(run)
     if any(str(g.get('name', '')).lower().startswith(name) for g in guests):
         raise ValueError('Android01 was created during download; stopping')
@@ -207,21 +289,39 @@ def create(lab, env, *, run=subprocess.run, download=cache_iso):
     vmid = next((value for value in range(lab * 1000, lab * 1000 + 900) if value not in used), None)
     if vmid is None:
         raise ValueError('No free VMID in the selected lab range')
-    description = 'Mobile sprint 1: ISO attached; Android OS/network acceptance pending. See INSTALLFILES/ANDROID01/README.md.'
+    vm_uuid = str(uuid.uuid4())
+    description = 'Android ZTD: disk installation with LAN4 and OOBM VNC console.' if mode == 'ztd' else 'Android evaluation: Live ISO; installation pending.'
     args = ['qm', 'create', str(vmid), '--name', name, '--description', description,
             '--machine', 'q35', '--bios', 'ovmf', '--efidisk0', f'{disk_storage}:0,efitype=4m,pre-enrolled-keys=0',
             '--cpu', 'host', '--cores', str(hardware['cpu']), '--memory', str(hardware['memory_mib']),
             '--balloon', '0', '--ostype', 'l26', '--scsihw', 'virtio-scsi-pci',
-            '--scsi0', f'{disk_storage}:{int(hardware["disk_gib"])}',
-            '--ide2', volume + ',media=cdrom', '--boot', 'order=ide2;scsi0',
+            '--smbios1','uuid='+vm_uuid,
             '--vga', 'std', '--tablet', '1', '--net0', f'virtio={mac},bridge={bridge}']
+    if mode == 'ztd':
+        args += ['--net1',f'virtio={management_mac},bridge=lab{lab}_oobm',
+                 '--serial0','socket','--boot','order=scsi0','--onboot','1']
+    else:
+        args += ['--scsi0',f'{disk_storage}:{int(hardware["disk_gib"])}',
+                 '--ide2',volume+',media=cdrom','--boot','order=ide2;scsi0']
     # Failed VMs are retained; there is deliberately no qm destroy or overwrite.
     try:
         command(args, run)
+        if mode == 'ztd':
+            state = console_proxy.create_state(lab, vmid, vm_uuid)
+            print('Android: importing the prepared OS disk...', flush=True)
+            run(['qm','importdisk',str(vmid),str(prepared),disk_storage],check=True,timeout=1800)
+            config = command(['qm','config',str(vmid)], run)
+            unused = re.findall(r'^unused[0-9]+: ([^,\s]+)',config,re.M)
+            if len(unused) != 1 or not unused[0].startswith(disk_storage+':'):
+                raise ValueError('Cannot identify the newly imported Android disk; VM retained')
+            command(['qm','set',str(vmid),'--scsi0',unused[0]], run)
         command(['qm', 'start', str(vmid)], run)
+        if mode == 'ztd':
+            finish_ztd(state, env, run)
     except subprocess.SubprocessError as exc:
         raise RuntimeError(f'Android VM {vmid} may be partially created and is retained for inspection') from exc
-    print(f'VM {vmid} started from ISO. Open Proxmox Console; boot/installation and DHCP are NOT yet verified.', flush=True)
+    if mode == 'live':
+        print(f'VM {vmid} started from ISO. Open Proxmox Console; boot/installation and DHCP are NOT yet verified.', flush=True)
     return vmid
 
 

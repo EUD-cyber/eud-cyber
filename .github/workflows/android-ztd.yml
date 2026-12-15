@@ -1,0 +1,51 @@
+name: Android ZTD and OOBM console
+on:
+  pull_request:
+    paths:
+      - 'INSTALLFILES/ANDROID01/**'
+      - 'INSTALLFILES/GUACVM/prepare_install.py'
+      - 'INSTALLFILES/tests/installer/test_android*.py'
+      - 'INSTALLFILES/tests/installer/android_*.py'
+      - '.github/workflows/android-ztd.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  disk-plan-and-console-isolation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install isolated networking test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends iproute2 openvswitch-switch
+          sudo systemctl start openvswitch-switch
+      - name: Validate disk recipe, ownership, registration and real OOBM isolation
+        run: sudo python3 -m unittest discover -s INSTALLFILES/tests/installer -p 'test_android*.py' -v
+  real-disk-boot:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Android KVM acceptance tools
+        run: |
+          test -c /dev/kvm
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf xorriso grub-efi-amd64-bin gdisk dosfstools e2fsprogs python3-pil python3-cryptography
+      - name: Download verified vendor ISO
+        run: |
+          sudo python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path('INSTALLFILES/ANDROID01').resolve()))
+          import install
+          install.cache_iso(Path('/var/tmp/android-ztd.iso'),install.ISO_URL,install.ISO_SHA256)
+          PY
+      - name: Real OS disk boot, VNC input, clean snapshot and persistent reboot
+        run: sudo python3 INSTALLFILES/tests/installer/android_ztd_live.py --iso /var/tmp/android-ztd.iso --image /var/tmp/android-ztd.qcow2 --artifacts /var/tmp/android-ztd-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-ztd-evidence
+          path: /var/tmp/android-ztd-evidence

@@ -27,7 +27,7 @@ OPTIONS = [vm[0] for vm in VMS if not vm[4]]
 # Single-only components are deliberately absent from Big/Mini lab selection.
 SINGLE_VMS = VMS + [
     ("SONIC", "SONIC", "SONiC switch (20 ports)", "SONIC/SONIC_installer.sh", False),
-    ("ANDROID01", "ANDROID01", "Android01 (LAN4, sprint 1)", "ANDROID01/ANDROID01_installer.sh", False),
+    ("ANDROID01", "ANDROID01", "Android01 (LAN4 + OOBM, ZTD)", "ANDROID01/ANDROID01_installer.sh", False),
 ]
 
 
@@ -270,7 +270,7 @@ class Menu:
                 row = self.profiles[profile].get("android_hardware", android_hardware({})) if vm[0] == "ANDROID01" else next(row for row in self.profiles[profile]["rows"] if row["tag"] == vm[0])
                 self.text(screen, 5 + index, profile + ": " + summary(row), profile == self.single_profile)
             self.text(screen, 9, "Samme CPU, RAM og diskvariabler som Big/Mini-labbet.")
-            self.text(screen, 10, "Android: tom disk + ISO; færdiggør i Proxmox Console." if vm[0] == "ANDROID01" else "Disk er udvidelse af image-disken (+GiB).")
+            self.text(screen, 10, "Android ZTD: disk, LAN4, OOBM og VNC til Guacamole." if vm[0] == "ANDROID01" else "Disk er udvidelse af image-disken (+GiB).")
             self.text(screen, 12, "Næste: " + ("Master / Slave / Standalone" if vm[0] == "MRNOBODY" else "labnummer [1]"))
             if vm[0] == 'GUACVM':
                 self.text(screen, 14, "GuacVM: " + ("med Wireshark / eksisterende SONiC" if self.guac_wireshark else "uden Wireshark"))
