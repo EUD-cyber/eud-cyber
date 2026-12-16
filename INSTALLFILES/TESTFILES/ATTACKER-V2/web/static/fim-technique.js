@@ -11,6 +11,7 @@
     const form = byId('fimActionForm');
     const action = byId('fimAction');
     const path = byId('fimPath');
+    const fullPath = byId('fimFullPath');
     const os = byId('fimCliOS');
     const command = byId('fimCliCommand');
     const mitre = byId('fimMitre');
@@ -32,7 +33,7 @@
         window.dispatchEvent(new Event('mrn-fim-status'));
     }
 
-    function updateCommand() {
+    function updateForm() {
         const deleting = action.value === 'delete';
         mitre.textContent = deleting ? 'T1070.004 · File Deletion' : 'T1565.001 · Stored Data Manipulation';
         mitre.href = deleting ? 'https://attack.mitre.org/techniques/T1070/004/'
@@ -45,18 +46,21 @@
         const valid = relative.length <= 160 && parts.length <= 6 && relative.toLowerCase().endsWith('.txt')
             && parts.every(part => safePart.test(part) && !device.test(part.split('.')[0].trimEnd()));
         path.setCustomValidity(!path.value || valid ? '' : 'Enter a relative .txt path such as lesson/inventory.txt.');
+        const {watchPath, pathSeparator} = panel.dataset;
+        fullPath.textContent = valid ? [watchPath, ...parts].join(pathSeparator) : 'Enter a valid test file path';
+        run.disabled = init.disabled || !valid;
         const python = os.value === 'windows' ? 'py -3' : 'python3';
         command.value = valid ? `${python} fim-phase.py file --action ${action.value} --path '${relative}'` : '';
     }
 
-    path.addEventListener('input', updateCommand);
-    action.addEventListener('change', updateCommand);
-    os.addEventListener('change', updateCommand);
-    updateCommand();
+    path.addEventListener('input', updateForm);
+    action.addEventListener('change', updateForm);
+    os.addEventListener('change', updateForm);
+    updateForm();
 
     async function submit(actionName, filePath) {
-        if (run.disabled) return;
-        run.disabled = init.disabled = true;
+        if (init.disabled) return;
+        run.disabled = init.disabled = action.disabled = path.disabled = true;
         resultPanel.hidden = true;
         report.value = '';
         status.textContent = 'Running on this MrNobody VM…';
@@ -81,14 +85,15 @@
             if (actionName !== 'init') setRunStatus('failed');
             status.textContent = error.message;
         } finally {
-            run.disabled = init.disabled = false;
+            init.disabled = action.disabled = path.disabled = false;
+            updateForm();
         }
     }
 
     init.addEventListener('click', () => submit('init', ''));
     form.addEventListener('submit', event => {
         event.preventDefault();
-        updateCommand();
-        if (form.reportValidity()) submit(action.value, path.value);
+        updateForm();
+        if (!run.disabled && form.reportValidity()) submit(action.value, path.value);
     });
 })();

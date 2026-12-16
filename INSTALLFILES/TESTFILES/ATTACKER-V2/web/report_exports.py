@@ -81,9 +81,9 @@ def report_document(report, view="investigation"):
         for label, value in [('Endpoint', fim.get('endpoint')), ('Status', incident.get('status')),
                              ('Started (UTC)', incident.get('started')), ('Finished (UTC)', incident.get('ended'))]:
             add('p', f'{label}: {text(value)}')
-        heading('Wazuh investigation')
-        add('p', 'Find the File Integrity Monitoring event by agent and time. Record its event type, file path, rule and available hashes.')
-        add('p', 'This report records the local run. Confirm the matching alert in Wazuh.')
+        heading('Find in Wazuh')
+        for number, step in enumerate(array(fim.get('investigation_steps')), start=1):
+            add('p', f'{number}. {step}')
         if full:
             heading('Recorded file activity')
             if not fim.get('actions'):

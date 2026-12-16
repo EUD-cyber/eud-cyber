@@ -132,20 +132,32 @@ async function checkFimTechnique(page, url) {
     }
     assert.match(await technique.textContent(), /Agent identity, file path, event time and available SHA-256/);
     assert.equal(await technique.locator('.technique-sections a[href$="/T1070/004/"]').count(), 1);
+    const run = panel.getByRole('button', {name:'Run P12'});
+    const testPath = panel.getByLabel('Test file path');
+    const fullPath = panel.locator('#fimFullPath');
+    const machine = await panel.locator('#fimMachine').textContent();
+    assert.ok(machine.trim());
+    assert.equal(await run.isDisabled(), true);
+    await testPath.fill('lesson\\inventory.txt');
+    const preview = await fullPath.textContent();
+    assert.equal(path.isAbsolute(preview), true);
+    assert.match(preview, /mrnobody-fim-lab[/\\]files[/\\]lesson[/\\]inventory\.txt$/);
+    assert.equal(await run.isEnabled(), true);
     await panel.getByRole('button', {name:'Prepare watched folder'}).click();
     await panel.getByRole('status').getByText(/Folder ready/).waitFor();
-    await panel.getByLabel('Test file path').fill('lesson/inventory.txt');
     const fileAction = panel.getByLabel('File action', {exact:true});
     for (const [action, expected] of [['create','added'], ['modify','modified'], ['delete','deleted']]) {
         await fileAction.selectOption(action);
+        assert.equal(await fullPath.textContent(), preview);
         const reply = page.waitForResponse(item => item.url().endsWith('/api/techniques/fim'));
-        await panel.getByRole('button', {name:'Run P12'}).click();
+        await run.click();
         assert.equal((await reply).status(), 200);
         await panel.getByText(/completed on/).waitFor();
         const report = JSON.parse(await panel.getByLabel('Run report').inputValue());
         assert.equal(report.phase_id, 'P12');
         assert.equal(report.actions[0].event, expected);
-        assert.match(report.actions[0].path, /mrnobody-fim-lab[/\\]files[/\\]lesson[/\\]inventory\.txt$/);
+        assert.equal(report.actions[0].path, preview);
+        assert.equal(report.endpoint, machine);
     }
     assert.equal(await card.locator('.phase-status').textContent(), 'Complete');
     const rejected = await page.request.post(url + '/api/techniques/fim', {
@@ -156,14 +168,22 @@ async function checkFimTechnique(page, url) {
     await panel.getByLabel('Endpoint', {exact:true}).selectOption('windows');
     assert.equal(await panel.getByLabel('Command for the selected action').inputValue(),
         "py -3 fim-phase.py file --action delete --path 'lesson/inventory.txt'");
-    await panel.getByLabel('Test file path').fill('../outside.txt');
-    assert.equal(await panel.getByLabel('Command for the selected action').inputValue(), '');
+    for (const invalid of ['../outside.txt', '/tmp/outside.txt', 'C:\\outside.txt']) {
+        await testPath.fill(invalid);
+        assert.equal(await fullPath.textContent(), 'Enter a valid test file path');
+        assert.equal(await run.isDisabled(), true);
+        assert.equal(await panel.getByLabel('Command for the selected action').inputValue(), '');
+    }
     const downloaded = await page.request.get(url + '/tools/fim-phase.py');
     assert.equal(downloaded.status(), 200);
     assert.match(downloaded.headers()['content-disposition'], /attachment.*fim-phase\.py/);
     await panel.getByRole('button', {name:'Open in Reports', exact:true}).click();
     const reportDetail = page.locator('#reportDetail');
     await reportDetail.getByRole('heading', {name:'P12 · File Integrity Monitoring'}).waitFor();
+    const checklist = await reportDetail.locator('ol li').allTextContents();
+    assert.equal(checklist.length, 4);
+    assert.match(checklist[1], /Wazuh agent name or ID.*alert timestamp.*rule ID and description/);
+    assert.match(checklist[2], /full file path.*event type.*SHA-256/);
     assert.doesNotMatch(await reportDetail.textContent(), /inventory\.txt|T1070\.004/);
     await reportDetail.getByRole('button', {name:'Ground Truth View', exact:true}).click();
     assert.match(await reportDetail.textContent(), /deleted.*inventory\.txt.*SHA-256 before/s);
@@ -171,7 +191,9 @@ async function checkFimTechnique(page, url) {
     const exportPath = await reportDetail.getByRole('link', {name:'Download HTML'}).getAttribute('href');
     const html = await page.request.get(new URL(exportPath, url).href);
     assert.equal(html.status(), 200);
-    assert.match(await html.text(), /P12.*File Integrity Monitoring[\s\S]*inventory\.txt/);
+    const htmlText = await html.text();
+    assert.match(htmlText, /P12.*File Integrity Monitoring[\s\S]*inventory\.txt/);
+    for (const step of checklist) assert.ok(htmlText.includes(step));
     const pdfPath = await reportDetail.getByRole('link', {name:'Download PDF'}).getAttribute('href');
     const pdf = await page.request.get(new URL(pdfPath, url).href);
     assert.equal(pdf.status(), 200);

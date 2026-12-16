@@ -16,6 +16,7 @@ import json
 import os
 import runpy
 import signal
+from socket import gethostname
 import subprocess
 import threading
 import tempfile
@@ -460,7 +461,8 @@ def help_page():
 def index():
     return render_template("index.html", lab_mode_enabled=getattr(DEPLOYMENT_CONFIG,"lab_mode",False), master_admin_required=DEPLOYMENT_CONFIG.role == 'master' or getattr(DEPLOYMENT_CONFIG,'lab_mode',False),
                            master_control_available=DEPLOYMENT_CONFIG.role == 'master',
-                           fim_watch_path=str(BASE_DIR / 'data/mrnobody-fim-lab/files'))
+                           fim_hostname=gethostname(), fim_path_separator=os.sep,
+                           fim_watch_path=str((BASE_DIR / 'data').resolve() / 'mrnobody-fim-lab' / 'files'))
 
 
 @app.route('/tools/fim-phase.py', methods=['GET'])
