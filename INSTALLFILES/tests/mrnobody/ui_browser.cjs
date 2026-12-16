@@ -122,8 +122,11 @@ async function checkFullIncident(page, artifacts) {
 
 async function checkFimTechnique(page, url) {
     await page.locator('[data-page="phases"]').click();
+    await page.locator('#techniqueSearch').fill('P12');
+    const card = page.locator('#phaseGrid [data-phase="12"]');
+    await card.click();
     const panel = page.locator('#fimTechnique');
-    await panel.locator('summary').first().click();
+    assert.equal(await panel.getByRole('heading', {name:'P12 · File Integrity Monitoring'}).count(), 1);
     await panel.getByRole('button', {name:'Prepare watched folder'}).click();
     await panel.getByRole('status').getByText(/Folder ready/).waitFor();
     await panel.getByLabel('Test file path').fill('lesson/inventory.txt');
@@ -131,13 +134,15 @@ async function checkFimTechnique(page, url) {
     for (const [action, expected] of [['create','added'], ['modify','modified'], ['delete','deleted']]) {
         await fileAction.selectOption(action);
         const reply = page.waitForResponse(item => item.url().endsWith('/api/techniques/fim'));
-        await panel.getByRole('button', {name:'Run file action'}).click();
+        await panel.getByRole('button', {name:'Run P12'}).click();
         assert.equal((await reply).status(), 200);
         await panel.getByText(/completed on/).waitFor();
         const report = JSON.parse(await panel.getByLabel('Run report').inputValue());
+        assert.equal(report.phase_id, 'P12');
         assert.equal(report.actions[0].event, expected);
         assert.match(report.actions[0].path, /mrnobody-fim-lab[/\\]files[/\\]lesson[/\\]inventory\.txt$/);
     }
+    assert.equal(await card.locator('.phase-status').textContent(), 'Complete');
     const rejected = await page.request.post(url + '/api/techniques/fim', {
         headers: {Origin:'https://other.invalid'}, data: {action:'init', path:''},
     });
@@ -151,7 +156,8 @@ async function checkFimTechnique(page, url) {
     const downloaded = await page.request.get(url + '/tools/fim-phase.py');
     assert.equal(downloaded.status(), 200);
     assert.match(downloaded.headers()['content-disposition'], /attachment.*fim-phase\.py/);
-    await panel.locator('summary').first().click();
+    await page.locator('#techniqueSearch').fill('');
+    await page.locator('#phaseGrid [data-phase="01"]').click();
 }
 
 async function checkStandalonePorts(page, catalogue) {
@@ -428,6 +434,8 @@ async function main() {
         await page.goto(url);
         await page.waitForFunction(()=>document.getElementById('dashboardPhaseCount').textContent !== '—');
         const catalogue=await (await page.request.get(url+'/api/phases')).json();
+        assert.deepEqual(catalogue.local_techniques.map(item => item.id), ['12']);
+        const displayed = [...catalogue.phases, ...catalogue.local_techniques];
         await checkFimTechnique(page, url);
         await checkStandalonePorts(page, catalogue);
         await checkP06(page, catalogue.phases.find(p => p.id === '06'));
@@ -436,12 +444,12 @@ async function main() {
         assert.equal(await page.locator('#masterAgentsTab').isVisible(), false);
         assert.equal(await page.locator('#masterReceiverTab').isVisible(), false);
         assert.deepEqual(await nav.allTextContents().then(a=>a.map(x=>x.trim().replace(/^[^A-Za-z]+/,''))),['Dashboard','Attack Techniques','Scenarios','Scheduler','Reports','MITRE ATT&CK','Settings','Help']);
-        assert.equal(await page.locator('#dashboardPhaseCount').textContent(),String(catalogue.count));
+        assert.equal(await page.locator('#dashboardPhaseCount').textContent(),String(displayed.length));
         await page.locator('[data-page="phases"]').click();
         await page.locator('#phaseGrid .technique-card').first().waitFor();
-        assert.equal(await page.locator('#phaseGrid .technique-card').count(),catalogue.count);
+        assert.equal(await page.locator('#phaseGrid .technique-card').count(),displayed.length);
         assert.deepEqual(catalogue.phases.map(p=>p.id), Array.from({length:11},(_,i)=>String(i+1).padStart(2,'0')));
-        for (const id of ['12','13','14','15','16','17','18']) {
+        for (const id of ['13','14','15','16','17','18']) {
             await page.locator('#techniqueSearch').fill('P'+id);
             assert.equal(await page.locator('#phaseGrid .technique-card').count(),0);
         }
@@ -451,21 +459,21 @@ async function main() {
         assert.ok((await page.locator('#phaseDetail').textContent()).includes(catalogue.phases.find(x=>x.id==='11').education.prerequisites));
         await page.locator('#techniqueSearch').fill('');
         await page.locator('#techniquePlatform').selectOption('Windows');
-        assert.equal(await page.locator('#phaseGrid .technique-card').count(),catalogue.phases.filter(x=>x.education.platforms.includes('Windows')).length);
+        assert.equal(await page.locator('#phaseGrid .technique-card').count(),displayed.filter(x=>x.education.platforms.includes('Windows')).length);
         await page.locator('#techniqueTactic').selectOption('Persistence');
         assert.equal(await page.locator('#phaseGrid .technique-card').count(),catalogue.phases.filter(x=>x.education.platforms.includes('Windows')&&x.education.tactics.includes('Persistence')).length);
         const allTactics = page.locator('#catalogTactics .tactic-count').first();
-        assert.equal(await allTactics.textContent(), `All tactics · ${catalogue.count}`);
+        assert.equal(await allTactics.textContent(), `All tactics · ${displayed.length}`);
         await allTactics.click();
         assert.equal(await page.locator('#techniqueTactic').inputValue(), '');
-        assert.equal(await page.locator('#phaseGrid .technique-card').count(), catalogue.count);
+        assert.equal(await page.locator('#phaseGrid .technique-card').count(), displayed.length);
         assert.ok(await page.locator('#catalogTactics').getByRole('button', {name: /^Collection ·/}).count());
         await page.locator('#techniqueMode').selectOption('Scheduler');
         await page.locator('#techniqueReadiness').selectOption('Installed');
         await page.locator('#techniqueSearch').fill('does-not-exist');
         assert.ok((await page.locator('#phaseGrid').textContent()).includes('No Attack Techniques match'));
         await page.locator('[data-page="mitre"]').click();
-        assert.equal(await page.locator('.mitre-tactic').count(),new Set(catalogue.phases.flatMap(x=>x.education.tactics)).size);
+        assert.equal(await page.locator('.mitre-tactic').count(),new Set(displayed.flatMap(x=>x.education.tactics)).size);
         await page.locator('.mitre-tactic .mapped-technique').first().click();
         assert.equal(await page.locator('#page-phases').isVisible(),true);
         assert.equal(await page.locator('#phaseGrid .phase-selected').count(),1);

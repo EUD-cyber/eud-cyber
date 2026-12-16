@@ -38,6 +38,7 @@ Usage:
   mrnobody run all
   mrnobody run <attack>
   mrnobody run <attack> [options]
+  mrnobody run 12 --action <create|modify|delete> --path <relative-file.txt>
   mrnobody help
 
 Commands:
@@ -60,6 +61,9 @@ Commands:
       Attack may be:
         ID
         alias
+
+  run 12
+      Run a local file integrity action in the MrNobody FIM workspace.
 
 Examples:
 
@@ -181,7 +185,10 @@ cmd_phases() {
         exit 1
     fi
 
-    exec "$RUNNER_SCRIPT" list
+    "$RUNNER_SCRIPT" list
+    if [[ -f "$BASE_DIR/scripts/fim-phase.py" ]]; then
+        printf '\nP12  File Integrity Monitoring (local)\n'
+    fi
 }
 
 
@@ -190,6 +197,14 @@ cmd_phases() {
 # ============================================================
 
 cmd_run() {
+
+    case "${1:-}" in
+        12|P12|p12|fim)
+            shift
+            mkdir -p -- "$BASE_DIR/data"
+            exec python3 "$BASE_DIR/scripts/fim-phase.py" --workspace "$BASE_DIR/data" file "$@"
+            ;;
+    esac
 
     if [[ ! -x "$RUNNER_SCRIPT" ]]; then
 

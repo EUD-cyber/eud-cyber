@@ -797,9 +797,10 @@
 
 
         {% if not master_control_available %}
-        <details class="tactic-overview" id="fimTechnique">
-            <summary>File Integrity Monitoring (FIM)</summary>
-            <p>Generate one file event on this MrNobody VM. Use Wazuh to investigate the event.</p>
+        <template id="fimTechniqueTemplate">
+        <section id="fimTechnique" aria-labelledby="fimTechniqueTitle">
+            <div class="panel-header"><h2 id="fimTechniqueTitle">P12 · File Integrity Monitoring</h2></div>
+            <p class="technique-lead">Generate one file event on this MrNobody VM. Use Wazuh to investigate the event.</p>
             <form id="fimActionForm">
                 <div class="form-grid">
                     <div class="form-group">
@@ -818,7 +819,7 @@
                 <p id="fimPathHint" class="muted">Path relative to <code>{{ fim_watch_path }}</code>. Use Create before modifying or deleting the same file.</p>
                 <p><a id="fimMitre" href="https://attack.mitre.org/techniques/T1565/001/">T1565.001 · Stored Data Manipulation</a></p>
                 <button type="button" class="button" id="fimInit">Prepare watched folder</button>
-                <button type="submit" class="button" id="fimRun">Run file action</button>
+                <button type="submit" class="button" id="fimRun">Run P12</button>
             </form>
             <p id="fimStatus" role="status" aria-live="polite"></p>
             <div id="fimResult" hidden>
@@ -842,7 +843,8 @@
                 </div>
                 <a href="https://github.com/EUD-cyber/eud-cyber/blob/main/INSTALLFILES/TESTFILES/ATTACKER-V2/docs/fim-phases.md">FIM phase guide</a>
             </details>
-        </details>
+        </section>
+        </template>
         {% endif %}
         <div class="catalog-filters" aria-label="Attack Technique filters">
             <label>Search<input id="techniqueSearch" type="search" placeholder="Name, ID, MITRE or description"></label>
@@ -1633,13 +1635,15 @@
      JAVASCRIPT
 ========================================================= -->
 
+{% if not master_control_available %}
+<script src="{{ url_for('static', filename='fim-technique.js') }}"></script>
+{% endif %}
 <script
     src="{{ url_for('static', filename='app.js') }}"
 ></script>
 
 
 <script src="{{ url_for('static', filename='planning.js') }}"></script>
-<script src="{{ url_for('static', filename='fim-technique.js') }}" defer></script>
 </body>
 
 </html>

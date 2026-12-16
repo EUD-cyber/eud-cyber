@@ -11,7 +11,7 @@ individual lab. The next expansion candidates are:
    failures and the evidence available for each run.
 3. Use benign fixtures for Wazuh and Wireshark validation. Correlate a local
    report with endpoint logs, sensor events and a packet capture where available.
-   [Standalone FIM phases](../../TESTFILES/ATTACKER-V2/docs/fim-phases.md) start
+   [P12 File Integrity Monitoring](../../TESTFILES/ATTACKER-V2/docs/fim-phases.md) starts
    with stored data changes and file deletion on Linux and Windows.
    A later student exercise should explain how to configure Wazuh FIM, establish
    the baseline, run the two phases and document the findings in Wazuh.

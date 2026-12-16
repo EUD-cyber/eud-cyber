@@ -93,7 +93,8 @@ class FileIntegrityPhases(unittest.TestCase):
         deleted = json.loads(cli('delete', relative).stdout)
         self.assertEqual('deleted', deleted['actions'][0]['event'])
         self.assertFalse(target.exists())
-        self.assertEqual('FIM-02', deleted['phase_id'])
+        self.assertEqual('P12', deleted['phase_id'])
+        self.assertEqual(['T1070.004'], deleted['mitre_attack'])
 
         ordinary = self.lab.files / 'ordinary.txt'
         ordinary.write_text('leave me alone', encoding='utf-8')
@@ -102,6 +103,26 @@ class FileIntegrityPhases(unittest.TestCase):
         for path in ('../outside.txt', '/outside.txt', 'C:\\outside.txt', 'CON.txt', 'file.txt:ads'):
             self.assertNotEqual(cli('create', path).returncode, 0, path)
         self.assertEqual('leave me alone', ordinary.read_text(encoding='utf-8'))
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Installed mrnobody CLI is a Linux shell command')
+    def test_installed_run_p12_dispatches_local_action_with_parameters(self):
+        scripts = self.home / 'scripts'
+        scripts.mkdir()
+        for name in ('mrnobody', 'fim-phase.py'):
+            source = SCRIPT.with_name(name).read_text(encoding='utf-8')
+            (scripts / name).write_text(source, encoding='utf-8', newline='\n')
+        run = ['bash', str(scripts / 'mrnobody'), 'run', '12']
+        env = dict(os.environ, NORDIC_BASE_DIR=str(self.home))
+        result = subprocess.run(run + ['--action', 'create', '--path', 'from-wrapper.txt'],
+                                env=env, text=True, capture_output=True, timeout=15, check=True)
+        report = json.loads(result.stdout)
+        self.assertEqual('P12', report['phase_id'])
+        self.assertEqual('added', report['actions'][0]['event'])
+        self.assertTrue((self.home / 'data/mrnobody-fim-lab/files/from-wrapper.txt').is_file())
+        rejected = subprocess.run(run + ['--action', 'delete', '--path', 'from-wrapper.txt', '--target', 'lab-host'],
+                                  env=env, text=True, capture_output=True, timeout=15)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertTrue((self.home / 'data/mrnobody-fim-lab/files/from-wrapper.txt').is_file())
 
 
 if __name__ == '__main__':

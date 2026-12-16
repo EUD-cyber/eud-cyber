@@ -1,6 +1,7 @@
-# MrNobody Standalone file integrity phases
+# P12 · File Integrity Monitoring
 
-Open **Attack Techniques → File Integrity Monitoring (FIM)**. Choose **Create**,
+Open the **P12 · File Integrity Monitoring** card under **Attack Techniques**.
+Choose **Create**,
 **Modify** or **Delete** and enter a relative test file path such as
 `lesson/inventory.txt`. Use **Prepare watched folder** before configuring Wazuh.
 The form runs on the MrNobody VM, and the watched directory shown under its path
@@ -8,10 +9,10 @@ field is `/opt/nordic-attack/data/mrnobody-fim-lab/files` on a default install.
 Use the **CLI** section to download the same script and run it on a separate
 Windows or Linux endpoint with Python 3.10 or later.
 
-| Phase | Synthetic activity | Evidence in Wazuh | MITRE ATT&CK context |
+| P12 action | Synthetic activity | Evidence in Wazuh | MITRE ATT&CK context |
 |---|---|---|---|
-| FIM-01 | Create a test file or modify one previously created through the FIM technique | Added or modified event with SHA-256 values | [T1565.001 Stored Data Manipulation](https://attack.mitre.org/techniques/T1565/001/) |
-| FIM-02 | Delete a file previously created through the FIM technique | Deleted event with the previous SHA-256 value | [T1070.004 File Deletion](https://attack.mitre.org/techniques/T1070/004/) |
+| Create / Modify | Create a test file or modify one previously created through P12 | Added or modified event with SHA-256 values | [T1565.001 Stored Data Manipulation](https://attack.mitre.org/techniques/T1565/001/) |
+| Delete | Delete a file previously created through P12 | Deleted event with the previous SHA-256 value | [T1070.004 File Deletion](https://attack.mitre.org/techniques/T1070/004/) |
 
 ATT&CK describes the behavior these fixtures represent. A file alert alone
 does not establish attacker intent or identify the user or process responsible.
@@ -21,6 +22,13 @@ the file after the exercise. Existing files and externally changed test files
 are protected. Each action returns its own run ID and preserves the report.
 
 ## Run a phase locally
+
+On the MrNobody VM, use the installed CLI to target the same workspace as the
+GUI. Run under the account that owns that workspace:
+
+```bash
+sudo mrnobody run 12 --action create --path 'lesson/inventory.txt'
+```
 
 From the folder containing `fim-phase.py`, use `python3` on Linux or `py -3` in
 Windows PowerShell. With the default workspace, `init` prints the watched
@@ -45,7 +53,8 @@ ran successfully. If the process was forcibly killed, confirm that the PID
 inside the `.lock` is inactive before removing the stale lock.
 
 Existing scripts using `prepare`, `run` and `cleanup` for older generated
-FIM-01 and FIM-02 fixtures can continue using those subcommands.
+FIM-01 and FIM-02 fixtures can continue using those subcommands. The `file`
+subcommand records new runs as P12 and includes the actual action.
 
 ## Scenario integration contract
 
