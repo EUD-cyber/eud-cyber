@@ -21,7 +21,7 @@ import threading
 import tempfile
 from pathlib import Path
 
-from flask import Flask, Response, abort, jsonify, render_template, request, send_file
+from flask import Flask, Response, jsonify, render_template, request, send_file
 
 from reports import list_reports, load_report, read_metadata
 from report_exports import VIEWS, export_html, export_pdf
@@ -463,19 +463,19 @@ def index():
                            fim_watch_path=str(BASE_DIR / 'data/mrnobody-fim-lab/files'))
 
 
-@app.get('/tools/fim-phase.py')
+@app.route('/tools/fim-phase.py', methods=['GET'])
 def fim_script():
     script = SCRIPT_DIR / 'fim-phase.py'
     if DEPLOYMENT_CONFIG.role == 'master' or not script.is_file():
-        abort(404)
+        return jsonify(message='FIM script unavailable.'), 404
     return send_file(script, as_attachment=True, download_name='fim-phase.py',
                      mimetype='application/octet-stream')
 
 
-@app.post('/api/techniques/fim')
+@app.route('/api/techniques/fim', methods=['POST'])
 def fim_file_action():
     if DEPLOYMENT_CONFIG.role == 'master':
-        abort(404)
+        return jsonify(message='FIM runs on the monitored endpoint.'), 404
     proxied_https = (request.remote_addr in {'127.0.0.1', '::1'}
                      and request.headers.get('X-Forwarded-Proto') == 'https')
     scheme = 'https' if request.is_secure or proxied_https else 'http'

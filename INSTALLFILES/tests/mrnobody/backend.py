@@ -35,6 +35,7 @@ fake_flask.Flask = FakeFlask
 fake_flask.Response = Mock()
 fake_flask.jsonify = lambda data: data
 fake_flask.render_template = Mock()
+fake_flask.send_file = Mock()
 fake_flask.request = request
 source = Path(__file__).resolve().parents[2] / "TESTFILES/ATTACKER-V2/web/app.py"
 sys.path.insert(0, str(source.parent))
