@@ -639,10 +639,27 @@ def api_phases():
         key=lambda item: int(item["id"])
     )
 
+    local_techniques = []
+    if DEPLOYMENT_CONFIG.role != 'master' and (SCRIPT_DIR / 'fim-phase.py').is_file():
+        local_techniques.append({
+            'id': '12',
+            'name': 'File Integrity Monitoring',
+            'execution_kind': 'local_fim',
+            'education': {
+                'description': 'Create, modify or delete a synthetic test file for Wazuh FIM.',
+                'platforms': ['Linux', 'Windows'],
+                'supported_modes': ['Standalone'],
+                'readiness': 'Installed',
+                'tactics': ['Impact', 'Stealth'],
+            },
+            'mitre': {'techniques': ['T1565.001', 'T1070.004']},
+        })
+
     return jsonify(
         {
             "count": len(phases),
             "phases": phases,
+            "local_techniques": local_techniques,
         }
     )
 

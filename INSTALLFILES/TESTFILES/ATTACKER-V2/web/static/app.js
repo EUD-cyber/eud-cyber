@@ -557,13 +557,14 @@ const MrnUI = (() => {
             (e.platforms || []).forEach(p => badge(badges, p));
             node(info, 'span', e.description || 'Description not yet documented.', 'tech-description');
             node(info, 'span', e.readiness || 'Unknown', 'readiness-label');
-            const state = executionStatuses[item.id];
+            const state = item.execution_kind === 'local_fim' ? window.mrnFimTechniqueStatus?.() : executionStatuses[item.id];
             const label = {running:'Running',complete:'Complete',failed:'Failed',skipped:'Skipped',disabled:'Skipped',partial:'Partial',interrupted:'Interrupted'}[state] || 'Not run';
             node(card, 'span', label, 'phase-status');
             if (['running','complete','failed','skipped','partial','interrupted'].includes(state)) card.classList.add(`phase-${state}`);
         });
         root.scrollTop = scroll;
     }
+    window.addEventListener?.('mrn-fim-status', renderList);
     function applyTactic(tactic) {
         for (const key of Object.keys(filters)) if (byId(key)) byId(key).value = '';
         if (byId('techniqueSearch')) byId('techniqueSearch').value = '';
@@ -615,7 +616,7 @@ const MrnUI = (() => {
             const previous = reportFilter.value;
             // Keep historical IDs even when their runtime script is no longer installed.
             const entries = new Map(REPORT_PHASES);
-            techniques.forEach(item => entries.set(item.id,item.name));
+            techniques.filter(item => item.execution_kind !== 'local_fim').forEach(item => entries.set(item.id,item.name));
             reportFilter.replaceChildren(); node(reportFilter,'option','All Attack Techniques').value = '';
             [...entries].sort(([a],[b])=>a.localeCompare(b)).forEach(([id,name])=>{node(reportFilter,'option',`P${id} · ${name}`).value=id;});
             reportFilter.value = previous;
@@ -1030,8 +1031,7 @@ async function loadPhases() {
                 "/api/phases"
             );
 
-        const phases =
-            data.phases || [];
+        const phases = [...(data.phases || []), ...(data.local_techniques || [])];
 
         renderPhases(
             phases
@@ -1793,6 +1793,11 @@ function renderPhaseDetail(phase, remoteAgent = null) {
     phaseDetail.classList.remove(
         "hidden"
     );
+
+    if (phase.execution_kind === 'local_fim') {
+        if (!remoteAgent) window.showMrnFimTechnique?.(phaseDetail);
+        return;
+    }
 
 
     const header =

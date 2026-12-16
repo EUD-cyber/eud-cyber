@@ -1,19 +1,29 @@
 "use strict";
 
 (() => {
-    const form = document.getElementById('fimActionForm');
-    if (!form) return;
+    const panel = document.getElementById('fimTechniqueTemplate')?.content.firstElementChild;
+    if (!panel) return;
+    window.showMrnFimTechnique = container => container.replaceChildren(panel);
+    let lastStatus = '';
+    window.mrnFimTechniqueStatus = () => lastStatus;
 
-    const action = document.getElementById('fimAction');
-    const path = document.getElementById('fimPath');
-    const os = document.getElementById('fimCliOS');
-    const command = document.getElementById('fimCliCommand');
-    const mitre = document.getElementById('fimMitre');
-    const status = document.getElementById('fimStatus');
-    const run = document.getElementById('fimRun');
-    const init = document.getElementById('fimInit');
-    const report = document.getElementById('fimReport');
-    const resultPanel = document.getElementById('fimResult');
+    const byId = id => panel.querySelector(`#${id}`);
+    const form = byId('fimActionForm');
+    const action = byId('fimAction');
+    const path = byId('fimPath');
+    const os = byId('fimCliOS');
+    const command = byId('fimCliCommand');
+    const mitre = byId('fimMitre');
+    const status = byId('fimStatus');
+    const run = byId('fimRun');
+    const init = byId('fimInit');
+    const report = byId('fimReport');
+    const resultPanel = byId('fimResult');
+
+    function setRunStatus(value) {
+        lastStatus = value;
+        window.dispatchEvent(new Event('mrn-fim-status'));
+    }
 
     function updateCommand() {
         const deleting = action.value === 'delete';
@@ -43,6 +53,7 @@
         resultPanel.hidden = true;
         report.value = '';
         status.textContent = 'Running on this MrNobody VM…';
+        if (actionName !== 'init') setRunStatus('running');
         try {
             const response = await window.mrnFetch('/api/techniques/fim', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -56,8 +67,10 @@
                 report.value = JSON.stringify(result, null, 2);
                 resultPanel.hidden = false;
                 status.textContent = `${result.phase_id} completed on ${result.endpoint}. Run ID ${result.run_id}.`;
+                setRunStatus('complete');
             }
         } catch (error) {
+            if (actionName !== 'init') setRunStatus('failed');
             status.textContent = error.message;
         } finally {
             run.disabled = init.disabled = false;

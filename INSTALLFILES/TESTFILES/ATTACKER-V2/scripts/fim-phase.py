@@ -124,13 +124,12 @@ class Workspace:
                 before = self.previous_file(path)
 
             run_id = uuid4().hex
-            phase = 'FIM-02' if operation == 'delete' else 'FIM-01'
-            name, technique, _ = PHASES[phase]
+            technique = 'T1070.004' if operation == 'delete' else 'T1565.001'
             started_at = now()
             action = dict(event=OPERATIONS[operation], path=str(path), timestamp=started_at)
             if before is not None:
                 action['sha256_before'] = digest(before)
-            state = dict(schema_version=1, phase_id=phase, run_id=run_id, name=name,
+            state = dict(schema_version=1, phase_id='P12', run_id=run_id, name='File Integrity Monitoring',
                          mitre_attack=[technique], endpoint=socket.gethostname(),
                          status='running', started_at=started_at, actions=[])
             self.save(state)
@@ -165,7 +164,7 @@ class Workspace:
         target = self.state_path(run_id)
         checked(target)
         state = json.loads(target.read_text(encoding='utf-8'))
-        if state['run_id'] != run_id or state['phase_id'] not in PHASES:
+        if state['run_id'] != run_id or (state['phase_id'] != 'P12' and state['phase_id'] not in PHASES):
             raise ValueError('Phase state does not match the run.')
         return state
 
@@ -242,6 +241,8 @@ class Workspace:
     def cleanup(self, run_id):
         with self.lock(run_id):
             state = self.load(run_id)
+            if state['phase_id'] == 'P12':
+                raise ValueError('Use file --action delete --path with the original P12 path.')
             for event in PHASES[state['phase_id']][2]:
                 path = self.path(run_id, event)
                 if os.path.lexists(path):
