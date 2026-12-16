@@ -120,6 +120,40 @@ async function checkFullIncident(page, artifacts) {
     }
 }
 
+async function checkFimTechnique(page, url) {
+    await page.locator('[data-page="phases"]').click();
+    const panel = page.locator('#fimTechnique');
+    await panel.locator('summary').first().click();
+    await panel.getByRole('button', {name:'Prepare watched folder'}).click();
+    await panel.getByRole('status').getByText(/Folder ready/).waitFor();
+    await panel.getByLabel('Test file path').fill('lesson/inventory.txt');
+    const fileAction = panel.getByLabel('File action', {exact:true});
+    for (const [action, expected] of [['create','added'], ['modify','modified'], ['delete','deleted']]) {
+        await fileAction.selectOption(action);
+        const reply = page.waitForResponse(item => item.url().endsWith('/api/techniques/fim'));
+        await panel.getByRole('button', {name:'Run file action'}).click();
+        assert.equal((await reply).status(), 200);
+        await panel.getByText(/completed on/).waitFor();
+        const report = JSON.parse(await panel.getByLabel('Run report').inputValue());
+        assert.equal(report.actions[0].event, expected);
+        assert.match(report.actions[0].path, /mrnobody-fim-lab[/\\]files[/\\]lesson[/\\]inventory\.txt$/);
+    }
+    const rejected = await page.request.post(url + '/api/techniques/fim', {
+        headers: {Origin:'https://other.invalid'}, data: {action:'init', path:''},
+    });
+    assert.equal(rejected.status(), 403);
+    await panel.getByText('Run from the CLI on Linux or Windows').click();
+    await panel.getByLabel('Endpoint', {exact:true}).selectOption('windows');
+    assert.equal(await panel.getByLabel('Command for the selected action').inputValue(),
+        "py -3 fim-phase.py file --action delete --path 'lesson/inventory.txt'");
+    await panel.getByLabel('Test file path').fill('../outside.txt');
+    assert.equal(await panel.getByLabel('Command for the selected action').inputValue(), '');
+    const downloaded = await page.request.get(url + '/tools/fim-phase.py');
+    assert.equal(downloaded.status(), 200);
+    assert.match(downloaded.headers()['content-disposition'], /attachment.*fim-phase\.py/);
+    await panel.locator('summary').first().click();
+}
+
 async function checkStandalonePorts(page, catalogue) {
     await page.locator('[data-page="phases"]').click();
     const defaults = {ssh:'22', rdp:'3389', winrm:'5985', 'winrm-http':'5985', 'winrm-https':'5986'};
@@ -394,6 +428,7 @@ async function main() {
         await page.goto(url);
         await page.waitForFunction(()=>document.getElementById('dashboardPhaseCount').textContent !== '—');
         const catalogue=await (await page.request.get(url+'/api/phases')).json();
+        await checkFimTechnique(page, url);
         await checkStandalonePorts(page, catalogue);
         await checkP06(page, catalogue.phases.find(p => p.id === '06'));
         await checkP09(page, catalogue.phases.find(p => p.id === '09'));

@@ -14,13 +14,14 @@ from master_admin import install_admin_auth
 from scenario_model import needs_password, technique_metadata, profile as scenario_profile, preset_cards
 import json
 import os
+import runpy
 import signal
 import subprocess
 import threading
 import tempfile
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request, send_file
 
 from reports import list_reports, load_report, read_metadata
 from report_exports import VIEWS, export_html, export_pdf
@@ -458,7 +459,50 @@ def help_page():
 @app.route("/")
 def index():
     return render_template("index.html", lab_mode_enabled=getattr(DEPLOYMENT_CONFIG,"lab_mode",False), master_admin_required=DEPLOYMENT_CONFIG.role == 'master' or getattr(DEPLOYMENT_CONFIG,'lab_mode',False),
-                           master_control_available=DEPLOYMENT_CONFIG.role == 'master')
+                           master_control_available=DEPLOYMENT_CONFIG.role == 'master',
+                           fim_watch_path=str(BASE_DIR / 'data/mrnobody-fim-lab/files'))
+
+
+@app.route('/tools/fim-phase.py', methods=['GET'])
+def fim_script():
+    script = SCRIPT_DIR / 'fim-phase.py'
+    if DEPLOYMENT_CONFIG.role == 'master' or not script.is_file():
+        return jsonify(message='FIM script unavailable.'), 404
+    return send_file(script, as_attachment=True, download_name='fim-phase.py',
+                     mimetype='application/octet-stream')
+
+
+@app.route('/api/techniques/fim', methods=['POST'])
+def fim_file_action():
+    if DEPLOYMENT_CONFIG.role == 'master':
+        return jsonify(message='FIM runs on the monitored endpoint.'), 404
+    proxied_https = (request.remote_addr in {'127.0.0.1', '::1'}
+                     and request.headers.get('X-Forwarded-Proto') == 'https')
+    scheme = 'https' if request.is_secure or proxied_https else 'http'
+    if request.headers.get('Origin') != f'{scheme}://{request.host}':
+        return jsonify(message='Use this form from the MrNobody portal.'), 403
+    if request.content_length is None or request.content_length > 1024:
+        return jsonify(message='FIM requests are limited to 1024 bytes.'), 413
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or set(body) != {'action', 'path'}:
+        return jsonify(message='Choose an action and enter a test file path.'), 400
+    try:
+        module = runpy.run_path(str(SCRIPT_DIR / 'fim-phase.py'))
+        data = BASE_DIR / 'data'
+        data.mkdir(mode=0o700, exist_ok=True)
+        module['checked'](data, directory=True)
+        workspace = module['Workspace'](data)
+        if body == {'action': 'init', 'path': ''}:
+            return jsonify(watch_path=str(workspace.files))
+        result = workspace.operate(body['action'], body['path'], report_limit=512)
+    except ValueError as error:
+        return jsonify(message=str(error)), 400
+    except FileNotFoundError:
+        return jsonify(message='Create the FIM test file on this machine first.'), 404
+    except OSError:
+        app.logger.exception('Local FIM file action failed')
+        return jsonify(message='The local FIM workspace is unavailable.'), 500
+    return jsonify(result)
 
 
 # ============================================================

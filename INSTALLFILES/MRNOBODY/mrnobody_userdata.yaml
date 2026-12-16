@@ -367,6 +367,10 @@ write_files:
           "$INSTALL_DIR/web/static/planning.js"
 
       download_file \
+          "web/static/fim-technique.js" \
+          "$INSTALL_DIR/web/static/fim-technique.js"
+
+      download_file \
           "web/deployment_config.py" \
           "$INSTALL_DIR/web/deployment_config.py"
 
