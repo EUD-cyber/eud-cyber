@@ -105,6 +105,20 @@ class Exports(unittest.TestCase):
         pdf = PdfReader(BytesIO(self.get("/export/pdf").data))
         self.assertIn("Standalone phase 03", "\n".join(p.extract_text() for p in pdf.pages))
 
+    def test_p12_investigation_pdf_lists_manual_wazuh_evidence(self):
+        with patch.object(web, "SCRIPT_DIR", ROOT / "TESTFILES/ATTACKER-V2/scripts"):
+            run = self.client.post("/api/techniques/fim", headers={"Origin": "http://localhost"},
+                                   json={"action": "create", "path": "lesson/export-fixture.txt"})
+        self.assertEqual(run.status_code, 200)
+        response = self.client.get(f"/api/reports/MRN-P12-{run.json['run_id']}/export/pdf")
+        self.assertEqual(response.status_code, 200)
+        reader = PdfReader(BytesIO(response.data))
+        content = " ".join(" ".join(page.extract_text().split()) for page in reader.pages)
+        for expected in ["Find in Wazuh", "Wazuh agent name or ID", "alert timestamp",
+                         "rule ID and description", "full file path", "event type", "SHA-256 values"]:
+            self.assertIn(expected, content)
+        self.assertNotIn("export-fixture.txt", content)
+
     def test_historical_minimal_raw_and_immutability(self):
         self.report = {"schema_version": 1, "incident": {"id": "H3-historical"}, "phases": []}
         self.write()

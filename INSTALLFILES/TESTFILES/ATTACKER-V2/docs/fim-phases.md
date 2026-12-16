@@ -4,8 +4,9 @@ Open the **P12 · File Integrity Monitoring** card under **Attack Techniques**.
 Choose **Create**,
 **Modify** or **Delete** and enter a relative test file path such as
 `lesson/inventory.txt`. Use **Prepare watched folder** before configuring Wazuh.
-The form runs on the MrNobody VM, and the watched directory shown under its path
-field is `/opt/nordic-attack/data/mrnobody-fim-lab/files` on a default install.
+Check **Machine running P12** and **Full file path** before selecting **Run P12**.
+The form runs on the MrNobody VM. The default watched directory is
+`/opt/nordic-attack/data/mrnobody-fim-lab/files`.
 Use the **CLI** section to download the same script and run it on a separate
 Windows or Linux endpoint with Python 3.10 or later.
 
@@ -54,10 +55,13 @@ inside the `.lock` is inactive before removing the stale lock.
 
 Open **Reports** and filter for **P12 · File Integrity Monitoring** to review
 runs recorded in the MrNobody VM's shared P12 workspace. **Open in Reports** on
-the P12 card opens the selected run. The Investigation View shows the endpoint
-and time window. Ground Truth View shows the path, file operation and available
-hashes. HTML and PDF exports follow the selected view. External endpoint CLI
-runs retain their JSON evidence on the endpoint.
+the P12 card opens the selected run. Use the **Find in Wazuh** checklist to
+record the agent name or ID, alert timestamp, rule ID and description, full file
+path, event type and available SHA-256 values from the alert. Ground Truth View
+shows the local path, operation and hashes for comparison. HTML and PDF exports
+follow the selected view. External endpoint CLI runs retain their JSON evidence
+on the endpoint.
+[Wazuh FIM use cases and findings](https://documentation.wazuh.com/current/getting-started/use-cases/file-integrity.html).
 
 Existing scripts using `prepare`, `run` and `cleanup` for older generated
 FIM-01 and FIM-02 fixtures can continue using those subcommands. The `file`

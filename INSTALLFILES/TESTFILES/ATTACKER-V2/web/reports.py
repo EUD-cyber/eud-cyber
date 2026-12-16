@@ -496,6 +496,12 @@ def add_analysis(report):
 
 INCIDENT_ID = re.compile(r"(?:MRN|H3)-[A-Za-z0-9][A-Za-z0-9_-]{0,100}\Z")
 FIM_REPORT_ID = re.compile(r'MRN-P12-([0-9a-f]{32})\Z')
+FIM_INVESTIGATION_STEPS = (
+    'Find the File Integrity Monitoring event in Wazuh using the endpoint and UTC run times above.',
+    'Record the Wazuh agent name or ID, the alert timestamp with its time zone, and the rule ID and description.',
+    'Record the full file path, the event type (added, modified or deleted), and any SHA-256 values shown before and after the change.',
+    'Save the alert details as evidence. If you find no match, record the agent and time range you searched.',
+)
 PHASE_ORDER = ("01", "02", "15", "03", "08", "09", "10", "11", "12", "13", "14", "18", "16", "04", "17", "05", "06", "07")
 STATE_FILES = {
     "networks": ("networks.json", "NORDIC_NETWORK_STATE"),
@@ -831,7 +837,7 @@ def fim_report(directory, incident_id, run_id):
                          started=started, ended=ended, status=status),
         'phases': [dict(id='P12', name='File Integrity Monitoring', status='success' if status == 'complete' else 'failure',
                         started=started, ended=ended, mitre={'techniques': techniques})],
-        'file_integrity': dict(endpoint=host, actions=actions),
+        'file_integrity': dict(endpoint=host, actions=actions, investigation_steps=list(FIM_INVESTIGATION_STEPS)),
     }
 
 

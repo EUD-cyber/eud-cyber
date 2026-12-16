@@ -4251,9 +4251,9 @@ function renderFimReport(detail, report, groundTruth) {
     reportTable(detail, ['Field', 'Recorded value'], [
         ['Endpoint', fim.endpoint], ['Started (UTC)', incident.started], ['Finished (UTC)', incident.ended],
     ]);
-    reportNode('h3', 'Wazuh investigation', detail);
-    reportNode('p', 'Find the File Integrity Monitoring event by agent and time. Record its event type, file path, rule and available hashes.', detail);
-    reportNode('p', 'This report records the local run. Confirm the matching alert in Wazuh.', detail).className = 'muted';
+    reportNode('h3', 'Find in Wazuh', detail);
+    const steps = reportNode('ol', null, detail);
+    for (const step of reportArray(fim.investigation_steps)) reportNode('li', step, steps);
     if (groundTruth) {
         reportNode('h3', 'Recorded file activity', detail);
         for (const action of reportArray(fim.actions)) {

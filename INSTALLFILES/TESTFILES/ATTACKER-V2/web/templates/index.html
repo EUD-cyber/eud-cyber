@@ -798,7 +798,8 @@
 
         {% if not master_control_available %}
         <template id="fimTechniqueTemplate">
-        <section id="fimTechnique" aria-label="P12 local file actions">
+        <section id="fimTechnique" aria-label="P12 local file actions"
+                 data-watch-path="{{ fim_watch_path }}" data-path-separator="{{ fim_path_separator }}">
             <form id="fimActionForm">
                 <div class="form-grid">
                     <div class="form-group">
@@ -814,10 +815,14 @@
                         <input id="fimPath" required maxlength="160" placeholder="lesson/inventory.txt" autocomplete="off" aria-describedby="fimPathHint">
                     </div>
                 </div>
-                <p id="fimPathHint" class="muted">Path relative to <code>{{ fim_watch_path }}</code>. Use Create before modifying or deleting the same file.</p>
+                <p id="fimPathHint" class="muted">Enter a relative .txt path. Use Create before modifying or deleting the same file.</p>
+                <dl class="overview-fields">
+                    <dt>Machine running P12</dt><dd id="fimMachine">{{ fim_hostname }}</dd>
+                    <dt>Full file path</dt><dd><code id="fimFullPath">Enter a valid test file path</code></dd>
+                </dl>
                 <p><a id="fimMitre" href="https://attack.mitre.org/techniques/T1565/001/">T1565.001 · Stored Data Manipulation</a></p>
                 <button type="button" class="button" id="fimInit">Prepare watched folder</button>
-                <button type="submit" class="button" id="fimRun">Run P12</button>
+                <button type="submit" class="button" id="fimRun" disabled>Run P12</button>
             </form>
             <p id="fimStatus" role="status" aria-live="polite"></p>
             <div id="fimResult" hidden>
