@@ -616,18 +616,19 @@ const MrnUI = (() => {
             const previous = reportFilter.value;
             // Keep historical IDs even when their runtime script is no longer installed.
             const entries = new Map(REPORT_PHASES);
-            techniques.filter(item => item.execution_kind !== 'local_fim').forEach(item => entries.set(item.id,item.name));
+            techniques.forEach(item => entries.set(item.execution_kind === 'local_fim' ? 'P12' : item.id, item.name));
             reportFilter.replaceChildren(); node(reportFilter,'option','All Attack Techniques').value = '';
-            [...entries].sort(([a],[b])=>a.localeCompare(b)).forEach(([id,name])=>{node(reportFilter,'option',`P${id} · ${name}`).value=id;});
+            [...entries].sort(([a],[b])=>a.localeCompare(b)).forEach(([id,name])=>{node(reportFilter,'option',`${phaseCode(id)} · ${name}`).value=id;});
             reportFilter.value = previous;
         }
     }
     function detail(parent, item) {
         const e = education(item);
+        const localFim = item.execution_kind === 'local_fim';
         node(parent,'p',e.description || 'Description not yet documented.','technique-lead');
         const badges = node(parent,'div',undefined,'tech-badges');
         badge(badges,e.readiness || 'Unknown'); tactics(item).forEach(t=>badge(badges,t,'tactic')); (e.platforms || []).forEach(p=>badge(badges,p));
-        node(parent,'p','Installed describes registry availability. Target readiness is checked at execution time.','muted');
+        if (!localFim) node(parent,'p','Installed describes registry availability. Target readiness is checked at execution time.','muted');
         const grid = node(parent,'div',undefined,'technique-sections');
         const section = (title,text) => {const s=node(grid,'section',undefined,'technique-section'); node(s,'h3',title); if(text)node(s,'p',text); return s;};
         section('What does it do?', e.description || 'Not yet documented.');
@@ -645,14 +646,14 @@ const MrnUI = (() => {
         pair('Platform',(e.platforms || []).join(' · '));pair('Target type',e.target_type);
         pair('Prerequisites',e.prerequisites);
         pair('Auto dependencies',(e.dependencies || []).map(id=>'P'+id).join(' → ') || 'None declared');
-        pair('Runtime state',(item.campaign_state || []).join(' · ') || 'None declared');
-        pair('Required fixed-target fields',(e.required_fields || []).map(key=>e.configuration?.[key]?.label || phaseFieldLabel(key)).join(' · ') || 'None declared');
+        pair('Runtime state',e.runtime_state || (item.campaign_state || []).join(' · ') || 'None declared');
+        pair(localFim ? 'Required fields' : 'Required fixed-target fields',(e.required_fields || []).map(key=>e.configuration?.[key]?.label || phaseFieldLabel(key)).join(' · ') || 'None declared');
         pair('Cleanup / restore',e.cleanup);
-        node(execution,'p','Optional techniques can be skipped by Full Incident when their inputs or prerequisites are absent.','muted');
-        const related=techniques.filter(t=>t.id!==item.id && ((e.dependencies || []).includes(t.id) || tactics(t).some(x=>tactics(item).includes(x))));
+        if (!localFim) node(execution,'p','Optional techniques can be skipped by Full Incident when their inputs or prerequisites are absent.','muted');
+        const related=techniques.filter(t=>!localFim && t.id!==item.id && ((e.dependencies || []).includes(t.id) || tactics(t).some(x=>tactics(item).includes(x))));
         if(related.length){const group=section('Related Attack Techniques');related.forEach(t=>action(group,`P${t.id} · ${t.name}`,()=>select(t,true),'mapped-technique'));}
         node(parent,'h3','Standalone configuration');
-        node(parent,'p','Runtime credentials are used only for this execution. Review prerequisites and cleanup behavior before running.','muted');
+        if (!localFim) node(parent,'p','Runtime credentials are used only for this execution. Review prerequisites and cleanup behavior before running.','muted');
     }
     const setText = (id,text) => {const el=byId(id);if(el)el.textContent=text;};
     async function get(url) {const response=await fetch(url);if(!response.ok)throw new Error('Unavailable');return response.json();}
@@ -1794,12 +1795,6 @@ function renderPhaseDetail(phase, remoteAgent = null) {
         "hidden"
     );
 
-    if (phase.execution_kind === 'local_fim') {
-        if (!remoteAgent) window.showMrnFimTechnique?.(phaseDetail);
-        return;
-    }
-
-
     const header =
         document.createElement("div");
 
@@ -1838,6 +1833,10 @@ function renderPhaseDetail(phase, remoteAgent = null) {
 
     phaseDetail.appendChild(header);
     MrnUI.detail(phaseDetail, phase);
+    if (phase.execution_kind === 'local_fim') {
+        if (!remoteAgent) window.showMrnFimTechnique?.(phaseDetail);
+        return;
+    }
     if (remoteAgent) {
         const scope = document.createElement('p');
         scope.id = 'remotePhaseScope';
@@ -3959,6 +3958,7 @@ function reportType(report) {
 const REPORT_PHASES = [
     ["01", "Discovery"], ["02", "Web"], ["03", "Initial Access"], ["08", "Credential Access"], ["09", "AD Privilege Escalation"], ["10", "Custom Remote Command"], ["11", "Persistence"], ["04", "Internal Discovery"], ["05", "Staging"], ["06", "Exfiltration"], ["07", "Impact"]
 ];
+function phaseCode(id) { return String(id).startsWith('P') ? id : `P${id}`; }
 const reportArray = value => Array.isArray(value) ? value : [];
 let reportHistory = [];
 const reportCache = new Map();
@@ -4123,7 +4123,7 @@ async function filterReports() {
         const row = reportNode("tr", null, table);
         const identity = reportNode("td", report.id, row);
         if (report.scenario_name || report.scenario) reportNode("small", report.scenario_name || report.scenario, identity).className = "report-list-meta";
-        if (report.techniques?.length) reportNode("small", report.techniques.map(t => `P${t.id} · ${t.name}`).join(" → "), identity).className = "report-list-meta";
+        if (report.techniques?.length) reportNode("small", report.techniques.map(t => `${phaseCode(t.id)} · ${t.name}`).join(" → "), identity).className = "report-list-meta";
         [reportType(report), report.status, report.started, report.summary?.hosts, report.summary?.compromised]
             .forEach(value => reportNode("td", value ?? "Unavailable", row));
         const button = reportNode("button", "Open report", reportNode("td", null, row));
@@ -4242,6 +4242,34 @@ function renderReportPhase(parent, phase, groundTruth = true) {
             [e.protocol, e.method].filter(Boolean).join(" / "), e.outcome, e.message]));
 }
 
+function renderFimReport(detail, report, groundTruth) {
+    const incident = report.incident;
+    const fim = report.file_integrity;
+    reportNode('h2', 'P12 · File Integrity Monitoring', detail);
+    reportNode('p', incident.id, detail);
+    reportBadge(detail, incident.status);
+    reportTable(detail, ['Field', 'Recorded value'], [
+        ['Endpoint', fim.endpoint], ['Started (UTC)', incident.started], ['Finished (UTC)', incident.ended],
+    ]);
+    reportNode('h3', 'Wazuh investigation', detail);
+    reportNode('p', 'Find the File Integrity Monitoring event by agent and time. Record its event type, file path, rule and available hashes.', detail);
+    reportNode('p', 'This report records the local run. Confirm the matching alert in Wazuh.', detail).className = 'muted';
+    if (groundTruth) {
+        reportNode('h3', 'Recorded file activity', detail);
+        for (const action of reportArray(fim.actions)) {
+            reportTable(detail, ['Field', 'Recorded value'], [
+                ['Event', action.event], ['Path', action.path], ['Timestamp (UTC)', action.timestamp],
+                ['SHA-256 before', action.sha256_before || '—'], ['SHA-256 after', action.sha256_after || '—'],
+            ]);
+        }
+        if (!reportArray(fim.actions).length) reportNode('p', 'No completed file action was recorded for this run.', detail);
+        reportNode('h3', 'MITRE ATT&CK', detail);
+        reportMitre(detail, reportTechniques(report));
+    } else {
+        reportNode('p', 'Use Ground Truth View to compare the recorded file action and hashes after investigating.', detail);
+    }
+}
+
 function renderReport(detail, report, id, mode = "investigation", selectedPhase = null) {
     const groundTruth = mode === "ground-truth";
     const controls = reportNode("div", null, detail);
@@ -4263,6 +4291,10 @@ function renderReport(detail, report, id, mode = "investigation", selectedPhase 
         const link = reportNode("a", label, exports);
         link.href = `/api/reports/${encodeURIComponent(id)}${suffix}`;
         if (label === "Open raw JSON") { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+    }
+    if (report.phase_id === 'P12' && report.file_integrity) {
+        renderFimReport(detail, report, groundTruth);
+        return;
     }
     reportNode("p", groundTruth ? "Ground Truth View: recorded answers and technical evidence." : "Investigation View: investigate independently, then switch freely to Ground Truth View to compare answers. Exports follow this selection.", detail);
 

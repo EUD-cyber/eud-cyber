@@ -52,6 +52,13 @@ hashes under `mrnobody-fim-lab/runs`. `completed` means the local file operation
 ran successfully. If the process was forcibly killed, confirm that the PID
 inside the `.lock` is inactive before removing the stale lock.
 
+Open **Reports** and filter for **P12 · File Integrity Monitoring** to review
+runs recorded in the MrNobody VM's shared P12 workspace. **Open in Reports** on
+the P12 card opens the selected run. The Investigation View shows the endpoint
+and time window. Ground Truth View shows the path, file operation and available
+hashes. HTML and PDF exports follow the selected view. External endpoint CLI
+runs retain their JSON evidence on the endpoint.
+
 Existing scripts using `prepare`, `run` and `cleanup` for older generated
 FIM-01 and FIM-02 fixtures can continue using those subcommands. The `file`
 subcommand records new runs as P12 and includes the actual action.

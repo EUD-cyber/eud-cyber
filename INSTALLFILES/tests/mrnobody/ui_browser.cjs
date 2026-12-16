@@ -126,7 +126,12 @@ async function checkFimTechnique(page, url) {
     const card = page.locator('#phaseGrid [data-phase="12"]');
     await card.click();
     const panel = page.locator('#fimTechnique');
-    assert.equal(await panel.getByRole('heading', {name:'P12 · File Integrity Monitoring'}).count(), 1);
+    const technique = page.locator('#phaseDetail');
+    for (const name of ['P12 · File Integrity Monitoring', 'What does it do?', 'What should students detect?', 'Teaching purpose', 'MITRE ATT&CK', 'Execution']) {
+        assert.equal(await technique.getByRole('heading', {name, exact:true}).count(), 1);
+    }
+    assert.match(await technique.textContent(), /Agent identity, file path, event time and available SHA-256/);
+    assert.equal(await technique.locator('.technique-sections a[href$="/T1070/004/"]').count(), 1);
     await panel.getByRole('button', {name:'Prepare watched folder'}).click();
     await panel.getByRole('status').getByText(/Folder ready/).waitFor();
     await panel.getByLabel('Test file path').fill('lesson/inventory.txt');
@@ -156,8 +161,25 @@ async function checkFimTechnique(page, url) {
     const downloaded = await page.request.get(url + '/tools/fim-phase.py');
     assert.equal(downloaded.status(), 200);
     assert.match(downloaded.headers()['content-disposition'], /attachment.*fim-phase\.py/);
-    await page.locator('#techniqueSearch').fill('');
-    await page.locator('#phaseGrid [data-phase="01"]').click();
+    await panel.getByRole('button', {name:'Open in Reports', exact:true}).click();
+    const reportDetail = page.locator('#reportDetail');
+    await reportDetail.getByRole('heading', {name:'P12 · File Integrity Monitoring'}).waitFor();
+    assert.doesNotMatch(await reportDetail.textContent(), /inventory\.txt|T1070\.004/);
+    await reportDetail.getByRole('button', {name:'Ground Truth View', exact:true}).click();
+    assert.match(await reportDetail.textContent(), /deleted.*inventory\.txt.*SHA-256 before/s);
+    assert.equal(await reportDetail.locator('a[href$="/T1070/004/"]').count(), 1);
+    const exportPath = await reportDetail.getByRole('link', {name:'Download HTML'}).getAttribute('href');
+    const html = await page.request.get(new URL(exportPath, url).href);
+    assert.equal(html.status(), 200);
+    assert.match(await html.text(), /P12.*File Integrity Monitoring[\s\S]*inventory\.txt/);
+    const pdfPath = await reportDetail.getByRole('link', {name:'Download PDF'}).getAttribute('href');
+    const pdf = await page.request.get(new URL(pdfPath, url).href);
+    assert.equal(pdf.status(), 200);
+    assert.match(pdf.headers()['content-type'], /^application\/pdf/);
+    await page.locator('#reportPhaseFilter').selectOption('P12');
+    await page.waitForFunction(() => document.getElementById('reportTable').rows.length === 3);
+    const rows = page.locator('#reportTable tr');
+    assert.match(await rows.first().textContent(), /P12 · File Integrity Monitoring/);
 }
 
 async function checkStandalonePorts(page, catalogue) {
@@ -436,7 +458,6 @@ async function main() {
         const catalogue=await (await page.request.get(url+'/api/phases')).json();
         assert.deepEqual(catalogue.local_techniques.map(item => item.id), ['12']);
         const displayed = [...catalogue.phases, ...catalogue.local_techniques];
-        await checkFimTechnique(page, url);
         await checkStandalonePorts(page, catalogue);
         await checkP06(page, catalogue.phases.find(p => p.id === '06'));
         await checkP09(page, catalogue.phases.find(p => p.id === '09'));
@@ -566,6 +587,8 @@ async function main() {
             assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`builder overflows at ${width}px`);
             if(artifacts&&(width===1440||width===390))await page.screenshot({path:path.join(artifacts,`builder-${width}.png`),fullPage:true});
         }
+        await page.setViewportSize({width:1440,height:1050});
+        await checkFimTechnique(page, url);
         assert.deepEqual(errors,[]);
         console.log('Browser UI passed: live registry search/filter/detail, MITRE navigation, builder dependencies, scheduler, reports, settings, safe rendering and 1440/1024/768/390px layouts.');
     } finally {if(browser)await browser.close();server.kill();}
