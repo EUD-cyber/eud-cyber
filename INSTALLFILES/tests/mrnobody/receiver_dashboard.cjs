@@ -18,7 +18,7 @@ const shared={status:'idle',active:false,execution:null,phases:[],scenarios:[],s
    if(route.request().method()!=='GET'){writes++;return route.fulfill({status:403});}
    const url=new URL(route.request().url());
    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:html});
-   if(['/static/app.js','/static/planning.js','/static/style.css'].includes(url.pathname))return route.fulfill({contentType:url.pathname.endsWith('.css')?'text/css':'text/javascript',body:fs.readFileSync(path.join(base,url.pathname.slice(1)))});
+   if(['/static/app.js','/static/planning.js','/static/fim-technique.js','/static/style.css'].includes(url.pathname))return route.fulfill({contentType:url.pathname.endsWith('.css')?'text/css':'text/javascript',body:fs.readFileSync(path.join(base,url.pathname.slice(1)))});
    if(url.pathname==='/api/health')return healthFailed?route.fulfill({status:503}):route.fulfill({json:{status:'ok',deployment:{role,config_status:configStatus}}});
    if(url.pathname==='/api/master/receiver/events'){
     requests.push(url);
