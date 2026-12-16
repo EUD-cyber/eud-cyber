@@ -1,4 +1,4 @@
-"""Isolated read-only UI server for browser tests. No scheduler or subprocesses."""
+"""Isolated UI server. Only synthetic FIM files can be written in its temp directory."""
 import sys
 import tempfile
 from pathlib import Path
@@ -22,7 +22,7 @@ if __name__ == '__main__':
         module.subprocess.Popen=Mock(side_effect=AssertionError('Subprocess forbidden in browser tests'))
         @module.app.before_request
         def read_only():
-            if request.method != 'GET':
+            if request.method != 'GET' and request.endpoint != 'fim_file_action':
                 return jsonify({'message':'Read-only UI test server'}),403
         server=make_server('127.0.0.1',0,module.app,threaded=True)
         print(f'UI_TEST_URL=http://127.0.0.1:{server.server_port}',flush=True)

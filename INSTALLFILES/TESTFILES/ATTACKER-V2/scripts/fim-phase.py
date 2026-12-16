@@ -20,6 +20,21 @@ PHASES = {
     'FIM-02': ('File Deletion', 'T1070.004', ('deleted',)),
 }
 FILES = {'modified': 'inventory', 'added': 'adjustment', 'deleted': 'fixture'}
+OPERATIONS = {'create': 'added', 'modify': 'modified', 'delete': 'deleted'}
+PART = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_. -]{0,62}[A-Za-z0-9_-]|[A-Za-z0-9_]')
+DOS_DEVICE = re.compile(r'(?:con|prn|aux|nul|com[0-9]|lpt[0-9])', re.IGNORECASE)
+MARKER = re.compile(rb'MRNOBODY FIM TEST ONLY\nrun=([0-9a-f]{32})\n')
+
+
+def file_parts(relative):
+    if not isinstance(relative, str) or len(relative) > 160:
+        raise ValueError('Enter a relative path of up to 160 characters ending in .txt.')
+    parts = relative.replace('\\', '/').split('/')
+    if len(parts) > 6 or not parts[-1].lower().endswith('.txt') or any(
+        not PART.fullmatch(part) or DOS_DEVICE.fullmatch(part.split('.')[0].rstrip()) for part in parts
+    ):
+        raise ValueError('Enter a relative .txt path such as lesson/inventory.txt.')
+    return parts
 
 
 def now():
@@ -67,6 +82,73 @@ class Workspace:
 
     def path(self, run_id, event):
         return self.files / f'{run_id}-{FILES[event]}.txt'
+
+    def previous_file(self, path):
+        checked(path)
+        with path.open('rb') as stream:
+            contents = stream.read(96)
+        marker = MARKER.fullmatch(contents)
+        if marker:
+            run_id = marker[1].decode('ascii')
+            try:
+                previous = self.load(run_id)
+            except FileNotFoundError:
+                previous = {}
+            for entry in previous.get('actions', []):
+                if (previous['status'] == 'completed' and entry.get('sha256_after') == digest(contents)
+                        and os.path.normcase(entry['path']) == os.path.normcase(str(path))):
+                    return contents
+        raise ValueError('This file must be created with the FIM Create action and remain unchanged between actions.')
+
+    def operate(self, operation, relative, report_limit=None):
+        if not isinstance(operation, str) or operation not in OPERATIONS:
+            raise ValueError('Choose create, modify or delete.')
+        parts = file_parts(relative)
+        path = self.files.joinpath(*parts)
+        # A local lock serializes file changes, including create on nested paths.
+        # The web caller also uses this lock when checking its report limit.
+        with self.lock('0' * 32):
+            if report_limit is not None and sum(1 for _ in self.runs.glob('*.json')) >= report_limit:
+                raise ValueError('Report storage is full. Ask the instructor to archive the lab run reports.')
+            parent = self.files
+            for part in parts[:-1]:
+                parent /= part
+                if operation == 'create':
+                    parent.mkdir(mode=0o700, exist_ok=True)
+                checked(parent, directory=True)
+            if operation == 'create':
+                if os.path.lexists(path):
+                    raise ValueError('Choose a new test filename. Create does not overwrite existing files.')
+                before = None
+            else:
+                before = self.previous_file(path)
+
+            run_id = uuid4().hex
+            phase = 'FIM-02' if operation == 'delete' else 'FIM-01'
+            name, technique, _ = PHASES[phase]
+            started_at = now()
+            action = dict(event=OPERATIONS[operation], path=str(path), timestamp=started_at)
+            if before is not None:
+                action['sha256_before'] = digest(before)
+            state = dict(schema_version=1, phase_id=phase, run_id=run_id, name=name,
+                         mitre_attack=[technique], endpoint=socket.gethostname(),
+                         status='running', started_at=started_at, actions=[])
+            self.save(state)
+            try:
+                if operation == 'delete':
+                    path.unlink()
+                else:
+                    after = f'MRNOBODY FIM TEST ONLY\nrun={run_id}\n'.encode('ascii')
+                    with path.open('xb' if operation == 'create' else 'wb') as stream:
+                        stream.write(after)
+                    action['sha256_after'] = digest(after)
+                state.update(status='completed', actions=[action])
+            finally:
+                if state['status'] == 'running':
+                    state['status'] = 'failed'
+                state['finished_at'] = now()
+                self.save(state)
+        return state
 
     def save(self, state):
         target = self.state_path(state['run_id'])
@@ -172,20 +254,27 @@ class Workspace:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--workspace', type=Path, default=Path.home(),
+                        help='Directory that contains the dedicated mrnobody-fim-lab folder.')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('init')
     prepare = commands.add_parser('prepare')
     prepare.add_argument('phase', choices=PHASES)
+    file = commands.add_parser('file', help='Perform one action on a synthetic test file.')
+    file.add_argument('--action', required=True, choices=OPERATIONS)
+    file.add_argument('--path', required=True, help='Relative .txt path in the monitored files directory.')
     for name in ('run', 'cleanup'):
         command = commands.add_parser(name)
         command.add_argument('run_id')
     args = parser.parse_args()
     try:
-        workspace = Workspace(Path.home())
+        workspace = Workspace(args.workspace)
         if args.command == 'init':
             result = {'watch_path': str(workspace.files)}
         elif args.command == 'prepare':
             result = workspace.prepare(args.phase)
+        elif args.command == 'file':
+            result = workspace.operate(args.action, args.path)
         else:
             result = getattr(workspace, args.command)(args.run_id)
     except (OSError, ValueError, KeyError) as error:

@@ -3,6 +3,9 @@
 import importlib.util
 import os
 from pathlib import Path
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -73,6 +76,32 @@ class FileIntegrityPhases(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'hard link'):
             self.lab.cleanup(run_id)
         self.assertEqual('user data', outside.read_text(encoding='utf-8'))
+
+    def test_cli_changes_only_its_own_file_at_the_chosen_path(self):
+        def cli(action, path):
+            return subprocess.run([sys.executable, str(SCRIPT), '--workspace', str(self.home),
+                                   'file', '--action', action, '--path', path],
+                                  text=True, capture_output=True, timeout=15)
+
+        relative = 'week 1\\file.txt'
+        target = self.lab.files / 'week 1' / 'file.txt'
+        created = json.loads(cli('create', relative).stdout)
+        self.assertEqual(str(target), created['actions'][0]['path'])
+        self.assertNotEqual(cli('create', relative).returncode, 0)
+        modified = json.loads(cli('modify', relative).stdout)
+        self.assertEqual(created['actions'][0]['sha256_after'], modified['actions'][0]['sha256_before'])
+        deleted = json.loads(cli('delete', relative).stdout)
+        self.assertEqual('deleted', deleted['actions'][0]['event'])
+        self.assertFalse(target.exists())
+        self.assertEqual('FIM-02', deleted['phase_id'])
+
+        ordinary = self.lab.files / 'ordinary.txt'
+        ordinary.write_text('leave me alone', encoding='utf-8')
+        for action in ('modify', 'delete'):
+            self.assertNotEqual(cli(action, 'ordinary.txt').returncode, 0)
+        for path in ('../outside.txt', '/outside.txt', 'C:\\outside.txt', 'CON.txt', 'file.txt:ads'):
+            self.assertNotEqual(cli('create', path).returncode, 0, path)
+        self.assertEqual('leave me alone', ordinary.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
