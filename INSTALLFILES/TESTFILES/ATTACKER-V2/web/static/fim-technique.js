@@ -3,7 +3,7 @@
 (() => {
     const panel = document.getElementById('fimTechniqueTemplate')?.content.firstElementChild;
     if (!panel) return;
-    window.showMrnFimTechnique = container => container.replaceChildren(panel);
+    window.showMrnFimTechnique = container => container.appendChild(panel);
     let lastStatus = '';
     window.mrnFimTechniqueStatus = () => lastStatus;
 
@@ -19,6 +19,13 @@
     const init = byId('fimInit');
     const report = byId('fimReport');
     const resultPanel = byId('fimResult');
+    const reportButton = byId('fimOpenReport');
+
+    reportButton.addEventListener('click', () => {
+        if (!reportButton.dataset.id) return;
+        showPage('reports');
+        openReport(reportButton.dataset.id, {reveal: true});
+    });
 
     function setRunStatus(value) {
         lastStatus = value;
@@ -65,6 +72,7 @@
                 status.textContent = `Folder ready. Monitor ${result.watch_path} in Wazuh.`;
             } else {
                 report.value = JSON.stringify(result, null, 2);
+                reportButton.dataset.id = `MRN-P12-${result.run_id}`;
                 resultPanel.hidden = false;
                 status.textContent = `${result.phase_id} completed on ${result.endpoint}. Run ID ${result.run_id}.`;
                 setRunStatus('complete');

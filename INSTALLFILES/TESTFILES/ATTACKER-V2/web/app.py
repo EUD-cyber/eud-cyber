@@ -651,6 +651,21 @@ def api_phases():
                 'supported_modes': ['Standalone'],
                 'readiness': 'Installed',
                 'tactics': ['Impact', 'Stealth'],
+                'detection_focus': [
+                    'File created, modified or deleted on the monitored endpoint.',
+                    'Agent identity, file path, event time and available SHA-256 values in Wazuh.',
+                ],
+                'teaching_purpose': 'Verify a file integrity event independently in Wazuh and compare it with the local run report.',
+                'technique_details': [
+                    {'id': 'T1565.001', 'name': 'Stored Data Manipulation'},
+                    {'id': 'T1070.004', 'name': 'File Deletion'},
+                ],
+                'target_type': 'Local MrNobody VM in the GUI, or monitored Linux or Windows endpoint via CLI.',
+                'prerequisites': 'Python 3.10+ for the endpoint CLI. Enrol a Wazuh agent and configure FIM to investigate events. Create and baseline a test file before modifying or deleting it.',
+                'runtime_state': 'Local JSON run record with time, endpoint, operation, path and available SHA-256 values.',
+                'required_fields': ['action', 'path'],
+                'configuration': {'action': {'label': 'File action'}, 'path': {'label': 'Relative .txt path'}},
+                'cleanup': 'Use Delete on the same test path after saving the evidence. Run reports remain available.',
             },
             'mitre': {'techniques': ['T1565.001', 'T1070.004']},
         })
@@ -1147,14 +1162,15 @@ def api_status():
 
 @app.route("/api/reports")
 def api_reports():
-    reports = list_reports(BASE_DIR / "reports")
+    reports = list_reports(BASE_DIR / "reports", include_fim=DEPLOYMENT_CONFIG.role != 'master')
     return jsonify({"count": len(reports), "reports": reports})
 
 
 @app.route("/api/reports/<incident_id>")
 def api_report(incident_id):
     try:
-        return jsonify(load_report(BASE_DIR / "reports", incident_id, enrich=request.args.get("raw") != "1"))
+        return jsonify(load_report(BASE_DIR / "reports", incident_id, enrich=request.args.get("raw") != "1",
+                                   include_fim=DEPLOYMENT_CONFIG.role != 'master'))
     except FileNotFoundError:
         return jsonify({"error": "Report not found"}), 404
     except (OSError, ValueError, TypeError, AttributeError):
@@ -1167,7 +1183,7 @@ def api_report_export(incident_id, format):
     if format not in {"html", "pdf"} or view not in VIEWS:
         return jsonify({"error": "Unsupported export format or report view"}), 400
     try:
-        report = load_report(BASE_DIR / "reports", incident_id)
+        report = load_report(BASE_DIR / "reports", incident_id, include_fim=DEPLOYMENT_CONFIG.role != 'master')
     except (OSError, ValueError, TypeError, AttributeError):
         return jsonify({"error": "Report not found or unreadable"}), 404
     try:

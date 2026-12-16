@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import tempfile
 import signal
+import stat
 import subprocess
 import uuid
 import xml.etree.ElementTree as ET
@@ -494,6 +495,7 @@ def add_analysis(report):
 
 
 INCIDENT_ID = re.compile(r"(?:MRN|H3)-[A-Za-z0-9][A-Za-z0-9_-]{0,100}\Z")
+FIM_REPORT_ID = re.compile(r'MRN-P12-([0-9a-f]{32})\Z')
 PHASE_ORDER = ("01", "02", "15", "03", "08", "09", "10", "11", "12", "13", "14", "18", "16", "04", "17", "05", "06", "07")
 STATE_FILES = {
     "networks": ("networks.json", "NORDIC_NETWORK_STATE"),
@@ -770,9 +772,78 @@ def save_report(base, report):
     return target
 
 
-def load_report(directory, incident_id, enrich=True):
+def fim_runs(directory):
+    current = directory.parent
+    for name in ('data', 'mrnobody-fim-lab', 'runs'):
+        current = current / name
+        info = current.lstat()
+        if not stat.S_ISDIR(info.st_mode) or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError('Invalid local FIM report directory')
+    return current
+
+
+def fim_report(directory, incident_id, run_id):
+    path = fim_runs(directory) / (run_id + '.json')
+    info = path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+        raise ValueError('Invalid FIM report file')
+    with path.open('rb') as stream:
+        raw = stream.read(16385)
+    if len(raw) > 16384:
+        raise ValueError('FIM report is too large')
+    data = json.loads(raw)
+    status = {'completed': 'complete', 'failed': 'failed'}.get(data.get('status'))
+    if data.get('schema_version') != 1 or data.get('phase_id') != 'P12' or data.get('run_id') != run_id or status is None:
+        raise ValueError('FIM report is invalid or still running')
+    started, ended = data['started_at'], data['finished_at']
+    for value in (started, ended):
+        if not isinstance(value, str) or datetime.fromisoformat(value).utcoffset() is None:
+            raise ValueError('FIM report needs a timestamp with timezone')
+    host = data['endpoint']
+    if not isinstance(host, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,253}', host):
+        raise ValueError('Invalid FIM endpoint')
+    source_actions = data.get('actions')
+    if not isinstance(source_actions, list) or len(source_actions) != int(status == 'complete'):
+        raise ValueError('Invalid FIM actions')
+    actions, techniques = [], []
+    if source_actions:
+        source = source_actions[0]
+        event = source['event']
+        if event not in {'added', 'modified', 'deleted'}:
+            raise ValueError('Invalid FIM action')
+        expected = {'added': ['sha256_after'], 'modified': ['sha256_before', 'sha256_after'],
+                    'deleted': ['sha256_before']}[event]
+        hashes = {key: source[key] for key in expected}
+        if not all(isinstance(value, str) and re.fullmatch(r'[a-f0-9]{64}', value) for value in hashes.values()):
+            raise ValueError('Invalid FIM hash')
+        timestamp, fixture = source['timestamp'], source['path']
+        if not isinstance(fixture, str) or len(fixture) > 512 or any(ord(char) < 32 for char in fixture):
+            raise ValueError('Invalid FIM file path')
+        if not isinstance(timestamp, str) or datetime.fromisoformat(timestamp).utcoffset() is None:
+            raise ValueError('Invalid FIM action timestamp')
+        actions.append(dict(event=event, path=fixture, timestamp=timestamp, **hashes))
+        tid, name = ('T1070.004', 'File Deletion') if event == 'deleted' else ('T1565.001', 'Stored Data Manipulation')
+        techniques.append(dict(id=tid, name=name))
+    return {
+        'schema_version': 1, 'generated_at': ended, 'report_type': 'standalone_phase', 'phase_id': 'P12',
+        'incident': dict(id=incident_id, scenario='fim', scenario_name='File Integrity Monitoring',
+                         started=started, ended=ended, status=status),
+        'phases': [dict(id='P12', name='File Integrity Monitoring', status='success' if status == 'complete' else 'failure',
+                        started=started, ended=ended, mitre={'techniques': techniques})],
+        'file_integrity': dict(endpoint=host, actions=actions),
+    }
+
+
+def load_report(directory, incident_id, enrich=True, *, include_fim=False):
     if not INCIDENT_ID.fullmatch(incident_id):
         raise ValueError("Invalid incident ID")
+    match = FIM_REPORT_ID.fullmatch(incident_id) if include_fim else None
+    if match:
+        try:
+            return fim_report(directory, incident_id, match[1])
+        except (KeyError, TypeError, AttributeError) as error:
+            raise ValueError('Invalid local FIM report') from error
     path = directory / (incident_id + ".json")
     if path.is_symlink():
         raise ValueError("Report must be a regular file")
@@ -784,11 +855,18 @@ def load_report(directory, incident_id, enrich=True):
     return add_analysis(data) if enrich else data
 
 
-def list_reports(directory):
+def list_reports(directory, *, include_fim=False):
     result = []
-    for path in directory.glob("*.json"):
+    report_ids = [path.stem for path in directory.glob('*.json')]
+    if include_fim:
         try:
-            report = load_report(directory, path.stem)
+            report_ids.extend('MRN-P12-' + path.stem for path in fim_runs(directory).glob('*.json')
+                              if re.fullmatch(r'[0-9a-f]{32}', path.stem))
+        except (OSError, ValueError):
+            pass
+    for incident_id in dict.fromkeys(report_ids):
+        try:
+            report = load_report(directory, incident_id, include_fim=include_fim)
             result.append({**report["incident"], "summary": report.get("summary", {}),
                            "report_type": report.get("report_type", "campaign"), "phase_id": report.get("phase_id"),
                            "techniques": [{"id": p.get("id"), "name": p.get("name", "Unknown"),

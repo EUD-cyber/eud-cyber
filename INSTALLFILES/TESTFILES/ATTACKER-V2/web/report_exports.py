@@ -72,6 +72,37 @@ def report_document(report, view="investigation"):
         blocks.append((kind, text(content), url))
     def heading(title):
         add("h2", title)
+
+    if report.get('phase_id') == 'P12' and report.get('file_integrity'):
+        fim = report['file_integrity']
+        add('h1', 'P12 · File Integrity Monitoring')
+        add('p', incident.get('id'))
+        add('p', VIEWS[view])
+        for label, value in [('Endpoint', fim.get('endpoint')), ('Status', incident.get('status')),
+                             ('Started (UTC)', incident.get('started')), ('Finished (UTC)', incident.get('ended'))]:
+            add('p', f'{label}: {text(value)}')
+        heading('Wazuh investigation')
+        add('p', 'Find the File Integrity Monitoring event by agent and time. Record its event type, file path, rule and available hashes.')
+        add('p', 'This report records the local run. Confirm the matching alert in Wazuh.')
+        if full:
+            heading('Recorded file activity')
+            if not fim.get('actions'):
+                add('p', 'No completed file action was recorded for this run.')
+            for action in array(fim.get('actions')):
+                for key, label in [('event', 'Event'), ('path', 'Path'), ('timestamp', 'Timestamp (UTC)'),
+                                   ('sha256_before', 'SHA-256 before'), ('sha256_after', 'SHA-256 after')]:
+                    add('p', f'{label}: {text(action.get(key))}')
+            heading('MITRE ATT&CK')
+            for phase in phases:
+                for technique in array(obj(phase.get('mitre')).get('techniques')):
+                    tid = technique.get('id')
+                    url = mitre_url(tid)
+                    if url:
+                        add('link', f"{tid} · {technique.get('name')}", url)
+        else:
+            add('p', 'Use Ground Truth View to compare the recorded file action and hashes after investigating.')
+        return incident, blocks
+
     def dump(value):
         # One paragraph per JSON line allows long appendices to split across pages.
         lines = json.dumps(value, ensure_ascii=False, indent=2).splitlines()

@@ -798,9 +798,7 @@
 
         {% if not master_control_available %}
         <template id="fimTechniqueTemplate">
-        <section id="fimTechnique" aria-labelledby="fimTechniqueTitle">
-            <div class="panel-header"><h2 id="fimTechniqueTitle">P12 · File Integrity Monitoring</h2></div>
-            <p class="technique-lead">Generate one file event on this MrNobody VM. Use Wazuh to investigate the event.</p>
+        <section id="fimTechnique" aria-label="P12 local file actions">
             <form id="fimActionForm">
                 <div class="form-grid">
                     <div class="form-group">
@@ -823,6 +821,7 @@
             </form>
             <p id="fimStatus" role="status" aria-live="polite"></p>
             <div id="fimResult" hidden>
+                <button type="button" class="button" id="fimOpenReport">Open in Reports</button>
                 <div class="form-group">
                     <label for="fimReport">Run report</label>
                     <textarea id="fimReport" rows="9" readonly></textarea>
