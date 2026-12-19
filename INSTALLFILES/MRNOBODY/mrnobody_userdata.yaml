@@ -172,6 +172,7 @@ write_files:
           local remote_path="$1"
           local destination="$2"
 
+          mkdir -p -- "$(dirname -- "$destination")"
           log "Downloading: ${remote_path}"
 
           wget \
@@ -333,7 +334,6 @@ write_files:
           "web/linux_process.py" \
           "$INSTALL_DIR/web/linux_process.py"
 
-      mkdir -p "$INSTALL_DIR/docs"
       download_file \
           "docs/p11-linux-standalone.md" \
           "$INSTALL_DIR/docs/p11-linux-standalone.md"
@@ -944,25 +944,15 @@ runcmd:
   # Update package metadata
   # ----------------------------------------------------------
 
-  - apt-get update
-
-
-  # ----------------------------------------------------------
-  # Run complete V2 installer
-  # ----------------------------------------------------------
-
-  - /usr/local/sbin/install-mrnobody
-
-
-  # ----------------------------------------------------------
-  # Final cloud-init marker
-  # ----------------------------------------------------------
-
-  - echo "" >> /var/log/mrnobody-install.log
-  - echo "==============================================" >> /var/log/mrnobody-install.log
-  - echo "MrNobody Incident Platform cloud-init completed" >> /var/log/mrnobody-install.log
-  - date >> /var/log/mrnobody-install.log
-  - echo "==============================================" >> /var/log/mrnobody-install.log
+  - |
+    set -eu
+    apt-get update
+    /usr/local/sbin/install-mrnobody
+    touch /opt/nordic-attack/state/bootstrap.ready
+    {
+      echo "MrNobody Incident Platform cloud-init completed"
+      date
+    } >> /var/log/mrnobody-install.log
 
 
 # ============================================================
@@ -973,4 +963,4 @@ power_state:
   mode: poweroff
   message: "MrNobody Incident Platform installation completed - powering off"
   timeout: 30
-  condition: true
+  condition: [test, -f, /opt/nordic-attack/state/bootstrap.ready]

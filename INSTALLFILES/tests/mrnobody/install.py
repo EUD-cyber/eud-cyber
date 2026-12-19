@@ -1,4 +1,4 @@
-"""Verify fresh-install contents without running cloud-init or the installer."""
+"""Verify fresh-install contents and bootstrap steps without a live VM."""
 import ast
 import json
 import os
@@ -57,8 +57,9 @@ class FreshInstall(unittest.TestCase):
         rendered = render_userdata(original, dict(vmid=9000, role="master", master_url=""),
                                    instance_id="a" * 16)
         after = yaml.safe_load(rendered)
-        self.assertIs(before["power_state"]["condition"], True)
-        self.assertIs(after["power_state"]["condition"], True)
+        condition = ['test', '-f', '/opt/nordic-attack/state/bootstrap.ready']
+        self.assertEqual(before["power_state"]["condition"], condition)
+        self.assertEqual(after["power_state"]["condition"], condition)
         identity, = [entry for entry in after["write_files"] if entry["path"] == "/etc/mrnobody/single-vm.json"]
         self.assertEqual(json.loads(identity["content"]),
                          dict(vmid=9000, role="master", instance_id="a" * 16))
@@ -127,7 +128,7 @@ class FreshInstall(unittest.TestCase):
         self.assertTrue(all(source == target for source, target in pairs))
         self.assertTrue(set(RETIRED_FILES).isdisjoint(downloaded))
         self.assertIn('main/INSTALLFILES/TESTFILES/ATTACKER-V2', script)
-        self.assertIn('  - /usr/local/sbin/install-mrnobody', userdata)
+        self.assertIn('/usr/local/sbin/install-mrnobody', userdata)
         self.assertIn('-m compileall -q', script)
 
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
@@ -188,6 +189,49 @@ if os.name != 'nt':
         _, script = installer()
         result = subprocess.run(['bash', '-n'], input=script, text=True, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipIf(os.name == 'nt', 'Embedded Bash behavior checked on Linux CI')
+    def test_downloader_creates_the_docs_directory_before_first_write(self):
+        _, script = installer()
+        start = script.index('download_file() {')
+        helper = script[start:script.index('\n}', start) + len('\n}')]
+        stub = '''set -eu
+BASE_URL=https://example.invalid
+log() { :; }
+fail() { exit 1; }
+wget() {
+    while [[ "$1" != -O ]]; do shift; done
+    printf 'fixture' > "$2"
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'docs/fim-phases.md'
+            result = subprocess.run(['bash', '-c', stub + helper + '\ndownload_file docs/fim-phases.md "$1"',
+                                     'test-downloader', str(path)], text=True, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(path.read_text(encoding='utf-8'), 'fixture')
+
+    @unittest.skipIf(os.name == 'nt', 'Embedded shell behavior checked on Linux CI')
+    def test_failed_install_keeps_the_poweroff_condition_false(self):
+        config = yaml.safe_load(installer()[0])
+        condition = config['power_state']['condition']
+        command = next(step for step in config['runcmd'] if '/usr/local/sbin/install-mrnobody' in step)
+        for install_status in (0, 1):
+            with self.subTest(install_status=install_status), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp)
+                log = path / 'install.log'
+                ready = path / 'bootstrap.ready'
+                stub = path / 'fake-installer'
+                stub.write_text(f'#!/bin/sh\nexit {install_status}\n', encoding='utf-8')
+                stub.chmod(0o700)
+                command_for_test = (command.replace('apt-get update', ':')
+                                    .replace('/usr/local/sbin/install-mrnobody', str(stub))
+                                    .replace('/var/log/mrnobody-install.log', str(log))
+                                    .replace(condition[-1], str(ready)))
+                result = subprocess.run(['sh', '-c', command_for_test], capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, install_status, result.stderr)
+                self.assertEqual(ready.exists(), install_status == 0)
+                self.assertEqual(log.exists(), install_status == 0)
 
 
 if __name__ == '__main__':

@@ -54,7 +54,8 @@ def render_userdata(template, plan, *, source_ref=None, instance_id=None):
         if template.count("write_files:") != 1:
             raise ValueError("Cloud-init mangler et entydigt write_files-felt.")
         template = template.replace("write_files:", entry)
-        if len(re.findall(r"(?m)^  condition: true(?=\r?$)", template)) != 1 or template.count("power_state:") != 1:
+        condition = "  condition: [test, -f, /opt/nordic-attack/state/bootstrap.ready]"
+        if template.splitlines().count(condition) != 1 or template.count("power_state:") != 1:
             raise ValueError("Cloud-init mangler automatisk poweroff.")
     return template
 
