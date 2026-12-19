@@ -35,7 +35,9 @@ class CreateSingleVM(unittest.TestCase):
         self.inventory = dict(vmids=[100],bridges=["vmbr7"],disk_storages=["local-lvm"],
                               snippet_storages=["local"],checked_at_utc="fixture")
         self.inspect = Mock(return_value=self.inventory)
-        self.template = 'write_files:\n\n      MRNOBODY_ROLE="standalone"\n      MRNOBODY_MASTER_URL=""\nremaining: unchanged\npower_state:\n  mode: poweroff\n  condition: true\n'
+        self.condition = '  condition: [test, -f, /opt/nordic-attack/state/bootstrap.ready]'
+        self.template = ('write_files:\n\n      MRNOBODY_ROLE="standalone"\n      MRNOBODY_MASTER_URL=""\n'
+                         'remaining: unchanged\npower_state:\n  mode: poweroff\n' + self.condition + '\n')
         self.calls = []
         self.info = dict(format="qcow2", **{"virtual-size":2147483648})
         self.fail_action = None
@@ -98,10 +100,10 @@ class CreateSingleVM(unittest.TestCase):
         self.assertFalse(any("start" in argv or "destroy" in argv for argv in self.calls))
         rendered = Path(result["snippet"]).read_text()
         self.assertIn("MRNOBODY_ROLE=master",rendered)
-        self.assertIn("  condition: true",rendered)
+        self.assertIn(self.condition,rendered)
         self.assertIn(result["instance_id"],rendered)
         self.assertIn("MRNOBODY_SINGLE_VM:"+result["instance_id"]+":master",command)
-        self.assertIn("  condition: true",self.template)
+        self.assertIn(self.condition,self.template)
 
     def test_lab_roles_create_three_static_interfaces_and_keep_role_config(self):
         for role in ("agent", "standalone"):
