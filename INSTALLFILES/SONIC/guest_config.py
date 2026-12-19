@@ -35,6 +35,18 @@ def load_plan():
     return rows
 
 
+def matches_cabling_plan(recorded):
+    """Accept saved plans where today's OT endpoint ports were still spare."""
+    current = load_plan()
+    if not isinstance(recorded, list) or len(recorded) != len(current):
+        return False
+    former_spares = {('OTSRV01', 'net0'), ('MRNOBODY', 'net3')}
+    return all(old == new or (
+        (new.get('role'), new.get('nic')) in former_spares
+        and old == {key: new[key] for key in ('port', 'ethernet', 'vlan')}
+    ) for old, new in zip(recorded, current))
+
+
 def switch_settings(lan, address=None):
     if type(lan) is not int or not 1 <= lan <= 99:
         raise ValueError('Switch number must be 1..99')

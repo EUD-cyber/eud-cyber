@@ -94,7 +94,7 @@ def detect_single_network(vm, lab, env, *, state_root=None, run=subprocess.run):
     import sys
     sys.path.insert(0, str(ROOT / 'SONIC'))
     from big_network import identity, endpoint_bridges, ENDPOINTS
-    from guest_config import load_plan
+    from guest_config import matches_cabling_plan
     import switch_ports
     file = (state_root or SWITCH_STATE) / (identity(lab)['name']+'.json')
     if not file.exists(): return
@@ -106,14 +106,7 @@ def detect_single_network(vm, lab, env, *, state_root=None, run=subprocess.run):
     owner = data.get('switch_vmid')
     if not any(g.get('vmid') == owner and g.get('name') == identity(lab)['vm_name'] for g in guests):
         raise ValueError('Switchens ejerskabsfil findes, men standardswitchen mangler. Ingen VM oprettet.')
-    current_plan = load_plan()
-    recorded_plan = data.get('port_plan')
-    # Adding OT-SRV01 assigns a previously reserved VLAN300 cable; no guest
-    # VLAN/port changes are needed. Accept exactly the previous plan too.
-    previous_plan = [dict(row) for row in current_plan]
-    ot_port = next(row for row in previous_plan if row.get('role') == 'OTSRV01')
-    for key in ('role', 'nic', 'variable'): ot_port.pop(key)
-    if data.get('topology') != 'single-20-v1' or data.get('ready') is not True or recorded_plan not in (current_plan, previous_plan):
+    if data.get('topology') != 'single-20-v1' or data.get('ready') is not True or not matches_cabling_plan(data.get('port_plan')):
         raise ValueError('Standardswitchen har ikke den færdige 20-port/VLAN-plan. Ingen VM oprettet.')
     bridges = set(endpoint_bridges(lab, vm[0]).values())
     for config in switch_ports.VM_CONFIGS.glob('*.conf'):

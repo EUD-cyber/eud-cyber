@@ -20,6 +20,6 @@
     {"port": 17, "ethernet": "Ethernet64", "vlan": 200},
     {"port": 18, "ethernet": "Ethernet68", "vlan": 200},
     {"port": 19, "ethernet": "Ethernet72", "vlan": 300, "role": "OTSRV01", "nic": "net0", "variable": "BRIDGE"},
-    {"port": 20, "ethernet": "Ethernet76", "vlan": 300}
+    {"port": 20, "ethernet": "Ethernet76", "vlan": 300, "role": "MRNOBODY", "nic": "net3", "variable": "LAN3_BRIDGE"}
   ]
 }

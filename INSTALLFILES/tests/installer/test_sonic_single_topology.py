@@ -26,6 +26,7 @@ class SingleTopologyTests(unittest.TestCase):
         self.assertEqual(result['PORT']['Ethernet4']['description'],'KALI01 / net0')
         self.assertEqual(result['PORT']['Ethernet32']['description'],'WAZUH / net0')
         self.assertEqual(result['PORT']['Ethernet44']['description'],'MRNOBODY / net2')
+        self.assertEqual(result['PORT']['Ethernet76']['description'],'MRNOBODY / net3')
         self.assertEqual(result['PORT']['Ethernet48']['description'],'OPNSENSE / net4')
         for port in ('Ethernet12','Ethernet20','Ethernet52'):
             self.assertNotIn('description',result['PORT'][port])
@@ -51,7 +52,7 @@ class SingleTopologyTests(unittest.TestCase):
                 self.assertEqual(big_network.endpoint_bridges(1,row['role'])[row['variable']],
                                  'SW_LAN1_Eth'+row['ethernet'][8:])
         self.assertEqual(roles,set(big_network.ENDPOINTS))
-        self.assertEqual([sum(row['vlan']==v and not row.get('role') for row in plan) for v in (100,200,300)], [3,2,1])
+        self.assertEqual([sum(row['vlan']==v and not row.get('role') for row in plan) for v in (100,200,300)], [3,2,0])
         self.assertEqual(len(config['VLAN_MEMBER']),20)
         self.assertTrue(all(port['mtu']=='9100' for port in config['PORT'].values()))
         self.assertFalse(config.get('VLAN_INTERFACE'))
@@ -133,15 +134,36 @@ class SingleTopologyTests(unittest.TestCase):
                 install.save_topology(args,big_network.identity(1),True)
 
     def test_mrnobody_shared_single_installer_checks_its_fixed_sonic_cables(self):
-        inventory=dict(vmids=[1901],bridges=['SW_LAN1_Eth24','SW_LAN1_Eth44','lab1_oobm'],
+        inventory=dict(vmids=[1901],bridges=['SW_LAN1_Eth24','SW_LAN1_Eth44','SW_LAN1_Eth76','lab1_oobm'],
                        disk_storages=['local-lvm'],snippet_storages=['local'],checked_at_utc='fixture')
         vm = next(vm for vm in menu.VMS if vm[0] == 'MRNOBODY')
         env = dict(CYBERLAB_NETWORK_MODE='sonic', LVM='local-lvm', LOCAL='local')
         with patch.object(single, 'inspect_host', return_value=inventory):
             single.check_lab_vm(vm, 1, env, run=lambda *a, **k: SimpleNamespace(stdout='[]'))
-            inventory['bridges'].remove('SW_LAN1_Eth44')
-            with self.assertRaisesRegex(ValueError, 'SW_LAN1_Eth44'):
+            inventory['bridges'].remove('SW_LAN1_Eth76')
+            with self.assertRaisesRegex(ValueError, 'SW_LAN1_Eth76'):
                 single.check_lab_vm(vm, 1, env, run=lambda *a, **k: SimpleNamespace(stdout='[]'))
+
+    def test_existing_sonic_lab_can_use_its_formerly_spare_lan3_port(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'vms').mkdir()
+            vm = next(vm for vm in menu.VMS if vm[0] == 'MRNOBODY')
+            plan = guest_config.load_plan()
+            port = plan[-1]
+            for key in ('role', 'nic', 'variable'):
+                port.pop(key)
+            state = root / 'SW_LAN1.json'
+            state.write_text(json.dumps(dict(switch_vmid=1901, topology='single-20-v1', ready=True, port_plan=plan)))
+            def inventory(*args, **options):
+                return SimpleNamespace(stdout='[{"vmid":1901,"name":"lab1-sonicsw01"}]')
+            with patch.object(switch_ports, 'VM_CONFIGS', root / 'vms'):
+                env = {}
+                single.detect_single_network(vm, 1, env, state_root=root, run=inventory)
+                self.assertEqual(env['CYBERLAB_NETWORK_MODE'], 'sonic')
+                (root / 'vms/1050.conf').write_text('net0: virtio=00:00:00:00:00:01,bridge=SW_LAN1_Eth76\n')
+                with self.assertRaisesRegex(ValueError, 'allerede i brug'):
+                    single.detect_single_network(vm, 1, {}, state_root=root, run=inventory)
 
 
 if __name__=='__main__':unittest.main()
