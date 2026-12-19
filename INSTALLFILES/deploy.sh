@@ -106,10 +106,8 @@ esac
 export SONIC_RESERVED_VMIDS=""
 export SONIC_NEW_SWITCH="" SONIC_MANAGEMENT_IP=""
 
-# Direct calls retain the historical agent default; the menu passes its choice.
-export MRNOBODY_ROLE="${MRNOBODY_ROLE:-agent}"
-# Pass an explicit empty value too, overriding stale tmux server settings.
-export MRNOBODY_MASTER_URL="${MRNOBODY_MASTER_URL:-}"
+# Clear legacy settings inherited from a shell or tmux session.
+export MRNOBODY_ROLE=standalone MRNOBODY_MASTER_URL=""
 
 OPNSENSE="OPNSENSE/OPNSENSE_installer.sh"
 GUAC_CONFIG="GUACVM/GUACVM_ip.sh"
@@ -135,7 +133,6 @@ for component in "${@:3}"; do
     selected[$component]=1
 done
 
-# Reject invalid roles/addresses before any host setup. Master is Single VM only.
 components=(OPNSENSE GUACVM KALI01 VULNSRV01)
 if [[ "$CYBERLAB_NETWORK_MODE" == sonic ]]; then
     components+=(SONIC)
@@ -148,19 +145,6 @@ GUACVM_COMPONENTS="$(IFS=,; printf '%s' "${components[*]}")"
 # Derive this flag from this invocation, never an old tmux environment.
 export CYBERLAB_OT_ENABLED=0
 if [[ -n "${selected[OTSRV01]:-}" ]]; then export CYBERLAB_OT_ENABLED=1; fi
-
-if [[ -n "${selected[MRNOBODY]:-}" ]]; then
-    case "$MRNOBODY_ROLE" in
-        standalone) MRNOBODY_MASTER_URL="" ;;
-        agent)
-            if [[ -n "$MRNOBODY_MASTER_URL" ]]; then
-                MRNOBODY_MASTER_URL="$(python3 installer_menu.py master-url "$MRNOBODY_MASTER_URL")" ||
-                    die "Invalid MrNobody Master address."
-            fi
-            ;;
-        *) die "MRNOBODY_ROLE must be standalone or agent (Master is Single VM only)." ;;
-    esac
-fi
 
 # Validate per-VM hardware overrides before any configuration or host setup.
 # HDD retains each VM installer's existing resize semantics (+SIZE).
@@ -258,13 +242,6 @@ for ((lab = 1; lab <= LABCOUNT; lab++)); do
     bash OPNSENSE/generate_config.sh "$lab"
     bash "$GUAC_CONFIG" "$lab"
 done
-
-# Collect the one shared Master address in the foreground, after all IP choices.
-# Nothing in the tmux worker may ask for an address.
-if [[ -n "${selected[MRNOBODY]:-}" && "$MRNOBODY_ROLE" == agent && -z "$MRNOBODY_MASTER_URL" ]]; then
-    MRNOBODY_MASTER_URL="$(python3 installer_menu.py master-url)" ||
-        die "MrNobody Slave/Agent requires a Master IP/URL before deployment."
-fi
 
 log "Preparing repository, packages and Open vSwitch."
 bash repo.sh

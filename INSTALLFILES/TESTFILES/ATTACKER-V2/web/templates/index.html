@@ -389,8 +389,7 @@
                     >
 
                     <div class="field-help">
-                        Editable Master suggestion on configured Agents. Confirm the receiver before running.
-                        Default P06 uses the local IncidentVM upload receiver. Full Incident Live Lab additionally forwards its verified fixed fixture to the paired Master.
+                        Confirm the IPv4 address of the local IncidentVM upload receiver before running P06.
                     </div>
 
                 </div>
@@ -608,7 +607,7 @@
                 <label for="campaignP11Duration">P11 activity lifetime (seconds; manual artifact cleanup)</label>
                 <input id="campaignP11Duration" data-campaign-p11="persistence_duration" type="number" min="60" max="14400" value="3600">
             </section>
-            <section class="config-section form-group form-group-wide campaign-action-section" id="campaignLiveLabFields" aria-labelledby="campaignLiveLabHeading">
+            <section class="config-section form-group form-group-wide campaign-action-section" id="campaignLiveLabFields" aria-labelledby="campaignLiveLabHeading" hidden>
                 <h3 class="config-section-title" id="campaignLiveLabHeading">Full Incident – P06/P11 Live Lab</h3>
                 <p class="field-help" id="campaignLiveLabStatus">A configured paired Slave Agent is required. These choices apply only to this manual run and reset on scenario change.</p>
                 <label class="checkbox-label" for="campaignP06LiveLab"><input id="campaignP06LiveLab" type="checkbox" disabled> P06: generated fixture to Master Receiver</label>
@@ -1544,11 +1543,11 @@
 
     <section class="panel">
         <div class="panel-header">
-            <h2>Deployment &amp; Master</h2>
+            <h2>Deployment</h2>
             <span class="panel-tag">Read only</span>
         </div>
         <div id="deploymentRuntime" aria-live="polite">Loading deployment status…</div>
-        <p id="deploymentAvailability" class="muted">Master is reserved for Single VM. HTTPS is the default; plaintext HTTP requires explicit lab mode on both sides. Big/Mini and future Custom labs use agent mode.</p>
+        <p id="deploymentAvailability" class="muted">MrNobody runs independently in each lab.</p>
     </section>
 
 

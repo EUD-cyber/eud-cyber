@@ -35,7 +35,7 @@ const {chromium} = require('playwright');
                 assert.equal(await help.count(), 1);
                 await help.click();
                 await page.waitForURL(url + '/help');
-                assert.match(await page.locator('h1').textContent(), role === 'master' ? /MASTER/ : /SLAVE/);
+                assert.match(await page.locator('h1').textContent(), role === 'master' ? /MASTER/ : /Standalone/);
                 assert.equal(await page.locator('html').getAttribute('lang'), 'en');
                 assert.equal(await page.locator('script, form, button').count(), 0);
                 for (const href of await page.locator('a[href^="#"]').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')))) {

@@ -132,21 +132,16 @@ class SingleTopologyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'ownership changed'):
                 install.save_topology(args,big_network.identity(1),True)
 
-    def test_mrnobody_special_single_menu_keeps_master_prompt_and_cable_plan(self):
-        from MRNOBODY import single_vm_host
+    def test_mrnobody_shared_single_installer_checks_its_fixed_sonic_cables(self):
         inventory=dict(vmids=[1901],bridges=['SW_LAN1_Eth24','SW_LAN1_Eth44','lab1_oobm'],
                        disk_storages=['local-lvm'],snippet_storages=['local'],checked_at_utc='fixture')
-        prompts=[]
-        def answer(prompt):
-            prompts.append(prompt)
-            return 'master.test:8080'
-        with patch.object(single_vm_host,'inspect_host',return_value=inventory):
-            plan=menu.single_menu_plan('agent',lab=1,read=answer,write=lambda text:None,
-                environ=dict(CYBERLAB_NETWORK_MODE='sonic',LVM='local-lvm',LOCAL='local'))
-        self.assertEqual(plan['network_mode'],'sonic')
-        self.assertEqual(plan['bridge'],'SW_LAN1_Eth24')
-        self.assertEqual(plan['master_url'],'http://master.test:8080')
-        self.assertEqual(len(prompts),1)
+        vm = next(vm for vm in menu.VMS if vm[0] == 'MRNOBODY')
+        env = dict(CYBERLAB_NETWORK_MODE='sonic', LVM='local-lvm', LOCAL='local')
+        with patch.object(single, 'inspect_host', return_value=inventory):
+            single.check_lab_vm(vm, 1, env, run=lambda *a, **k: SimpleNamespace(stdout='[]'))
+            inventory['bridges'].remove('SW_LAN1_Eth44')
+            with self.assertRaisesRegex(ValueError, 'SW_LAN1_Eth44'):
+                single.check_lab_vm(vm, 1, env, run=lambda *a, **k: SimpleNamespace(stdout='[]'))
 
 
 if __name__=='__main__':unittest.main()

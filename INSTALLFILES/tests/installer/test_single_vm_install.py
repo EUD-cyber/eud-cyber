@@ -27,11 +27,13 @@ class SingleInstallTests(unittest.TestCase):
                               disk_storages=["local-lvm"], snippet_storages=["local"])
 
     def choice(self, vm="CLIENT01", profile="Big", role=None):
-        choice = dict(kind="single-install", vm=vm, profile=profile, role=role)
+        choice = dict(kind="single-install", vm=vm, profile=profile)
+        if role is not None:
+            choice["role"] = role
         if vm == 'GUACVM': choice['wireshark'] = False
         return choice
 
-    def test_every_vm_has_both_sizes_then_only_mrnobody_has_roles(self):
+    def test_every_vm_has_both_sizes_and_proceeds_without_role_selection(self):
         with patch.dict(sys.modules, {"curses": FAKE_CURSES}):
             for index, vm in enumerate(menu.VMS):
                 for profile in ("Big", "Mini"):
@@ -53,13 +55,8 @@ class SingleInstallTests(unittest.TestCase):
                         if profile == "Mini":
                             view.handle(FAKE_CURSES.KEY_DOWN)
                         action = view.handle(10)
-                        if vm[0] == "MRNOBODY":
-                            self.assertEqual(view.stage, "single-role")
-                            for role in ("master", "agent", "standalone"):
-                                self.assertEqual(view.handle(10), self.choice(vm[0], profile, role))
-                                view.handle(FAKE_CURSES.KEY_DOWN)
-                        else:
-                            self.assertEqual(action, self.choice(vm[0], profile))
+                        self.assertEqual(action, self.choice(vm[0], profile))
+                        self.assertIn("labnummer", screen.lines[12])
 
     def test_all_single_screens_fit_minimum_terminal(self):
         view = menu.Menu(self.profiles)
@@ -67,7 +64,7 @@ class SingleInstallTests(unittest.TestCase):
         with patch.dict(sys.modules, {"curses": FAKE_CURSES}):
             for index in range(len(menu.VMS)):
                 view.vm_cursor = index
-                for stage in ("single", "single-guac-capture", "single-size", "single-role"):
+                for stage in ("single", "single-guac-capture", "single-size"):
                     view.stage = stage
                     self.assertTrue(view.draw(Screen(size=(24, 76))))
 
@@ -233,19 +230,19 @@ class SingleInstallTests(unittest.TestCase):
         self.assertEqual(execute.call_args.args[1], 1)
         self.assertEqual(execute.call_args.args[2]["CLIENT01_MEM"], "4096")
 
-    def test_mrnobody_roles_keep_size_and_only_lab_roles_ask_for_lab(self):
-        for role in ("master", "agent", "standalone"):
-            reader = Mock(return_value="")
-            with patch.dict(os.environ, self.env), patch.object(single.os, "geteuid", return_value=0, create=True), \
-                 patch.object(single, "check_lab_vm") as check, patch.object(single, "execute_lab_vm") as execute, \
-                 patch.object(menu, "install_single_master") as mrnobody:
-                single.install_single_vm(self.choice("MRNOBODY", "Mini", role), self.profiles, read=reader, write=lambda value: None)
-            self.assertEqual(reader.call_count, 0 if role == "master" else 1)
-            self.assertEqual(check.call_count, 0 if role == "master" else 1)
-            execute.assert_not_called()
-            self.assertEqual(mrnobody.call_args.args, (role,))
-            self.assertEqual(mrnobody.call_args.kwargs["lab"], None if role == "master" else 1)
-            self.assertEqual(mrnobody.call_args.kwargs["environ"]["MRNOBODY_MEM"], "2048")
+    def test_mrnobody_uses_shared_installer_and_discards_stale_agent_settings(self):
+        stale = dict(self.env, MRNOBODY_ROLE='agent', MRNOBODY_MASTER_URL='https://stale.test')
+        reader = Mock(return_value="")
+        with patch.dict(os.environ, stale), patch.object(single.os, "geteuid", return_value=0, create=True), \
+             patch.object(single, "check_lab_vm") as check, patch.object(single, "execute_lab_vm") as execute:
+            single.install_single_vm(self.choice("MRNOBODY", "Mini"), self.profiles, read=reader, write=lambda _: None)
+        check.assert_called_once()
+        vm, lab, env = execute.call_args.args
+        self.assertEqual((vm[0], lab, env['MRNOBODY_MEM']), ('MRNOBODY', 1, '2048'))
+        self.assertEqual((env['MRNOBODY_ROLE'], env['MRNOBODY_MASTER_URL']), ('standalone', ''))
+        for role in ('master', 'agent'):
+            with self.assertRaises(ValueError):
+                single.single_environment(self.choice("MRNOBODY", role=role), self.profiles, stale)
 
     def test_cancel_and_preflight_failure_never_reach_installer(self):
         for answer in ("q", ""):

@@ -104,7 +104,7 @@ function configureCampaignLiveLab(deployment, reset = false) {
     const full = !selectedScenario || selectedScenario.id === 'full-incident';
     const section = document.getElementById('campaignLiveLabFields');
     if (!section) return;
-    section.hidden = !full;
+    section.hidden = !full || !campaignLiveReady;
     for (const id of ['campaignP06LiveLab', 'campaignP11LiveLab']) {
         const field = document.getElementById(id);
         if (reset || !full || !campaignLiveReady) field.checked = false;
@@ -981,10 +981,11 @@ const MrnUI = (() => {
             : deployment.master_scheme === 'http' && deployment.lab_http_enabled === true ? 'HTTP (lab)'
             : deployment.master_url_configured === false ? 'Not configured' : 'Unavailable';
         const fields = node(root, 'dl', undefined, 'overview-fields');
-        for (const [label, value] of [
-            ['Deployment role', role], ['Configuration', configuration],
-            ['Master URL', masterUrl], ['Master connection', connection], ['Agent transport', mode],
-        ]) {
+        const statusFields = [['Deployment role', role], ['Configuration', configuration]];
+        if (deployment.role !== 'standalone') {
+            statusFields.push(['Master URL', masterUrl], ['Master connection', connection], ['Agent transport', mode]);
+        }
+        for (const [label, value] of statusFields) {
             node(fields, 'dt', label);
             node(fields, 'dd', value);
         }

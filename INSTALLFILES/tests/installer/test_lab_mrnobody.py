@@ -17,53 +17,23 @@ menu = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(menu)
 
 
-class LabRoleTests(unittest.TestCase):
-    def test_roles_profiles_and_all_lab_counts(self):
+class LabMenuTests(unittest.TestCase):
+    def test_mrnobody_remains_optional_without_a_role_prompt(self):
         from test_installer_menu import FAKE_CURSES, Screen
-        rows = menu.hardware(ROOT, "Big", {})["rows"]
-        profiles = {p: dict(profile=p, rows=rows) for p in ("Big", "Mini")}
+        profiles = {p: menu.hardware(ROOT, p, {}) for p in ("Big", "Mini")}
         with patch.dict(sys.modules, {"curses": FAKE_CURSES}):
             for profile in profiles:
                 for labs in range(1, 17):
-                    for role in ("standalone", "agent"):
+                    for components in ([], ['MRNOBODY']):
                         view = menu.Menu(profiles)
                         view.profile, view.labs = profile, labs
-                        view.stage, view.selected = "options", {"MRNOBODY"}
-                        screen = Screen([10, *([258] if role == "agent" else []), 10], size=(24, 76))
-                        result = view.run(screen)
-                        self.assertEqual(result["mrnobody_role"], role)
-                        self.assertEqual(result["labs"], labs)
-                        self.assertFalse(any("Master -" in line for line in screen.frames[-1].values()))
-
-    def test_back_without_mrnobody_and_rejected_master(self):
-        from test_installer_menu import FAKE_CURSES
-        with patch.dict(sys.modules, {"curses": FAKE_CURSES}):
-            view = menu.Menu({})
-            view.stage, view.selected = "options", {"MRNOBODY"}
-            view.handle(10)
-            self.assertEqual(view.stage, "lab-role")
-            view.handle(ord("b"))
-            self.assertEqual(view.stage, "options")
-            view.selected.clear()
-            self.assertEqual(view.handle(10), "accept")
-        with self.assertRaises(ValueError):
-            menu.validate_selection(dict(profile="Big", labs=1, components=["MRNOBODY"], mrnobody_role="master"))
-
-    def test_master_prompt_normalizes_retries_and_cancels(self):
-        for value, expected in [("192.0.2.10", "http://192.0.2.10"),
-                                ("master.test:8080", "http://master.test:8080"),
-                                ("https://master.test:8443/api/", "https://master.test:8443/api/")]:
-            self.assertEqual(menu.master_url(value), expected)
-        for invalid in ("", "http://", "https://user:pass@host", "host:0", "host:65536", "$(id)", "host?a=b", "host/#x"):
-            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
-                menu.master_url(invalid)
-        answers = iter(["", "bad value", "master.test"])
-        output=[]
-        self.assertEqual(menu.ask_master_url(read=lambda: next(answers), write=output.append), "http://master.test")
-        self.assertEqual(output[0], "Indtast Master IP (x.x.x.x): ")
-        self.assertEqual(output[-1], "Indtast Master IP (x.x.x.x): ")
-        with self.assertRaises(ValueError):
-            menu.ask_master_url(read=lambda: "q", write=lambda _: None)
+                        view.stage, view.selected = "options", set(components)
+                        screen = Screen([10], size=(24, 76))
+                        self.assertEqual(view.run(screen), dict(profile=profile, labs=labs, components=components))
+                        self.assertFalse(any('Master' in line for line in screen.frames[-1].values()))
+        for role in ('master', 'agent'):
+            with self.assertRaises(ValueError):
+                menu.validate_selection(dict(profile='Big', labs=1, components=['MRNOBODY'], mrnobody_role=role))
 
 
 @unittest.skipUnless(sys.platform == "linux" and shutil.which("bash") and os.geteuid() == 0,
@@ -85,6 +55,7 @@ class ForegroundAndWorkerTests(unittest.TestCase):
                 source = source[:start] + "prepare_host() { bash host-setup.sh; }\n" + source[end:]
             self.write(name, source)
         self.write("bin/pvesh", "#!/bin/bash\necho '[]'\n")
+        self.write("bin/pvesm", '#!/bin/bash\nprintf "%s/snippets/mrnobody_userdata.yaml\\n" "$PWD"\n')
         self.write("bin/tmux", '''#!/bin/bash
 if [[ "$1" == has-session ]]; then exit 1; fi
 printf 'tmux\\n' >> events
@@ -101,7 +72,6 @@ exec "$@" </dev/null
         # temporary snippets instead of the Proxmox directory.
         source = (ROOT / "MRNOBODY/mrnobody_installer.sh").read_text()
         prefix = source.split("# ===== Find next free VMID =====")[0]
-        prefix = prefix.replace('SNIPPET_DIR="/var/lib/vz/snippets"', 'SNIPPET_DIR="$(pwd)/snippets"')
         self.write("MRNOBODY/mrnobody_installer.sh", prefix)
         shutil.copyfile(ROOT / "MRNOBODY/mrnobody_userdata.yaml", self.root / "MRNOBODY/mrnobody_userdata.yaml")
 
@@ -117,32 +87,26 @@ exec "$@" </dev/null
         return subprocess.run(["bash", "deploy.sh", profile, str(labs), *(["MRNOBODY"] if selected else [])],
                               cwd=self.root, env=env, input=answers, text=True, capture_output=True, timeout=20)
 
-    def test_all_labs_roles_profiles_and_closed_worker_stdin(self):
-        for profile in ("Big", "Mini"):
+    def test_all_labs_get_standalone_snippets_with_closed_worker_stdin(self):
+        for profile in ('Big', 'Mini'):
             for labs in range(1, 17):
-                for role in ("standalone", "agent"):
-                    with self.subTest(profile=profile, labs=labs, role=role):
-                        (self.root / "events").unlink(missing_ok=True)
-                        for path in (self.root / "snippets").glob("*"):
-                            path.unlink()
-                        result = self.deploy(profile, labs, role, url="https://stale.test" if role == "standalone" else "",
-                                             answers="" if role == "standalone" else "master.test:8080\n")
-                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                        self.assertEqual("Indtast Master IP (x.x.x.x): " in result.stdout, role == "agent")
-                        if role == "agent":
-                            self.assertLess(result.stdout.index(f"GUACVM/GUACVM_ip.sh {labs}\n"), result.stdout.index("Indtast Master IP"))
-                            self.assertIn("Indtast Master IP (x.x.x.x): [+] Preparing repository", result.stdout)
-                        events = (self.root / "events").read_text().splitlines()
-                        expected = [f"{script} {lab}" for lab in range(1, labs + 1)
-                                    for script in ("OPNSENSE/generate_config.sh", "GUACVM/GUACVM_ip.sh")]
-                        self.assertEqual(events[:labs * 2], expected)
-                        self.assertLess(events.index("repo.sh "), events.index("tmux"))
-                        snippets = list((self.root / "snippets").glob("*.yaml"))
-                        self.assertEqual(len(snippets), labs)
-                        for snippet in snippets:
-                            rendered = snippet.read_text()
-                            self.assertIn(f"      MRNOBODY_ROLE={role}\n", rendered)
-                            self.assertIn("      MRNOBODY_MASTER_URL=" + ("http://master.test:8080" if role == "agent" else "''") + "\n", rendered)
+                with self.subTest(profile=profile, labs=labs):
+                    (self.root / 'events').unlink(missing_ok=True)
+                    for path in (self.root / 'snippets').glob('*'):
+                        path.unlink()
+                    result = self.deploy(profile, labs, role='agent', url='https://stale.test', answers='')
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertNotIn('Indtast Master', result.stdout)
+                    events = (self.root / 'events').read_text().splitlines()
+                    expected = [f'{script} {lab}' for lab in range(1, labs + 1)
+                                for script in ('OPNSENSE/generate_config.sh', 'GUACVM/GUACVM_ip.sh')]
+                    self.assertEqual(events[:labs * 2], expected)
+                    self.assertLess(events.index('repo.sh '), events.index('tmux'))
+                    snippets = list((self.root / 'snippets').glob('*.yaml'))
+                    self.assertEqual(len(snippets), labs)
+                    template = (self.root / 'MRNOBODY/mrnobody_userdata.yaml').read_bytes()
+                    for snippet in snippets:
+                        self.assertEqual(snippet.read_bytes(), template)
 
     def test_sonic_switches_run_only_inside_closed_input_worker_before_endpoints(self):
         # Host preparation is stubbed; execute the actual deploy.sh worker builder.
@@ -219,13 +183,6 @@ exec "$@" </dev/null
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         self.assertEqual((self.root/'guac-components').read_text(),'OPNSENSE,GUACVM,KALI01,VULNSRV01,WAZUH')
 
-    def test_missing_master_eof_stops_before_setup_or_tmux(self):
-        result = self.deploy(answers="")
-        self.assertNotEqual(result.returncode, 0)
-        events = (self.root / "events").read_text()
-        self.assertNotIn("repo.sh", events)
-        self.assertNotIn("tmux", events)
-
     @unittest.skipUnless(shutil.which("tmux"), "tmux is not installed")
     def test_real_tmux_server_overrides_stale_settings(self):
         tmux = shutil.which("tmux")
@@ -236,38 +193,21 @@ exec "$@" </dev/null
         subprocess.run(command + ["new-session", "-d", "-s", "stale", "sleep 30"], env=env, check=True)
         self.write("bin/tmux", f'#!/bin/bash\nexec {tmux} -L {socket} -f /dev/null "$@"\n')
         target = self.root / "MRNOBODY/mrnobody_installer.sh"
-        target.write_text("exec </dev/null\n" + target.read_text())
-        for role in ("standalone", "agent"):
-            for path in (self.root / "snippets").glob("*"):
-                path.unlink()
-            (self.root / "deploy.log").unlink(missing_ok=True)
-            result = self.deploy(role=role, answers="master.test\n" if role == "agent" else "")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                if "CyberLab deployment completed." in (self.root / "deploy.log").read_text():
-                    break
-                time.sleep(0.05)
-            self.assertIn("CyberLab deployment completed.", (self.root / "deploy.log").read_text())
-            rendered = next((self.root / "snippets").glob("*")).read_text()
-            self.assertIn(f"MRNOBODY_ROLE={role}\n", rendered)
-            self.assertNotIn("https://stale.test", rendered)
-
-    def test_explicit_https_no_component_and_invalid_role(self):
-        result = self.deploy(url="https://master.test:8443/api/", answers="")
+        target.write_text('exec </dev/null\n' + target.read_text() +
+                          'printf "%s\\n" "$MRNOBODY_ROLE" "$MRNOBODY_MASTER_URL" > worker-settings\n')
+        result = self.deploy(role='agent', answers='')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertNotIn("Indtast Master IP", result.stdout + result.stderr)
-        self.assertIn("MRNOBODY_MASTER_URL=https://master.test:8443/api/", next((self.root / "snippets").glob("*")).read_text())
-        result = self.deploy(selected=False, answers="")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertNotIn("Indtast Master IP", result.stdout + result.stderr)
-        for role, url in (("master", ""), ("agent", "http://host:0")):
-            (self.root / "events").unlink(missing_ok=True)
-            result = self.deploy(role=role, url=url, answers="")
-            self.assertNotEqual(result.returncode, 0)
-            self.assertFalse((self.root / "events").exists())
+        settings = self.root / 'worker-settings'
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline and not settings.exists():
+            time.sleep(0.05)
+        self.assertTrue(settings.exists(), (self.root / 'deploy.log').read_text())
+        self.assertEqual(settings.read_text(), 'standalone\n\n')
+        rendered = next((self.root / 'snippets').glob('*')).read_text()
+        self.assertIn('MRNOBODY_ROLE="standalone"\n', rendered)
+        self.assertNotIn('https://stale.test', rendered)
 
-    def test_install_shell_consumes_menu_role_and_clears_stale_url(self):
+    def test_install_shell_reads_profile_count_and_component_selection(self):
         source = (ROOT.parent / "install.sh").read_text()
         function = source[source.index("select_deployment() {"):].split("\n}\n", 1)[0] + "\n}\n"
         harness = '''set -euo pipefail
@@ -285,14 +225,12 @@ python3() {
 ''' + function + '''
 export MRNOBODY_ROLE=master MRNOBODY_MASTER_URL=https://stale.test
 select_deployment
-printf '%s\\n' "$SPEC" "$LABCOUNT" "$MRNOBODY_ROLE" "$MRNOBODY_MASTER_URL" "${OPTIONAL_COMPONENTS[@]}"
+printf '%s\\n' "$SPEC" "$LABCOUNT" "${OPTIONAL_COMPONENTS[@]}"
 '''
-        for role in ("standalone", "agent"):
-            (self.root / "choice.json").write_text(json.dumps(dict(profile="Mini", labs=16,
-                components=["WAZUH", "MRNOBODY"], mrnobody_role=role)))
-            result = subprocess.run(["bash", "-c", harness], cwd=self.root, text=True, capture_output=True, timeout=10)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout.splitlines(), ["Mini", "16", role, "", "WAZUH", "MRNOBODY"])
+        (self.root / 'choice.json').write_text(json.dumps(dict(profile='Mini', labs=16, components=['WAZUH', 'MRNOBODY'])))
+        result = subprocess.run(['bash', '-c', harness], cwd=self.root, text=True, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ['Mini', '16', 'WAZUH', 'MRNOBODY'])
 
 
 if __name__ == "__main__":

@@ -554,17 +554,5 @@ class Service(unittest.TestCase):
             self.assertIn("client_max_body_size 4k;",block)
             self.assertIn("proxy_pass http://127.0.0.1:8082;",block)
 
-    def test_unit_checks_role_and_restart_stops_on_permanent_errors(self):
-        unit=(WEB.parent/"systemd/mrnobody-agent.service").read_text()
-        self.assertIn("ConditionPathExists=/etc/mrnobody/agent.json",unit)
-        self.assertIn("RestartPreventExitStatus=2",unit)
-        self.assertIn("ProtectSystem=strict",unit)
-        self.assertIn("NoNewPrivileges=true",unit)
-        userdata=(ROOT/"MRNOBODY/mrnobody_userdata.yaml").read_text(encoding="utf-8")
-        self.assertIn("ExecCondition=/usr/bin/python3 /opt/nordic-attack/web/agent_client.py --check",unit)
-        self.assertIn('if python3 "$INSTALL_DIR/web/agent_client.py" --bootstrap; then',userdata)
-        self.assertIn("systemctl enable --now mrnobody-agent.service",userdata)
-
-
 if __name__=="__main__":
     unittest.main()

@@ -435,10 +435,10 @@ async function checkDeploymentStatus(page) {
             [{role:'master',config_status:'loaded',master_url_configured:false,transport_enabled:false,lab_http_enabled:true}, ['Master','Loaded','Not configured','Not enabled','HTTPS and HTTP (lab)']],
 
             [{role:'master',config_status:'loaded',master_url_configured:false,transport_enabled:false}, ['Master','Loaded','Not configured','Not enabled','HTTPS']],
-            [{role:'standalone',config_status:'default',master_url_configured:false,transport_enabled:false}, ['Standalone','Local defaults','Not configured','Not enabled','Local only']],
+            [{role:'standalone',config_status:'default',master_url_configured:false,transport_enabled:false}, ['Standalone','Local defaults']],
             [{role:'agent',config_status:'loaded',master_url_configured:false,transport_enabled:false}, ['Agent','Loaded','Not configured','Not enabled','Not configured']],
             [{role:'agent',config_status:'loaded',master_url_configured:true,transport_enabled:false}, ['Agent','Loaded','Configured','Not enabled','Unavailable']],
-            [{role:'standalone',config_status:'invalid',master_url_configured:false,transport_enabled:false}, ['Standalone (fallback)','Invalid — local defaults in use','Not configured','Not enabled','Unavailable']],
+            [{role:'standalone',config_status:'invalid',master_url_configured:false,transport_enabled:false}, ['Standalone (fallback)','Invalid — local defaults in use']],
             [{role:'agent',config_status:'loaded',master_url_configured:true,transport_enabled:true}, ['Agent','Loaded','Configured','Unavailable','Unavailable']],
         ]) {
             deployment = value;
@@ -455,7 +455,7 @@ async function checkDeploymentStatus(page) {
         unavailable = true;
         await refresh('Deployment status unavailable');
         assert.equal(await page.locator('#deploymentRuntime dd').count(), 0);
-        assert.ok((await page.locator('#deploymentAvailability').textContent()).includes('Master is reserved for Single VM'));
+        assert.ok((await page.locator('#deploymentAvailability').textContent()).includes('independently in each lab'));
     } finally {
         await page.unroute('**/api/health');
         await page.evaluate(() => MrnUI.refreshDashboard(true));

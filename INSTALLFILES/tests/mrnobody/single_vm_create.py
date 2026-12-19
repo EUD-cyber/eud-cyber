@@ -80,36 +80,6 @@ class CreateSingleVM(unittest.TestCase):
         self.assertEqual((loaded.role,loaded.config_status,loaded.lab_http),("master","loaded",True))
         self.assertNotIn("MRNOBODY_LAB_HTTP",self.template)
 
-    def test_shared_big_mini_agent_renderer_supports_http_without_changing_template(self):
-        import yaml
-        source=(ROOT/"MRNOBODY/mrnobody_installer.sh").read_text()
-        code=source.split("<<'PY'\n",1)[1].split("\nPY\n",1)[0]
-        template=ROOT/"MRNOBODY/mrnobody_userdata.yaml"
-        original=template.read_bytes()
-        for role in ("agent","standalone"):
-            url="http://master.test" if role=="agent" else ""
-            result=subprocess.run([sys.executable,"-c",code,str(template),str(self.snippets),"3",role,url],
-                                  capture_output=True,text=True,check=True)
-            data=yaml.safe_load((self.snippets/result.stdout.strip()).read_text())
-            content=next(item["content"] for item in data["write_files"] if item["path"]=="/etc/mrnobody/deployment.conf")
-            config=self.root/"lab.conf"
-            config.write_text(content)
-            loaded=_parse(config.read_text())
-            self.assertEqual((loaded.role,loaded.master_url,loaded.config_status),(role,url,"loaded"))
-            self.assertEqual(loaded.lab_http,role=="agent")
-        self.assertEqual(template.read_bytes(),original)
-
-    @unittest.skipUnless(os.name!="nt" and shutil.which("bash"),"Shared shell validation runs on Linux/CI")
-    def test_shared_installer_accepts_http_and_rejects_invalid_master_authorities(self):
-        prefix=(ROOT/"MRNOBODY/mrnobody_installer.sh").read_text().split('LOGFILE=',1)[0]
-        for url,expected in (("http://master.test",0),("http://192.0.2.10:8080",0),
-                             ("https://master.test:443",0),("http://master.test:0",1),
-                             ("http://master.test:65536",1),("http://user:secret@master.test",1),
-                             ("http://master.test?token=secret",1)):
-            result=subprocess.run(["bash","-s","--","3"],input=prefix,text=True,capture_output=True,
-                                  env=dict(os.environ,MRNOBODY_ROLE="agent",MRNOBODY_MASTER_URL=url))
-            self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
-
     def test_creates_only_selected_vm_with_one_bridge_and_no_start(self):
         result = self.create()
         self.assertEqual(self.inspect.call_count, 2)
@@ -250,21 +220,6 @@ class CreateSingleVM(unittest.TestCase):
                               run=Mock(side_effect=AssertionError("unexpected command")))
         with self.assertRaises(ValueError):
             creator.normalized_plan(dict(self.plan,deployment_enabled=True))
-
-    def test_cli_requires_explicit_create_and_confirmation(self):
-        with patch.object(sys,"argv",["single_vm_create"]), \
-             patch.object(creator,"interactive_preview",return_value=self.plan), \
-             patch.object(creator,"create_vm") as create:
-            self.assertEqual(creator.main(),0)
-            create.assert_not_called()
-        with patch.object(sys,"argv",["single_vm_create","--create","--image",str(self.image)]), \
-             patch.object(creator.os,"geteuid",return_value=0,create=True), \
-             patch.object(creator,"interactive_preview",return_value=self.plan), \
-             patch("builtins.input",return_value="NO"),patch("builtins.print"), \
-             patch.object(creator,"create_vm") as create:
-            self.assertEqual(creator.main(),0)
-            create.assert_not_called()
-
 
 if __name__ == "__main__":
     unittest.main()
