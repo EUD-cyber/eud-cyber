@@ -1,5 +1,4 @@
 """Create one stopped MrNobody VM through the Single VM flow."""
-import argparse
 import json
 import os
 from pathlib import Path
@@ -9,7 +8,7 @@ import re
 import subprocess
 
 from .single_vm_host import check_host_plan, inspect_host
-from .single_vm_plan import interactive_preview, validate_plan, lab_network_defaults
+from .single_vm_plan import validate_plan, lab_network_defaults
 
 
 def normalized_plan(value):
@@ -132,34 +131,5 @@ def create_vm(value, image, *, run=None, inspect=None, template=None, write=prin
                 snippet=str(snippet), guest_installation_completed=False)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", type=Path, help="Eksisterende lokal Ubuntu cloud-image")
-    parser.add_argument("--create", action="store_true", help="Tillad VM-oprettelse efter plan og bekræftelse")
-    parser.add_argument("--source-ref", help="Guest-filer fra main eller en fuld commit-SHA")
-    args = parser.parse_args()
-    if args.create and (not args.image or not hasattr(os, "geteuid") or os.geteuid() != 0):
-        parser.error("--create kræver root på Proxmox og --image.")
-    plan = interactive_preview(default_bridge=os.environ.get("BRIDGE", ""),
-                               return_label="Enter for at fortsætte")
-    if plan is None or not args.create:
-        return 0
-    try:
-        if input(f"Skriv OPRET {plan['vmid']} for at oprette den slukkede VM: ").strip() != f"OPRET {plan['vmid']}":
-            print("Afbrudt. Ingen VM oprettet.")
-            return 0
-        result = create_vm(plan, args.image, source_ref=args.source_ref)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        print("VM oprettet, men ikke startet. Gæsteinstallationen er endnu ikke kørt.")
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        print(f"Oprettelse stoppet: {type(exc).__name__}. Kontrollér eventuel VM og snippet.")
-        return 1
-    return 0
-
-
 if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except (EOFError, KeyboardInterrupt):
-        print("\nAfbrudt.")
-        raise SystemExit(130)
+    raise SystemExit("Use the main installer and select Single VM > MrNobody.")

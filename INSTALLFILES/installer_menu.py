@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import re
 import sys
-import subprocess
 
 # Tag, resource variable prefix, display name, shared installer, always included.
 VMS = [
@@ -124,35 +123,9 @@ def validate_selection(value):
         raise ValueError('SONiC network is available for Big only')
     if mode == 'sonic':
         result['network_mode'] = mode
-    if "MRNOBODY" in selected:
-        role = value.get("mrnobody_role", "standalone")
-        if role not in ("standalone", "agent"):
-            raise ValueError("MrNobody i Big/Mini skal være Standalone eller Slave/Agent.")
-        result["mrnobody_role"] = role
+    if value.get("mrnobody_role", "standalone") != "standalone":
+        raise ValueError("MrNobody installeres kun som Standalone.")
     return result
-
-
-def master_url(value):
-    """Use the same URL grammar as the lab VM installer; bare hosts use HTTP."""
-    value = value.strip()
-    if "://" not in value:
-        value = "http://" + value
-    match = re.fullmatch(r"https?://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::([0-9]{1,5}))?(?:/[A-Za-z0-9._~%/+-]*)?", value)
-    if not match or (match[1] and not 1 <= int(match[1]) <= 65535):
-        raise ValueError("Angiv Master IP/værtsnavn eller HTTP/HTTPS-URL med gyldig port, uden login, query eller fragment.")
-    return value
-
-
-def ask_master_url(read=input, write=lambda text: print(text, file=sys.stderr, end="", flush=True)):
-    while True:
-        write("Indtast Master IP (x.x.x.x): ")
-        value = read().strip()
-        if value.lower() == "q":
-            raise ValueError("Installation annulleret.")
-        try:
-            return master_url(value)
-        except ValueError as exc:
-            write(str(exc) + "\n")
 
 
 class Menu:
@@ -163,11 +136,9 @@ class Menu:
         self.selected = set()
         self.stage = "profile"
         self.cursor = 0
-        self.single_cursor = 0
         self.vm_cursor = 0
         self.single_profile = "Big"
         self.guac_wireshark = False
-        self.mrnobody_role = "standalone"
         self.network_mode = 'ovs'
 
     def resource_total(self, rows, selected=(), labs=1, base_only=False):
@@ -175,9 +146,9 @@ class Menu:
                       network_mode=self.network_mode if self.profile == 'Big' else 'ovs',
                       switch_hardware=self.profiles['Big'].get('switch_hardware'))
 
-    def single_choice(self, role=None):
+    def single_choice(self):
         choice = dict(kind="single-install", vm=SINGLE_VMS[self.vm_cursor][0],
-                      profile=self.single_profile, role=role)
+                      profile=self.single_profile)
         if choice['vm'] == 'GUACVM':
             choice['wireshark'] = self.guac_wireshark
         return choice
@@ -212,7 +183,6 @@ class Menu:
             for index, row in enumerate(r for r in rows if r["base"]):
                 self.text(screen, 10 + index, f'{row["name"]:18} {row["cpu"]:6} {fmt(row["memory_mib"] / 1024):>10} {fmt(row["disk_gib"]):>11}')
             self.text(screen, 16, f'Minimum, {self.labs} lab(s): {summary(totals(rows, labs=self.labs, base_only=True))}')
-            self.text(screen, 18, "MrNobody i Big/Mini: vælg Standalone eller Slave/Agent.")
             self.text(screen, 19, "S: Single VM - vælg VM, Big/Mini og labnummer [1].")
             self.text(screen, 21, "Op/ned: Big/Mini/Single VM | Enter: vælg | Q/Esc: annullér")
         elif self.stage == 'network':
@@ -227,13 +197,6 @@ class Menu:
             self.text(screen, 14, 'Optional fra: fast port forbliver tom. LAN3 klargøres.')
             self.text(screen, 16, 'Valgt minimum: ' + summary(self.resource_total(rows, labs=self.labs, base_only=True)))
             self.text(screen, 21, 'Op/ned: vælg | Enter: VM-tilvalg | B: tilbage | Q: stop')
-        elif self.stage == "lab-role":
-            self.text(screen, 3, f"{self.profile} - MrNobody / {self.labs} lab(s)")
-            self.text(screen, 5, "Standalone - kør uden Master", self.mrnobody_role == "standalone")
-            self.text(screen, 6, "Slave/Agent - forbind til Master", self.mrnobody_role == "agent")
-            self.text(screen, 9, "Slave: Master IP/URL efter OPNsense- og GUACVM-IP-valg.")
-            self.text(screen, 10, "Samme Master-adresse bruges til alle valgte labs.")
-            self.text(screen, 21, "Op/ned: vælg | Enter: fortsæt | B: tilvalg | Q: stop")
         elif self.stage == "single":
             self.text(screen, 3, "Single VM")
             for index, vm in enumerate(SINGLE_VMS):
@@ -256,22 +219,10 @@ class Menu:
                 self.text(screen, 5 + index, profile + ": " + summary(row), profile == self.single_profile)
             self.text(screen, 9, "Samme CPU, RAM og diskvariabler som Big/Mini-labbet.")
             self.text(screen, 10, "Disk er udvidelse af image-disken (+GiB).")
-            self.text(screen, 12, "Næste: " + ("Master / Slave / Standalone" if vm[0] == "MRNOBODY" else "labnummer [1]"))
+            self.text(screen, 12, "Næste: labnummer [1]")
             if vm[0] == 'GUACVM':
                 self.text(screen, 14, "GuacVM: " + ("med Wireshark / eksisterende SONiC" if self.guac_wireshark else "uden Wireshark"))
             self.text(screen, 21, "Op/ned: Big/Mini | Enter: fortsæt | B: VM-liste | Q: stop")
-        elif self.stage == "single-role":
-            self.text(screen, 3, "Single VM - MrNobody / " + self.single_profile)
-            self.text(screen, 5, "Master - opret én VM", self.single_cursor == 0)
-            self.text(screen, 6, "Slave/agent - forbind til Master", self.single_cursor == 1)
-            self.text(screen, 7, "Standalone - kør uden Master", self.single_cursor == 2)
-            self.text(screen, 9, "Master: valgt bridge samt spørgsmål om IP, gateway og DNS.")
-            self.text(screen, 10, "Slave/Standalone: statiske LAN1/LAN2/OOBM-værdier fra labbet.")
-            self.text(screen, 12, "VM installeres, slukker, får snapshot og startes igen.")
-            self.text(screen, 14, "Slave spørger også om Master-adresse og HTTP/HTTPS.")
-            row = next(row for row in self.profiles[self.single_profile]["rows"] if row["tag"] == "MRNOBODY")
-            self.text(screen, 17, summary(row))
-            self.text(screen, 21, "Op/ned: vælg | Enter: fortsæt | B: tilbage | Q: stop")
         else:
             self.text(screen, 3, f"Profil: {self.profile} | Labs: {self.labs} | Net: {self.network_mode if self.profile == 'Big' else 'ovs'}")
             self.text(screen, 5, f'{"Tilvalg (pr. lab)":22} {"vCPU":>6} {"RAM GiB":>10} {"Disk +GiB":>11}')
@@ -285,7 +236,6 @@ class Menu:
             self.text(screen, 16, "Tilvalg/lab: " + summary(extra))
             total = self.resource_total(rows, self.selected, self.labs)
             self.text(screen, 18, f'I alt, {total["vms"]} VM: {summary(total)}', True)
-            self.text(screen, 20, "MrNobody: næste trin vælger Standalone eller Slave/Agent.")
             self.text(screen, 21, "Op/ned: flyt | Space: vælg | B: tilbage | Enter: fortsæt | Q: stop")
         self.text(screen, 22, "vCPU=kerner x sockets | Disk=udvidelse | Ekskl. Proxmox/image")
         screen.refresh()
@@ -316,13 +266,6 @@ class Menu:
                 self.stage = 'profile'
             elif key in (10,13,curses.KEY_ENTER):
                 self.stage = 'options'
-        elif self.stage == "lab-role":
-            if key in (curses.KEY_UP, curses.KEY_DOWN, ord(" ")):
-                self.mrnobody_role = "agent" if self.mrnobody_role == "standalone" else "standalone"
-            elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
-                self.stage = "options"
-            elif key in (10, 13, curses.KEY_ENTER):
-                return "accept"
         elif self.stage == "single":
             if key in (curses.KEY_UP, curses.KEY_DOWN):
                 self.vm_cursor = (self.vm_cursor + (-1 if key == curses.KEY_UP else 1)) % len(SINGLE_VMS)
@@ -350,17 +293,7 @@ class Menu:
             elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
                 self.stage = 'single-guac-capture' if SINGLE_VMS[self.vm_cursor][0] == 'GUACVM' else 'single'
             elif key in (10, 13, curses.KEY_ENTER):
-                if SINGLE_VMS[self.vm_cursor][0] == "MRNOBODY":
-                    self.stage = "single-role"
-                else:
-                    return self.single_choice()
-        elif self.stage == "single-role":
-            if key in (curses.KEY_UP, curses.KEY_DOWN):
-                self.single_cursor = (self.single_cursor + (-1 if key == curses.KEY_UP else 1)) % 3
-            elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
-                self.stage = "single-size"
-            elif key in (10, 13, curses.KEY_ENTER):
-                return self.single_choice(("master", "agent", "standalone")[self.single_cursor])
+                return self.single_choice()
         else:
             if key == curses.KEY_UP:
                 self.cursor = (self.cursor - 1) % len(OPTIONS)
@@ -372,10 +305,7 @@ class Menu:
             elif key in (ord("b"), ord("B"), curses.KEY_LEFT):
                 self.stage = 'network' if self.profile == 'Big' else 'profile'
             elif key in (10, 13, curses.KEY_ENTER):
-                if "MRNOBODY" in self.selected:
-                    self.stage = "lab-role"
-                else:
-                    return "accept"
+                return "accept"
         return None
 
     def run(self, screen):
@@ -398,137 +328,7 @@ class Menu:
             if action == "accept":
                 return validate_selection(dict(profile=self.profile, labs=self.labs,
                                                network_mode=self.network_mode if self.profile == 'Big' else 'ovs',
-                                               mrnobody_role=self.mrnobody_role,
                                                components=[c for c in OPTIONS if c in self.selected]))
-
-
-def single_menu_plan(role, read=input, write=print, *, lab=None, environ=None):
-    """Master asks for networking; lab roles reuse the shared static defaults."""
-    from MRNOBODY.single_vm_host import inspect_host, check_host_plan
-    from MRNOBODY.single_vm_plan import validate_plan, hardware_defaults, lab_network_defaults
-    if role not in {"master", "agent", "standalone"}:
-        raise ValueError("Ukendt Single VM-rolle.")
-    environ = os.environ if environ is None else environ
-    inventory = inspect_host()
-    network_mode = environ.get('CYBERLAB_NETWORK_MODE','ovs') if role != 'master' else 'ovs'
-    bridge, disk, snippets = (environ.get(key, "") for key in ("BRIDGE", "LVM", "LOCAL"))
-    if (role == "master" and bridge not in inventory["bridges"]) or disk not in inventory["disk_storages"] or snippets not in inventory["snippet_storages"]:
-        raise ValueError("De oprindelige bridge/storage-valg er ikke tilgængelige. Kontrollér hovedinstallerens valg og snippets-understøttelse.")
-    used = set(inventory["vmids"])
-    write("Installer MrNobody " + {"master":"Master", "agent":"slave/agent", "standalone":"standalone"}[role])
-    write(f"Storage: {disk}")
-    if role == "master":
-        write(f"Bridge: {bridge}")
-    labs = []
-    if role != "master":
-        labs = sorted({int(match[1]) for name in inventory["bridges"]
-                       if (match := re.fullmatch(r"lab([1-9][0-9]*)_oobm", name))
-                       and all(lab_network_defaults(int(match[1]), network_mode=network_mode)[key] in inventory["bridges"]
-                               for key in ("bridge", "bridge1", "bridge2"))})
-        if not labs:
-            raise ValueError("Ingen komplette lab-netværk med LAN1/LAN2/OOBM. Opret labbet først.")
-    write("Q annullerer.")
-    while True:
-        try:
-            answers = []
-            lab_fields = {}
-            if role == "master":
-                value = read("Master VMID (100-999999999): ").strip()
-                if value.lower() == "q":
-                    return None
-                if not re.fullmatch(r"[0-9]{3,9}", value) or not 100 <= int(value) <= 999_999_999:
-                    raise ValueError("VMID skal være et heltal mellem 100 og 999999999.")
-                vmid = int(value)
-                if vmid in used:
-                    raise ValueError(f"VMID {vmid} er allerede i brug i clusteret. Vælg et andet.")
-                for label in ("IP-adresse/subnet (fx 192.0.2.10/24)", "Gateway (tom er tilladt)", "DNS (IPv4)"):
-                    value = read(label + ": ").strip()
-                    if value.lower() == "q":
-                        return None
-                    answers.append(value)
-            else:
-                if lab is None:
-                    from single_vm_install import ask_lab
-                    lab = ask_lab(read=read, write=write)
-                    if lab is None:
-                        return None
-                if lab not in labs:
-                    raise ValueError("Det valgte lab mangler LAN1/LAN2/OOBM-bridges.")
-                vmid = next((value for value in range(lab * 1000, (lab + 1) * 1000) if value not in used), None)
-                network = lab_network_defaults(lab, network_mode=network_mode)
-                lab_fields = dict(lab=lab)
-                if network_mode == 'sonic': lab_fields['network_mode'] = 'sonic'
-                bridge = network["bridge"]
-                answers = [network[key] for key in ("ipv4", "gateway", "dns")]
-                write(f"Lab {lab}: LAN1 {network['ipv4']}, LAN2 {network['ipv4_2']}, OOBM {network['ipv4_1']}")
-                write(f"VMID: {vmid}")
-            if vmid is None:
-                raise ValueError("Intet ledigt VMID i det valgte interval.")
-            master_url, lab_http = "", role == "master"
-            if role == "agent":
-                host = read("Master IP/værtsnavn (valgfri :port): ").strip()
-                if host.lower() == "q":
-                    return None
-                if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?", host):
-                    raise ValueError("Angiv kun Master IP/værtsnavn og valgfri port, uden protokol eller sti.")
-                master_url, lab_http = "http://" + host, True
-                write("Master/Slave bruger HTTP på labnettet. Agentnøglen sendes ukrypteret; websiden bruger fortsat HTTPS.")
-            plan = validate_plan(dict(role=role, vmid=vmid, name=f"lab{lab}-MrNobody" if lab_fields else "mrnobody-" + role,
-                                      bridge=bridge, ipv4=answers[0], gateway=answers[1], dns=answers[2],
-                                      disk_storage=disk, snippet_storage=snippets, master_url=master_url, lab_http=lab_http, **lab_fields, **hardware_defaults(environ=environ)))
-            plan["host_check"] = check_host_plan(plan, inventory)
-            return plan
-        except ValueError as exc:
-            write(f"Ugyldigt valg: {exc}")
-            if role != "master":
-                lab = None
-
-
-def master_menu_plan(read=input, write=print, **kwargs):
-    return single_menu_plan("master", read=read, write=write, **kwargs)
-
-
-def install_single_master(role="master", *, environ=None, lab=None):
-    """Create, verify, snapshot and start Master with inherited settings."""
-    import tempfile
-    from urllib.parse import urlsplit
-    from MRNOBODY.single_vm_create import create_vm
-    from MRNOBODY.single_vm_boot import verify_boot
-    result = None
-    try:
-        image_url = (os.environ if environ is None else environ).get("LINUX_IMG", "")
-        if urlsplit(image_url).scheme not in {"http", "https"} or not urlsplit(image_url).netloc:
-            raise ValueError("Ubuntu-image mangler. Start via hovedinstalleren.")
-        if role == "master":
-            plan = master_menu_plan() if environ is None else master_menu_plan(environ=environ)
-        else:
-            plan = single_menu_plan(role, lab=lab, environ=environ)
-        if plan is None:
-            return
-        with tempfile.TemporaryDirectory(prefix="mrnobody-single-") as temporary:
-            image = Path(temporary) / "ubuntu-cloud.img"
-            print("Henter den allerede valgte Ubuntu-image...")
-            subprocess.run(["curl", "--fail", "--location", "--proto", "=http,https",
-                            "--proto-redir", "=http,https", "--output", str(image), image_url],
-                           check=True, timeout=1200)
-            result = create_vm(plan, image)
-        verify_boot(result["vmid"], result["instance_id"])
-        print("VM'en har slukket, og First_snapshot er oprettet. Starter VM...")
-        subprocess.run(["qm", "start", str(result["vmid"])], check=True, timeout=120)
-        print(f"MrNobody {role} VM {result['vmid']} er startet: https://{plan['ipv4'].split('/')[0]}")
-        if role == "agent":
-            print("Master-adressen er gemt til lab HTTP. Slave opretter automatisk sin identitet og registrerer sig hos Master; den prøver igen, hvis Master er offline.")
-
-    except (ValueError, OSError, subprocess.SubprocessError) as exc:
-        print(f"Single VM-installation stoppet: {exc}. Eventuel VM bevares; ingen automatisk sletning.")
-    except (EOFError, KeyboardInterrupt):
-        print("Afbrudt.")
-    if result is not None:
-        print(f"VMID: {result['vmid']} | Instance-ID: {result['instance_id']}")
-    try:
-        input("Enter for at vende tilbage til menuen: ")
-    except (EOFError, KeyboardInterrupt):
-        pass
 
 
 def main():
@@ -540,28 +340,18 @@ def main():
     choose = commands.add_parser("choose")
     choose.add_argument("--profiles", type=Path, required=True)
     choose.add_argument("--output", type=Path, required=True)
-    preview = commands.add_parser("single-preview", help="Plan Single VM uden deployment")
-    preview.add_argument("--offline", action="store_true", help="Valider kun input uden værtskontrol")
     selection = commands.add_parser("selection")
     selection.add_argument("file", type=Path)
     network = commands.add_parser('network-mode')
     network.add_argument('file', type=Path)
-    master = commands.add_parser("master-url")
-    master.add_argument("value", nargs="?")
     args = parser.parse_args()
     if args.command == "resources":
         print(json.dumps(hardware(args.root, args.profile)))
-    elif args.command == "single-preview":
-        from MRNOBODY.single_vm_plan import interactive_preview
-        interactive_preview(default_bridge=os.environ.get("BRIDGE", ""), offline=args.offline)
-    elif args.command == "master-url":
-        print(master_url(args.value) if args.value is not None else ask_master_url())
     elif args.command == 'network-mode':
         print(validate_selection(json.loads(args.file.read_text())).get('network_mode', 'ovs'))
     elif args.command == "selection":
         result = validate_selection(json.loads(args.file.read_text()))
-        print("\n".join([result["profile"], str(result["labs"]),
-                         result.get("mrnobody_role", "standalone"), *result["components"]]))
+        print("\n".join([result["profile"], str(result["labs"]), *result["components"]]))
     else:
         import curses
         profiles = {entry["profile"]: entry for entry in
@@ -576,16 +366,7 @@ def main():
                     from single_vm_install import install_single_vm
                     install_single_vm(result, profiles)
                     continue
-                if isinstance(result, str) and result in {"single-install", "single-install-agent", "single-install-standalone"}:
-                    if result == "single-install":
-                        install_single_master()
-                    else:
-                        install_single_master(role="agent" if result == "single-install-agent" else "standalone")
-                    continue
-                if result != "single-preview":
-                    break
-                from MRNOBODY.single_vm_plan import interactive_preview
-                interactive_preview(default_bridge=os.environ.get("BRIDGE", ""))
+                break
         except curses.error as exc:
             raise ValueError("Kan ikke åbne menuen. Brug en interaktiv terminal med TERM sat.") from exc
         if result is None:

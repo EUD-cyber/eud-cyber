@@ -5,7 +5,7 @@ Big -> SONiC installs **one switch per lab**, with 20 data NICs, access VLANs
 Normal OVS remains available. Mini keeps Normal OVS. At defaults this adds
 A fixed 4 vCPU, default 4 GiB RAM and a 16 GiB total switch disk per lab. All switch image/VM/
 serial bootstrap work runs inside the existing tmux worker before endpoint VMs.
-OPNsense WAN, Guacamole and optional MrNobody Master prompts remain interactive
+OPNsense WAN and Guacamole prompts remain interactive
 before that worker starts. OPNsense still uses the foreground console import.
 
 ## Capture setup ownership

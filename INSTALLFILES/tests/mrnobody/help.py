@@ -24,10 +24,8 @@ class Help(unittest.TestCase):
                 client = web.app.test_client()
                 page = client.get('/help').get_data(as_text=True)
                 self.assertIn('<html lang="en">', page)
-                self.assertIn('MrNobody MASTER' if role == 'master' else 'MrNobody SLAVE', page)
-                self.assertNotIn('MrNobody SLAVE' if role == 'master' else 'MrNobody MASTER', page)
-                if role == 'standalone':
-                    self.assertIn('This installation is Standalone.', page)
+                self.assertIn('MrNobody MASTER' if role == 'master' else 'MrNobody Standalone', page)
+                self.assertNotIn('MrNobody Standalone' if role == 'master' else 'MrNobody MASTER', page)
                 self.assertIn('X-Forwarded-Proto https', page)
                 self.assertIn('proxy_set_header Host $http_host;', page)
                 self.assertEqual(client.get('/').get_data(as_text=True).count('href="/help"'), 1)

@@ -19,7 +19,7 @@ Built for 🔴 **Red Team**, 🔵 **Blue Team**, and 🟣 **Purple Team** traini
 - 🌐 **CyberLab V2 Portal** – Browser access through GUACVM, with dynamic SSH/RDP/VNC connections and HTTP/HTTPS forwarding managed in Settings.
 - 🐉 **Offensive Security** – Kali Linux and intentionally vulnerable targets.
 - 🛡️ **Defensive Security** – Optional Wazuh 5.x and T-Pot01 infrastructure for monitoring, honeypot, and investigation exercises.
-- 🎯 **MrNobody Exercises** – Local P01–P11 techniques, scenarios, scheduling, reports, and bounded Master-to-Slave remote jobs.
+- 🎯 **MrNobody Exercises** – Local techniques, scenarios, scheduling, and reports.
 - 🐳 **Docker Management** – Portainer integration for managing containers and Docker Compose stacks.
 - 🗺️ **Interactive Topology** – Visualize, edit, and save custom network diagrams.
 - 📦 **CyberRepo Integration** – Download VM images from a local image server or the internet.
@@ -112,7 +112,7 @@ Big and Mini deployments include four core systems, with additional virtual mach
 | **AppSrv01** | Docker workloads and application security exercises |
 | **Client01** | Ubuntu desktop for endpoint security training |
 | **T-Pot01 (TPOT01)** | Automated T-Pot honeypot installation on Ubuntu 26.04 |
-| **MrNobody** | Standalone exercises or Slave/Agent connected to a separate Master |
+| **MrNobody** | Standalone exercises in the selected lab |
 | **OT-SRV01** | Ubuntu container host on LAN3/OT; tank, cooling and OpenPLC Compose files prepared, manually started |
 
 Additional standalone tools and deployment scripts are available in the repository.
@@ -198,7 +198,7 @@ Big additionally offers **Normal OVS** or **SONiC network**. SONiC and its captu
 
 The installer supports **1–16 labs** and displays estimated total vCPU, RAM, and disk requirements before deployment.
 
-**Single VM** deploys one selected component to a chosen lab, with Big/Mini resource defaults and checks for required bridges and existing VMs. MrNobody Master is a Single VM role; Big/Mini offers Standalone or Slave/Agent and prompts for the Slave's reachable Master address.
+**Single VM** deploys one selected component to a chosen lab, with Big/Mini resource defaults and checks for required bridges and existing VMs. MrNobody uses the same Standalone installer in both Single VM and Big/Mini.
 
 Single OPNsense includes LAN3/OT (`192.168.3.1/24`) in both Big and Mini: a separate OVS bridge, or Ethernet48/VLAN300 when the lab has a ready primary SONiC switch. It prepares the gateway before a later Single OT-SRV01 installation, using the existing WAN prompts and lab firewall/NAT policy. See the [LAN3/OT installation guide](INSTALLFILES/OT-SRV01/README.md).
 
@@ -227,7 +227,7 @@ Each VM receives a unique lab-based name, such as `lab1-kali01` or `lab2-opnsens
 
 Deployment starts with OPNsense, followed by the remaining systems. Existing lab-name conflicts are checked before installation to protect previously deployed environments.
 
-OPNsense WAN, GUACVM and optional MrNobody Master address prompts remain interactive. The background deployment runs in tmux; reconnect on Proxmox with `tmux attach -t deploy-all` and detach with **Ctrl+B**, then **D**. GUACVM preparation embeds one consistent local snapshot of CyberLab frontend/API assets into cloud-init, preventing mixed application versions if GitHub changes during boot. OS packages and Docker images still require downloads.
+OPNsense WAN and GUACVM prompts remain interactive. The background deployment runs in tmux; reconnect on Proxmox with `tmux attach -t deploy-all` and detach with **Ctrl+B**, then **D**. GUACVM preparation embeds one consistent local snapshot of CyberLab frontend/API assets into cloud-init, preventing mixed application versions if GitHub changes during boot. OS packages and Docker images still require downloads.
 
 ---
 
@@ -250,31 +250,17 @@ For a ready-made visual OT demo, manually start [OT-HMI on AppSrv01](INSTALLFILE
 
 The platform enables students to experience both sides of cybersecurity: **how attacks happen and how defenders respond.**
 
-Provisioning creates the selected VMs, network foundation, and service bootstraps. **Students still install/enroll Wazuh agents on endpoints and configure Suricata rules, logging, and Wazuh integration** as part of the exercise. A successful deployment or MrNobody Receiver receipt does not establish sensor coverage or detection.
+Provisioning creates the selected VMs, network foundation, and service bootstraps. **Students still install/enroll Wazuh agents on endpoints and configure Suricata rules, logging, and Wazuh integration** as part of the exercise. Students verify sensor coverage and detection with lab evidence.
 
-### MrNobody: roles, scenarios, and controls
-
-- **Standalone** runs techniques and scenarios locally without a Master connection.
-- **Slave/Agent** runs exercises locally and connects outbound to its configured Master for registration, heartbeat, job polling, and report synchronization. Explicit Lab Mode automatically enrolls each Slave with its own persistent identity.
-- **Master** lists Agents, shows synchronized reports and Receiver evidence, and controls the implemented remote jobs. In explicit Lab Mode, visitors can operate registered Slaves; protected installations retain separate administrator/HTTPS setup.
+### MrNobody scenarios and controls
 
 The local **Attack Techniques** catalogue implements P01 Discovery, P02 Web Discovery, P03 Initial Access (SSH/RDP/WinRM), P04 Internal Discovery, P05 Synthetic Data Staging, P06 Exfiltration, P07 Impact/Ransomware Simulation, P08 Wordlist Authentication, P09 AD Privilege Escalation, P10 Custom Remote Command, and P11 Persistence. P07 uses synthetic exercise files without cryptographic encryption; P09 makes actual lab AD changes and requires suitable Windows access and permissions.
 
 **Scenarios** includes Recon Only (P01 → P02), the built-in Full Incident campaign, and a Custom Scenario Builder. Full Incident combines P01–P11 with optional P08/P10. Local controls include Dry Run, target/credential configuration, timing profiles, Scheduler, live execution status/output, Stop, and reports with Investigation/Ground Truth and HTML/PDF/JSON exports. Stop ends execution; target artifacts and AD changes require the documented cleanup or lab restore. See [scenario presets](INSTALLFILES/docs/mrnobody-scenario-presets.md) and [UI guide and screenshots](INSTALLFILES/docs/mrnobody-ui-redesign.md).
 
-**Agents → View agent → Remote jobs** currently supports one selected Slave and one active job at a time:
+Run P12 File Integrity Monitoring on the local MrNobody VM and use its report to check Wazuh manually. See the [P12 guide](INSTALLFILES/TESTFILES/ATTACKER-V2/docs/fim-phases.md).
 
-| Remote operation | Implemented scope |
-|---|---|
-| **P01 Discovery** | One explicit private IPv4 CIDR (/24–/32), bounded execution, Stop, and synchronized phase report |
-| **P02 Web Discovery / P03 Initial Access** | Existing Slave configuration forms and Dry Run, execution on the selected Slave, Stop/status, and synchronized reports; both roles require updated code and explicit Lab Mode |
-| **Fixed P11 Live Lab** | Three synthetic beacons, 30 seconds apart, to Master Receiver; status and confirmed Stop request, without a normal campaign report |
-
-Remote P04–P10, general P11 persistence actions, Full Incident/custom scenario dispatch, and multi-Agent campaigns are not implemented. Run those supported local exercises through the Slave frontend. Remote Stop remains a request until terminal job status; an Online heartbeat alone does not verify execution or cleanup.
-
-Local Slave **P06/P11 Live Lab**, including explicit opt-ins for a manual Full Incident run, can send a generated P06 test file or bounded synthetic P11 beacons to Master Receiver. **Detection Validation** compares operator-imported Wazuh/Suricata NDJSON with verified receipts; it does not fetch SIEM alerts or deploy detection rules automatically.
-
-Open **Help** (`/help`) on the installed frontend for separate English [Master](INSTALLFILES/TESTFILES/ATTACKER-V2/web/templates/help_master.html) and [Slave/Standalone](INSTALLFILES/TESTFILES/ATTACKER-V2/web/templates/help_slave.html) guides. See [Master/Slave installation](INSTALLFILES/docs/mrnobody-single-vm.md), [Lab Mode setup](INSTALLFILES/TESTFILES/ATTACKER-V2/docs/lab-mode-ztd.md), [P01 remote control](INSTALLFILES/docs/mrnobody-remote-discovery.md), [P02/P03 scope and acceptance](INSTALLFILES/docs/mrnobody-remote-phases-batch1.md), and [HTTPS/NAT validation](INSTALLFILES/docs/mrnobody-help-origin-validation.md). Live Proxmox deployment and target-side acceptance remain separate from the documented automated tests.
+Open **Help** (`/help`) on the installed frontend. For installation, see the [MrNobody Single VM guide](INSTALLFILES/docs/mrnobody-single-vm.md).
 
 ---
 

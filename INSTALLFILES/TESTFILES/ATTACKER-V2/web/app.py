@@ -8,7 +8,7 @@ import uuid
 from planning_api import install, launch, BusyError
 from execution import snapshot
 from scheduler import current_schedule
-from deployment_config import load_deployment_config
+from deployment_config import DeploymentConfig, load_deployment_config
 from master_api import install_master_api
 from master_admin import install_admin_auth
 from scenario_model import needs_password, technique_metadata, profile as scenario_profile, preset_cards
@@ -34,7 +34,7 @@ from report_exports import VIEWS, export_html, export_pdf
 
 BASE_DIR = Path(os.environ.get("NORDIC_BASE_DIR", "/opt/nordic-attack"))
 CONFIG_FILE = BASE_DIR / "config" / "defaults.conf"
-DEPLOYMENT_CONFIG = load_deployment_config()
+DEPLOYMENT_CONFIG = DeploymentConfig(config_status=load_deployment_config().config_status)
 STATE_DIR = BASE_DIR / "state"
 LOG_DIR = BASE_DIR / "logs"
 SCRIPT_DIR = BASE_DIR / "scripts"

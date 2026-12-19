@@ -387,10 +387,6 @@ write_files:
           "$INSTALL_DIR/web/agent_client.py"
 
       download_file \
-          "systemd/mrnobody-agent.service" \
-          "$INSTALL_DIR/systemd/mrnobody-agent.service"
-
-      download_file \
           "web/master_jobs.py" \
           "$INSTALL_DIR/web/master_jobs.py"
 
@@ -475,10 +471,6 @@ write_files:
           "$INSTALL_DIR/web/remote_phases.py"
 
       download_file \
-          "systemd/mrnobody-agent-jobs.service" \
-          "$INSTALL_DIR/systemd/mrnobody-agent-jobs.service"
-
-      download_file \
           "docs/master-remote-sprint1.md" \
           "$INSTALL_DIR/docs/master-remote-sprint1.md"
 
@@ -533,10 +525,8 @@ write_files:
         "nginx/nordic-incident.conf" \
         "$INSTALL_DIR/nginx/nordic-incident.conf"
 
-      mkdir -p "$INSTALL_DIR/state"
-      python3 "$INSTALL_DIR/web/lab_mode.py" nginx "$INSTALL_DIR/nginx/nordic-incident.conf" "$INSTALL_DIR/state/nginx-active.conf"
       install -m 0644 \
-        "$INSTALL_DIR/state/nginx-active.conf" \
+        "$INSTALL_DIR/nginx/nordic-incident.conf" \
         /etc/nginx/sites-available/nordic-incident.conf
 
 
@@ -551,39 +541,6 @@ write_files:
       install -m 0644 \
         "$INSTALL_DIR/systemd/nordic-incident-web.service" \
         /etc/systemd/system/nordic-incident-web.service
-
-      # Install only on a valid agent deployment. Bootstrap is local/offline;
-      # Master/Standalone never install or activate the agent unit.
-      if python3 - "$INSTALL_DIR/web" <<'PY'
-      import sys
-      sys.path.insert(0, sys.argv[1])
-      from deployment_config import load_deployment_config
-      config = load_deployment_config()
-      raise SystemExit(0 if config.role == "agent" and config.config_status == "loaded" else 1)
-      PY
-      then
-        install -m 0644 "$INSTALL_DIR/systemd/mrnobody-agent.service" \
-          /etc/systemd/system/mrnobody-agent.service
-        systemctl daemon-reload
-        if python3 "$INSTALL_DIR/web/agent_client.py" --bootstrap; then
-          systemctl enable --now mrnobody-agent.service
-          if python3 - "$INSTALL_DIR/web" <<'PY'
-      import sys
-      sys.path.insert(0, sys.argv[1])
-      from deployment_config import load_deployment_config
-      raise SystemExit(0 if load_deployment_config().lab_mode else 1)
-      PY
-          then
-            install -m 0644 "$INSTALL_DIR/systemd/mrnobody-agent-jobs.service" /etc/systemd/system/mrnobody-agent-jobs.service
-            systemctl daemon-reload
-            systemctl enable --now mrnobody-agent-jobs.service
-          fi
-          log "Agent enabled; automatic lab registration retries if Master is offline."
-        else
-          log "Agent configuration required; see docs/mrnobody-agent-client.md."
-        fi
-      fi
-
 
       # ======================================================
       # NORMALIZE WINDOWS LINE ENDINGS

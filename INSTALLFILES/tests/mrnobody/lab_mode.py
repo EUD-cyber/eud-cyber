@@ -93,58 +93,6 @@ class Configuration(unittest.TestCase):
             config=_parse(next(item['content'] for item in rendered['write_files'] if item['path']=='/etc/mrnobody/deployment.conf'))
             self.assertTrue(config.lab_mode);self.assertEqual(config.master_url,url)
 
-    def test_shared_big_mini_custom_renderer_keeps_template_and_supports_ip_dns(self):
-        import subprocess
-        import yaml
-        source=(ROOT/'MRNOBODY/mrnobody_installer.sh').read_text()
-        code=source.split("<<'PY'\n",1)[1].split('\nPY\n',1)[0]
-        template=ROOT/'MRNOBODY/mrnobody_userdata.yaml';before=template.read_bytes()
-        with tempfile.TemporaryDirectory() as tmp:
-            for url,expected in ((BASE,True),('http://master.test',True)):
-                result=subprocess.run([sys.executable,'-c',code,str(template),tmp,'3','agent',url],check=True,capture_output=True,text=True)
-                data=yaml.safe_load((Path(tmp)/result.stdout.strip()).read_text())
-                config=_parse(next(item['content'] for item in data['write_files'] if item['path']=='/etc/mrnobody/deployment.conf'))
-                self.assertEqual(config.lab_mode,expected)
-                if expected:self.assertEqual(config.lab_networks,())
-        self.assertEqual(template.read_bytes(),before)
-
-    @unittest.skipUnless(os.name=='posix' and os.geteuid()==0,'Root-owned isolated shell lifecycle on Linux')
-    def test_worker_unit_activation_gate_and_failure_restore(self):
-        import subprocess
-        with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);web=root/'web';web.mkdir();(root/'systemd').mkdir();(root/'backup').mkdir()
-            config=root/'deployment.conf';identity=root/'agent.json';identity.write_bytes(b'unchanged identity')
-            parser=(WEB/'deployment_config.py').read_text().replace('Path("/etc/mrnobody/deployment.conf")','Path('+repr(str(config))+')')
-            (web/'deployment_config.py').write_text(parser)
-            (root/'systemd/mrnobody-agent-jobs.service').write_text('new worker unit\n')
-            target=root/'active.service'
-            source=(WEB.parent/'scripts/update.sh').read_text()
-            helper=source[source.index('restore_jobs_unit() {'):source.index('repair_nginx_config() {')]
-            helper=helper.replace('/etc/systemd/system/mrnobody-agent-jobs.service',str(target)).replace('/etc/mrnobody/agent.json',str(identity))
-            for role,mode,fail in (('master',True,False),('standalone',False,False),('agent',False,False),('agent',True,False),('agent',True,True)):
-                config.write_text('MRNOBODY_ROLE='+role+'\nMRNOBODY_LAB_HTTP=1\nMRNOBODY_LAB_MODE='+str(int(mode))+'\nMRNOBODY_LAB_NETWORKS=192.168.50.0/24\n')
-                target.write_text('previous unit\n')
-                script='''set -eu
-JOBS_UNIT_INSTALLED=0; JOBS_WAS_ACTIVE=0; JOBS_WAS_ENABLED=0
-log() { :; }
-systemctl() {
- echo "CALL:$*"
- case "$1" in is-active|is-enabled) return 1;; esac
- if [[ "$1 $2" == "enable --now" && "$TEST_FAIL" == 1 ]]; then return 1; fi
- return 0
-}
-'''+helper+'\nif install_jobs_unit; then echo RESULT:0; else echo RESULT:1; fi\n'
-                # $2 may be unset for daemon-reload under set -u.
-                script=script.replace('$1 $2','$1 ${2:-}')
-                result=subprocess.run(['bash'],input=script,text=True,capture_output=True,timeout=10,
-                    env=dict(os.environ,INSTALL_DIR=str(root),BACKUP_DIR=str(root/'backup'),TEST_FAIL=str(int(fail))))
-                self.assertEqual(result.returncode,0,result.stderr)
-                selected=role=='agent' and mode
-                self.assertEqual('CALL:enable --now mrnobody-agent-jobs.service' in result.stdout,selected)
-                self.assertEqual(target.read_text(),'new worker unit\n' if selected and not fail else 'previous unit\n')
-                self.assertIn('RESULT:1' if fail else 'RESULT:0',result.stdout)
-                self.assertEqual(identity.read_bytes(),b'unchanged identity')
-
     @unittest.skipUnless(os.name=='posix' and os.geteuid()==0,'Root-owned migration fixture on Linux')
     def test_explicit_migration_discovers_only_local_private_networks_and_preserves_identity(self):
         with tempfile.TemporaryDirectory() as tmp:
