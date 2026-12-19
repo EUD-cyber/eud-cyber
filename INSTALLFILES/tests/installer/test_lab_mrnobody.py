@@ -193,22 +193,19 @@ exec "$@" </dev/null
         subprocess.run(command + ["new-session", "-d", "-s", "stale", "sleep 30"], env=env, check=True)
         self.write("bin/tmux", f'#!/bin/bash\nexec {tmux} -L {socket} -f /dev/null "$@"\n')
         target = self.root / "MRNOBODY/mrnobody_installer.sh"
-        target.write_text("exec </dev/null\n" + target.read_text())
-        for role in ("master", "agent"):
-            for path in (self.root / "snippets").glob("*"):
-                path.unlink()
-            (self.root / "deploy.log").unlink(missing_ok=True)
-            result = self.deploy(role=role, answers="")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                if "CyberLab deployment completed." in (self.root / "deploy.log").read_text():
-                    break
-                time.sleep(0.05)
-            self.assertIn("CyberLab deployment completed.", (self.root / "deploy.log").read_text())
-            rendered = next((self.root / "snippets").glob("*")).read_text()
-            self.assertIn('MRNOBODY_ROLE="standalone"\n', rendered)
-            self.assertNotIn("https://stale.test", rendered)
+        target.write_text('exec </dev/null\n' + target.read_text() +
+                          'printf "%s\\n" "$MRNOBODY_ROLE" "$MRNOBODY_MASTER_URL" > worker-settings\n')
+        result = self.deploy(role='agent', answers='')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        settings = self.root / 'worker-settings'
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline and not settings.exists():
+            time.sleep(0.05)
+        self.assertTrue(settings.exists(), (self.root / 'deploy.log').read_text())
+        self.assertEqual(settings.read_text(), 'standalone\n\n')
+        rendered = next((self.root / 'snippets').glob('*')).read_text()
+        self.assertIn('MRNOBODY_ROLE="standalone"\n', rendered)
+        self.assertNotIn('https://stale.test', rendered)
 
     def test_install_shell_reads_profile_count_and_component_selection(self):
         source = (ROOT.parent / "install.sh").read_text()

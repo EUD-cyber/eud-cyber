@@ -17,9 +17,8 @@ individual lab. The next expansion candidates are:
    the baseline, run the two phases and document the findings in Wazuh.
 
 Master and Slave deployment has been retired. Big/Mini and Single VM use
-one Standalone installation. Fresh installs omit the agent and job worker
-services. The updater retires those units from earlier installations and keeps
-local reports, scenarios and schedules.
+one Standalone installation. The installer and updater omit agent and job
+worker services. Local reports, scenarios and schedules use the existing paths.
 
 ## Earlier milestones
 

@@ -47,8 +47,7 @@ class NginxUpdate(unittest.TestCase):
             p.chmod(0o755)
         self.script=self.root/"update.sh"
         self.script.write_text(SOURCE.replace("/var/backups",str(self.backups)).replace(
-            "/etc/nginx/sites-available/nordic-incident.conf",str(self.target)).replace(
-            "/etc/systemd/system",str(self.root/"systemd")))
+            "/etc/nginx/sites-available/nordic-incident.conf",str(self.target)))
         self.env=dict(os.environ,PATH=str(self.bin)+os.pathsep+os.environ["PATH"],
                       NORDIC_BASE_DIR=str(self.runtime),TEST_REMOTE=str(self.remote),
                       TEST_TARGET=str(self.target),TEST_CALLS=str(self.calls),TEST_FAIL="")

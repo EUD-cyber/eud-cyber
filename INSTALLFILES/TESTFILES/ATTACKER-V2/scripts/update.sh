@@ -244,21 +244,6 @@ if [[ -f "${DOWNLOAD_DIR}/web/report_exports.py" || -f "${INSTALL_DIR}/web/repor
     /usr/bin/python3 -c 'import reportlab' || die "PDF dependency validation failed"
 fi
 
-retire_agent_units() {
-    local unit changed=0
-    for unit in mrnobody-agent-jobs.service mrnobody-agent.service; do
-        if [[ -e "/etc/systemd/system/$unit" || -L "/etc/systemd/system/$unit" ]]; then
-            systemctl disable --now "$unit" || return $?
-            rm -f -- "/etc/systemd/system/$unit" || return $?
-            changed=1
-        fi
-        rm -f -- "$INSTALL_DIR/systemd/$unit" || return $?
-    done
-    if (( changed )); then
-        systemctl daemon-reload || return $?
-    fi
-}
-
 repair_nginx_config() {
     # Download hashes describe the runtime copy, not the active nginx copy.
     # Also reload equal files: an older updater may have missed activation.
@@ -299,7 +284,6 @@ if (( NEW == 0 && CHANGED == 0 )); then
     log
     retire_old_code
     repair_nginx_config || die "nginx repair failed; backup: $BACKUP_DIR"
-    retire_agent_units || die "Could not retire the previous MrNobody agent services."
     log "MrNobody is already up to date."
 
     exit 0
@@ -807,8 +791,6 @@ fi
 if (( NGINX_CHANGED == 0 )); then
     repair_nginx_config || rollback $?
 fi
-
-retire_agent_units || die "Could not retire the previous MrNobody agent services."
 
 # Retire only after activation and health checks: rollback can still use old code.
 retire_old_code
