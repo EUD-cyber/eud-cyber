@@ -46,8 +46,8 @@ preserved rather than silently overwritten during updates.
 
 - **Big + SONiC:** net0 → `SW_LAN1_Eth72` → Ethernet72, untagged VLAN 300.
   Other labs use their existing shortened cable prefix. Full installation sets
-  the initial description `OTSRV01 / net0` when selected. Ethernet76 remains a
-  spare OT port. OOBM remains on `labN_oobm`.
+  the initial description `OTSRV01 / net0` when selected. Ethernet76 is reserved
+  for MrNobody's LAN3 interface. OOBM remains on `labN_oobm`.
 - **Normal OVS Big/Mini with OT selected:** the host creates `labN_lan3` and the
   new OPNsense receives net4/vtnet4, interface **LAN3/OT**, `192.168.3.1/24`.
   The existing LAN1/LAN2/OOBM and WAN assignments stay in place. The generated

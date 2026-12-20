@@ -42,7 +42,8 @@ class BigNetworkTests(unittest.TestCase):
     def test_fixed_slots_and_lab_names_are_independent_of_optional_selection(self):
         self.assertEqual(network.endpoint_bridges(1,'KALI01'),{'BRIDGE':'SW_LAN1_Eth4'})
         self.assertEqual(network.endpoint_bridges(1,'KALI02'),{'BRIDGE':'SW_LAN1_Eth12'})
-        self.assertEqual(network.endpoint_bridges(1,'MRNOBODY'),{'BRIDGE':'SW_LAN1_Eth24','BRIDGE2':'SW_LAN1_Eth44'})
+        self.assertEqual(network.endpoint_bridges(1,'MRNOBODY'),
+                         {'BRIDGE':'SW_LAN1_Eth24','BRIDGE2':'SW_LAN1_Eth44','LAN3_BRIDGE':'SW_LAN1_Eth76'})
         self.assertEqual(network.endpoint_bridges(1,'OPNSENSE'),{'LAN_BRIDGE':'SW_LAN1_Eth0','LAN_BRIDGE1':'SW_LAN1_Eth28','LAN3_BRIDGE':'SW_LAN1_Eth48'})
         names=[]
         for lab in range(1,17):

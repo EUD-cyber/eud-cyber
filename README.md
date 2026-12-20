@@ -78,7 +78,7 @@ flowchart TB
         V100 --- S100["3 spare access ports"]
         V200 --- S200["2 spare access ports"]
         V300 --- OT["OT-SRV01 — Ethernet72"]
-        V300 --- S300["1 spare access port — Ethernet76"]
+        V300 --- MRN3["MrNobody LAN3 — Ethernet76"]
         MIRROR -->|"Dedicated OVS monitor cable"| CAP["GUACVM capture namespace<br/>mirror0 — no IP"]
         CAP --> WS["Browser Wireshark"]
         GUAC -. "Management and restricted capture control" .-> OOBM["labN_oobm — separate OVS bridge<br/>172.20.0.0/24"]
@@ -138,11 +138,13 @@ CyberLab uses **Open vSwitch (OVS)** and OPNsense to provide network isolation, 
 
 Each lab receives dedicated virtual network infrastructure and lab-specific VM names. The same internal subnets are reused on separate lab bridges; external OPNsense/GUACVM access is configured during installation.
 
+MrNobody uses `192.168.3.254/24` on its fourth NIC when LAN3 is available. Its default gateway remains `192.168.1.1` on LAN1.
+
 ### Optional SONiC network
 
 **Big → SONiC** provisions one SONiC VS switch per lab: 20 access ports, VLAN **100 for LAN1**, **200 for LAN2**, and **300 for LAN3**, with separate OOBM management (primary switch: `172.20.0.201/24`). OPNsense supplies routing; the switch has no data IP addresses. Each switch adds a fixed **4 vCPU**, default **4 GiB RAM and a 16 GiB disk** per lab; the installation menu includes these resources. Normal OVS remains available in Big; Mini uses Normal OVS.
 
-Each data port has its own OVS cable, named after the SONiC interface, for example `SW_LAN1_Eth4` → `Ethernet4` in lab1. SONiC's tested Force10-S6000 profile numbers ports `Ethernet0, Ethernet4, …, Ethernet76`. The fixed plan assigns selected VMs to their original LAN and reserves slots for unselected optional VMs. Full installations set initial port descriptions from the selected roles; students can edit descriptions afterward. Six spare cables are available for manually added VMs; Ethernet72 is reserved for OT-SRV01. Leave the Proxmox VLAN Tag empty on these access cables and configure the guest IP/gateway for the selected VLAN.
+Each data port has its own OVS cable, named after the SONiC interface, for example `SW_LAN1_Eth4` → `Ethernet4` in lab1. SONiC's tested Force10-S6000 profile numbers ports `Ethernet0, Ethernet4, …, Ethernet76`. The fixed plan assigns selected VMs to their original LAN and reserves slots for unselected optional VMs. Full installations set initial port descriptions from the selected roles; students can edit descriptions afterward. Five spare cables are available for manually added VMs. Ethernet72 is reserved for OT-SRV01 and Ethernet76 for MrNobody on LAN3. Leave the Proxmox VLAN Tag empty on these access cables and configure the guest IP/gateway for the selected VLAN.
 
 **Single VM → SONiC switch (20 ports)** creates either the primary switch or an additional switch with a chosen OOBM address. It creates cables without moving existing endpoint VMs. Later Single installations of known endpoint roles use their reserved cables when a ready primary switch is recorded. Extra switches require manual endpoint attachment and any inter-switch configuration.
 

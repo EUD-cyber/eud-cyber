@@ -34,9 +34,22 @@ DISK_SIZE="${MRNOBODY_HDD:-32G}"    # the number is in GB
 BRIDGE="lab${LAB}_lan1"
 BRIDGE2="lab${LAB}_lan2"
 BRIDGE1="lab${LAB}_oobm"
+LAN3_BRIDGE=""
 if [[ "${CYBERLAB_NETWORK_MODE:-ovs}" == sonic ]]; then
   source "$(dirname -- "${BASH_SOURCE[0]}")/../SONIC/network.sh"
   cyberlab_sonic_network MRNOBODY
+elif ovs-vsctl br-exists "lab${LAB}_lan3"; then
+  LAN3_BRIDGE="lab${LAB}_lan3"
+fi
+
+lan3_nic=()
+lan3_cloud_init=()
+if [[ -n "$LAN3_BRIDGE" ]]; then
+  lan3_nic=(--net3 "virtio,bridge=${LAN3_BRIDGE}")
+  lan3_cloud_init=(--ipconfig3 "ip=192.168.3.254/24")
+  echo "LAN3: 192.168.3.254/24 via ${LAN3_BRIDGE}."
+else
+  echo "No LAN3 bridge in lab${LAB}; keeping LAN1, LAN2 and OOBM."
 fi
 IP_ADDR="ip=192.168.1.254/24"
 IP_ADDR2="ip=192.168.2.254/24"
@@ -96,6 +109,7 @@ qm create $VMID \
   --net0 virtio,bridge=$BRIDGE \
   --net1 virtio,bridge=$BRIDGE1 \
   --net2 virtio,bridge=$BRIDGE2 \
+  "${lan3_nic[@]}" \
   --ostype l26
 
 # ===== Add LVM disk =====
@@ -122,6 +136,7 @@ qm set $VMID --onboot 1
 qm set $VMID --ipconfig0 $IP_ADDR,$IP_GW \
   --ipconfig1 $OOBM_IP \
   --ipconfig2 $IP_ADDR2 \
+  "${lan3_cloud_init[@]}" \
   --searchdomain cloud.local \
   --nameserver $DNS_SERVER \
   --ciupgrade \

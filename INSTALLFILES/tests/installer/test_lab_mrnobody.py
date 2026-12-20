@@ -55,6 +55,7 @@ class ForegroundAndWorkerTests(unittest.TestCase):
                 source = source[:start] + "prepare_host() { bash host-setup.sh; }\n" + source[end:]
             self.write(name, source)
         self.write("bin/pvesh", "#!/bin/bash\necho '[]'\n")
+        self.write("bin/ovs-vsctl", '#!/bin/bash\nexit 2\n')
         self.write("bin/pvesm", '#!/bin/bash\nprintf "%s/snippets/mrnobody_userdata.yaml\\n" "$PWD"\n')
         self.write("bin/tmux", '''#!/bin/bash
 if [[ "$1" == has-session ]]; then exit 1; fi
@@ -86,6 +87,39 @@ exec "$@" </dev/null
                    MRNOBODY_ROLE=role, MRNOBODY_MASTER_URL=url)
         return subprocess.run(["bash", "deploy.sh", profile, str(labs), *(["MRNOBODY"] if selected else [])],
                               cwd=self.root, env=env, input=answers, text=True, capture_output=True, timeout=20)
+
+    def test_mrnobody_puts_lan3_on_the_fourth_nic_without_another_default_gateway(self):
+        installer = ROOT / 'MRNOBODY/mrnobody_installer.sh'
+        self.write('MRNOBODY/mrnobody_installer.sh', installer.read_text().split('# ===== Start VM =====')[0])
+        (self.root / 'SONIC').symlink_to(ROOT / 'SONIC', target_is_directory=True)
+        (self.root / 'LOGS').mkdir()
+        (self.root / 'noble-server-cloudimg-amd64.img').touch()
+        self.write('bin/qm', '''#!/usr/bin/env python3
+import json
+import sys
+with open('qm-arguments', 'a', encoding='utf-8') as calls:
+    calls.write(json.dumps(sys.argv[1:]) + '\\n')
+raise SystemExit(2 if sys.argv[1] == 'status' else 0)
+''')
+        for mode, lan3_bridge in (('ovs', None), ('ovs', 'lab1_lan3'), ('sonic', 'SW_LAN1_Eth76')):
+            with self.subTest(mode=mode, bridge=lan3_bridge):
+                trace = self.root / 'qm-arguments'
+                trace.unlink(missing_ok=True)
+                self.write('bin/ovs-vsctl', '#!/bin/bash\nexit ' + ('0' if lan3_bridge else '2') + '\n')
+                env = dict(os.environ, PATH=str(self.bin) + ':' + os.environ['PATH'], CYBERLAB_NETWORK_MODE=mode)
+                result = subprocess.run(['bash', 'MRNOBODY/mrnobody_installer.sh', '1'], cwd=self.root,
+                                        env=env, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                calls = [json.loads(line) for line in trace.read_text().splitlines()]
+                create = next(args for args in calls if args[0] == 'create')
+                network = next(args for args in calls if '--ipconfig0' in args)
+                self.assertEqual(network[network.index('--ipconfig0') + 1], 'ip=192.168.1.254/24,gw=192.168.1.1')
+                if lan3_bridge:
+                    self.assertEqual(create[create.index('--net3') + 1], f'virtio,bridge={lan3_bridge}')
+                    self.assertEqual(network[network.index('--ipconfig3') + 1], 'ip=192.168.3.254/24')
+                else:
+                    self.assertNotIn('--net3', create)
+                    self.assertNotIn('--ipconfig3', network)
 
     def test_all_labs_get_standalone_snippets_with_closed_worker_stdin(self):
         for profile in ('Big', 'Mini'):
