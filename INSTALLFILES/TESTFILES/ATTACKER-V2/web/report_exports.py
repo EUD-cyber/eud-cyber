@@ -9,7 +9,7 @@ import json
 import os
 import re
 
-from reports import PHASE_GUIDANCE, PHASE_ORDER, mitre_url, redact_environment
+from reports import PHASE_GUIDANCE, PHASE_ORDER, mitre_url, redact_environment, scope_evidence_warnings
 
 VIEWS = {"investigation": "Investigation View", "ground-truth": "Ground Truth View"}
 
@@ -58,7 +58,7 @@ def report_document(report, view="investigation"):
     """Return text-only blocks plus validated MITRE URLs, never host HTML."""
     if view not in VIEWS:
         raise ValueError("Unknown report view")
-    report = safe_report(report)
+    report = scope_evidence_warnings(safe_report(report))
     incident = obj(report.get("incident"))
     phases = [p for p in array(report.get("phases")) if isinstance(p, dict)]
     ordered = [p.get('id') for p in obj(report.get('execution')).get('phases', []) if isinstance(p, dict)]

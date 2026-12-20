@@ -130,6 +130,44 @@ class Exports(unittest.TestCase):
         self.assertEqual(self.file.read_bytes(), self.before)
         self.assertEqual(len(list((self.base / "reports").glob("H3-historical*"))), 1)
 
+    def test_historical_discovery_warnings_match_gui_and_exports(self):
+        relevant = ["Unavailable networks: missing network snapshot",
+                    "Unavailable inventory: invalid inventory snapshot",
+                    "Missing/unreadable ground truth: missing log"]
+        unrelated = ["Unavailable web_targets: missing web snapshot", "Unavailable staging: missing staging snapshot"]
+        self.report = {
+            "schema_version": 1,
+            "report_type": "standalone_phase",
+            "phase_id": "01",
+            "incident": {"id": "MRN-discovery", "status": "complete"},
+            "phases": [{"id": "01", "status": "success"}, {"id": "02", "status": "not_run"},
+                       {"id": "05", "status": "skipped"}],
+            "warnings": relevant + unrelated,
+            "evidence_availability": {"networks": "network detail", "staging": "skipped staging detail"},
+        }
+        self.write()
+        response = self.get("")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["warnings"], relevant)
+        self.assertEqual(response.json["evidence_availability"], {"networks": "network detail"})
+        self.assertEqual(self.get("?raw=1").json, self.report)
+        for view in ("investigation", "ground-truth"):
+            for format in ("html", "pdf"):
+                with self.subTest(view=view, format=format):
+                    response = self.get(f"/export/{format}?view={view}")
+                    self.assertEqual(response.status_code, 200)
+                    if format == "pdf":
+                        reader = PdfReader(BytesIO(response.data))
+                        content = " ".join(page.extract_text() for page in reader.pages)
+                    else:
+                        content = response.get_data(as_text=True)
+                    content = " ".join(content.split())
+                    for message in relevant + ["network detail"]:
+                        self.assertIn(message, content)
+                    for message in unrelated + ["skipped staging detail"]:
+                        self.assertNotIn(message, content)
+        self.assertEqual(self.file.read_bytes(), self.before)
+
     def test_invalid_missing_and_unavailable_dependency(self):
         for suffix in ("/export/html?view=teacher", "/export/txt"):
             self.assertEqual(self.get(suffix).status_code, 400)
