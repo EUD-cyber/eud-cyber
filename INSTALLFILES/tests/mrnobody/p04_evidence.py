@@ -142,6 +142,7 @@ NORDIC_CONNECT_TIMEOUT=1
         self.assertEqual(report['summary']['compromised'], 0)
         self.assertEqual(report['summary']['involved_hosts'], 2)
         self.assertFalse(report['warnings'])
+        self.assertFalse(report['evidence_availability'])
         self.assertNotIn('10.0.0.99', json.dumps(report))
         self.assertEqual(discovery['sources'][0]['execution'], 'failure' if result else 'success')
         self.assertEqual(discovery['counts']['open_ports'], 3 if output == OUTPUT else 0)
@@ -153,7 +154,8 @@ NORDIC_CONNECT_TIMEOUT=1
         self.assertEqual(load_report(base / 'reports', incident), report)
         self.assertEqual(save_report(base, report).read_bytes(), before)
         html = export_html(report, 'ground-truth')
-        for expected in [SOURCE, TARGET, 'remote execution source', 'scanned target', 'not applicable', 'ping=']:
+        self.assertNotIn('Evidence availability', html)
+        for expected in [SOURCE, TARGET, 'remote execution source', 'scanned target', 'ping=']:
             self.assertIn(expected, html)
         if output == OUTPUT:
             for p in PORTS:
@@ -167,6 +169,7 @@ NORDIC_CONNECT_TIMEOUT=1
         pdf = export_pdf(report, 'ground-truth')
         self.assertTrue(pdf.startswith(b'%PDF'))
         content = '\n'.join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
+        self.assertNotIn('Evidence availability', content)
         for token in [SOURCE, TARGET, 'remote execution source', 'scanned target', 'ping=']:
             self.assertIn(token, content)
         if output == OUTPUT:

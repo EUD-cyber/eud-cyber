@@ -106,13 +106,23 @@ class Reports(unittest.TestCase):
         self.assertEqual(build_report(self.base, self.id)["incident"]["status"], "complete")
 
     def test_missing_corrupt_and_foreign_state(self):
+        self.write("campaign.json", {
+            "status": "failed",
+            "phases": {"01": "complete", "02": "failed", "03": "complete",
+                       "05": "pending", "06": "running", "07": "partial", "08": "skipped"},
+        })
         self.write("impact.json", {"incident_id": "MRN-other", "hosts": [{"ip": "foreign"}]})
         (self.base / "state/web-targets.json").write_text("{broken", encoding="utf8")
+        for filename in ("staged-data.json", "exfiltration.json"):
+            (self.base / "state" / filename).unlink()
         report = build_report(self.base, self.id, 1)
         self.assertEqual(report["incident"]["status"], "failed")
         self.assertIsNone(report["evidence"]["impact"])
         self.assertIsNone(report["evidence"]["web_targets"])
-        self.assertTrue(report["warnings"])
+        self.assertEqual(
+            [warning.partition(":")[0] for warning in report["warnings"]],
+            ["Unavailable networks", "Unavailable web_targets", "Unavailable exfiltration", "Unavailable impact"],
+        )
         self.assertEqual(build_report(self.base, self.id, 143)["incident"]["status"], "interrupted")
         with self.assertRaises(ValueError):
             build_report(self.base, "MRN-other")
@@ -127,6 +137,16 @@ class Reports(unittest.TestCase):
             (directory / "MRN-link.json").symlink_to(self.base / "state/campaign.json")
             with self.assertRaises(ValueError):
                 load_report(directory, "MRN-link")
+
+    def test_standalone_discovery_reports_only_its_missing_snapshots(self):
+        (self.base / "state/discovered-hosts.json").unlink()
+        report = build_report(self.base, self.id, standalone={
+            "incident_id": self.id, "phase_id": "01", "status": "complete", "phases": {"01": "complete"},
+        })
+        self.assertEqual(
+            [warning.partition(":")[0] for warning in report["warnings"]],
+            ["Unavailable networks", "Unavailable inventory"],
+        )
 
     def test_metadata_compatibility(self):
         path = self.base / "scripts/09-custom.sh"

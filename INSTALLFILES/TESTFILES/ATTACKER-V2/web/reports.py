@@ -483,15 +483,10 @@ def add_analysis(report):
         involved |= {e.get(k) for p in report['phases'] for e in p.get('events', []) for k in ('source', 'target') if address(e.get(k))}
         involved |= {h.get('ip') for h in (report.get('inventory') or {}).get('hosts', []) if h.get('ip')}
         report.setdefault('summary', {})['involved_hosts'] = len(involved)
-    if report.get('report_type') == 'standalone_phase' and report.get('phase_id') == '05':
-        unrelated = set(STATE_FILES) - {'staging'}
-        report['warnings'] = [w for w in report.get('warnings', []) if not any(w.startswith('Unavailable ' + k + ':') for k in unrelated)]
-        for k in unrelated:
-            report.setdefault('evidence_availability', {})[k] = 'not applicable / not produced by standalone P05'
     report["analysis_version"] = 3
     report["mitre_summary"] = list(summary.values())
     report.setdefault("report_type", "campaign")
-    return report
+    return scope_evidence_warnings(report)
 
 
 INCIDENT_ID = re.compile(r"(?:MRN|H3)-[A-Za-z0-9][A-Za-z0-9_-]{0,100}\Z")
@@ -504,15 +499,49 @@ FIM_INVESTIGATION_STEPS = (
 )
 PHASE_ORDER = ("01", "02", "15", "03", "08", "09", "10", "11", "12", "13", "14", "18", "16", "04", "17", "05", "06", "07")
 STATE_FILES = {
-    "networks": ("networks.json", "NORDIC_NETWORK_STATE"),
-    "inventory": ("discovered-hosts.json", "NORDIC_DISCOVERED_STATE"),
-    "web_targets": ("web-targets.json", "NORDIC_WEB_STATE"),
-    "compromised": ("compromised-hosts.json", "NORDIC_COMPROMISED_STATE"),
-    "staging": ("staged-data.json", "NORDIC_STAGING_STATE"),
-    "exfiltration": ("exfiltration.json", "NORDIC_EXFIL_STATE"),
-    "impact": ("impact.json", "NORDIC_IMPACT_STATE"),
-    "wordlist": ("wordlist-results.json", None),
+    # File, optional path override, and the phases that produce the snapshot.
+    "networks": ("networks.json", "NORDIC_NETWORK_STATE", {"01"}),
+    "inventory": ("discovered-hosts.json", "NORDIC_DISCOVERED_STATE", {"01"}),
+    "web_targets": ("web-targets.json", "NORDIC_WEB_STATE", {"02"}),
+    "compromised": ("compromised-hosts.json", "NORDIC_COMPROMISED_STATE", {"03", "08"}),
+    "staging": ("staged-data.json", "NORDIC_STAGING_STATE", {"05"}),
+    "exfiltration": ("exfiltration.json", "NORDIC_EXFIL_STATE", {"06"}),
+    "impact": ("impact.json", "NORDIC_IMPACT_STATE", {"07"}),
+    "wordlist": ("wordlist-results.json", None, {"08"}),
 }
+ATTEMPTED_STATUSES = {"success", "complete", "failure", "failed", "partial", "running", "interrupted"}
+
+
+def scope_evidence_warnings(report):
+    """Keep snapshot warnings for attempted phases while preserving report-wide diagnostics."""
+    campaign = report.get('campaign')
+    campaign_statuses = campaign.get('phases') if isinstance(campaign, dict) else None
+    statuses = dict(campaign_statuses) if isinstance(campaign_statuses, dict) else {}
+    standalone = report.get('report_type') == 'standalone_phase'
+    phase_id, incident = report.get('phase_id'), report.get('incident')
+    if standalone and isinstance(phase_id, str) and isinstance(incident, dict):
+        statuses.setdefault(phase_id, incident.get('status'))
+    phases = report.get('phases')
+    for phase in phases if isinstance(phases, list) else []:
+        if not isinstance(phase, dict) or not isinstance(phase.get('id'), str):
+            continue
+        status = phase.get('status') or phase.get('runtime_status')
+        if not standalone and status in (None, 'not_run', 'pending') and phase.get('started'):
+            status = 'running'
+        if isinstance(status, str):
+            statuses[phase['id']] = status
+    attempted = {pid for pid, status in statuses.items() if isinstance(status, str) and status in ATTEMPTED_STATUSES}
+    unrelated = {key for key, (_, _, producers) in STATE_FILES.items() if attempted.isdisjoint(producers)}
+    if isinstance(report.get('warnings'), list):
+        report['warnings'] = [warning for warning in report['warnings'] if not (
+            isinstance(warning, str) and warning.startswith('Unavailable ')
+            and warning.removeprefix('Unavailable ').partition(':')[0] in unrelated
+        )]
+    if isinstance(report.get('evidence_availability'), dict):
+        report['evidence_availability'] = {
+            key: value for key, value in report['evidence_availability'].items() if key not in unrelated
+        }
+    return report
 
 
 def read_metadata(path):
@@ -642,15 +671,13 @@ def build_report(base, incident_id, exit_code=0, environ=None, standalone=None):
     if not isinstance(campaign, dict) or campaign.get("incident_id") != incident_id:
         raise ValueError("Campaign state does not belong to this incident")
     warnings, snapshots, sources = [], {}, {}
-    availability = {}
-    for key, (filename, variable) in STATE_FILES.items():
+    for key, (filename, variable, _) in STATE_FILES.items():
         path = Path(environ.get(variable, state_dir / filename) if variable else state_dir / filename)
         sources[key] = str(path)
         if standalone is not None and (standalone['phase_id'] == '04' or standalone['phase_id'] == '05' and key != 'staging' or standalone['phase_id'] == '06' and key != 'exfiltration'):
             # These standalone phases produce their own evidence; unrelated snapshots
             # are not report inputs. Campaign provenance remains in execution logs.
             snapshots[key] = None
-            availability[key] = 'not applicable / not produced by standalone P' + standalone['phase_id']
             continue
         try:
             data = read_json(path)
@@ -744,7 +771,7 @@ def build_report(base, incident_id, exit_code=0, environ=None, standalone=None):
         "execution": redact(json.loads(environ["MRN_EXECUTION"])) if environ.get("MRN_EXECUTION") else campaign.get("execution"),
         "inventory": snapshots["inventory"], "compromised_hosts": snapshots["compromised"],
         "evidence": snapshots, "events": events, "sources": sources, "warnings": warnings,
-        "evidence_availability": availability,
+        "evidence_availability": {},
     }
     if standalone is not None:
         report["phase_id"] = standalone["phase_id"]
