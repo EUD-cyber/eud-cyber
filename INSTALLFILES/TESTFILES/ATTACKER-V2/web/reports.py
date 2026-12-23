@@ -293,6 +293,69 @@ def p11_process_only(events):
     return bool(methods) and methods <= {'process', 'process-dns'}
 
 
+# Port assignments are report hints. Observing an open port does not verify its application.
+P01_TCP_USES = {
+    22: 'SSH remote administration',
+    80: 'HTTP web traffic',
+    102: 'Siemens S7 / ISO-on-TCP',
+    443: 'HTTPS web traffic',
+    445: 'SMB file and printer sharing',
+    502: 'Modbus TCP',
+    1883: 'MQTT messaging',
+    2404: 'IEC 60870-5-104 telecontrol',
+    3010: 'CyberLab web application port',
+    3389: 'Remote Desktop (RDP)',
+    4840: 'OPC UA',
+    5985: 'WinRM / WS-Management over HTTP',
+    5986: 'WinRM / WS-Management over HTTPS',
+    8080: 'Alternate HTTP port',
+    8443: 'Common alternate HTTPS port',
+    8883: 'MQTT over TLS',
+    20000: 'DNP3',
+    44818: 'EtherNet/IP messaging',
+}
+P01_OT_PORTS = {102, 502, 2404, 4840, 20000, 44818}
+P01_LAB_OT_USES = {
+    ('192.168.3.20', 502): 'Water tank (Modbus TCP)',
+    ('192.168.3.20', 1502): 'Cooling loop (Modbus TCP)',
+    ('192.168.3.20', 5020): 'Optional OpenPLC project (Modbus TCP)',
+    ('192.168.3.20', 8443): 'OpenPLC Editor API (HTTPS)',
+    ('192.168.2.25', 1880): 'Node-RED editor',
+    ('192.168.2.25', 1881): 'FUXA HMI',
+    ('192.168.2.25', 1882): 'Read-only lab HMI',
+    ('192.168.2.25', 1883): 'MQTT broker for OT telemetry',
+}
+
+
+def p01_open_ports(report, phase):
+    """Label P01 observations from this report's saved evidence."""
+    inventory = report.get('inventory') or (report.get('evidence') or {}).get('inventory') or {}
+    incident_id = (report.get('incident') or {}).get('id')
+    records = []
+    if incident_id and isinstance(inventory, dict) and inventory.get('incident_id') == incident_id:
+        for host in inventory.get('hosts') or []:
+            ports = host.get('tcp_ports') if isinstance(host, dict) else None
+            if isinstance(ports, dict):
+                records.extend((host.get('ip'), port) for port in ports.values())
+    for event in phase.get('events') or []:
+        if isinstance(event, dict) and event.get('event') == 'PORT_OBSERVATION':
+            records.append((event.get('target'), event.get('fields')))
+    rows = {}
+    for ip, observation in records:
+        if not address(ip) or not isinstance(observation, dict) or observation.get('state') != 'open':
+            continue
+        raw_port = str(observation.get('port'))
+        if not re.fullmatch(r'[0-9]{1,5}', raw_port) or not 1 <= int(raw_port) <= 65535:
+            continue
+        port = int(raw_port)
+        lab_use = P01_LAB_OT_USES.get((ip, port))
+        rows[(ip, port)] = {
+            'ip': ip, 'port': port, 'typical_use': P01_TCP_USES.get(port) or 'Unknown',
+            'lab_use': lab_use, 'ot_candidate': bool(lab_use) or port in P01_OT_PORTS,
+        }
+    return [rows[key] for key in sorted(rows)]
+
+
 def p02_endpoints(report, phase):
     """Project observed host/port pairs from this incident's P02 evidence."""
     snapshot = (report.get('evidence') or {}).get('web_targets') or {}
@@ -363,6 +426,8 @@ def add_analysis(report):
     summary = {}
     for phase in report.get("phases", []):
         events = phase.get("events", [])
+        if phase['id'] == '01':
+            phase['open_ports'] = p01_open_ports(report, phase)
         if phase['id'] == '02':
             phase['web_endpoints'] = p02_endpoints(report, phase)
         guidance = PHASE_GUIDANCE.get(phase["id"], (

@@ -4210,6 +4210,18 @@ function renderReportPhase(parent, phase, groundTruth = true) {
     reportNode("h3", `${phase.id} · ${phase.name}`, section);
     reportBadge(section, phase.status);
     renderReportArtifacts(section, phase);
+    if (phase.id === '01') {
+        const ports = reportArray(phase.open_ports);
+        reportNode('h4', 'Recorded open TCP ports', section);
+        if (ports.length) {
+            reportNode('p', 'Typical use and CyberLab roles are based on the port and lab profile. The listening application needs separate verification.', section);
+            reportTable(section, ['Host', 'TCP port', 'Typical use', 'CyberLab role', 'OT candidate'],
+                ports.slice(0, 100).map(port => [port.ip, port.port, port.typical_use, port.lab_use, port.ot_candidate ? 'Yes' : '']));
+            if (ports.length > 100) reportNode('p', `Showing 100 of ${ports.length} open ports. See the saved inventory for the full list.`, section);
+        } else {
+            reportNode('p', 'No open TCP ports were recorded.', section);
+        }
+    }
     const webEndpoints = reportArray(phase.web_endpoints);
     if (webEndpoints.length) {
         reportNode('h4', 'Web Discovery endpoints', section);

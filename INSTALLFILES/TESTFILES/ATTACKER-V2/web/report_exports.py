@@ -10,7 +10,8 @@ import os
 import re
 
 from reports import (
-    PHASE_GUIDANCE, PHASE_ORDER, mitre_url, p02_endpoints, p03_endpoints, redact_environment, scope_evidence_warnings,
+    PHASE_GUIDANCE, PHASE_ORDER, mitre_url, p01_open_ports, p02_endpoints, p03_endpoints,
+    redact_environment, scope_evidence_warnings,
 )
 
 VIEWS = {"investigation": "Investigation View", "ground-truth": "Ground Truth View"}
@@ -201,6 +202,22 @@ def report_document(report, view="investigation"):
     for phase in phases:
         add("h3", f"{text(phase.get('id'))} - {text(phase.get('name'))}")
         add("p", f"Phase status: {text(phase.get('status'))}")
+        if phase.get('id') == '01':
+            open_ports = p01_open_ports(report, phase)
+            add('h3', 'Recorded open TCP ports')
+            if open_ports:
+                add('p', 'Typical use and CyberLab roles are based on the port and lab profile. The listening application needs separate verification.')
+                for port in open_ports[:100]:
+                    details = [port['ip'], f"TCP {port['port']}", f"Typical use: {port['typical_use']}"]
+                    if port['lab_use']:
+                        details.append(f"CyberLab role: {port['lab_use']}")
+                    if port['ot_candidate']:
+                        details.append('OT candidate')
+                    add('p', ' | '.join(details))
+                if len(open_ports) > 100:
+                    add('p', f'Showing 100 of {len(open_ports)} open ports. See the saved inventory for the full list.')
+            else:
+                add('p', 'No open TCP ports were recorded.')
         if phase.get('id') == '02' and web_endpoints:
             add('h3', 'Web Discovery endpoints')
             for endpoint in web_endpoints:

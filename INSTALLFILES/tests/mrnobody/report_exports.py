@@ -217,6 +217,49 @@ class Exports(unittest.TestCase):
         self.assertEqual(endpoints[0]["title"], "")
         self.assertEqual(endpoints[0]["response"], "HTTP 200")
 
+    def test_p01_reports_typical_port_uses_and_lab_ot_candidates(self):
+        self.report = {
+            "schema_version": 1,
+            "report_type": "standalone_phase",
+            "phase_id": "01",
+            "incident": {"id": "MRN-ports", "status": "complete"},
+            "phases": [{"id": "01", "name": "Discovery", "status": "success", "events": [
+                {"event": "PORT_OBSERVATION", "target": "192.168.3.20", "fields": {"port": "22", "state": "open"}},
+                {"event": "PORT_OBSERVATION", "target": "192.168.3.21", "fields": {"port": "8443", "state": "open"}},
+            ]}],
+            "inventory": {"incident_id": "MRN-ports", "configured_tcp_ports": [22, 502, 1502, 5020, 10001],
+                          "hosts": [{"ip": "192.168.3.20", "tcp_ports": {
+                              "22": {"port": 22, "state": "open"}, "502": {"port": 502, "state": "filtered"},
+                              "1502": {"port": 1502, "state": "open"}, "10001": {"port": 10001, "state": "open"},
+                          }}]},
+        }
+        self.write()
+        response = self.get("")
+        self.assertEqual(response.status_code, 200)
+        ports = response.json["phases"][0]["open_ports"]
+        self.assertEqual([(port["ip"], port["port"]) for port in ports], [
+            ("192.168.3.20", 22), ("192.168.3.20", 1502), ("192.168.3.20", 10001), ("192.168.3.21", 8443),
+        ])
+        self.assertEqual(ports[0]["typical_use"], "SSH remote administration")
+        self.assertEqual(ports[1]["lab_use"], "Cooling loop (Modbus TCP)")
+        self.assertEqual(ports[2]["typical_use"], "Unknown")
+        self.assertEqual([port["ot_candidate"] for port in ports], [False, True, False, False])
+        for view in ("investigation", "ground-truth"):
+            for format in ("html", "pdf"):
+                with self.subTest(view=view, format=format):
+                    response = self.get(f"/export/{format}?view={view}")
+                    self.assertEqual(response.status_code, 200)
+                    if format == "pdf":
+                        content = " ".join(page.extract_text() for page in PdfReader(BytesIO(response.data)).pages)
+                    else:
+                        content = response.get_data(as_text=True)
+                    content = " ".join(content.split())
+                    self.assertIn("SSH remote administration", content)
+                    self.assertIn("Cooling loop (Modbus TCP)", content)
+                    self.assertIn("OT candidate", content)
+                    self.assertNotIn("OpenPLC Editor API", content)
+        self.assertEqual(self.file.read_bytes(), self.before)
+
     def test_p03_endpoints_and_access_results_are_readable_in_reports(self):
         events = [
             {"event": "ACCESS_SUCCESS", "target": "192.168.1.20", "protocol": "ssh",

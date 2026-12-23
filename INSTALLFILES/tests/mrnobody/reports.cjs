@@ -261,6 +261,15 @@ async function main() {
     const newIds=descendants(root).filter(n=>n.className?.includes('report-timeline-step')).map(n=>n.children[0].textContent.split(' · ')[0]);
     for(const [a,b] of [['14','18'],['18','16'],['02','15'],['15','03'],['13','16'],['16','17'],['17','05'],['05','06']])assert.ok(newIds.indexOf(a)<newIds.indexOf(b));
     assert.equal(vm.runInContext("reportStatus('partial')", context),'partial');
+    context.p01phase = {id:'01', name:'Discovery', status:'success', open_ports:[
+        {ip:'192.168.3.20', port:22, typical_use:'SSH remote administration', ot_candidate:false},
+        {ip:'192.168.3.20', port:1502, typical_use:'Unknown', lab_use:'Cooling loop (Modbus TCP)', ot_candidate:true},
+    ]};
+    root.replaceChildren();
+    vm.runInContext("renderReportPhase(document.getElementById('reportDetail'),p01phase,false)",context);
+    for (const token of ['22', 'SSH remote administration', '1502', 'Cooling loop (Modbus TCP)', 'OT candidate']) {
+        assert.ok(text(root).includes(token));
+    }
     context.p03report = {incident:{id:'MRN-p03'}, report_type:'standalone_phase', phase_id:'03',
         phases:[{id:'03', name:'Initial Access', status:'success',
             access_endpoints:[{ip:'192.168.1.20', protocol:'SSH', port:22, result:'Authenticated'}],
