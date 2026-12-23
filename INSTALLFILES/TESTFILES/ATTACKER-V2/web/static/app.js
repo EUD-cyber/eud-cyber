@@ -1647,7 +1647,7 @@ function phaseFieldPlaceholder(parameter) {
 
 
 const standalonePorts = {ssh: 22, rdp: 3389, winrm: 5985, "winrm-http": 5985, "winrm-https": 5986, http: 80, https: 443};
-// P09 has a fixed endpoint contract; P01/P03 keep their existing forms.
+// P09 has a fixed endpoint contract. P03 resolves its manual port in the form.
 const usesStandalonePort = phase => ["04", "05", "06", "07", "08", "10", "11"].includes(phase.id)
     && phase.parameters?.includes("protocol") && phase.parameters?.includes("port");
 
@@ -1860,6 +1860,8 @@ function renderPhaseDetail(phase, remoteAgent = null) {
             ? phase.parameters
             : [];
 
+    const portControls = usesStandalonePort(phase) || phase.id === "03" && !remoteAgent
+        && parameters.includes("protocol") && parameters.includes("port");
 
     const formParameters = phase.id === "06" ? [...parameters, "staging_incident"] : parameters;
     formParameters.forEach(parameter => {
@@ -1892,11 +1894,12 @@ function renderPhaseDetail(phase, remoteAgent = null) {
             input.type =
                 "checkbox";
 
-        } else if (usesStandalonePort(phase) && parameter === "protocol") {
+        } else if (portControls && parameter === "protocol") {
             input = document.createElement("select");
             (phase.education?.configuration?.protocol?.options || []).forEach(value => {
                 const option = document.createElement("option"); option.value = value;
-                option.textContent = value; input.appendChild(option);
+                option.textContent = phase.id === "03" ? value.replace("-", " ").toUpperCase() : value;
+                input.appendChild(option);
             });
             if (["10", "11"].includes(phase.id)) input.value = "winrm-http";
         } else if (["10", "11"].includes(phase.id) && ["platform", "method", "action", "protocol"].includes(parameter)) {
@@ -2043,7 +2046,7 @@ function renderPhaseDetail(phase, remoteAgent = null) {
         });
         phaseDetail.appendChild(box);
     }
-    if (usesStandalonePort(phase)) mountStandalonePort(phase, form);
+    if (portControls) mountStandalonePort(phase, form);
 
     const controls =
         document.createElement("div");
@@ -2222,13 +2225,14 @@ async function runStandalonePhase(
     }
 
 
-    if (usesStandalonePort(phase)) {
-        data.port_mode = document.getElementById(`phase-${phase.id}-port-mode`).value;
+    const portMode = document.getElementById(`phase-${phase.id}-port-mode`);
+    if (portMode) {
+        if (phase.id !== "03") data.port_mode = portMode.value;
         if (!(data.protocol in standalonePorts)) { feedback("Choose a supported protocol.", "error"); return; }
         if (!/^\d+$/.test(data.port || "") || +data.port < 1 || +data.port > 65535) {
             feedback("Port must be 1–65535.", "error"); return;
         }
-        if (data.port_mode === "auto") data.port = String(standalonePorts[data.protocol]);
+        if (portMode.value === "auto") data.port = String(standalonePorts[data.protocol]);
     }
 
     if (phase.id === "11") {
@@ -4032,6 +4036,8 @@ function reportAssets(report) {
     reportArray(state.web_targets?.targets).forEach(h => mark(h, "targeted", "web_targets.targets"));
     reportArray(report.phases).filter(p => p.id === '02').forEach(p => reportArray(p.web_endpoints)
         .forEach(endpoint => mark(endpoint, "web discovery target", "P02 web evidence")));
+    reportArray(report.phases).filter(p => p.id === '03').forEach(p => reportArray(p.access_endpoints)
+        .forEach(endpoint => mark(endpoint, "access validation target", "P03 access evidence")));
     reportArray((report.compromised_hosts || state.compromised)?.hosts).forEach(h => {
         if (h.compromised !== false) mark(h, "compromised", "compromised_hosts.hosts");
     });
@@ -4220,7 +4226,22 @@ function renderReportPhase(parent, phase, groundTruth = true) {
         if (groundTruth) reportArray(phase.discovery_findings).forEach(detail => reportNode('p', detail, section));
         else reportNode('p', 'Identify source and scanned target separately; correlate ping and TCP results with independent logs. Exact probe answers are in Ground Truth View.', section);
     }
-    if (phase.action_outcome) {
+    if (phase.id === '03') {
+        const checks = reportArray(phase.access_endpoints);
+        reportNode('h4', 'Access validation endpoints', section);
+        if (checks.length) {
+            const columns = ['Host', 'Protocol', 'Port'];
+            const rows = checks.map(e => [e.ip, e.protocol, e.port ?? 'Unavailable']);
+            if (groundTruth) {
+                columns.push('Recorded result');
+                rows.forEach((row, index) => row.push(checks[index].result));
+            }
+            reportTable(section, columns, [...new Map(rows.map(row => [JSON.stringify(row), row])).values()]);
+        } else {
+            reportNode('p', 'No access endpoints were recorded.', section);
+        }
+        if (!groundTruth && phase.action_outcome) reportNode('p', phase.action_outcome, section);
+    } else if (phase.action_outcome) {
         reportNode('p', phase.action_outcome, section);
         reportArray(phase.action_evidence).forEach(detail => reportNode('p', detail, section));
     }
@@ -4375,12 +4396,13 @@ function renderReport(detail, report, id, mode = "investigation", selectedPhase 
     if (assets.some(a => a.states.has('downstream receiver'))) states.push('downstream receiver');
     if (assets.some(a => a.states.has('remote execution source'))) states.push('remote execution source', 'scanned target');
     if (assets.some(a => a.states.has('web discovery target'))) states.push('web discovery target');
+    if (assets.some(a => a.states.has('access validation target'))) states.push('access validation target');
     if (assets.length > 100) reportNode('p', 'Showing 100 of ' + assets.length + ' involved assets; full evidence remains in raw JSON.', detail);
     reportTable(detail, ["Host", "Hostname", ...states.map(s => s[0].toUpperCase() + s.slice(1)), "Evidence source"],
         assets.slice(0, 100).map(a => [a.ip, a.hostname || "Unavailable", ...states.map(s => a.states.has(s) ? "Recorded" : "—"), [...a.references].slice(0,10).join("; ") + (a.references.size > 10 ? "; references capped; see raw JSON" : "")]));
     } else {
         reportNode("p", "Review the discovered inventory and correlate logs to determine which assets were affected. Confirm compromise, staging, transfer and impact in Ground Truth View after investigating.", detail);
-        const roles = ['remote execution source', 'scanned target', 'authenticated staging source', 'downstream receiver', 'web discovery target'];
+        const roles = ['remote execution source', 'scanned target', 'authenticated staging source', 'downstream receiver', 'web discovery target', 'access validation target'];
         const involved = assets.filter(a => roles.some(s => a.states.has(s)));
         if (involved.length) reportTable(detail, ['Involved host', 'Evidence role'], involved.slice(0,100).map(a => [a.ip, [...a.states].filter(s => roles.includes(s)).join(', ')]));
         const inventory = report.inventory || report.evidence?.inventory;

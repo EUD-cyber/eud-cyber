@@ -261,6 +261,17 @@ async function main() {
     const newIds=descendants(root).filter(n=>n.className?.includes('report-timeline-step')).map(n=>n.children[0].textContent.split(' · ')[0]);
     for(const [a,b] of [['14','18'],['18','16'],['02','15'],['15','03'],['13','16'],['16','17'],['17','05'],['05','06']])assert.ok(newIds.indexOf(a)<newIds.indexOf(b));
     assert.equal(vm.runInContext("reportStatus('partial')", context),'partial');
+    context.p03report = {incident:{id:'MRN-p03'}, report_type:'standalone_phase', phase_id:'03',
+        phases:[{id:'03', name:'Initial Access', status:'success',
+            access_endpoints:[{ip:'192.168.1.20', protocol:'SSH', port:22, result:'Authenticated'}],
+            action_outcome:'1 verified protocol successes', action_evidence:['ACCESS_SUCCESS internal details']}]};
+    root.replaceChildren();
+    vm.runInContext("renderReport(document.getElementById('reportDetail'),p03report,'MRN-p03')",context);
+    for (const token of ['192.168.1.20', 'SSH', '22', '1 verified protocol successes', 'access validation target']) {
+        assert.ok(text(root).includes(token));
+    }
+    assert.ok(!text(root).includes('No recorded evidence.'));
+    assert.ok(!text(root).includes('ACCESS_SUCCESS internal details'));
     context.p02phase = {id:'02', name:'Web Discovery', status:'success', web_endpoints:[
         {ip:'192.168.1.20', endpoint:'192.168.1.20:3010', response:'HTTP 200', title:'OWASP Juice Shop'}]};
     for (const groundTruth of [false, true]) {

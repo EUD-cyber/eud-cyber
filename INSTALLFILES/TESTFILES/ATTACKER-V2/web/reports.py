@@ -326,6 +326,38 @@ def p02_endpoints(report, phase):
     return list(endpoints.values())
 
 
+def p03_endpoints(report, phase):
+    """Summarize recorded endpoint checks without including login credentials."""
+    outcomes = {'ACCESS_SUCCESS': 'Authenticated', 'ACCESS_FAILED': 'Access check failed',
+                'SSH_AUTH_SKIPPED': 'Skipped', 'RDP_AUTH_SKIPPED': 'Skipped', 'WINRM_AUTH_SKIPPED': 'Skipped'}
+    records = []
+    for event in phase.get('events') or []:
+        if not isinstance(event, dict) or event.get('event') not in outcomes:
+            continue
+        fields = event.get('fields')
+        fields = fields if isinstance(fields, dict) else {}
+        records.append((event.get('target') or fields.get('target') or fields.get('ip'),
+                        event.get('protocol') or fields.get('protocol') or fields.get('access'),
+                        fields.get('port'), outcomes[event['event']]))
+    snapshot = (report.get('evidence') or {}).get('compromised') or {}
+    incident_id = (report.get('incident') or {}).get('id')
+    if incident_id and isinstance(snapshot, dict) and snapshot.get('incident_id') == incident_id and snapshot.get('producer') == 'P03':
+        records.extend((item.get('target'), item.get('protocol'), item.get('port'),
+                        'Authenticated' if item['authenticated'] else 'Access check failed')
+                       for item in snapshot.get('results') or []
+                       if isinstance(item, dict) and isinstance(item.get('authenticated'), bool))
+    protocols = {'ssh': 'SSH', 'rdp': 'RDP', 'winrm': 'WinRM', 'winrm-http': 'WinRM HTTP', 'winrm-https': 'WinRM HTTPS'}
+    endpoints = {}
+    for ip, protocol, port, result in records:
+        if not address(ip):
+            continue
+        protocol = protocols.get(str(protocol).lower(), 'Unavailable')
+        port = str(port)
+        port = int(port) if re.fullmatch(r'[0-9]{1,5}', port) and 1 <= int(port) <= 65535 else None
+        endpoints[(ip, protocol, port, result)] = {'ip': ip, 'protocol': protocol, 'port': port, 'result': result}
+    return list(endpoints.values())
+
+
 def add_analysis(report):
     """Add a versioned student view without changing the underlying phase evidence."""
     summary = {}
@@ -425,16 +457,21 @@ def add_analysis(report):
                     involved = {s['source'] for s in discovery['sources']} | {p['target'] for p in discovery['targets']}
                     report['summary']['involved_hosts'] = len(involved | {h.get('ip') for h in (report.get('inventory') or {}).get('hosts', []) if h.get('ip')})
         if phase['id'] == '03':
-            checks = [e for e in events if e['event'] in {'ACCESS_SUCCESS', 'ACCESS_FAILED'}]
-            successes = sum(e['event'] == 'ACCESS_SUCCESS' for e in checks)
+            phase['access_endpoints'] = p03_endpoints(report, phase)
+            successes = sum(e['event'] == 'ACCESS_SUCCESS' for e in events)
+            failures = sum(e['event'] == 'ACCESS_FAILED' for e in events)
+            if not (successes or failures):
+                successes = sum(row['result'] == 'Authenticated' for row in phase['access_endpoints'])
+                failures = sum(row['result'] == 'Access check failed' for row in phase['access_endpoints'])
             skipped = sum(e['event'].endswith('AUTH_SKIPPED') for e in events)
-            phase['action_result'] = 'authenticated_access_verified' if successes else 'no_authenticated_access' if events else 'not_attempted'
-            phase['action_outcome'] = (f'Access validation recorded: {successes} verified protocol successes, {len(checks) - successes} unsuccessful checks, {skipped} skipped checks. Port reachability alone is not authenticated access.'
-                                       if events else 'Access validation not attempted; no authenticated protocol evidence recorded.')
+            recorded = bool(events or phase['access_endpoints'])
+            phase['action_result'] = 'authenticated_access_verified' if successes else 'no_authenticated_access' if recorded else 'not_attempted'
+            phase['action_outcome'] = (f'Access validation recorded: {successes} verified protocol successes, {failures} unsuccessful checks, {skipped} skipped checks. Port reachability alone is not authenticated access.'
+                                       if recorded else 'No access check evidence was saved for this run.')
             # Preserve historical auth-skip and service evidence as well as v2 attempts.
             phase['action_evidence'] = [str(e.get('message') or e.get('evidence') or e['event']) for e in events if e['event'] not in {'PHASE_START', 'PHASE_COMPLETE', 'PHASE_FAILED'}]
             phase['analysis']['what_happened'] = phase['action_outcome']
-            phase['analysis']['findings'] = phase['action_evidence'] or ['No authenticated protocol success recorded; inspect P01 inventory and P03 configuration.']
+            phase['analysis']['findings'] = phase['action_evidence'] or [phase['action_outcome']]
         if phase['id'] == '09' and phase.get('status') == 'skipped':
             # Operational prerequisite information belongs in both report views.
             phase['prerequisite_outcome'] = next((e['fields'].get('reason') for e in reversed(events)
