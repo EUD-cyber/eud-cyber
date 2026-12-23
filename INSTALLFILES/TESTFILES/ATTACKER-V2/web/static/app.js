@@ -4030,6 +4030,8 @@ function reportAssets(report) {
     const state = report.evidence || {};
     reportArray((report.inventory || state.inventory)?.hosts).forEach(h => mark(h, "discovered", "inventory.hosts"));
     reportArray(state.web_targets?.targets).forEach(h => mark(h, "targeted", "web_targets.targets"));
+    reportArray(report.phases).filter(p => p.id === '02').forEach(p => reportArray(p.web_endpoints)
+        .forEach(endpoint => mark(endpoint, "web discovery target", "P02 web evidence")));
     reportArray((report.compromised_hosts || state.compromised)?.hosts).forEach(h => {
         if (h.compromised !== false) mark(h, "compromised", "compromised_hosts.hosts");
     });
@@ -4202,6 +4204,17 @@ function renderReportPhase(parent, phase, groundTruth = true) {
     reportNode("h3", `${phase.id} · ${phase.name}`, section);
     reportBadge(section, phase.status);
     renderReportArtifacts(section, phase);
+    const webEndpoints = reportArray(phase.web_endpoints);
+    if (webEndpoints.length) {
+        reportNode('h4', 'Web Discovery endpoints', section);
+        if (groundTruth) {
+            reportTable(section, ['Host and port', 'Recorded response', 'Page title'],
+                webEndpoints.map(e => [e.endpoint, e.response, e.title || 'Unavailable']));
+        } else {
+            reportNode('p', webEndpoints.map(e => e.endpoint).join(', '), section);
+            reportNode('p', 'Compare the recorded responses in Ground Truth View after investigating.', section);
+        }
+    }
     if (phase.discovery_overview) {
         reportNode('p', phase.discovery_overview, section);
         if (groundTruth) reportArray(phase.discovery_findings).forEach(detail => reportNode('p', detail, section));
@@ -4361,16 +4374,18 @@ function renderReport(detail, report, id, mode = "investigation", selectedPhase 
     if (assets.some(a => a.states.has('authenticated staging source'))) states.push('authenticated staging source');
     if (assets.some(a => a.states.has('downstream receiver'))) states.push('downstream receiver');
     if (assets.some(a => a.states.has('remote execution source'))) states.push('remote execution source', 'scanned target');
+    if (assets.some(a => a.states.has('web discovery target'))) states.push('web discovery target');
     if (assets.length > 100) reportNode('p', 'Showing 100 of ' + assets.length + ' involved assets; full evidence remains in raw JSON.', detail);
     reportTable(detail, ["Host", "Hostname", ...states.map(s => s[0].toUpperCase() + s.slice(1)), "Evidence source"],
         assets.slice(0, 100).map(a => [a.ip, a.hostname || "Unavailable", ...states.map(s => a.states.has(s) ? "Recorded" : "—"), [...a.references].slice(0,10).join("; ") + (a.references.size > 10 ? "; references capped; see raw JSON" : "")]));
     } else {
         reportNode("p", "Review the discovered inventory and correlate logs to determine which assets were affected. Confirm compromise, staging, transfer and impact in Ground Truth View after investigating.", detail);
-        const roles = ['remote execution source', 'scanned target', 'authenticated staging source', 'downstream receiver'];
+        const roles = ['remote execution source', 'scanned target', 'authenticated staging source', 'downstream receiver', 'web discovery target'];
         const involved = assets.filter(a => roles.some(s => a.states.has(s)));
         if (involved.length) reportTable(detail, ['Involved host', 'Evidence role'], involved.slice(0,100).map(a => [a.ip, [...a.states].filter(s => roles.includes(s)).join(', ')]));
         const inventory = report.inventory || report.evidence?.inventory;
-        reportTable(detail, ["Host", "Hostname"], reportArray(inventory?.hosts).map(a => [a.ip || a.host, a.hostname || "Unavailable"]));
+        const hosts = reportArray(inventory?.hosts);
+        if (hosts.length || !involved.length) reportTable(detail, ["Host", "Hostname"], hosts.map(a => [a.ip || a.host, a.hostname || "Unavailable"]));
     }
     reportArray(report.phases).filter(p => p.id === '06').forEach(p => {
         reportArray(p.artifacts).forEach(a => {

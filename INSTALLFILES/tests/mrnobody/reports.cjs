@@ -261,6 +261,15 @@ async function main() {
     const newIds=descendants(root).filter(n=>n.className?.includes('report-timeline-step')).map(n=>n.children[0].textContent.split(' · ')[0]);
     for(const [a,b] of [['14','18'],['18','16'],['02','15'],['15','03'],['13','16'],['16','17'],['17','05'],['05','06']])assert.ok(newIds.indexOf(a)<newIds.indexOf(b));
     assert.equal(vm.runInContext("reportStatus('partial')", context),'partial');
+    context.p02phase = {id:'02', name:'Web Discovery', status:'success', web_endpoints:[
+        {ip:'192.168.1.20', endpoint:'192.168.1.20:3010', response:'HTTP 200', title:'OWASP Juice Shop'}]};
+    for (const groundTruth of [false, true]) {
+        root.replaceChildren();
+        vm.runInContext("renderReportPhase(document.getElementById('reportDetail'),p02phase," + groundTruth + ")", context);
+        assert.ok(text(root).includes('192.168.1.20:3010'));
+        assert.equal(text(root).includes('OWASP Juice Shop'), groundTruth);
+        assert.equal(text(root).includes('HTTP 200'), groundTruth);
+    }
     context.p04report = {incident:{id:'MRN-p04'}, summary:{hosts:0,compromised:0,involved_hosts:2},
         phases:[{id:'04', name:'Internal Discovery',status:'success',
             discovery_overview:'1 sources / 1 targets / 3 open TCP results',
