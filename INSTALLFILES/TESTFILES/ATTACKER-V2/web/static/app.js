@@ -4214,9 +4214,14 @@ function renderReportPhase(parent, phase, groundTruth = true) {
         const ports = reportArray(phase.open_ports);
         reportNode('h4', 'Recorded open TCP ports', section);
         if (ports.length) {
-            reportNode('p', 'Typical use and CyberLab roles are based on the port and lab profile. The listening application needs separate verification.', section);
-            reportTable(section, ['Host', 'TCP port', 'Typical use', 'CyberLab role', 'OT candidate'],
-                ports.slice(0, 100).map(port => [port.ip, port.port, port.typical_use, port.lab_use, port.ot_candidate ? 'Yes' : '']));
+            if (groundTruth) {
+                reportNode('p', 'Typical use and CyberLab roles come from the port and lab profile. Verify the listening application separately.', section);
+                reportTable(section, ['Host', 'TCP port', 'Typical use', 'CyberLab role', 'OT candidate'],
+                    ports.slice(0, 100).map(port => [port.ip, port.port, port.typical_use, port.lab_use, port.ot_candidate ? 'Yes' : '']));
+            } else {
+                reportNode('p', 'Investigate which services use the recorded ports before comparing your findings in Ground Truth View.', section);
+                reportTable(section, ['Host', 'TCP port'], ports.slice(0, 100).map(port => [port.ip, port.port]));
+            }
             if (ports.length > 100) reportNode('p', `Showing 100 of ${ports.length} open ports. See the saved inventory for the full list.`, section);
         } else {
             reportNode('p', 'No open TCP ports were recorded.', section);

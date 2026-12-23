@@ -265,10 +265,14 @@ async function main() {
         {ip:'192.168.3.20', port:22, typical_use:'SSH remote administration', ot_candidate:false},
         {ip:'192.168.3.20', port:1502, typical_use:'Unknown', lab_use:'Cooling loop (Modbus TCP)', ot_candidate:true},
     ]};
-    root.replaceChildren();
-    vm.runInContext("renderReportPhase(document.getElementById('reportDetail'),p01phase,false)",context);
-    for (const token of ['22', 'SSH remote administration', '1502', 'Cooling loop (Modbus TCP)', 'OT candidate']) {
-        assert.ok(text(root).includes(token));
+    for (const groundTruth of [false, true]) {
+        root.replaceChildren();
+        vm.runInContext(`renderReportPhase(document.getElementById('reportDetail'),p01phase,${groundTruth})`, context);
+        const content = text(root);
+        for (const endpoint of ['192.168.3.20', '22', '1502']) assert.ok(content.includes(endpoint));
+        for (const hint of ['Typical use', 'SSH remote administration', 'Cooling loop (Modbus TCP)', 'OT candidate']) {
+            assert.equal(content.includes(hint), groundTruth, hint);
+        }
     }
     context.p03report = {incident:{id:'MRN-p03'}, report_type:'standalone_phase', phase_id:'03',
         phases:[{id:'03', name:'Initial Access', status:'success',

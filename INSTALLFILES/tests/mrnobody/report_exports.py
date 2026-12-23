@@ -217,7 +217,7 @@ class Exports(unittest.TestCase):
         self.assertEqual(endpoints[0]["title"], "")
         self.assertEqual(endpoints[0]["response"], "HTTP 200")
 
-    def test_p01_reports_typical_port_uses_and_lab_ot_candidates(self):
+    def test_p01_ground_truth_adds_port_uses_to_recorded_endpoints(self):
         self.report = {
             "schema_version": 1,
             "report_type": "standalone_phase",
@@ -254,9 +254,10 @@ class Exports(unittest.TestCase):
                     else:
                         content = response.get_data(as_text=True)
                     content = " ".join(content.split())
-                    self.assertIn("SSH remote administration", content)
-                    self.assertIn("Cooling loop (Modbus TCP)", content)
-                    self.assertIn("OT candidate", content)
+                    for endpoint in ("192.168.3.20 | TCP 22", "192.168.3.20 | TCP 1502", "192.168.3.21 | TCP 8443"):
+                        self.assertIn(endpoint, content)
+                    for hint in ("SSH remote administration", "Cooling loop (Modbus TCP)", "CyberLab role", "OT candidate"):
+                        self.assertEqual(hint in content, view == "ground-truth", hint)
                     self.assertNotIn("OpenPLC Editor API", content)
         self.assertEqual(self.file.read_bytes(), self.before)
 
