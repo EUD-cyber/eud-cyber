@@ -9,7 +9,9 @@ import json
 import os
 import re
 
-from reports import PHASE_GUIDANCE, PHASE_ORDER, mitre_url, p02_endpoints, redact_environment, scope_evidence_warnings
+from reports import (
+    PHASE_GUIDANCE, PHASE_ORDER, mitre_url, p02_endpoints, p03_endpoints, redact_environment, scope_evidence_warnings,
+)
 
 VIEWS = {"investigation": "Investigation View", "ground-truth": "Ground Truth View"}
 
@@ -67,6 +69,7 @@ def report_document(report, view="investigation"):
     else:
         phases.sort(key=lambda p: (PHASE_ORDER.index(p.get("id")) if p.get("id") in PHASE_ORDER else len(PHASE_ORDER)))
     web_endpoints = next((p02_endpoints(report, phase) for phase in phases if phase.get('id') == '02'), [])
+    access_endpoints = next((p03_endpoints(report, phase) for phase in phases if phase.get('id') == '03'), [])
     full = view == "ground-truth"
     blocks = []
     def add(kind, content, url=None):
@@ -167,10 +170,12 @@ def report_document(report, view="investigation"):
     for host in array(inventory.get("hosts")):
         if isinstance(host, dict):
             add("p", f"Host: {text(host.get('ip') or host.get('host'))} | Hostname: {text(host.get('hostname'))}")
-    if not array(inventory.get("hosts")) and not web_endpoints:
+    if not array(inventory.get("hosts")) and not (web_endpoints or access_endpoints):
         add("p", "No recorded inventory available.")
     for host in dict.fromkeys(endpoint['ip'] for endpoint in web_endpoints):
         add('p', f'Host: {host} | Role: web discovery target')
+    for host in dict.fromkeys(endpoint['ip'] for endpoint in access_endpoints):
+        add('p', f'Host: {host} | Role: access validation target')
     for phase in phases:
         for host in array(phase.get('staging_hosts')):
             add('p', f'Host: {host} | Role: authenticated staging source; no transfer or new compromise established.')
@@ -225,7 +230,20 @@ def report_document(report, view="investigation"):
                     add('p', detail)
             else:
                 add('p', 'Identify the remote execution source and scanned target separately. Correlate ping and TCP results with independent logs; exact answers are in Ground Truth View.')
-        if phase.get('action_outcome'):
+        if phase.get('id') == '03':
+            add('h3', 'Access validation endpoints')
+            rows = [
+                ' | '.join([endpoint['ip'], endpoint['protocol'], text(endpoint['port'])]
+                           + ([endpoint['result']] if full else []))
+                for endpoint in access_endpoints
+            ]
+            for row in dict.fromkeys(rows):
+                add('p', row)
+            if not rows:
+                add('p', 'No access endpoints were recorded.')
+            if not full and phase.get('action_outcome'):
+                add('p', phase['action_outcome'])
+        elif phase.get('action_outcome'):
             add('p', phase['action_outcome'])
             for detail in array(phase.get('action_evidence')):
                 add('p', detail)

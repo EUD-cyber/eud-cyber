@@ -217,6 +217,52 @@ class Exports(unittest.TestCase):
         self.assertEqual(endpoints[0]["title"], "")
         self.assertEqual(endpoints[0]["response"], "HTTP 200")
 
+    def test_p03_endpoints_and_access_results_are_readable_in_reports(self):
+        events = [
+            {"event": "ACCESS_SUCCESS", "target": "192.168.1.20", "protocol": "ssh",
+             "fields": {"port": "22", "password": "FIXTURE_SECRET"}},
+            {"event": "ACCESS_FAILED", "target": "192.168.1.21", "protocol": "winrm-http",
+             "fields": {"port": "15985"}},
+        ]
+        self.report = {
+            "schema_version": 1,
+            "report_type": "standalone_phase",
+            "phase_id": "03",
+            "incident": {"id": "MRN-access", "status": "complete"},
+            "phases": [{"id": "03", "name": "Initial Access", "status": "success", "events": events}],
+            "evidence": {"compromised": {"incident_id": "MRN-access", "producer": "P03", "results": [
+                {"target": "192.168.1.20", "protocol": "ssh", "port": 22, "authenticated": True},
+            ]}},
+        }
+        self.write()
+        response = self.get("")
+        self.assertEqual(response.status_code, 200)
+        endpoints = response.json["phases"][0]["access_endpoints"]
+        self.assertEqual(endpoints, [
+            {"ip": "192.168.1.20", "protocol": "SSH", "port": 22, "result": "Authenticated"},
+            {"ip": "192.168.1.21", "protocol": "WinRM HTTP", "port": 15985, "result": "Access check failed"},
+        ])
+        for view in ("investigation", "ground-truth"):
+            for format in ("html", "pdf"):
+                with self.subTest(view=view, format=format):
+                    response = self.get(f"/export/{format}?view={view}")
+                    self.assertEqual(response.status_code, 200)
+                    if format == "pdf":
+                        content = " ".join(page.extract_text() for page in PdfReader(BytesIO(response.data)).pages)
+                    else:
+                        content = response.get_data(as_text=True)
+                    content = " ".join(content.split())
+                    self.assertIn("192.168.1.20 | SSH | 22", content)
+                    self.assertIn("192.168.1.21 | WinRM HTTP | 15985", content)
+                    self.assertEqual("22 | Authenticated" in content, view == "ground-truth")
+                    self.assertNotIn("FIXTURE_SECRET", content)
+        self.assertEqual(self.file.read_bytes(), self.before)
+        self.report["phases"][0]["events"] = []
+        self.write()
+        phase = self.get("").json["phases"][0]
+        self.assertEqual(phase["access_endpoints"], endpoints[:1])
+        self.assertIn("1 verified protocol successes", phase["action_outcome"])
+
     def test_invalid_missing_and_unavailable_dependency(self):
         for suffix in ("/export/html?view=teacher", "/export/txt"):
             self.assertEqual(self.get(suffix).status_code, 400)

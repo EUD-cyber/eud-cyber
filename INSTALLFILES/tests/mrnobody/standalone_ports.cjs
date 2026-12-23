@@ -34,6 +34,29 @@ const input = key => byId(`phase-${current.id}-${key}`);
 const change = async (key, value) => {input(key).value = value; await input(key).fire('change');};
 const mount = p => {current = p; context.renderPhaseDetail(p);};
 (async () => {
+    mount(phase('03', ['ssh', 'rdp', 'winrm-http']));
+    assert.equal(input('protocol').tag, 'select');
+    assert.equal(input('port').value, '22');
+    assert.equal(input('port-mode').value, 'auto');
+    for (const [protocol, port] of [['rdp', '3389'], ['winrm-http', '5985'], ['ssh', '22']]) {
+        await change('protocol', protocol);
+        assert.equal(input('port').value, port);
+    }
+    await change('port-mode', 'custom');
+    input('port').value = '2222';
+    input('target').value = '192.168.1.20';
+    input('username').value = 'fixture';
+    input('password').value = 'offline-only';
+    await context.runStandalonePhase(current, true);
+    const p03 = requests.pop();
+    assert.equal(p03.url, '/api/phase/03/run');
+    assert.equal(p03.data.protocol, 'ssh');
+    assert.equal(p03.data.port, '2222');
+    assert.equal(p03.data.dry_run, true);
+    assert.equal('port_mode' in p03.data, false);
+    await change('port-mode', 'auto');
+    assert.equal(input('port').value, '22');
+
     for (const p of [phase('04', ['ssh','winrm','winrm-http','winrm-https']),
         phase('05', ['ssh','winrm-http','winrm-https']), phase('06', ['ssh','winrm-http','winrm-https']),
         phase('07', ['ssh','winrm-http','winrm-https']), phase('08', ['ssh','rdp']), phase('10', ['ssh','winrm-http','winrm-https'])]) {
