@@ -206,13 +206,16 @@ def report_document(report, view="investigation"):
             open_ports = p01_open_ports(report, phase)
             add('h3', 'Recorded open TCP ports')
             if open_ports:
-                add('p', 'Typical use and CyberLab roles are based on the port and lab profile. The listening application needs separate verification.')
+                add('p', 'Typical use and CyberLab roles come from the port and lab profile. Verify the listening application separately.'
+                    if full else 'Investigate which services use the recorded ports before comparing your findings in Ground Truth View.')
                 for port in open_ports[:100]:
-                    details = [port['ip'], f"TCP {port['port']}", f"Typical use: {port['typical_use']}"]
-                    if port['lab_use']:
-                        details.append(f"CyberLab role: {port['lab_use']}")
-                    if port['ot_candidate']:
-                        details.append('OT candidate')
+                    details = [port['ip'], f"TCP {port['port']}"]
+                    if full:
+                        details.append(f"Typical use: {port['typical_use']}")
+                        if port['lab_use']:
+                            details.append(f"CyberLab role: {port['lab_use']}")
+                        if port['ot_candidate']:
+                            details.append('OT candidate')
                     add('p', ' | '.join(details))
                 if len(open_ports) > 100:
                     add('p', f'Showing 100 of {len(open_ports)} open ports. See the saved inventory for the full list.')
