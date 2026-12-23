@@ -293,11 +293,46 @@ def p11_process_only(events):
     return bool(methods) and methods <= {'process', 'process-dns'}
 
 
+def p02_endpoints(report, phase):
+    """Project observed host/port pairs from this incident's P02 evidence."""
+    snapshot = (report.get('evidence') or {}).get('web_targets') or {}
+    incident_id = (report.get('incident') or {}).get('id')
+    records = []
+    for event in phase.get('events') or []:
+        if isinstance(event, dict) and event.get('event') in ('WEB_PORT_OPEN', 'WEB_SERVICE_REJECTED', 'WEB_TARGET'):
+            fields = event.get('fields')
+            fields = fields if isinstance(fields, dict) else {}
+            records.append((event['event'], {**fields, 'ip': event.get('target') or fields.get('ip')}))
+    if incident_id and isinstance(snapshot, dict) and snapshot.get('incident_id') == incident_id:
+        records.extend(('WEB_TARGET', item) for item in snapshot.get('targets') or [] if isinstance(item, dict))
+    endpoints = {}
+    for kind, fields in records:
+        ip, port = fields.get('ip'), str(fields.get('port'))
+        if not address(ip) or not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535:
+            continue
+        port = int(port)
+        endpoint = endpoints.setdefault((ip, port), {
+            'ip': ip, 'endpoint': f'[{ip}]:{port}' if ':' in ip else f'{ip}:{port}',
+            'response': 'TCP port open', 'title': '',
+        })
+        if kind == 'WEB_SERVICE_REJECTED':
+            endpoint['response'] = 'TCP port open, no HTTP(S) response observed'
+        if kind == 'WEB_TARGET' and fields.get('protocol') in ('http', 'https'):
+            protocol = fields['protocol'].upper()
+            status = str(fields.get('http_code'))
+            endpoint['response'] = f'{protocol} {status}' if re.fullmatch(r'[1-5][0-9]{2}', status) else f'{protocol} response'
+            if isinstance(fields.get('title'), str):
+                endpoint['title'] = fields['title']
+    return list(endpoints.values())
+
+
 def add_analysis(report):
     """Add a versioned student view without changing the underlying phase evidence."""
     summary = {}
     for phase in report.get("phases", []):
         events = phase.get("events", [])
+        if phase['id'] == '02':
+            phase['web_endpoints'] = p02_endpoints(report, phase)
         guidance = PHASE_GUIDANCE.get(phase["id"], (
             "Correlate collected host and network logs with recorded event times.",
             "Validate each recorded outcome against target evidence.",

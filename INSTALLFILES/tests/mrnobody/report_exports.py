@@ -168,6 +168,55 @@ class Exports(unittest.TestCase):
                         self.assertNotIn(message, content)
         self.assertEqual(self.file.read_bytes(), self.before)
 
+    def test_p02_reports_observed_endpoints_and_ground_truth_response(self):
+        events = [
+            {"event": "WEB_PORT_OPEN", "target": "192.168.1.20", "fields": {"port": "3010"}},
+            {"event": "WEB_TARGET", "target": "192.168.1.20",
+             "fields": {"port": "3010", "protocol": "http", "http_code": "200"}},
+            {"event": "WEB_SERVICE_REJECTED", "target": "192.168.1.20", "fields": {"port": "8080"}},
+        ]
+        self.report = {
+            "schema_version": 1,
+            "report_type": "standalone_phase",
+            "phase_id": "02",
+            "incident": {"id": "MRN-web", "status": "complete"},
+            "phases": [{"id": "02", "name": "Web Discovery", "status": "success", "events": events}],
+            "evidence": {"web_targets": {
+                "incident_id": "MRN-web",
+                "configured_ports": [3010, 8080, 8443],
+                "targets": [{"ip": "192.168.1.20", "port": 3010, "protocol": "http", "http_code": 200,
+                             "title": "OWASP Juice Shop"}],
+            }},
+        }
+        self.write()
+        endpoints = self.get("").json["phases"][0]["web_endpoints"]
+        self.assertEqual([entry["endpoint"] for entry in endpoints], ["192.168.1.20:3010", "192.168.1.20:8080"])
+        self.assertEqual(endpoints[0]["response"], "HTTP 200")
+        self.assertEqual(endpoints[0]["title"], "OWASP Juice Shop")
+        self.assertEqual(endpoints[1]["response"], "TCP port open, no HTTP(S) response observed")
+        for view in ("investigation", "ground-truth"):
+            for format in ("html", "pdf"):
+                with self.subTest(view=view, format=format):
+                    response = self.get(f"/export/{format}?view={view}")
+                    self.assertEqual(response.status_code, 200)
+                    if format == "pdf":
+                        reader = PdfReader(BytesIO(response.data))
+                        content = " ".join(page.extract_text() for page in reader.pages)
+                    else:
+                        content = response.get_data(as_text=True)
+                    self.assertIn("192.168.1.20:3010", content)
+                    self.assertIn("192.168.1.20:8080", content)
+                    self.assertNotIn("192.168.1.20:8443", content)
+                    self.assertEqual("OWASP Juice Shop" in content, view == "ground-truth")
+                    self.assertEqual("192.168.1.20:3010 | HTTP 200" in " ".join(content.split()),
+                                     view == "ground-truth")
+        self.assertEqual(self.file.read_bytes(), self.before)
+        self.report["evidence"]["web_targets"]["incident_id"] = "MRN-unrelated"
+        self.write()
+        endpoints = self.get("").json["phases"][0]["web_endpoints"]
+        self.assertEqual(endpoints[0]["title"], "")
+        self.assertEqual(endpoints[0]["response"], "HTTP 200")
+
     def test_invalid_missing_and_unavailable_dependency(self):
         for suffix in ("/export/html?view=teacher", "/export/txt"):
             self.assertEqual(self.get(suffix).status_code, 400)

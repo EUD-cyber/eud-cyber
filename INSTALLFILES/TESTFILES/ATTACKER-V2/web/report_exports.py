@@ -9,7 +9,7 @@ import json
 import os
 import re
 
-from reports import PHASE_GUIDANCE, PHASE_ORDER, mitre_url, redact_environment, scope_evidence_warnings
+from reports import PHASE_GUIDANCE, PHASE_ORDER, mitre_url, p02_endpoints, redact_environment, scope_evidence_warnings
 
 VIEWS = {"investigation": "Investigation View", "ground-truth": "Ground Truth View"}
 
@@ -66,6 +66,7 @@ def report_document(report, view="investigation"):
         phases.sort(key=lambda p: ordered.index(p.get('id')) if p.get('id') in ordered else len(ordered))
     else:
         phases.sort(key=lambda p: (PHASE_ORDER.index(p.get("id")) if p.get("id") in PHASE_ORDER else len(PHASE_ORDER)))
+    web_endpoints = next((p02_endpoints(report, phase) for phase in phases if phase.get('id') == '02'), [])
     full = view == "ground-truth"
     blocks = []
     def add(kind, content, url=None):
@@ -166,8 +167,10 @@ def report_document(report, view="investigation"):
     for host in array(inventory.get("hosts")):
         if isinstance(host, dict):
             add("p", f"Host: {text(host.get('ip') or host.get('host'))} | Hostname: {text(host.get('hostname'))}")
-    if not array(inventory.get("hosts")):
+    if not array(inventory.get("hosts")) and not web_endpoints:
         add("p", "No recorded inventory available.")
+    for host in dict.fromkeys(endpoint['ip'] for endpoint in web_endpoints):
+        add('p', f'Host: {host} | Role: web discovery target')
     for phase in phases:
         for host in array(phase.get('staging_hosts')):
             add('p', f'Host: {host} | Role: authenticated staging source; no transfer or new compromise established.')
@@ -193,6 +196,17 @@ def report_document(report, view="investigation"):
     for phase in phases:
         add("h3", f"{text(phase.get('id'))} - {text(phase.get('name'))}")
         add("p", f"Phase status: {text(phase.get('status'))}")
+        if phase.get('id') == '02' and web_endpoints:
+            add('h3', 'Web Discovery endpoints')
+            for endpoint in web_endpoints:
+                details = endpoint['endpoint']
+                if full:
+                    details += ' | ' + endpoint['response']
+                    if endpoint['title']:
+                        details += ' | Page title: ' + endpoint['title']
+                add('p', details)
+            if not full:
+                add('p', 'Compare the recorded responses in Ground Truth View after investigating.')
         if phase.get('artifact_overview'):
             add('h3', 'Data Staging Findings')
             add('p', phase['artifact_overview'])
