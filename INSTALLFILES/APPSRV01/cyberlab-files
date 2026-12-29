@@ -1,0 +1,163 @@
+#!/usr/bin/python3 -I
+"""Provision the optional AppSrv01 file-permissions exercise."""
+import argparse
+import fcntl
+import grp
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import stat
+import subprocess
+
+
+ROOT = Path("/srv/cyberlab")
+STATE = ROOT / ".file-roles.json"
+GROUP = "cyberlab-files"
+ROLES = ("operations", "employee")
+AREAS = ("shift-reports", "risk-management", "monitoring",
+         "backup", "recovery", "exercise-data")
+REPORT = ROOT / "shift-reports" / "shift-report.csv"
+SAMPLE = (
+    b"Observed UTC,Process and measurement,Value and unit,Status and counter,Shift note\n"
+    b"2025-01-01T08:00:00Z,Water tank level,50 %,OK 100,Synthetic example\n"
+    b"2025-01-01T08:00:30Z,Water tank level,51 %,OK 130,Synthetic example\n"
+)
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def verify_directory(path, gid=None):
+    info = path.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == 0
+            and not (info.st_mode & 0o022), f"Unsafe directory: {path}")
+    if gid is not None:
+        require(info.st_gid == gid and stat.S_IMODE(info.st_mode) == 0o750,
+                f"Unexpected directory permissions: {path}")
+
+
+def identities():
+    group = grp.getgrnam(GROUP)
+    members = {user.pw_name for user in pwd.getpwall() if user.pw_gid == group.gr_gid}
+    require(members == set(ROLES) and not group.gr_mem, "Unexpected file group membership")
+    ids = {"gid": group.gr_gid}
+    for role in ROLES:
+        user = pwd.getpwnam(role)
+        require(user.pw_uid != 0 and user.pw_shell == "/usr/sbin/nologin"
+                and set(os.getgrouplist(role, group.gr_gid)) == {group.gr_gid},
+                f"Unexpected account settings for {role}")
+        ids[role] = user.pw_uid
+    require(ids["operations"] != ids["employee"], "Roles must have distinct UIDs")
+    return ids
+
+
+def verify_report(path, ids, modes):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+            and info.st_uid == ids["operations"] and info.st_gid == ids["gid"]
+            and stat.S_IMODE(info.st_mode) in modes, f"Check file and permissions: {path}")
+
+
+def create_report(path, data, ids, mode):
+    # All parents are root-owned. Neither role can replace a directory entry.
+    with path.open("xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fchown(stream.fileno(), ids["operations"], ids["gid"])
+        os.fchmod(stream.fileno(), mode)
+
+
+def initialise():
+    # Refuse unrelated files and identities, including directory-service accounts.
+    for lookup, name in [(grp.getgrnam, GROUP), (pwd.getpwnam, "operations"),
+                         (pwd.getpwnam, "employee")]:
+        try:
+            lookup(name)
+        except KeyError:
+            continue
+        raise ValueError(f"Name already in use: {name}. No accounts changed.")
+    ROOT.mkdir(mode=0o700)
+    subprocess.run(["/usr/sbin/groupadd", "--system", GROUP], check=True)
+    for role in ROLES:
+        subprocess.run(["/usr/sbin/useradd", "--system", "--no-create-home",
+                        "--home-dir", "/nonexistent", "--shell", "/usr/sbin/nologin",
+                        "--gid", GROUP, "--no-log-init", role], check=True)
+    ids = identities()
+    for name in AREAS:
+        area = ROOT / name
+        area.mkdir()
+        os.chown(area, 0, ids["gid"])
+        area.chmod(0o750)
+    create_report(REPORT, SAMPLE, ids, 0o640)
+    with STATE.open("x", encoding="utf-8") as stream:
+        json.dump(ids, stream)
+    os.chown(ROOT, 0, ids["gid"])
+    ROOT.chmod(0o750)
+
+
+def existing():
+    verify_directory(ROOT)
+    marker = STATE.lstat()
+    require(stat.S_ISREG(marker.st_mode) and marker.st_uid == 0
+            and stat.S_IMODE(marker.st_mode) == 0o600, "Unrecognized exercise state")
+    ids = identities()
+    require(json.loads(STATE.read_text(encoding="utf-8")) == ids, "Role IDs changed")
+    for area in (ROOT, *(ROOT / name for name in AREAS)):
+        verify_directory(area, ids["gid"])
+    verify_report(REPORT, ids, {0o640})
+    return ids
+
+
+def make_copy(label, ids):
+    require(re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,31}", label), "Invalid copy ID")
+    folder = ROOT / "risk-management" / label
+    destination = folder / REPORT.name
+    if os.path.lexists(folder):
+        verify_directory(folder, ids["gid"])
+        verify_report(destination, ids, {0o640, 0o660})
+        print(f"Preserved existing copy and permissions: {destination}")
+        return
+    with REPORT.open("rb") as stream:
+        data = stream.read(1024 * 1024 + 1)
+    require(0 < len(data) <= 1024 * 1024, "Expected a non-empty report up to 1 MiB")
+    folder.mkdir()
+    os.chown(folder, 0, ids["gid"])
+    folder.chmod(0o750)
+    # This one disposable copy intentionally allows group writes until repaired.
+    create_report(destination, data, ids, 0o660)
+    print(f"Created exercise copy with group write access: {destination}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("init", help="create locked local roles and the shared report once")
+    commands.add_parser("copy", help="prepare a separate practice copy").add_argument("id")
+    args = parser.parse_args()
+    if os.geteuid() != 0:
+        parser.error("Run setup as a lab administrator")
+    os.umask(0o077)
+    try:
+        verify_directory(ROOT.parent)
+        lock = os.open(ROOT.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if args.action == "init" and not os.path.lexists(ROOT):
+                initialise()
+            ids = existing()
+            if args.action == "copy":
+                make_copy(args.id, ids)
+            else:
+                print(f"Roles and shared report ready: {REPORT}")
+        finally:
+            os.close(lock)
+    except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"Setup stopped: {error}. Inspect existing state before retrying.\n")
+
+
+if __name__ == "__main__":
+    main()
