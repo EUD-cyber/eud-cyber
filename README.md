@@ -109,7 +109,7 @@ Big and Mini deployments include four core systems, with additional virtual mach
 | **Wazuh (WAZUH)** | Wazuh 5.0.0-rc2 all-in-one manager, indexer, and dashboard on Ubuntu 26.04 |
 | **Kali02** | Additional penetration testing workstation |
 | **VulnSrv02** | Additional vulnerable Linux target |
-| **AppSrv01** | Docker workloads and application security exercises |
+| **AppSrv01** | Docker workloads, application security and [optional file roles and practice copies](INSTALLFILES/APPSRV01/file-roles.md) |
 | **Client01** | Ubuntu desktop for endpoint security training |
 | **T-Pot01 (TPOT01)** | Automated T-Pot honeypot installation on Ubuntu 26.04 |
 | **MrNobody** | Standalone exercises in the selected lab |
